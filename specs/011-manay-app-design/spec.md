@@ -229,3 +229,30 @@ Selección rápida de operador, pesaje y liquidación en una sola pantalla y bot
 - **Dado** un operador que ya entró en la tablet, **cuando** abre el acceso, **entonces** lo ve en la selección rápida y al tocarlo se llena su usuario; sin «Mantener estación activa» deja de aparecer.
 - **Dado** una compra con 250 sacos en dos lotes, **cuando** el Encargado la registra en la pantalla única, **entonces** la cuadrícula responde, el subtotal y la tabla consolidada se actualizan y «Guardar compra» cierra el pesaje y liquida con la misma idempotencia que hoy.
 - **Dado** cualquier pantalla con maqueta, **cuando** se compara su captura en 1280 × 800 con la maqueta, **entonces** coinciden disposición, jerarquía, colores e íconos, salvo las diferencias de CL-ST12 y CL-ST14.
+
+## Objetivos táctiles de 48 px — 27 de noviembre de 2026
+
+**Estado:** especificada el 27 de noviembre de 2026; plan aprobado por el usuario el mismo día («Sí, corrígelos»). **Origen:** CL-FM07 fija objetivos táctiles de 48 px para operar a pleno sol; una auditoría del código del 27 de noviembre encontró 55 controles tocables por debajo de esa medida. Decisión en [CL-ST37](../../docs/sdd/aclaraciones-convergencia-stitch-2026-11-07.md#igualdad-visual-completa--10-de-noviembre-de-2026).
+
+### Objetivo
+
+Que cada control que el Encargado o el Mayorista toca en la tablet tenga una zona táctil de al menos 48 × 48 px, sin romper la disposición de Stitch.
+
+### Requisitos
+
+| ID | Requisito |
+| --- | --- |
+| RQ-ST15 | Botones, fichas, pestañas, campos, selectores y filas tocables miden al menos 48 px de alto |
+| RQ-ST16 | Los botones de solo ícono miden al menos 48 × 48 px |
+| RQ-ST17 | Un ícono que vive dentro de un campo o de una celda (limpiar, quitar fecha, editar lote) puede conservar su tamaño visual si su zona táctil llega a 48 × 48 px |
+| RQ-ST18 | La medida vive en un solo token (`touchTarget` en `ui/tokens.ts`) y una prueba automática impide que vuelva a aparecer un control tocable por debajo |
+
+### Criterios de aceptación
+
+- **Dado** el código de la app, **cuando** corre la prueba de objetivos táctiles, **entonces** ningún estilo aplicado a un `Pressable` o `TextInput` tiene alto o ancho menor de 48 px sin una zona táctil ampliada hasta 48.
+- **Dado** el Encargado en la hoja de compra, **cuando** toca «Limpiar» dentro de la celda de un saco, **entonces** la acción responde aunque el toque caiga fuera del ícono, dentro de los 48 × 48 px.
+- **Dado** cualquier pantalla con maqueta, **cuando** se compara en 1280 × 800 después del cambio, **entonces** conserva la disposición de Stitch; solo cambia la altura de los controles que medían menos de 48.
+
+### Fuera de alcance
+
+TalkBack y la prueba en una tablet física: siguen pendientes porque el emulador no trae TalkBack (verificación del 7 de noviembre de 2026).
