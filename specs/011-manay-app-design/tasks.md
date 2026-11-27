@@ -108,10 +108,10 @@ Especificación: [RQ-ST10–RQ-ST14](spec.md#igualdad-con-stitch--9-de-noviembre
 
 Especificación: [RQ-ST15–RQ-ST18](spec.md#objetivos-táctiles-de-48-px--27-de-noviembre-de-2026) · Plan: [sección del 27 de noviembre](plan.md#objetivos-táctiles-de-48-px--27-de-noviembre-de-2026)
 
-- [ ] **T1195** Token `touchTarget` y función `touchSlop`. *Verificación:* `tests/ui/touch.test.ts`.
-- [ ] **T1196** Componentes compartidos a 48 px (`AppButton`, `FormField`, `SelectionField`, `CountChips`, cabecera y barra inferior). *Verificación:* pruebas de los componentes y suite completa.
-- [ ] **T1197** Controles propios de cada pantalla a 48 px y botones de solo ícono a 48 × 48. *Verificación:* suite completa.
-- [ ] **T1198** Íconos dentro de campos y celdas con zona táctil de 48 × 48. *Verificación:* `tests/ui/touch-targets.test.ts`.
-- [ ] **T1199** Prueba que impide controles de menos de 48 px y comparación en el emulador 1280 × 800. *Verificación:* prueba en verde y capturas de la hoja de compra, la venta, el acceso y Reportes.
+- [x] **T1195** Token `touchTarget` y función `touchSlop`. *Verificación:* `tests/ui/touch.test.ts`. **Evidencia (27 nov 2026):** 2 de 2 en verde; [verificación](../../docs/sdd/verificacion-objetivos-tactiles-2026-11-27.md#pruebas).
+- [x] **T1196** Componentes compartidos a 48 px (`AppButton`, `FormField`, `SelectionField`, `CountChips`, cabecera y barra inferior). *Verificación:* pruebas de los componentes y suite completa. **Evidencia (27 nov 2026):** 113 suites y 763 pruebas en verde; [verificación](../../docs/sdd/verificacion-objetivos-tactiles-2026-11-27.md#pruebas).
+- [x] **T1197** Controles propios de cada pantalla a 48 px y botones de solo ícono a 48 × 48. *Verificación:* suite completa. **Evidencia (27 nov 2026):** 46 estilos de texto, 9 de solo ícono, los campos `SheetInput` y el enlace «¿Olvidó su clave?»; [verificación](../../docs/sdd/verificacion-objetivos-tactiles-2026-11-27.md#auditoría).
+- [x] **T1198** Íconos dentro de campos y celdas con zona táctil de 48 × 48. *Verificación:* `tests/ui/touch-targets.test.ts`. **Evidencia (27 nov 2026):** prueba en verde, antes listaba 64 usos; [verificación](../../docs/sdd/verificacion-objetivos-tactiles-2026-11-27.md#pruebas).
+- [ ] **T1199** Prueba que impide controles de menos de 48 px y comparación en el emulador 1280 × 800. *Verificación:* prueba en verde y capturas de la hoja de compra, la venta, el acceso y Reportes. *Avance (27 nov 2026):* prueba sobre el código en verde y medición con Playwright en 8 pantallas a 1280 × 800 sin controles de menos de 48 px, con [capturas](../../docs/sdd/verificacion-objetivos-tactiles-2026-11-27.md#capturas-a-1280--800); falta el emulador Android.
 
 T1195 → T1196 → T1197 → T1198 → T1199.
