@@ -11,7 +11,7 @@ import type { ReportSelection } from '@/services/reports/report-sharing';
 import { FeedbackState } from '@/ui/components/feedback-state';
 import { LoadingState } from '@/ui/components/loading-state';
 import { SalesByClient } from './sales-by-client';
-import { accent, color } from '@/ui/tokens';
+import { accent, color, touchTarget } from '@/ui/tokens';
 
 type Rows = { daily: DailyReportRow[]; varieties: VarietyReportRow[]; detail: OperationReportRow[] };
 
@@ -220,20 +220,20 @@ const styles = StyleSheet.create({
   filterTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   filterLabel: { color: '#08241A', fontSize: 12, fontWeight: '700', letterSpacing: 0.6 },
   filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: 40, paddingHorizontal: 14 },
+  chip: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: touchTarget, paddingHorizontal: 14 },
   chipOn: { backgroundColor: '#08241A' },
   chipText: { color: '#0B1C30', fontSize: 13, fontWeight: '600' },
   chipTextOn: { color: '#FFFFFF', fontWeight: '700' },
   badge: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#E5EEFF', borderRadius: 8, flexDirection: 'row', gap: 6, paddingHorizontal: 10, paddingVertical: 6 },
   badgeText: { color: '#08241A', flexShrink: 1, fontSize: 12, fontWeight: '700' },
-  seeAll: { alignSelf: 'flex-start', backgroundColor: '#E5EEFF', borderRadius: 8, minHeight: 36, justifyContent: 'center', paddingHorizontal: 12 },
+  seeAll: { alignSelf: 'flex-start', backgroundColor: '#E5EEFF', borderRadius: 8, minHeight: touchTarget, justifyContent: 'center', paddingHorizontal: 12 },
   seeAllText: { color: '#006C49', fontSize: 12, fontWeight: '700' },
   legendOn: { backgroundColor: '#E5EEFF', borderRadius: 8, paddingHorizontal: 6 },
   best: { backgroundColor: '#EFF4FF', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', padding: 10 },
   bestLabel: { color: '#08241A', fontSize: 12, fontWeight: '700' },
   bestValue: { color: '#006C49', fontSize: 12, fontWeight: '700' },
   cAction: { alignItems: 'center', flex: 1 },
-  detailButton: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 8, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
+  detailButton: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
   detailText: { color: '#08241A', fontSize: 13, fontWeight: '700' },
   pressed: { opacity: 0.6 },
   tableFooter: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 12 },
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   windowTitles: { flexShrink: 1 },
   windowTitle: { color: '#08241A', fontSize: 18, fontWeight: '700' },
   windowSub: { color: '#006C49', fontSize: 12, fontWeight: '700' },
-  windowClose: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 999, height: 40, justifyContent: 'center', width: 40 },
+  windowClose: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 999, height: touchTarget, justifyContent: 'center', width: touchTarget },
   windowBody: { gap: 10, padding: 20 },
   windowLine: { borderBottomColor: '#E5EEFF', borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
   windowLabel: { color: '#0B1C30', fontSize: 14 },
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   windowTotal: { alignItems: 'center', backgroundColor: 'rgba(203,234,217,0.5)', borderRadius: 12, flexDirection: 'row', justifyContent: 'space-between', padding: 12 },
   windowTotalLabel: { color: '#042016', fontSize: 15, fontWeight: '700' },
   windowTotalValue: { color: '#08241A', fontSize: 18, fontWeight: '800' },
-  windowOk: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: '#08241A', borderRadius: 12, justifyContent: 'center', minHeight: 44, paddingHorizontal: 24 },
+  windowOk: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: '#08241A', borderRadius: 12, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 24 },
   windowOkText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   columns: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   panel: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexBasis: 300, minWidth: 0, flexGrow: 1, gap: 14, padding: 20 },

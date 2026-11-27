@@ -11,7 +11,7 @@ import type { Account } from '@/services/api/operations-api';
 import { AppButton, AppScreen, EmptyState, FormField, MetricTile } from '@/ui/components';
 import { CountChips } from '@/ui/components/count-chips';
 import { AppHeader } from '@/ui/navigation/app-header';
-import { color, spacing } from '@/ui/tokens';
+import { color, spacing, touchTarget } from '@/ui/tokens';
 
 type Props = {
   copy: AccountKindCopy;
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   search: { flexBasis: 320, flexGrow: 1 },
   filters: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
   kinds: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', padding: 4 },
-  kind: { borderRadius: 8, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
+  kind: { borderRadius: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
   kindSelected: { backgroundColor: color.surfaceRaised, boxShadow: '0px 1px 2px rgba(15,23,42,0.08)' },
   kindText: { color: '#475569', fontSize: 12, fontWeight: '600' },
   kindTextSelected: { color: '#0F172A' },

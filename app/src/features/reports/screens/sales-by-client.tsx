@@ -6,6 +6,7 @@ import { FormField } from '@/ui/components';
 import { CountChips } from '@/ui/components/count-chips';
 import { SymbolView } from '@/ui/components/symbol';
 
+import { touchTarget } from '@/ui/tokens';
 type Item = ReturnType<typeof saleClientRows>['items'][number];
 
 // «Ventas por cliente mayorista» of the Stitch sales report (spec 011,
@@ -128,7 +129,7 @@ const styles = StyleSheet.create({
   dotCredit: { backgroundColor: '#727974' },
   pillText: { color: '#00714D', fontSize: 12, fontWeight: '700' },
   pillTextCredit: { color: '#0B1C30' },
-  see: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 8, justifyContent: 'center', minHeight: 40, paddingHorizontal: 14 },
+  see: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 14 },
   seeText: { color: '#08241A', fontSize: 13, fontWeight: '700' },
   pressed: { opacity: 0.6 },
   empty: { color: '#64748B', fontSize: 14, paddingVertical: 14 },
@@ -141,7 +142,7 @@ const styles = StyleSheet.create({
   dialogTitles: { flexShrink: 1 },
   dialogTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700' },
   dialogSub: { color: '#6FFBBE', fontSize: 12 },
-  close: { alignItems: 'center', height: 40, justifyContent: 'center', width: 40 },
+  close: { alignItems: 'center', height: touchTarget, justifyContent: 'center', width: touchTarget },
   dialogBody: { gap: 14, padding: 20 },
   pair: { flexDirection: 'row', gap: 12 },
   box: { backgroundColor: '#EFF4FF', borderRadius: 12, flex: 1, padding: 12 },
@@ -153,6 +154,6 @@ const styles = StyleSheet.create({
   lineValue: { color: '#08241A', fontSize: 14, fontWeight: '700' },
   lineStrong: { fontSize: 17, fontWeight: '800' },
   rule: { backgroundColor: '#C2C8C3', height: 1, opacity: 0.5 },
-  ok: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: '#08241A', borderRadius: 12, justifyContent: 'center', minHeight: 44, paddingHorizontal: 24 },
+  ok: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: '#08241A', borderRadius: 12, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 24 },
   okText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
 });

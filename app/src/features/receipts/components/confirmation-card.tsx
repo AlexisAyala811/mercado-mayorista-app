@@ -7,7 +7,7 @@ import type { ConfirmationSummary } from '@/domain/shared/confirmation-summary';
 import { useSession } from '@/features/auth/session/session-provider';
 import { shareReceipt, type ReceiptKind } from '@/services/receipts/receipt-sharing';
 import { FeedbackState } from '@/ui/components';
-import { accent, color } from '@/ui/tokens';
+import { accent, color, touchTarget } from '@/ui/tokens';
 
 type Props = {
   title: string;
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   actionText: { color: '#1E293B', fontSize: 16, fontWeight: '600' },
   actionTextPrimary: { color: color.textOnBrand, fontWeight: '700' },
   sends: { alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
-  send: { alignItems: 'center', backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 160, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', maxWidth: 176, minHeight: 44, paddingHorizontal: 12 },
+  send: { alignItems: 'center', backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 160, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', maxWidth: 176, minHeight: touchTarget, paddingHorizontal: 12 },
   sendWhatsapp: { backgroundColor: accent.emerald.tint, borderColor: accent.emerald.line },
   sendText: { color: '#334155', fontSize: 14, fontWeight: '600' },
   help: { color: '#64748B', fontSize: 12, textAlign: 'center' },

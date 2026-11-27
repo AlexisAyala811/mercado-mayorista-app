@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } fro
 import type { Carrier, LogisticsVehicle } from '@/services/api/operations-api';
 import { AppButton, AppScreen, EmptyState } from '@/ui/components';
 import { AppHeader } from '@/ui/navigation/app-header';
-import { color, spacing } from '@/ui/tokens';
+import { color, spacing, touchTarget } from '@/ui/tokens';
 import { logisticsRecords, type LogisticsRecord } from '../logistics-records';
 
 type Props = {
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   registerText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   filters: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   filterLabel: { color: '#64748B', fontSize: 12, fontWeight: '700' },
-  chip: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 6, minHeight: 40, paddingHorizontal: 14 },
+  chip: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 6, minHeight: touchTarget, paddingHorizontal: 14 },
   chipOn: { backgroundColor: '#1F3A2F', borderColor: '#1F3A2F' },
   chipDot: { borderRadius: 999, height: 8, width: 8 },
   chipText: { color: '#334155', fontSize: 12, fontWeight: '700' },
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   boxKind: { color: '#1A4E3B', fontSize: 11, fontWeight: '600' },
   plate: { backgroundColor: '#0F172A', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2 },
   plateText: { color: '#FFFFFF', fontFamily: 'monospace', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
-  viewButton: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
+  viewButton: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 16 },
   viewText: { color: '#1E293B', fontSize: 12, fontWeight: '700' },
   editor: { gap: spacing.lg },
   fab: { alignItems: 'center', backgroundColor: color.brand, borderRadius: 999, bottom: 20, boxShadow: '0px 8px 20px rgba(15,23,42,0.3)', height: 60, justifyContent: 'center', position: 'absolute', right: 24, width: 60 },

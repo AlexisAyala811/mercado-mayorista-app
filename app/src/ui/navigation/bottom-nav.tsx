@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { backOrHome } from '@/navigation/back-or-home';
-import { color } from '@/ui/tokens';
+import { color, touchTarget } from '@/ui/tokens';
 import { useAppChrome } from './app-chrome';
 
 // Spec 011 (RQ-ST02, CL-ST07, CL-ST18): the dock of the Stitch mockups fixed
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   barNarrow: { paddingHorizontal: 12 },
   dockNarrow: { flexShrink: 1, gap: 8, maxWidth: '100%' },
   dock: { alignItems: 'center', backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, flexDirection: 'row', gap: 16, padding: 6 },
-  button: { flexShrink: 1, alignItems: 'center', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
+  button: { flexShrink: 1, alignItems: 'center', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 16 },
   iconOnly: { minWidth: 60 },
   secondary: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)' },
   primary: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(15,23,42,0.18)', paddingHorizontal: 20 },

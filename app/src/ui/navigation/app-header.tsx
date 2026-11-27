@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { BrandMark } from '@/ui/components/brand-mark';
-import { accent, color, layout, spacing } from '@/ui/tokens';
+import { accent, color, layout, spacing, touchTarget } from '@/ui/tokens';
 import { useAppChrome, type ChromeConnection } from './app-chrome';
 
 type AppHeaderProps = {
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   brand: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   brandName: { color: color.brand, fontSize: 18, fontWeight: '900', letterSpacing: -0.3 },
   brandTagline: { color: '#64748B', fontSize: 9, fontWeight: '600', letterSpacing: 0.8 },
-  chip: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)', flexDirection: 'row', flexShrink: 1, gap: 8, minHeight: 44, paddingHorizontal: 14 },
+  chip: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)', flexDirection: 'row', flexShrink: 1, gap: 8, minHeight: touchTarget, paddingHorizontal: 14 },
   chipDot: { borderRadius: 999, height: 10, width: 10 },
   chipText: { color: '#43474E', flexShrink: 1, fontSize: 12, fontWeight: '500' },
   pressed: { opacity: 0.7 },

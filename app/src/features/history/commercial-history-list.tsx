@@ -15,9 +15,10 @@ import {
 } from '@/domain/shared/history-cards';
 import { AppButton, EmptyState, FeedbackState, FormField, LoadingState, MetricTile } from '@/ui/components';
 import { CountChips } from '@/ui/components/count-chips';
-import { color, spacing, typography } from '@/ui/tokens';
+import { color, spacing, touchTarget, typography } from '@/ui/tokens';
 import { DateDialog } from '@/features/sales/components/date-dialog';
 
+import { touchSlop } from '@/ui/touch';
 export type HistoryQuery = { from?: string; to?: string; search?: string };
 export type HistoryListState = { draft: { from: string; search: string; to: string }; query: HistoryQuery; chip: HistoryChip; offset: number };
 export type HistorySummaryView = { counts: Partial<Record<HistoryChip, number>>; totalCents: string; paidCents: string; balanceCents: string };
@@ -160,7 +161,7 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
               <Text style={styles.dateValue}>{draft.from ? draft.from.split('-').reverse().join(' / ') : 'Todas'}</Text>
             </Pressable>
             {draft.from ? (
-              <Pressable accessibilityLabel="Quitar fecha" accessibilityRole="button" disabled={disabled} hitSlop={6} onPress={() => pickDate(null)} style={styles.dateClear}>
+              <Pressable accessibilityLabel="Quitar fecha" accessibilityRole="button" disabled={disabled} hitSlop={touchSlop(28, 32)} onPress={() => pickDate(null)} style={styles.dateClear}>
                 <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={16} tintColor="#64748B" />
               </Pressable>
             ) : null}
@@ -327,10 +328,10 @@ const styles = StyleSheet.create({
   toolbarRow: { alignItems: 'center' },
   searchRow: { flexBasis: 240, flexGrow: 1, flexShrink: 1 },
   dateChip: { alignItems: 'center', backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexShrink: 0, minHeight: 46, paddingHorizontal: 12 },
-  dateButton: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 44 },
+  dateButton: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: touchTarget },
   dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '700' },
   dateValue: { color: '#1F3A2F', fontSize: 14, fontWeight: '700' },
   dateClear: { alignItems: 'center', height: 32, justifyContent: 'center', marginLeft: 4, width: 28 },
-  iconAction: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
+  iconAction: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, height: touchTarget, justifyContent: 'center', width: touchTarget },
   pressed: { opacity: 0.6 },
 });

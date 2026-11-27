@@ -1,7 +1,7 @@
 import { useVisualStyles, type VisualPalette } from "@/ui/visual-theme";
 import { Pressable, StyleSheet, Text, type PressableProps } from "react-native";
 
-import { color as brandColor } from "@/ui/tokens";
+import { color as brandColor, touchTarget } from "@/ui/tokens";
 import type { ReactNode } from 'react';
 import { reportVisual } from '@/ui/report-tokens';
 
@@ -111,8 +111,8 @@ const stitchPalette = {
 } as const;
 
 const stitchStyles = StyleSheet.create({
-  chip: { borderRadius: 10, borderWidth: 1, minHeight: 44, paddingHorizontal: 14 },
-  action: { borderRadius: 12, borderWidth: 1, minHeight: 44, paddingHorizontal: 16 },
+  chip: { borderRadius: 10, borderWidth: 1, minHeight: touchTarget, paddingHorizontal: 14 },
+  action: { borderRadius: 12, borderWidth: 1, minHeight: touchTarget, paddingHorizontal: 16 },
   label: { flexShrink: 0, fontSize: 13, fontWeight: '700', lineHeight: 18 },
 });
 

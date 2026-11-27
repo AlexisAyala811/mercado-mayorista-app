@@ -1,7 +1,7 @@
 import { useVisualStyles, type VisualPalette } from '@/ui/visual-theme';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { spacing, typography } from '@/ui/tokens';
+import { spacing, touchTarget, typography } from '@/ui/tokens';
 import type { AndroidSymbol } from 'expo-symbols';
 import { ReportAsset } from './report-asset';
 import { SymbolView } from './symbol';
@@ -65,7 +65,7 @@ export function SelectionField({
 
 const stitchStyles = StyleSheet.create({
   label: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16, textTransform: 'uppercase' },
-  control: { backgroundColor: '#EFF4FF', borderRadius: 12, borderWidth: 0, minHeight: 44, paddingHorizontal: 14 },
+  control: { backgroundColor: '#EFF4FF', borderRadius: 12, borderWidth: 0, minHeight: touchTarget, paddingHorizontal: 14 },
   value: { color: '#0B1C30', fontSize: 14, fontWeight: '500', lineHeight: 20 },
 });
 const reportStyles = StyleSheet.create({

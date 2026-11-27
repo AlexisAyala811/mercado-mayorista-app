@@ -14,8 +14,9 @@ import { AppScreen, FeedbackState, FormField, SelectionField } from '@/ui/compon
 import { KeyboardFocusContext } from '@/ui/components/keyboard-focus-context';
 import { useBottomNav } from '@/ui/navigation/app-chrome';
 import { AppHeader } from '@/ui/navigation/app-header';
-import { accent, color, radius, spacing } from '@/ui/tokens';
+import { accent, color, radius, spacing, touchTarget } from '@/ui/tokens';
 
+import { touchSlop } from '@/ui/touch';
 // One sack in the grid. The cell shows the gross weight typed on the tablet;
 // the tare is the one of the lot (CL-ST20).
 export type SheetSack = { id: string; sequence: number; varietyId: string; netDisplay: string; grossDisplay?: string; detail: string };
@@ -301,7 +302,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
             <Text numberOfLines={1} style={s.lotChipText}>{active?.name ?? 'Sin variedad'}</Text>
             {props.qualityName ? <View style={sheetLayout.quality}><Text style={sheetLayout.qualityText}>{props.qualityName}</Text></View> : null}
             {(props.onEditLot || props.characteristics) && !props.weighingLocked ? (
-              <Pressable accessibilityLabel={props.onEditLot ? 'Editar o cambiar variedad y calidad' : 'Cambiar calidad y procedencia de los próximos sacos'} accessibilityRole="button" disabled={locked} onPress={() => (props.onEditLot ? props.onEditLot() : setCharacteristicsOpen(true))} style={sheetLayout.edit}>
+              <Pressable hitSlop={touchSlop(32, 32)} accessibilityLabel={props.onEditLot ? 'Editar o cambiar variedad y calidad' : 'Cambiar calidad y procedencia de los próximos sacos'} accessibilityRole="button" disabled={locked} onPress={() => (props.onEditLot ? props.onEditLot() : setCharacteristicsOpen(true))} style={sheetLayout.edit}>
                 <SymbolView fallback={null} name={{ android: 'edit', ios: 'pencil', web: 'edit' }} size={17} tintColor="#6EE7B7" />
               </Pressable>
             ) : null}
@@ -364,7 +365,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
                         <View style={[s.cellNumber, sheetLayout.cellNumberDraft]}><Text style={s.cellNumberText}>{String(nextSequence).padStart(2, '0')}</Text></View>
                         <SheetInput accessibilityLabel="Peso bruto (kg)" autoComplete="off" autoCorrect={false} importantForAutofill="no" editable={captureEditable} keyboardType="number-pad" onChangeText={(value) => props.onGrossChange(value.replace(/[^0-9]/g, ''))} onSubmitEditing={canAdd ? () => { keepTyping.current = true; props.onSaveSack(); } : undefined} placeholder="0" ref={draftRef} returnKeyType="next" style={sheetLayout.cellInput} submitBehavior="submit" value={props.gross} />
                         {narrow ? null : <Text style={s.cellUnit}>kg</Text>}
-                        <Pressable accessibilityLabel={`Limpiar el peso del saco ${nextSequence}`} accessibilityRole="button" disabled={!props.gross} hitSlop={6} onPress={() => { props.onGrossChange(''); draftRef.current?.focus(); }} style={({ pressed }) => [sheetLayout.clear, !props.gross && sheetLayout.clearIdle, pressed && s.dimmed]}>
+                        <Pressable accessibilityLabel={`Limpiar el peso del saco ${nextSequence}`} accessibilityRole="button" disabled={!props.gross} hitSlop={touchSlop(22, 24)} onPress={() => { props.onGrossChange(''); draftRef.current?.focus(); }} style={({ pressed }) => [sheetLayout.clear, !props.gross && sheetLayout.clearIdle, pressed && s.dimmed]}>
                           <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={14} tintColor="#727974" />
                         </Pressable>
                       </View>
@@ -378,7 +379,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
                         <View style={s.cellNumber}><Text style={s.cellNumberText}>{String(sack.sequence).padStart(2, '0')}</Text></View>
                         <SheetInput accessibilityLabel="Peso bruto (kg)" autoComplete="off" autoCorrect={false} importantForAutofill="no" autoFocus editable={captureEditable} keyboardType="number-pad" onChangeText={(value) => props.onGrossChange(value.replace(/[^0-9]/g, ''))} onSubmitEditing={canAdd ? () => { keepTyping.current = true; props.onSaveSack(); } : undefined} returnKeyType="done" style={sheetLayout.cellInput} submitBehavior="submit" value={props.gross} />
                         {narrow ? null : <Text style={s.cellUnit}>kg</Text>}
-                        <Pressable accessibilityLabel={`Cancelar la corrección del saco ${sack.sequence}`} accessibilityRole="button" disabled={locked} hitSlop={6} onPress={props.onCancelEdit} style={({ pressed }) => [sheetLayout.clear, pressed && s.dimmed]}>
+                        <Pressable accessibilityLabel={`Cancelar la corrección del saco ${sack.sequence}`} accessibilityRole="button" disabled={locked} hitSlop={touchSlop(22, 24)} onPress={props.onCancelEdit} style={({ pressed }) => [sheetLayout.clear, pressed && s.dimmed]}>
                           <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={14} tintColor="#727974" />
                         </Pressable>
                       </View>
@@ -398,7 +399,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
                       <View style={s.cellValue}><Text style={s.cellValueText}>{sack.grossDisplay ?? sack.netDisplay}</Text></View>
                       {narrow ? null : <Text style={s.cellUnit}>kg</Text>}
                       {!props.weighingLocked ? (
-                        <Pressable accessibilityHint={props.onVoidSack ? undefined : 'Para anular un saco se necesita conexión y que esté sincronizado'} accessibilityLabel={`Anular saco ${sack.sequence}`} accessibilityRole="button" accessibilityState={{ disabled: locked || !props.onVoidSack }} disabled={locked || !props.onVoidSack} hitSlop={6} onPress={() => props.onVoidSack?.(sack.id)} style={({ pressed }) => [sheetLayout.clear, pressed && s.dimmed]}>
+                        <Pressable accessibilityHint={props.onVoidSack ? undefined : 'Para anular un saco se necesita conexión y que esté sincronizado'} accessibilityLabel={`Anular saco ${sack.sequence}`} accessibilityRole="button" accessibilityState={{ disabled: locked || !props.onVoidSack }} disabled={locked || !props.onVoidSack} hitSlop={touchSlop(22, 24)} onPress={() => props.onVoidSack?.(sack.id)} style={({ pressed }) => [sheetLayout.clear, pressed && s.dimmed]}>
                           <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={14} tintColor="#727974" />
                         </Pressable>
                       ) : null}
@@ -667,17 +668,17 @@ export const sheetLayout = StyleSheet.create({
   qualityText: { color: color.textOnBrand, fontSize: 12, fontWeight: '600' },
   edit: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 8, height: 32, justifyContent: 'center', width: 32 },
   lotEnd: { alignItems: 'center', flexDirection: 'row', gap: 12 },
-  remove: { alignItems: 'center', flexDirection: 'row', gap: 4, minHeight: 40, paddingHorizontal: 8 },
+  remove: { alignItems: 'center', flexDirection: 'row', gap: 4, minHeight: touchTarget, paddingHorizontal: 8 },
   removeText: { color: color.danger, fontSize: 13, fontWeight: '600' },
   gridTitle: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 6 },
   gridHint: { color: '#74777F', fontSize: 12, fontWeight: '500' },
-  goToInput: { fontSize: 13, minHeight: 40, textAlign: 'center', width: 120 },
-  goToButton: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, height: 40, justifyContent: 'center', width: 44 },
+  goToInput: { fontSize: 13, minHeight: touchTarget, textAlign: 'center', width: 120 },
+  goToButton: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, height: touchTarget, justifyContent: 'center', width: touchTarget },
   cellDraft: { borderColor: '#10B981', borderStyle: 'dashed', borderWidth: 1.5 },
   clear: { alignItems: 'center', height: 24, justifyContent: 'center', width: 22 },
   clearIdle: {},
   suggestions: { backgroundColor: '#FFFFFF', borderColor: '#D3E4FE', borderRadius: 10, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
-  suggestion: { alignItems: 'center', borderBottomColor: '#EFF4FF', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 12 },
+  suggestion: { alignItems: 'center', borderBottomColor: '#EFF4FF', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: touchTarget, paddingHorizontal: 12 },
   suggestionText: { color: '#0B1C30', flexShrink: 1, fontSize: 14, fontWeight: '600' },
   suggestionHint: { color: '#727974', fontSize: 12, marginLeft: 'auto' },
   providerNotice: { color: '#424844', flexBasis: '100%', fontSize: 12 },
@@ -690,23 +691,23 @@ export const sheetLayout = StyleSheet.create({
   quickLoadLabel: { flexShrink: 1, textAlign: 'center' },
   dateField: { gap: 6 },
   dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
-  dateControl: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
+  dateControl: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: touchTarget, paddingHorizontal: 13 },
   dateValue: { color: '#0B1C30', fontSize: 14, fontWeight: '500' },
   dateValueLocked: { color: '#475569' },
   cellNumberDraft: { backgroundColor: '#047857' },
-  cellInput: { flex: 1, fontSize: 16, fontWeight: '800', minHeight: 34, minWidth: 0, paddingHorizontal: 8, paddingVertical: 2, textAlign: 'right' },
+  cellInput: { flex: 1, fontSize: 16, fontWeight: '800', minHeight: touchTarget, minWidth: 0, paddingHorizontal: 8, paddingVertical: 2, textAlign: 'right' },
   addRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   addSack: { alignItems: 'center', backgroundColor: '#EFF4FF', borderColor: 'rgba(4,120,87,0.4)', borderRadius: 12, borderStyle: 'dashed', borderWidth: 2, flexBasis: 300, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 12, maxWidth: '100%' },
   addSackText: { color: accent.emerald.ink, fontSize: 14, fontWeight: '700' },
   tareBox: { alignItems: 'center', backgroundColor: 'rgba(209,250,229,0.4)', borderColor: 'rgba(4,120,87,0.4)', borderRadius: 12, borderWidth: 1, flexBasis: 300, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 12, maxWidth: '100%' },
   tareLabel: { color: accent.emerald.pillInk, fontSize: 14, fontWeight: '700' },
-  tareInput: { fontSize: 15, fontWeight: '800', minHeight: 36, paddingVertical: 2, textAlign: 'right', width: 72 },
+  tareInput: { fontSize: 15, fontWeight: '800', minHeight: touchTarget, paddingVertical: 2, textAlign: 'right', width: 72 },
   tareUnit: { color: accent.emerald.pillInk, fontSize: 12, fontWeight: '600' },
-  cancel: { justifyContent: 'center', minHeight: 40, paddingHorizontal: 8 },
+  cancel: { justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 8 },
   cancelText: { color: color.brand, fontSize: 14, fontWeight: '700' },
   subtotal: { alignItems: 'center', backgroundColor: '#EFF4FF', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', padding: 16 },
   kgUnit: { color: '#74777F', fontSize: 12, fontWeight: '700' },
-  jump: { alignItems: 'center', backgroundColor: 'rgba(160,243,203,0.6)', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
+  jump: { alignItems: 'center', backgroundColor: 'rgba(160,243,203,0.6)', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 16 },
   jumpText: { color: accent.emerald.pillInk, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 },
   bullet: { backgroundColor: '#0B2A1F', borderRadius: 999, height: 8, width: 8 },
   rowActive: { backgroundColor: '#EFF4FF', borderColor: '#9FB7D9', borderWidth: 1.5 },
@@ -725,7 +726,7 @@ export const sheetLayout = StyleSheet.create({
   bigTotalValueStrong: { color: accent.emerald.pillInk, fontSize: 21, fontWeight: '800' },
   bigTotalUnit: { color: '#74777F', fontSize: 11 },
   segment: { backgroundColor: '#E5EEFF', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 3 },
-  segmentOption: { alignItems: 'center', borderRadius: 8, justifyContent: 'center', minHeight: 36, paddingHorizontal: 12 },
+  segmentOption: { alignItems: 'center', borderRadius: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
   segmentSelected: { backgroundColor: '#0B2A1F' },
   segmentText: { color: '#475569', fontSize: 12, fontWeight: '700' },
   freightUnit: { color: '#C4DBCD', fontSize: 12, fontWeight: '600' },
@@ -745,7 +746,7 @@ export const sheetLayout = StyleSheet.create({
   lineValueBox: { backgroundColor: '#EFF4FF', borderRadius: 8, minWidth: 140, paddingHorizontal: 12, paddingVertical: 6 },
   lineValue: { color: '#0F172A', fontSize: 15, fontWeight: '700', textAlign: 'right' },
   currency: { color: '#74777F', fontSize: 12, fontWeight: '600' },
-  lineInput: { fontSize: 15, fontWeight: '700', minHeight: 36, paddingVertical: 4, textAlign: 'right', width: 140 },
+  lineInput: { fontSize: 15, fontWeight: '700', minHeight: touchTarget, paddingVertical: 4, textAlign: 'right', width: 140 },
   // Phone (spec 019): label on its own line, value or input below it.
   lineStacked: { alignItems: 'stretch', flexDirection: 'column', gap: 4 },
   lineWrap: { flexWrap: 'wrap', justifyContent: 'flex-start' },
@@ -784,7 +785,8 @@ export function SheetInput({ onFocus, ref: outerRef, style, ...props }: TextInpu
         else if (outerRef) outerRef.current = node;
       }}
       selectTextOnFocus
-      style={[sheetStyles.input, props.editable === false && sheetStyles.inputDisabled, style]}
+      // Spec 011 (RQ-ST15): the 48 px minimum goes last so no caller lowers it.
+      style={[sheetStyles.input, props.editable === false && sheetStyles.inputDisabled, style, sheetStyles.touchMinimum]}
       {...props}
     />
   );
@@ -855,8 +857,8 @@ export const sheetStyles = StyleSheet.create({
   gridTitles: { flexShrink: 1, gap: 2 },
   overline: { color: color.textSecondary, fontSize: 13, fontWeight: '700', letterSpacing: 0.8 },
   goTo: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  goToInput: { minHeight: 44, textAlign: 'center', width: 140 },
-  goToButton: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: color.brand, borderRadius: radius.sm, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 48, paddingHorizontal: spacing.sm },
+  goToInput: { minHeight: touchTarget, textAlign: 'center', width: 140 },
+  goToButton: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: color.brand, borderRadius: radius.sm, borderWidth: 1, justifyContent: 'center', minHeight: touchTarget, minWidth: 48, paddingHorizontal: spacing.sm },
   goToButtonText: { color: color.brand, fontSize: 15, fontWeight: '700' },
   countBadge: { backgroundColor: accent.emerald.tint, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 6 },
   countBadgeText: { color: accent.emerald.ink, fontSize: 13, fontWeight: '700' },
@@ -924,21 +926,21 @@ export const sheetStyles = StyleSheet.create({
   totalValue: { color: color.textPrimary, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '800' },
 
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  option: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: color.brand, borderRadius: radius.md, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: spacing.md },
+  option: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: color.brand, borderRadius: radius.md, borderWidth: 1, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: spacing.md },
   optionChecked: { backgroundColor: color.brand },
   optionText: { color: color.brand, fontSize: 15, fontWeight: '700' },
   freightRow: { alignItems: 'center', backgroundColor: '#EEF2FF', borderRadius: radius.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: 12 },
   freightChip: { alignItems: 'center', backgroundColor: color.brand, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, paddingHorizontal: 12, paddingVertical: 6 },
   freightQuantity: { color: color.textOnBrand, fontSize: 18, fontWeight: '800' },
   freightTimes: { color: '#6EE7B7', fontSize: 16, fontWeight: '700' },
-  freightInput: { fontSize: 17, fontWeight: '800', minHeight: 44, textAlign: 'center', width: 110 },
+  freightInput: { fontSize: 17, fontWeight: '800', minHeight: touchTarget, textAlign: 'center', width: 110 },
   freightAmount: { color: color.textPrimary, fontSize: 22, fontVariant: ['tabular-nums'], fontWeight: '800' },
 
   balance: { color: accent.emerald.ink, fontSize: 13, fontWeight: '800', letterSpacing: 0.8 },
   summaryLine: { alignItems: 'center', borderBottomColor: soft, borderBottomWidth: 1, flexDirection: 'row', gap: spacing.md, justifyContent: 'space-between', minHeight: 48 },
   summaryLabel: { color: color.textPrimary, flexShrink: 1, fontSize: 16, fontWeight: '600' },
   summaryValue: { color: color.textPrimary, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '800' },
-  summaryInput: { fontSize: 17, fontWeight: '800', minHeight: 44, textAlign: 'right', width: 160 },
+  summaryInput: { fontSize: 17, fontWeight: '800', minHeight: touchTarget, textAlign: 'right', width: 160 },
   net: { alignItems: 'center', backgroundColor: color.brand, borderRadius: radius.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'space-between', padding: spacing.md },
   netTitle: { color: color.textOnBrand, fontSize: 18, fontWeight: '800' },
   netHelp: { color: color.brandMuted, fontSize: 14 },
@@ -951,6 +953,7 @@ export const sheetStyles = StyleSheet.create({
   saveText: { color: color.textOnBrand, fontSize: 18, fontWeight: '800' },
 
   input: { backgroundColor: color.surfaceRaised, borderColor: '#CBD5E1', borderRadius: radius.sm, borderWidth: 1, color: color.textPrimary, fontSize: 16, paddingHorizontal: 12, paddingVertical: 8 },
+  touchMinimum: { minHeight: touchTarget },
   inputDisabled: { backgroundColor: soft, color: color.textSecondary },
 });
 

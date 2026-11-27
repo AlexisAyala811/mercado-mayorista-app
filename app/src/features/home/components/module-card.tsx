@@ -3,7 +3,7 @@ import { SymbolView } from '@/ui/components/symbol';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { ModuleId } from '@/features/auth/authorization/permissions';
-import { accent, card, color, radius, spacing, type AccentName } from '@/ui/tokens';
+import { accent, card, color, radius, spacing, touchTarget, type AccentName } from '@/ui/tokens';
 
 export type HomeModule = {
   accent: AccentName;
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     minHeight: 175,
     padding: 20,
   },
-  cardDense: { gap: 2, minHeight: 0, paddingHorizontal: spacing.md, paddingVertical: 12 },
+  cardDense: { gap: 2, minHeight: touchTarget, paddingHorizontal: spacing.md, paddingVertical: 12 },
   cardCompact: { minHeight: 168, padding: spacing.md },
   pressed: { borderColor: color.successAccent, transform: [{ scale: 0.97 }] },
   disabled: { opacity: 0.45 },

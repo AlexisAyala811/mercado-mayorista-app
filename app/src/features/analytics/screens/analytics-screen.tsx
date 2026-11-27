@@ -8,7 +8,7 @@ import { useSession } from '@/features/auth/session/session-provider';
 import { analyticsSeries, loadAnalyticsFilters, predictionReadiness } from '@/services/api/analytics-api';
 import { ApiError } from '@/services/api/api-client';
 import { AppButton, AppCard, AppScreen, ChoiceDialog, EmptyState, FeedbackState, FormField, LoadingState, ScreenHeader, SelectionField } from '@/ui/components';
-import { color, spacing, typography } from '@/ui/tokens';
+import { color, spacing, touchTarget, typography } from '@/ui/tokens';
 import { EvaluationPanel } from './evaluation-panel';
 import { EvaluationHistory } from './evaluation-history';
 import { PublicationHistory } from './publication-history';
@@ -206,7 +206,7 @@ function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
 const styles = StyleSheet.create({ screen: { gap: spacing.lg },
   bar: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
   tabs: { backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 6 },
-  tab: { alignItems: 'center', borderRadius: 8, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
+  tab: { alignItems: 'center', borderRadius: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 16 },
   tabSelected: { backgroundColor: '#1F3A2F' },
   tabText: { color: '#424844', fontSize: 14, fontWeight: '600' },
   tabTextSelected: { color: '#FFFFFF', fontWeight: '700' },

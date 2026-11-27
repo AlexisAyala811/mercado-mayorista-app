@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { touchTarget } from '@/ui/tokens';
 export type CountChip<T extends string> = { id: T; label: string; count: number | null; tone: 'neutral' | 'success' | 'danger' };
 
 type Props<T extends string> = {
@@ -48,7 +49,7 @@ export function CountChips<T extends string>({ chips, disabled = false, onSelect
 
 const styles = StyleSheet.create({
   chips: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 14, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 4 },
-  chip: { alignItems: 'center', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 14 },
+  chip: { alignItems: 'center', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: touchTarget, paddingHorizontal: 14 },
   pressed: { opacity: 0.85 },
   dot: { borderRadius: 4, height: 8, width: 8 },
   text: { fontSize: 14, fontWeight: '700' },

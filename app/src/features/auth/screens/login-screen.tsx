@@ -17,7 +17,7 @@ import {
   type LoginValidationErrors,
 } from "@/features/auth/validation/login-validation";
 import { AppButton, AppScreen, BrandMark, FormField, LoadingState } from "@/ui/components";
-import { accent, color, radius, spacing, typography } from "@/ui/tokens";
+import { accent, color, radius, spacing, touchTarget, typography } from "@/ui/tokens";
 
 type LoginCredentials = {
   password: string;
@@ -273,7 +273,7 @@ export function LoginScreen({
                 error={errors.password}
                 label="Contraseña de acceso"
                 labelAction={
-                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: forgotOpen }} hitSlop={8} onPress={() => setForgotOpen((current) => !current)}>
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: forgotOpen }} onPress={() => setForgotOpen((current) => !current)} style={styles.forgotLink}>
                     <Text style={styles.forgot}>¿Olvidó su clave?</Text>
                   </Pressable>
                 }
@@ -389,8 +389,9 @@ const styles = StyleSheet.create({
   cardTop: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
   stationId: { backgroundColor: "#F1F5F9", borderRadius: 6, color: "#64748B", fontFamily: "monospace", fontSize: 11, paddingHorizontal: 8, paddingVertical: 3 },
   forgot: { color: accent.emerald.ink, fontFamily: "LoginInterSemiBold", fontSize: 13 },
+  forgotLink: { justifyContent: "center", minHeight: touchTarget },
   forgotHelp: { color: color.textSecondary, fontFamily: "LoginInterRegular", fontSize: 13, lineHeight: 18 },
-  eye: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+  eye: { alignItems: "center", height: touchTarget, justifyContent: "center", width: touchTarget },
   securityRow: { alignItems: "center", flexDirection: "row", gap: 6, justifyContent: "center", marginTop: 10 },
   shell: { width: "100%", backgroundColor: color.surface },
   shellWide: { flexDirection: "row" },
@@ -613,7 +614,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   fields: { marginTop: 12, gap: 10 },
-  keep: { alignItems: "center", flexDirection: "row", gap: 10, minHeight: 40 },
+  keep: { alignItems: "center", flexDirection: "row", gap: 10, minHeight: touchTarget },
   checkbox: {
     alignItems: "center",
     backgroundColor: color.surfaceRaised,

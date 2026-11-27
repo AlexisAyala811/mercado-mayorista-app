@@ -9,6 +9,7 @@ import { useSyncQueue } from '@/features/sync/sync-queue-provider';
 import { findAccountBySource, type Account } from '@/services/api/operations-api';
 import { SymbolView } from '@/ui/components/symbol';
 
+import { touchTarget } from '@/ui/tokens';
 type Props = {
   // «Abonar / Liquidar» of a purchase (payable account) or «Cobrar / Liquidar»
   // of a sale (receivable account) (CL-ST32).
@@ -149,7 +150,7 @@ const styles = StyleSheet.create({
   head: { alignItems: 'center', backgroundColor: '#B91C1C', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 16 },
   titleRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   title: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
-  close: { alignItems: 'center', height: 40, justifyContent: 'center', width: 40 },
+  close: { alignItems: 'center', height: touchTarget, justifyContent: 'center', width: touchTarget },
   body: { gap: 16, padding: 24, paddingBottom: 12 },
   party: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, padding: 14 },
   ticket: { color: '#64748B', fontSize: 12, fontWeight: '700' },
@@ -162,9 +163,9 @@ const styles = StyleSheet.create({
   error: { color: '#B91C1C', fontSize: 13, fontWeight: '600' },
   footer: { paddingBottom: 20, paddingHorizontal: 24 },
   actions: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'flex-end' },
-  cancel: { alignItems: 'center', backgroundColor: '#F1F5F9', borderRadius: 12, justifyContent: 'center', minHeight: 44, paddingHorizontal: 20 },
+  cancel: { alignItems: 'center', backgroundColor: '#F1F5F9', borderRadius: 12, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 20 },
   cancelText: { color: '#334155', fontSize: 12, fontWeight: '700' },
-  pay: { alignItems: 'center', backgroundColor: '#059669', borderRadius: 12, flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: 24 },
+  pay: { alignItems: 'center', backgroundColor: '#059669', borderRadius: 12, flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 24 },
   payText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   dimmed: { opacity: 0.5 },
 });

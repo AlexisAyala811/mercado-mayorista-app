@@ -7,7 +7,7 @@ import type { MenuFacts } from '@/features/home/menu-facts';
 import { menuSides, type MenuModule, type MenuSide } from '@/features/home/menu-modules';
 import { AppScreen, EmptyState } from '@/ui/components';
 import { AppHeader } from '@/ui/navigation/app-header';
-import { accent, card, color, radius, spacing } from '@/ui/tokens';
+import { accent, card, color, radius, spacing, touchTarget } from '@/ui/tokens';
 
 export type HomeScreenProps = {
   badges?: MenuFacts;
@@ -128,7 +128,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md, maxWidth: 1280, paddingBottom: spacing.xl, paddingTop: 0 },
   screenDense: { gap: 12 },
-  logout: { alignItems: 'center', borderColor: '#E2E8F0', borderRadius: radius.sm, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
+  logout: { alignItems: 'center', borderColor: '#E2E8F0', borderRadius: radius.sm, borderWidth: 1, height: touchTarget, justifyContent: 'center', width: touchTarget },
   logoutPressed: { backgroundColor: '#F8FAFC', transform: [{ scale: 0.95 }] },
   logoutText: { color: '#475569', fontSize: 13, fontWeight: '700' },
   switch: {

@@ -9,7 +9,7 @@ import { formatLimaDateInput } from '@/domain/shared/date';
 import { analyticsSeries } from '@/services/api/analytics-api';
 import { FeedbackState } from '@/ui/components/feedback-state';
 import { LoadingState } from '@/ui/components/loading-state';
-import { accent, color } from '@/ui/tokens';
+import { accent, color, touchTarget } from '@/ui/tokens';
 
 // Spec 011 (RQ-ST08, CL-ST06, CL-ST18, Stitch «Analítica de mercado»): agreed
 // prices of the last 8 weeks, read once when Analítica opens: two price
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   quoteTitleLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   variety: { color: '#0F172A', fontSize: 16, fontWeight: '700' },
   quoteMeta: { color: '#64748B', fontSize: 12 },
-  history: { backgroundColor: '#F1F5F9', borderRadius: 8, justifyContent: 'center', minHeight: 36, paddingHorizontal: 12 },
+  history: { backgroundColor: '#F1F5F9', borderRadius: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
   historyText: { color: '#0F172A', fontSize: 12, fontWeight: '700' },
   quotePrices: { alignItems: 'stretch', backgroundColor: '#F1F5F9', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 10 },
   price: { flexBasis: 110, flexGrow: 1, gap: 2, justifyContent: 'center', minWidth: 0, paddingHorizontal: 4 },

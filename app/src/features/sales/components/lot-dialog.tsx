@@ -3,7 +3,7 @@ import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDime
 
 import { SheetInput } from '@/features/reception/screens/purchase-sheet';
 import { SymbolView } from '@/ui/components/symbol';
-import { accent, color } from '@/ui/tokens';
+import { accent, color, touchTarget } from '@/ui/tokens';
 
 export type LotChoice = { id: string; label: string };
 export type ChoiceKind = 'variety' | 'quality' | 'origin';
@@ -205,27 +205,27 @@ const styles = StyleSheet.create({
   head: { alignItems: 'center', borderBottomColor: '#E2E8F0', borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14 },
   titleRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   title: { color: '#0F172A', fontSize: 18, fontWeight: '700' },
-  close: { alignItems: 'center', height: 40, justifyContent: 'center', width: 40 },
+  close: { alignItems: 'center', height: touchTarget, justifyContent: 'center', width: touchTarget },
   body: { gap: 14, padding: 20 },
   pair: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   half: { flexBasis: 200, flexGrow: 1, gap: 6 },
   field: { gap: 6 },
   label: { color: '#475569', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  select: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, flexDirection: 'row', justifyContent: 'space-between', minHeight: 46, paddingHorizontal: 12 },
+  select: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, flexDirection: 'row', justifyContent: 'space-between', minHeight: touchTarget, paddingHorizontal: 12 },
   selectLocked: { backgroundColor: '#F1F5F9' },
   selectText: { color: '#0F172A', flex: 1, fontSize: 15, fontWeight: '600' },
   placeholder: { color: '#64748B', fontWeight: '500' },
-  input: { backgroundColor: '#EFF4FF', borderColor: 'transparent', fontSize: 15, fontWeight: '600', minHeight: 46 },
+  input: { backgroundColor: '#EFF4FF', borderColor: 'transparent', fontSize: 15, fontWeight: '600', minHeight: touchTarget },
   options: { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
-  option: { justifyContent: 'center', minHeight: 44, paddingHorizontal: 12 },
+  option: { justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
   optionSelected: { backgroundColor: '#ECFDF5' },
   optionText: { color: '#1E293B', fontSize: 15 },
   optionTextSelected: { color: accent.emerald.pillInk, fontWeight: '700' },
   none: { color: '#64748B', fontSize: 14, padding: 12 },
   actions: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'flex-end', paddingBottom: 18, paddingHorizontal: 20 },
-  cancel: { justifyContent: 'center', minHeight: 44, paddingHorizontal: 12 },
+  cancel: { justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
   cancelText: { color: '#475569', fontSize: 14, fontWeight: '600' },
-  create: { alignItems: 'center', backgroundColor: '#047857', borderRadius: 10, flexDirection: 'row', gap: 6, minHeight: 44, paddingHorizontal: 16 },
+  create: { alignItems: 'center', backgroundColor: '#047857', borderRadius: 10, flexDirection: 'row', gap: 6, minHeight: touchTarget, paddingHorizontal: 16 },
   createText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   dimmed: { opacity: 0.5 },
   writeOption: { alignItems: 'center', justifyContent: 'flex-start', borderTopColor: '#E2E8F0', borderTopWidth: 1, flexDirection: 'row', gap: 8 },
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   writeBox: { borderTopColor: '#E2E8F0', borderTopWidth: 1, gap: 6, padding: 10 },
   writeRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   writeInput: { flex: 1 },
-  writeAdd: { alignItems: 'center', backgroundColor: '#047857', borderRadius: 10, justifyContent: 'center', minHeight: 46, paddingHorizontal: 16 },
+  writeAdd: { alignItems: 'center', backgroundColor: '#047857', borderRadius: 10, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 16 },
   writeHint: { color: '#64748B', fontSize: 12 },
   writeError: { color: color.danger, fontSize: 12 },
 });

@@ -12,9 +12,10 @@ import { DateDialog } from '@/features/sales/components/date-dialog';
 import { InstallmentRows } from '@/features/reception/components/installment-rows';
 import { useBottomNav } from '@/ui/navigation/app-chrome';
 import { AppHeader } from '@/ui/navigation/app-header';
-import { accent, color } from '@/ui/tokens';
+import { accent, color, touchTarget } from '@/ui/tokens';
 import { formatKilograms } from '@/domain/reception/whole-kilograms';
 
+import { touchSlop } from '@/ui/touch';
 const gridVisibleRows = 7;
 const gridOverscan = 4;
 const letter = (index: number) => String.fromCharCode(65 + index);
@@ -263,7 +264,7 @@ export function SaleSheet(props: SaleSheetProps) {
                       <View style={slotStyles.right}>
                         <SheetInput accessibilityHint={invalid ? 'Escribe kilos enteros mayores que cero' : undefined} accessibilityLabel={`Peso del saco ${cell.index + 1} (kg)`} editable={!busy} importantForAutofill="no" keyboardType="number-pad" autoComplete="off" autoCorrect={false} onChangeText={(value) => typeSlot(cell.index, value)} onSubmitEditing={() => focusCell(cell.index + 1)} placeholder="0.0" ref={(node) => { if (node) cellRefs.current.set(cell.index, node); else cellRefs.current.delete(cell.index); }} returnKeyType={cell.index + 1 < slots.length ? 'next' : 'done'} style={slotStyles.input} submitBehavior={cell.index + 1 < slots.length ? 'submit' : 'blurAndSubmit'} value={cell.value} />
                         {narrow ? null : <Text style={slotStyles.unit}>kg</Text>}
-                        <Pressable accessibilityLabel={`Limpiar saco ${cell.index + 1}`} accessibilityRole="button" disabled={busy} hitSlop={6} onPress={() => clearSlot(cell.index)} style={({ pressed }) => [slotStyles.clear, pressed && s.dimmed]}>
+                        <Pressable accessibilityLabel={`Limpiar saco ${cell.index + 1}`} accessibilityRole="button" disabled={busy} hitSlop={touchSlop(28, 32)} onPress={() => clearSlot(cell.index)} style={({ pressed }) => [slotStyles.clear, pressed && s.dimmed]}>
                           <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={14} tintColor="#727974" />
                         </Pressable>
                       </View>
@@ -480,7 +481,7 @@ const slotStyles = StyleSheet.create({
   numberText: { color: '#727974', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
   numberTextFilled: { color: '#FFFFFF' },
   right: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 4, minWidth: 0 },
-  input: { backgroundColor: '#FFFFFF', borderColor: '#C2C8C3', borderRadius: 6, borderWidth: 1, fontSize: 14, fontWeight: '800', minHeight: 34, paddingHorizontal: 6, paddingVertical: 2, textAlign: 'right', flexBasis: 72, flexShrink: 1, minWidth: 0 },
+  input: { backgroundColor: '#FFFFFF', borderColor: '#C2C8C3', borderRadius: 6, borderWidth: 1, fontSize: 14, fontWeight: '800', minHeight: touchTarget, paddingHorizontal: 6, paddingVertical: 2, textAlign: 'right', flexBasis: 72, flexShrink: 1, minWidth: 0 },
   unit: { color: '#727974', fontSize: 11, fontWeight: '500' },
   clear: { alignItems: 'center', borderRadius: 6, height: 32, justifyContent: 'center', width: 28 },
 });
@@ -489,13 +490,13 @@ const buyerStyles = StyleSheet.create({
   document: { flexBasis: 150, flexGrow: 0.8, minWidth: 0 },
   date: { flexBasis: 150, flexGrow: 0.8, minWidth: 0 },
   suggestions: { backgroundColor: '#FFFFFF', borderColor: '#D3E4FE', borderRadius: 10, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
-  suggestion: { alignItems: 'center', borderBottomColor: '#EFF4FF', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 12 },
+  suggestion: { alignItems: 'center', borderBottomColor: '#EFF4FF', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: touchTarget, paddingHorizontal: 12 },
   suggestionText: { color: '#0B1C30', flexShrink: 1, fontSize: 14, fontWeight: '600' },
   suggestionHint: { color: '#727974', fontSize: 12, marginLeft: 'auto' },
   notice: { color: '#424844', flexBasis: '100%', fontSize: 12 },
   dateField: { gap: 6 },
   dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
-  dateControl: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
+  dateControl: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: touchTarget, paddingHorizontal: 13 },
   dateValue: { color: '#0B1C30', fontSize: 14, fontWeight: '500' },
 });
 
