@@ -254,14 +254,14 @@ describe('improvements brought from the sale (CL-ST27)', () => {
   it('picks the date in a calendar before the reception exists and offers the quick load', async () => {
     const onQuickLoad = jest.fn();
     const root = await render({ detailsLocked: false, onQuickLoad });
-    await act(async () => { button(root, 'Fecha de acopio: 2026-11-09').props.onPress(); });
+    await act(async () => { button(root, 'Fecha de acopio: 09/11/2026').props.onPress(); });
     await act(async () => { button(root, '10 de noviembre de 2026').props.onPress(); });
     expect(handlers.onChangeDetail).toHaveBeenCalledWith('date', '2026-11-10');
     await act(async () => { button(root, 'Carga rápida de 10 sacos a 50 kilos').props.onPress(); });
     expect(onQuickLoad).toHaveBeenCalledTimes(1);
     // Once the reception exists the date is fixed.
     const locked = await render({ onQuickLoad });
-    expect(button(locked, 'Fecha de acopio: 2026-11-09').props.disabled).toBe(true);
+    expect(button(locked, 'Fecha de acopio: 09/11/2026').props.disabled).toBe(true);
   });
 });
 

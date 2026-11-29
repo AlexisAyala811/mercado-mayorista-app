@@ -6,6 +6,7 @@ import type { Page } from '@/domain/reception/reception';
 import { listAuditEvents, type AuditEvent } from '@/services/api/administration-api';
 import { AppButton, AppCard, AppScreen, EmptyState, FeedbackState, FormField, LoadingState, ScreenHeader } from '@/ui/components';
 import { color, spacing, typography } from '@/ui/tokens';
+import { formatInstantDate, formatInstantDateTime } from '@/domain/shared/date';
 
 type AuditRequest = { filters: AuditFilters; offset: number };
 
@@ -68,8 +69,8 @@ function AuditWorkspace({ token }: { token: string }) {
       <View style={styles.filters}>
         <View style={styles.field}><FormField label="Acción exacta" maxLength={100} onChangeText={value => edit('action', value)} placeholder="sale.created" value={draft.action} /></View>
         <View style={styles.field}><FormField label="Tipo de recurso" maxLength={80} onChangeText={value => edit('resourceType', value)} placeholder="sale" value={draft.resourceType} /></View>
-        <View style={styles.field}><FormField label="Desde (AAAA-MM-DD)" onChangeText={value => edit('from', value)} value={draft.from} /></View>
-        <View style={styles.field}><FormField label="Hasta (AAAA-MM-DD)" onChangeText={value => edit('to', value)} value={draft.to} /></View>
+        <View style={styles.field}><FormField label="Desde (dd/mm/aaaa)" onChangeText={value => edit('from', value)} placeholder="dd/mm/aaaa" value={draft.from} /></View>
+        <View style={styles.field}><FormField label="Hasta (dd/mm/aaaa)" onChangeText={value => edit('to', value)} placeholder="dd/mm/aaaa" value={draft.to} /></View>
       </View>
       <View style={styles.actions}>
         <AppButton disabled={loading} label="Limpiar filtros" tone="secondary" onPress={() => { setDraft(emptyAuditFilters); void load(emptyAuditFilters, 0); }} />
@@ -79,11 +80,11 @@ function AuditWorkspace({ token }: { token: string }) {
     {error ? <FeedbackState title="No se pudo consultar" message={error} tone="error" actionLabel={failed ? 'Reintentar consulta' : undefined} onAction={failed ? () => void load(failed.filters, failed.offset) : undefined} /> : null}
     {loading ? <LoadingState label="Consultando auditoría" /> : page ? <>
       <Text accessibilityLiveRegion="polite" style={styles.meta}>{page.items.length ? `${page.offset + 1}–${page.offset + page.items.length}` : '0 en esta página'} de {page.total} eventos · {applied.from.trim() || 'Sin inicio'} / {applied.to.trim() || 'Sin límite'} (Lima)</Text>
-      {page.items.length ? page.items.map(event => <AppCard key={event.id} title={humanize(event.action)} description={`${new Date(event.occurredAt).toLocaleString('es-PE', { timeZone: 'America/Lima' })} · ${event.resourceType}`}>
+      {page.items.length ? page.items.map(event => <AppCard key={event.id} title={humanize(event.action)} description={`${formatInstantDateTime(event.occurredAt)} · ${event.resourceType}`}>
         <Text style={styles.meta}>Responsable: {event.actorUserId ?? 'Sistema'}</Text>
         <Text style={styles.meta}>Recurso: {event.resourceId ?? 'Sin identificador'}</Text>
         {Object.keys(event.details).length ? <Text style={styles.details}>{JSON.stringify(event.details)}</Text> : null}
-        <Text style={styles.retention}>Conservación hasta {new Date(event.retentionUntil).toLocaleDateString('es-PE', { timeZone: 'America/Lima' })}</Text>
+        <Text style={styles.retention}>Conservación hasta {formatInstantDate(event.retentionUntil)}</Text>
       </AppCard>) : <EmptyState title="Sin eventos en esta página" message="No existen eventos para esta página y los filtros consultados." />}
       <View style={styles.actions}>
         <AppButton label="Página anterior de auditoría" tone="secondary" disabled={page.offset === 0} onPress={() => void load(applied, Math.max(0, page.offset - 20))} />

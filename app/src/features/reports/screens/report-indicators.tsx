@@ -6,6 +6,7 @@ import { collectionFigures, kilosPerSack } from '@/domain/shared/sales-report';
 import { formatKilograms } from '@/domain/reception/whole-kilograms';
 import type { OperationOverview } from '@/services/api/operations-api';
 import { MetricTile } from '@/ui/components';
+import { formatCivilDate } from '@/domain/shared/date';
 
 // Spec 011 (RQ-ST07, CL-ST18, CL-ST33): the indicators of the Stitch reports
 // and the open balance of the period, from the operation overview. Sales show
@@ -44,7 +45,7 @@ export function ReportIndicators({ overview: o }: { overview: OperationOverview 
         </View>
       </>
     )}
-    <Text style={styles.detail}>{`${o.period.from} a ${o.period.to}. El saldo es actual, no histórico al cierre del período.`}</Text>
+    <Text style={styles.detail}>{`${formatCivilDate(o.period.from)} a ${formatCivilDate(o.period.to)}. El saldo es actual, no histórico al cierre del período.`}</Text>
   </View>;
 }
 

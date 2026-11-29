@@ -15,6 +15,7 @@ import { KeyboardFocusContext } from '@/ui/components/keyboard-focus-context';
 import { useBottomNav } from '@/ui/navigation/app-chrome';
 import { AppHeader } from '@/ui/navigation/app-header';
 import { accent, color, radius, spacing } from '@/ui/tokens';
+import { formatCivilDate } from '@/domain/shared/date';
 
 // One sack in the grid. The cell shows the gross weight typed on the tablet;
 // the tare is the one of the lot (CL-ST20).
@@ -251,9 +252,9 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         <View style={sheetLayout.detail}><FormField appearance="stitch" autoComplete="off" autoCorrect={false} importantForAutofill="no" editable={!props.detailsLocked && !locked} label="Conductor" onSubmitEditing={() => (draftRef.current ? draftRef.current.focus() : Keyboard.dismiss())} ref={driverRef} returnKeyType="next" submitBehavior="submit" leadingIcon="badge" onChangeText={(value) => props.onChangeDetail('driverName', value)} placeholder="Nombre del conductor" value={props.details.driverName} /></View>
         <View style={[sheetLayout.detail, sheetLayout.dateField]}>
           <Text style={sheetLayout.dateLabel}>FECHA DE ACOPIO</Text>
-          <Pressable accessibilityHint="Abre el calendario con Hoy y Mañana" accessibilityLabel={`Fecha de acopio: ${props.details.date}`} accessibilityRole="button" accessibilityState={{ disabled: props.detailsLocked || locked }} disabled={props.detailsLocked || locked} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [sheetLayout.dateControl, pressed && s.dimmed]} testID="purchase-date">
+          <Pressable accessibilityHint="Abre el calendario con Hoy y Mañana" accessibilityLabel={`Fecha de acopio: ${formatCivilDate(props.details.date)}`} accessibilityRole="button" accessibilityState={{ disabled: props.detailsLocked || locked }} disabled={props.detailsLocked || locked} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [sheetLayout.dateControl, pressed && s.dimmed]} testID="purchase-date">
             <SymbolView fallback={null} name={{ android: 'calendar_today', ios: 'calendar', web: 'calendar_today' }} size={20} tintColor="#74777F" />
-            <Text style={[sheetLayout.dateValue, props.detailsLocked && sheetLayout.dateValueLocked]}>{props.details.date}</Text>
+            <Text style={[sheetLayout.dateValue, props.detailsLocked && sheetLayout.dateValueLocked]}>{formatCivilDate(props.details.date)}</Text>
           </Pressable>
         </View>
         {props.providerNotice ? <Text accessibilityLiveRegion="polite" style={sheetLayout.providerNotice}>{props.providerNotice}</Text> : null}

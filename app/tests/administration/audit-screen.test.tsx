@@ -73,10 +73,10 @@ it('removes all old-session results and ignores its late failure', async () => {
 it('validates civil dates before requesting and sends Lima day filters instead of UTC days', async () => {
   const root = await open();
   try {
-    await act(async () => control(root, 'Desde (AAAA-MM-DD)').props.onChangeText('2026-02-30'));
+    await act(async () => control(root, 'Desde (dd/mm/aaaa)').props.onChangeText('30/02/2026'));
     await act(async () => control(root, 'Consultar').props.onPress());
     expect(listAuditEvents).toHaveBeenCalledTimes(1); expect(rendered(root)).toContain('Ingresa fechas válidas');
-    await act(async () => { control(root, 'Desde (AAAA-MM-DD)').props.onChangeText('2026-10-26'); control(root, 'Hasta (AAAA-MM-DD)').props.onChangeText('2026-10-26'); });
+    await act(async () => { control(root, 'Desde (dd/mm/aaaa)').props.onChangeText('26/10/2026'); control(root, 'Hasta (dd/mm/aaaa)').props.onChangeText('26/10/2026'); });
     await act(async () => control(root, 'Consultar').props.onPress());
     expect(listAuditEvents).toHaveBeenLastCalledWith('session-a', expect.objectContaining({ fromDay: '2026-10-26', toDay: '2026-10-26' }), 0);
     expect(rendered(root)).toContain('26/10/2026'); expect(rendered(root)).toContain('26/10/2031');

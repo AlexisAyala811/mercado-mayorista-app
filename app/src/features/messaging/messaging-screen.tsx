@@ -8,6 +8,7 @@ import { downloadAttachmentCopy, pickAttachment, releaseAttachment, requestAttac
 import { AppButton, AppCard, AppScreen, ChoiceDialog, EmptyState, FeedbackState, FormField, LoadingState, ScreenHeader, SelectionField } from '@/ui/components';
 import { color, spacing, typography } from '@/ui/tokens';
 import { formatMoney } from '@/domain/reception/reception';
+import { formatCivilDate, formatInstantDateTime, formatLimaDateInput, parseDateInput } from '@/domain/shared/date';
 
 const labels = { prepared: 'Preparado', sharing_requested: 'Compartición solicitada', failed: 'Intento fallido' };
 export function MessagingScreen() {
@@ -18,7 +19,7 @@ function MessagingWorkspace() {
   const { session } = useSession();
   const token = session?.accessToken ?? '';
   const router = useRouter();
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+  const today = formatCivilDate(formatLimaDateInput());
   const [asOf, setAsOf] = useState(today);
   const [through, setThrough] = useState(today);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
@@ -135,8 +136,12 @@ function MessagingWorkspace() {
   }
   async function queryAlerts() {
     if (processing.current) return;
+    // Spec 025: typed as dd/mm/aaaa, sent as aaaa-mm-dd.
+    const cut = parseDateInput(asOf);
+    const until = parseDateInput(through);
+    if (!cut || !until) { setError('Ingresa fechas válidas con el formato dd/mm/aaaa.'); return; }
     processing.current = true; setBusy(true); setError(null); setAlerts(null); setAlertCut(null);
-    try { const result = await loadMessagingAlerts(token, asOf, through); if (active.current) { setAlerts(result.accountAlerts); setAlertCut(`${asOf} hasta ${through}`); } }
+    try { const result = await loadMessagingAlerts(token, cut, until); if (active.current) { setAlerts(result.accountAlerts); setAlertCut(`${asOf} hasta ${through}`); } }
     catch (cause) { await reportError(cause); }
     finally { processing.current = false; if (active.current) setBusy(false); }
   }
@@ -159,15 +164,15 @@ function MessagingWorkspace() {
       <AppButton label="Ver comprobantes generados" tone="secondary" disabled={busy} onPress={() => router.push('/receipts')} />
     </AppCard>
     <AppCard title="Notificaciones de pagos y cobranzas">
-      <FormField label="Fecha de corte (AAAA-MM-DD)" value={asOf} editable={!busy} onChangeText={value => { setAsOf(value); setAlerts(null); setAlertCut(null); }} />
-      <FormField label="Vencimientos hasta (AAAA-MM-DD)" value={through} editable={!busy} onChangeText={value => { setThrough(value); setAlerts(null); setAlertCut(null); }} />
+      <FormField label="Fecha de corte (dd/mm/aaaa)" placeholder="dd/mm/aaaa" value={asOf} editable={!busy} onChangeText={value => { setAsOf(value); setAlerts(null); setAlertCut(null); }} />
+      <FormField label="Vencimientos hasta (dd/mm/aaaa)" placeholder="dd/mm/aaaa" value={through} editable={!busy} onChangeText={value => { setThrough(value); setAlerts(null); setAlertCut(null); }} />
       <AppButton label="Consultar avisos" disabled={busy || loading} tone="secondary" onPress={() => void queryAlerts()} />
       {alertCut ? <Text style={styles.text}>Corte: {alertCut}. Los avisos no registran pagos.</Text> : null}
-      {alerts?.length ? alerts.map(row => <View key={row.installmentId} style={styles.row}><Text style={styles.text}>{row.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {row.dueOn} · {formatMoney(row.balanceCents)}</Text><Text style={styles.text}>Cuenta {row.accountId} · Cuota {row.installmentId} · {row.status === 'overdue' ? 'Vencida' : 'Próxima a vencer'}</Text></View>) : alerts ? <EmptyState title="Sin avisos en este corte" message="No hay cuotas abiertas para el intervalo consultado." /> : null}
+      {alerts?.length ? alerts.map(row => <View key={row.installmentId} style={styles.row}><Text style={styles.text}>{row.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {formatCivilDate(row.dueOn)} · {formatMoney(row.balanceCents)}</Text><Text style={styles.text}>Cuenta {row.accountId} · Cuota {row.installmentId} · {row.status === 'overdue' ? 'Vencida' : 'Próxima a vencer'}</Text></View>) : alerts ? <EmptyState title="Sin avisos en este corte" message="No hay cuotas abiertas para el intervalo consultado." /> : null}
     </AppCard>
     <AppCard title="Últimos 50 intentos de compartición">
       <AppButton label="Actualizar destinatarios e historial" tone="secondary" disabled={busy || loading} onPress={() => void load()} />
-      {history.map(row => <View key={row.id} style={styles.row}><Text style={styles.text}>{row.filename} · {row.recipientName}</Text><Text style={styles.text}>{labels[row.state]} · Canal previsto: {row.channel === 'email' ? 'Correo' : 'WhatsApp'} · {new Date(row.createdAt).toLocaleString('es-PE', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })} (Lima)</Text></View>)}
+      {history.map(row => <View key={row.id} style={styles.row}><Text style={styles.text}>{row.filename} · {row.recipientName}</Text><Text style={styles.text}>{labels[row.state]} · Canal previsto: {row.channel === 'email' ? 'Correo' : 'WhatsApp'} · {formatInstantDateTime(row.createdAt)} (Lima)</Text></View>)}
       {!loading && !history.length ? <EmptyState title="Sin intentos registrados" message="Aquí se conservan metadatos, no archivos ni confirmaciones de entrega." /> : null}
     </AppCard>
     <ChoiceDialog title="Selecciona cliente o proveedor" visible={choosing} choices={recipients.map(value => ({ id: `${value.kind}:${value.id}`, label: value.name, supportingText: value.kind === 'buyer' ? 'Cliente' : 'Proveedor' }))} onClose={() => setChoosing(false)} onSelect={choice => { const value = recipients.find(item => `${item.kind}:${item.id}` === choice.id); if (value) { setRecipient(value); clearPreparation(); } setChoosing(false); }} />

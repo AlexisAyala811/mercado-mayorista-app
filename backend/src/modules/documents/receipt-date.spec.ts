@@ -1,4 +1,9 @@
-import {receiptCommercialDate,receiptCivilDateVersion} from './receipt-date.js';
+import {receiptCommercialDate,receiptCivilDateVersion,receiptDisplayDate} from './receipt-date.js';
+it('prints the receipt date as dd/mm/aaaa (spec 025)', () => {
+  expect(receiptDisplayDate('2026-11-28')).toBe('28/11/2026');
+  expect(receiptDisplayDate('2026-01-05')).toBe('05/01/2026');
+  expect(receiptDisplayDate('sin fecha')).toBe('sin fecha');
+});
 it.each([
   ['2026-10-08T04:59:59Z','2026-10-07'],
   ['2026-10-08T05:00:00Z','2026-10-08'],

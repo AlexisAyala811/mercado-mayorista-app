@@ -4,6 +4,7 @@ import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DateDialog } from '@/features/sales/components/date-dialog';
 import { AppButton, FormField } from '@/ui/components';
 import { SymbolView } from '@/ui/components/symbol';
+import { formatCivilDate } from '@/domain/shared/date';
 
 export type InstallmentRow = { id: string; dueOn: string; amount: string };
 
@@ -28,9 +29,9 @@ export function InstallmentRows({ busy = false, installments, onAdd, onChange, o
         <View key={item.id} style={styles.row}>
           <View style={styles.field}>
             <Text style={styles.label}>VENCIMIENTO CUOTA {index + 1}</Text>
-            <Pressable accessibilityHint="Abre el calendario" accessibilityLabel={`Vencimiento cuota ${index + 1}: ${item.dueOn || 'sin fecha'}`} accessibilityRole="button" disabled={busy} onPress={() => { Keyboard.dismiss(); setDateFor(item.id); }} style={({ pressed }) => [styles.control, pressed && styles.pressed]}>
+            <Pressable accessibilityHint="Abre el calendario" accessibilityLabel={`Vencimiento cuota ${index + 1}: ${formatCivilDate(item.dueOn) || 'sin fecha'}`} accessibilityRole="button" disabled={busy} onPress={() => { Keyboard.dismiss(); setDateFor(item.id); }} style={({ pressed }) => [styles.control, pressed && styles.pressed]}>
               <SymbolView fallback={null} name={{ android: 'calendar_today', ios: 'calendar', web: 'calendar_today' }} size={20} tintColor="#74777F" />
-              <Text style={[styles.value, !item.dueOn && styles.placeholder]}>{item.dueOn || 'Elegir fecha'}</Text>
+              <Text style={[styles.value, !item.dueOn && styles.placeholder]}>{formatCivilDate(item.dueOn) || 'Elegir fecha'}</Text>
             </Pressable>
           </View>
           <View style={styles.field}>

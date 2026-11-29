@@ -14,7 +14,7 @@ it('compares consecutive complete weeks exactly, sorting without changing the re
   const later = point('2026-09-28', { priceSolesPerKg: '2.5000' });
   const input = Object.freeze([later, earlier]);
   const result = weeklyComparisons(input);
-  expect(result.get(analyticsPointKey(later))).toBe('+25,0 % respecto a la semana 2026-09-21');
+  expect(result.get(analyticsPointKey(later))).toBe('+25,0 % respecto a la semana 21/09/2026');
   expect(input[0]).toBe(later);
 });
 

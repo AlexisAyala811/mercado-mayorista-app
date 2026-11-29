@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SymbolView } from '@/ui/components/symbol';
 import { analyticsExclusionReason, analyticsFilterLabel, analyticsPointKey, weeklyComparisons, type AnalyticsFilterOption, type AnalyticsSeries, type PredictionReadiness } from '@/domain/analytics/analytics';
-import { formatLimaDateInput, formatLimaDateTime, isValidCivilDate } from '@/domain/shared/date';
+import { formatCivilDate, formatInstantDateTime, formatLimaDateInput, formatLimaDateTime, parseDateInput } from '@/domain/shared/date';
 import { validateAnalyticsPeriod } from '@/domain/analytics/period';
 import { useSession } from '@/features/auth/session/session-provider';
 import { analyticsSeries, loadAnalyticsFilters, predictionReadiness } from '@/services/api/analytics-api';
@@ -37,8 +37,7 @@ const analyticsTabs: { id: AnalyticsTab; label: string }[] = [
   { id: 'estimates', label: 'Estimaciones y publicaciones' },
 ];
 function todayLabel() {
-  const [year, month, day] = formatLimaDateInput().split('-');
-  return `Hoy ${day} / ${month} / ${year}`;
+  return `Hoy ${formatCivilDate(formatLimaDateInput())}`;
 }
 
 function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
@@ -46,7 +45,9 @@ function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
   const [tab, setTab] = useState<AnalyticsTab>('board');
   const [boardRefresh, setBoardRefresh] = useState(0);
   const token = session?.accessToken ?? '';
-  const [period, setPeriod] = useState(() => { const to = formatLimaDateInput(); return { from: `${to.slice(0, 8)}01`, to }; });
+  const [period, setPeriod] = useState(() => { const to = formatLimaDateInput(); return { from: formatCivilDate(`${to.slice(0, 8)}01`), to: formatCivilDate(to) }; });
+  // Spec 025: typed as dd/mm/aaaa, sent as aaaa-mm-dd.
+  const periodIso = { from: parseDateInput(period.from) ?? '', to: parseDateInput(period.to) ?? '' };
   const [varietyId, setVarietyId] = useState('');
   const [varieties, setVarieties] = useState<AnalyticsFilterOption[]>([]);
   const [providers, setProviders] = useState<AnalyticsFilterOption[]>([]);
@@ -81,10 +82,10 @@ function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
   function clearResult() { request.current += 1; setData(null); setError(null); setBusy(false); readinessRequest.current += 1; setReadiness(null); setReadinessError(null); setChecking(false); setShowWeeks(false); }
   async function checkHistory() {
     if (!varietyId) return;
-    if (!isValidCivilDate(period.to)) { setReadinessError('Escribe una fecha de corte válida con el formato AAAA-MM-DD.'); return; }
+    if (!periodIso.to) { setReadinessError('Escribe una fecha de corte válida con el formato dd/mm/aaaa.'); return; }
     const id = ++readinessRequest.current; setChecking(true); setReadinessError(null); setReadiness(null); setShowWeeks(false);
     try {
-      const result = await predictionReadiness(token, period.to, varietyId);
+      const result = await predictionReadiness(token, periodIso.to, varietyId);
       if (id === readinessRequest.current) setReadiness(result);
     } catch (cause) {
       if (id !== readinessRequest.current) return;
@@ -97,7 +98,7 @@ function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
     if (validation) { setError(validation); return; }
     const id = ++request.current; setBusy(true); setError(null); setData(null);
     try {
-      const result = await analyticsSeries(token, { ...period, varietyId: varietyId || undefined, providerId: providerId || undefined, buyerId: buyerId || undefined, qualityId: qualityId || undefined, originId: originId || undefined });
+      const result = await analyticsSeries(token, { ...periodIso, varietyId: varietyId || undefined, providerId: providerId || undefined, buyerId: buyerId || undefined, qualityId: qualityId || undefined, originId: originId || undefined });
       if (id === request.current) setData(result);
     } catch (cause) {
       if (id !== request.current) return;
@@ -142,8 +143,8 @@ function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
     {!priceBoard || tab !== 'board' ? <>
     {!priceBoard || tab === 'performance' ? <AppCard title="Periodo, variedad y participantes">
       <View style={styles.fields}>
-        <View style={styles.field}><FormField editable={!busy} label="Desde" value={period.from} onChangeText={from => { clearResult(); setPeriod(current => ({ ...current, from })); }} /></View>
-        <View style={styles.field}><FormField editable={!busy} label="Hasta" value={period.to} onChangeText={to => { clearResult(); setPeriod(current => ({ ...current, to })); }} /></View>
+        <View style={styles.field}><FormField editable={!busy} label="Desde" placeholder="dd/mm/aaaa" value={period.from} onChangeText={from => { clearResult(); setPeriod(current => ({ ...current, from })); }} /></View>
+        <View style={styles.field}><FormField editable={!busy} label="Hasta" placeholder="dd/mm/aaaa" value={period.to} onChangeText={to => { clearResult(); setPeriod(current => ({ ...current, to })); }} /></View>
       </View>
       <SelectionField disabled={busy || catalogError || catalogLoading} label="Variedad" placeholder="Todas las variedades" value={filterName(varieties, varietyId)} onPress={() => setDialog('variety')} />
       <SelectionField disabled={busy || catalogError || catalogLoading} label="Proveedor de compras" placeholder="Todos los proveedores" value={filterName(providers, providerId)} onPress={() => setDialog('provider')} />
@@ -168,36 +169,36 @@ function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
       {readiness ? <>
         <FeedbackState title={readiness.dataSufficient ? 'Historial apto para evaluación' : 'Historial insuficiente para estimar'} message="Publicar requiere una evaluación que cumpla los criterios y la revisión del Mayorista. Las versiones conservadas se consultan por separado." tone={readiness.dataSufficient ? 'neutral' : 'warning'} />
         <FeedbackState title={readiness.availability.state==='current'?'Publicación vigente':readiness.availability.state==='requires_reevaluation'?'Publicación requiere reevaluación':readiness.availability.state==='not_published'?'Sin publicación conservada':'Corte histórico'} message={readiness.availability.message} tone={readiness.availability.state==='requires_reevaluation'?'warning':'neutral'}/>
-        {readiness.availability.publicationId?<Text style={styles.meta}>Publicación {readiness.availability.publicationId} · Verificada al {new Date(readiness.availability.checkedAt).toLocaleString('es-PE',{timeZone:readiness.timeZone})}. Puedes recuperar su versión original en Publicaciones conservadas.</Text>:null}
-        <Text style={styles.text}>{readiness.varietyName} · {readiness.window.from} – {readiness.window.to} · {readiness.timeZone}</Text>
+        {readiness.availability.publicationId?<Text style={styles.meta}>Publicación {readiness.availability.publicationId} · Verificada al {formatInstantDateTime(readiness.availability.checkedAt, readiness.timeZone)}. Puedes recuperar su versión original en Publicaciones conservadas.</Text>:null}
+        <Text style={styles.text}>{readiness.varietyName} · {formatCivilDate(readiness.window.from)} – {formatCivilDate(readiness.window.to)} · {readiness.timeZone}</Text>
         <Text style={styles.text}>{readiness.sufficientWeeks} de {readiness.window.weeksRequired} semanas cumplen el mínimo de {readiness.window.minimumSalesPerWeek} ventas válidas.</Text>
         {readiness.criteria.map(criterion => <View key={criterion.id}><Text style={styles.text}>{criterion.status === 'met' ? 'Cumplido' : criterion.status === 'unmet' ? 'Falta' : 'Pendiente'} · {criterion.message}</Text></View>)}
         <AppButton label={showWeeks ? 'Ocultar semanas revisadas' : 'Ver semanas revisadas'} onPress={() => setShowWeeks(current => !current)} tone="secondary" />
-        {showWeeks ? readiness.weeks.map(week => <View key={week.weekStart}><Text style={styles.text}>{week.weekStart} – {week.weekEnd} · {week.validSaleCount} ventas válidas · {week.sufficient ? 'Cumple' : 'Insuficiente'}</Text><Text style={styles.meta}>{week.weightKg === null ? 'Sin peso comercial válido; no se calculó precio.' : `${week.weightKg} kg de mercadería`}</Text></View>) : null}
+        {showWeeks ? readiness.weeks.map(week => <View key={week.weekStart}><Text style={styles.text}>{formatCivilDate(week.weekStart)} – {formatCivilDate(week.weekEnd)} · {week.validSaleCount} ventas válidas · {week.sufficient ? 'Cumple' : 'Insuficiente'}</Text><Text style={styles.meta}>{week.weightKg === null ? 'Sin peso comercial válido; no se calculó precio.' : `${week.weightKg} kg de mercadería`}</Text></View>) : null}
         {readiness.excluded.length ? <Text style={styles.meta}>{readiness.excluded.length} registros excluidos del historial; no se imputaron fechas, pesos ni precios.</Text> : null}
-        {readiness.excluded.map((item, index) => <AppCard key={`${item.operationId}:${item.varietyId}:${index}`} title={`Venta excluida · ${item.varietyName}`} description={`Semana ${item.weekStart}`}><Text style={styles.text}>{analyticsExclusionReason(item.reason)}</Text><Text style={styles.meta}>Referencia de operación: {item.operationId}</Text></AppCard>)}
+        {readiness.excluded.map((item, index) => <AppCard key={`${item.operationId}:${item.varietyId}:${index}`} title={`Venta excluida · ${item.varietyName}`} description={`Semana ${formatCivilDate(item.weekStart)}`}><Text style={styles.text}>{analyticsExclusionReason(item.reason)}</Text><Text style={styles.meta}>Referencia de operación: {item.operationId}</Text></AppCard>)}
       </> : null}
     </AppCard>
-    {readiness?.dataSufficient && varietyId ? <EvaluationPanel key={`${token}:${varietyId}:${period.to}`} token={token} varietyId={varietyId} asOf={period.to} onSaved={()=>setHistoryRefresh(current=>current+1)} onPublished={()=>setPublicationRefresh(current=>current+1)}/> : null}
+    {readiness?.dataSufficient && varietyId ? <EvaluationPanel key={`${token}:${varietyId}:${periodIso.to}`} token={token} varietyId={varietyId} asOf={periodIso.to} onSaved={()=>setHistoryRefresh(current=>current+1)} onPublished={()=>setPublicationRefresh(current=>current+1)}/> : null}
     {varietyId ? <PublicationHistory key={`publications:${token}:${varietyId}:${publicationRefresh}`} token={token} varietyId={varietyId}/> : null}
     {varietyId ? <EvaluationHistory key={`evaluations:${token}:${varietyId}:${historyRefresh}`} token={token} varietyId={varietyId} onPublished={()=>setPublicationRefresh(current=>current+1)}/> : null}
     </> : null}
     {!priceBoard || tab === 'performance' ? <>
     {!data && !busy && !error ? <EmptyState title="Selecciona un periodo" message="Consulta hasta 366 días para comparar precios y cantidades registrados." /> : null}
     {data ? <>
-      <Text style={styles.meta}>Periodo {data.filters.from} – {data.filters.to} · {data.timeZone}{'\n'}Actualizado {formatLimaDateTime(data.generatedAt)}</Text>
+      <Text style={styles.meta}>Periodo {formatCivilDate(data.filters.from)} – {formatCivilDate(data.filters.to)} · {data.timeZone}{'\n'}Actualizado {formatLimaDateTime(data.generatedAt)}</Text>
       <Text style={styles.meta}>Compras: {data.filters.providerId ? filterName(providers, data.filters.providerId) ?? data.filters.providerId : 'Todos los proveedores'} · Ventas: {data.filters.buyerId ? filterName(buyers, data.filters.buyerId) ?? data.filters.buyerId : 'Todos los compradores'}</Text>
       <Text style={styles.meta}>Calidad: {data.filters.qualityId ? filterName(qualities, data.filters.qualityId) ?? data.filters.qualityId : 'Todas las calidades'} · Procedencia: {data.filters.originId ? filterName(origins, data.filters.originId) ?? data.filters.originId : 'Todas las procedencias'}</Text>
       <Text style={styles.text}>El precio por kg pondera el peso real. Corresponde a mercadería antes de descuentos, adelantos y flete.</Text>
       {!data.points.length ? <EmptyState title="Sin operaciones analizables" message="No hay cantidades comerciales válidas en este periodo y variedad. Prueba otro periodo." /> : null}
-      {data.points.slice().reverse().map(point => <AppCard key={`${point.operationType}:${point.varietyId}:${point.weekStart}`} title={`${point.operationType === 'purchase' ? 'Compras' : 'Ventas'} · ${point.varietyName}`} description={`${point.weekStart} – ${point.weekEnd} · ${point.complete ? 'Semana completa' : 'Semana parcial'}`}>
+      {data.points.slice().reverse().map(point => <AppCard key={`${point.operationType}:${point.varietyId}:${point.weekStart}`} title={`${point.operationType === 'purchase' ? 'Compras' : 'Ventas'} · ${point.varietyName}`} description={`${formatCivilDate(point.weekStart)} – ${formatCivilDate(point.weekEnd)} · ${point.complete ? 'Semana completa' : 'Semana parcial'}`}>
         <Text style={styles.price}>S/ {point.priceSolesPerKg} por kg</Text>
         <Text style={styles.text}>{point.operationCount} {point.operationCount === 1 ? 'operación' : 'operaciones'} · {point.sacks} {point.sacks === 1 ? 'saco' : 'sacos'} · {point.weightKg} kg</Text>
         <Text style={styles.meta}>{comparisons.get(analyticsPointKey(point))}</Text>
         <PointSources point={point}/>
       </AppCard>)}
       {data.excluded.length ? <FeedbackState title="Operaciones excluidas" message={`${data.excluded.length} registros no aportan cantidades válidas o quedaron totalmente compensados. No se rellenaron precios ni pesos.`} tone="warning" /> : null}
-      {data.excluded.map((item, index) => <AppCard key={`${item.operationId}:${item.varietyId}:${index}`} title={`${item.operationType === 'purchase' ? 'Compra' : 'Venta'} excluida · ${item.varietyName}`} description={`Semana ${item.weekStart}`}><Text style={styles.text}>{analyticsExclusionReason(item.reason)}</Text><Text style={styles.meta}>Referencia de operación: {item.operationId}</Text></AppCard>)}
+      {data.excluded.map((item, index) => <AppCard key={`${item.operationId}:${item.varietyId}:${index}`} title={`${item.operationType === 'purchase' ? 'Compra' : 'Venta'} excluida · ${item.varietyName}`} description={`Semana ${formatCivilDate(item.weekStart)}`}><Text style={styles.text}>{analyticsExclusionReason(item.reason)}</Text><Text style={styles.meta}>Referencia de operación: {item.operationId}</Text></AppCard>)}
     </> : null}
     </> : null}
     </> : null}

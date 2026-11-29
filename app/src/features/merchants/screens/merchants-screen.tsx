@@ -18,6 +18,7 @@ import {
 } from '@/services/api/merchants-api';
 import { AppButton, AppCard, AppScreen, ConfirmationDialog, EmptyState, FeedbackState, FormField, LoadingState, ScreenHeader } from '@/ui/components';
 import { color, spacing, typography } from '@/ui/tokens';
+import { formatInstantDateTime } from '@/domain/shared/date';
 
 type SupportAction = 'suspend' | 'reactivate' | 'reset' | 'sessions';
 
@@ -241,7 +242,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 function formatDate(value: string | null) {
-  return value ? new Date(value).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima' }) : 'Nunca';
+  return value ? formatInstantDateTime(value) : 'Nunca';
 }
 
 function messageFor(error: unknown, fallback: string) {

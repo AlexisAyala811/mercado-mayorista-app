@@ -8,6 +8,7 @@ import { ApiError } from '@/services/api/api-client';
 import { previewPredictionPublication,publishPrediction } from '@/services/api/analytics-api';
 import { AppButton,AppCard,ConfirmationDialog,FeedbackState } from '@/ui/components';
 import { color,typography } from '@/ui/tokens';
+import { formatCivilDate } from '@/domain/shared/date';
 export function PublicationReview({token,evaluation,onPublished}:{token:string;evaluation:AnalyticsEvaluation;onPublished?:()=>void}){
   const {invalidateSession}=useSession();const active=useRef(true);const working=useRef(false);const operation=useRef<string|null>(null);
   const [busy,setBusy]=useState(false);const [error,setError]=useState<string|null>(null);const [preview,setPreview]=useState<PublicationPreview|null>(null);const [confirm,setConfirm]=useState(false);const [saved,setSaved]=useState<PredictionPublication|null>(null);
@@ -28,12 +29,12 @@ export function PublicationReview({token,evaluation,onPublished}:{token:string;e
     {!evaluation.improvementMet||!evaluation.coverageMet?<Text style={text}>Esta evaluación no cumple los criterios de publicación. Conserva su evidencia.</Text>:null}
     {error?<FeedbackState title="Publicación no confirmada" message={error} tone="error"/>:null}
     {preview&&!saved?<>
-      <Text style={text}>Semana {preview.weekStart} – {preview.weekEnd} · {preview.algorithmVersion}</Text>
+      <Text style={text}>Semana {formatCivilDate(preview.weekStart)} – {formatCivilDate(preview.weekEnd)} · {preview.algorithmVersion}</Text>
       <Text style={text}>MAE S/ {preview.maeSolesPerKg} frente a S/ {preview.baselineMaeSolesPerKg} por kg · Cobertura {preview.coveredWeeks}/8.</Text>
       <Text style={text}>Revisa las ocho comparaciones anteriores. Confirmar declara tu revisión y solicita una versión publicada; el servidor comprobará otra vez la vigencia.</Text>
       <AppButton label="Confirmar revisión y publicar" disabled={busy} onPress={()=>setConfirm(true)}/>
     </>:null}
     {saved?<PredictionDetails publication={saved}/>:null}
-    <ConfirmationDialog visible={confirm} busy={busy} title="¿Publicar la estimación revisada?" message={`Declaro que revisé la evidencia de ${evaluation.id}, sus ocho comparaciones y criterios. Semana ${preview?.weekStart} – ${preview?.weekEnd}. Se conservará una versión nueva.`} confirmLabel="He revisado la evidencia. Publicar" onCancel={()=>setConfirm(false)} onConfirm={()=>void publish()}/>
+    <ConfirmationDialog visible={confirm} busy={busy} title="¿Publicar la estimación revisada?" message={`Declaro que revisé la evidencia de ${evaluation.id}, sus ocho comparaciones y criterios. Semana ${formatCivilDate(preview?.weekStart)} – ${formatCivilDate(preview?.weekEnd)}. Se conservará una versión nueva.`} confirmLabel="He revisado la evidencia. Publicar" onCancel={()=>setConfirm(false)} onConfirm={()=>void publish()}/>
   </AppCard>;
 }

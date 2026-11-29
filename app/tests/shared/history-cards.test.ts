@@ -23,7 +23,7 @@ describe('history cards', () => {
       balanceCents: '20000', netWeightKg: '100.400', paidCents: '0', paymentState: 'debt', providerName: null, receivedOn: '2026-11-07',
       receptionId: 'r1', sacks: 2, settlementId: 's1', totalCents: '20000', varieties: ['Canchán', 'Yungay'],
     });
-    expect(card).toMatchObject({ date: '2026-11-07', id: 'r1', party: 'Proveedor registrado', sourceId: 's1', state: 'debt' });
+    expect(card).toMatchObject({ date: '07/11/2026', id: 'r1', party: 'Proveedor registrado', sourceId: 's1', state: 'debt' });
     expect(historyVolume(card)).toBe('2 sacos (100 kg)');
     expect(historyVarieties(card)).toBe('Canchán, Yungay');
     expect(historyVarieties({ varieties: [] })).toBe('Sin sacos registrados');

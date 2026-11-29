@@ -39,6 +39,7 @@ import { purchaseCard, type HistoryCard, type HistoryChip } from "@/domain/share
 import { listPurchaseHistory, purchaseHistorySummary } from "@/services/api/history-api";
 import { AccountPaymentDialog } from "@/features/history/account-payment-dialog";
 import { shareReceipt } from "@/services/receipts/receipt-sharing";
+import { formatCivilDate } from '@/domain/shared/date';
 
 
 type Action =
@@ -309,7 +310,7 @@ export function PurchaseHistoryScreen() {
         <ScreenHeader
           eyebrow="COMPRAS"
           title="Detalle de recepción"
-          description={`${reception.providerName ?? "Proveedor registrado"} · ${reception.receivedOn} · ${reception.driverName}. Las correcciones conservan trazabilidad.`}
+          description={`${reception.providerName ?? "Proveedor registrado"} · ${formatCivilDate(reception.receivedOn)} · ${reception.driverName}. Las correcciones conservan trazabilidad.`}
         />
         {error ? (
           <FeedbackState

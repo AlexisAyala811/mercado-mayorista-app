@@ -1,4 +1,4 @@
-import { formatLimaDateTime } from '@/domain/shared/date';
+import { formatCivilDate, formatLimaDateTime } from '@/domain/shared/date';
 import { OutcomeHistory } from './outcome-history';
 import { useEffect, useRef, useState } from 'react';
 import { Text } from 'react-native';
@@ -52,7 +52,7 @@ export function PublicationHistory({token,varietyId}:{token:string;varietyId:str
     {!loading && !error && page?<>
       {!page.items.length?<EmptyState title="Sin publicaciones conservadas" message="Todavía no se ha guardado una publicación para esta variedad."/>:null}
       <Text style={textStyle}>{page.total} versiones · Página {Math.floor(offset/20)+1}</Text>
-      {page.items.map(item=><AppCard key={item.id} title={`Semana ${item.weekStart} – ${item.weekEnd}`} description={formatLimaDateTime(item.createdAt)}>
+      {page.items.map(item=><AppCard key={item.id} title={`Semana ${formatCivilDate(item.weekStart)} – ${formatCivilDate(item.weekEnd)}`} description={formatLimaDateTime(item.createdAt)}>
         <Text style={textStyle}>Versión {item.id} · {item.algorithmVersion}</Text>
         <AppButton expandLabel label={`Abrir publicación ${item.id}`} tone="secondary" onPress={()=>void open(item.id)}/>
       </AppCard>)}

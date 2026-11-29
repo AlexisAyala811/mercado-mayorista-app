@@ -13,6 +13,7 @@ import {
   writeEncryptedRecord,
   type StorageScope,
 } from "@/services/storage/encrypted-record-storage";
+import { formatInstantDateTime } from "@/domain/shared/date";
 
 type CharacteristicCatalogs={qualities?:CommercialCharacteristic[];origins?:CommercialCharacteristic[]};
 type Catalogs = {
@@ -196,7 +197,7 @@ export async function loadOperationCatalogs<K extends Kind>(
     return {
       ...snapshot.data,
       catalogSource: "local",
-      catalogNotice: `Catálogos guardados el ${new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", dateStyle: "short", timeStyle: "short" }).format(new Date(snapshot.savedAt))} · El servidor revalidará participantes, variedades y características al sincronizar.${record(value)&&value.version===1?' La copia anterior no contiene listas de calidad y procedencia; actualiza con conexión para seleccionarlas.':''}`,
+      catalogNotice: `Catálogos guardados el ${formatInstantDateTime(snapshot.savedAt)} · El servidor revalidará participantes, variedades y características al sincronizar.${record(value)&&value.version===1?' La copia anterior no contiene listas de calidad y procedencia; actualiza con conexión para seleccionarlas.':''}`,
     };
   }
   assertSession(session);

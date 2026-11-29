@@ -8,7 +8,7 @@ import {
   moneyInputToCents,
   type PurchaseSettlement,
 } from "@/domain/reception/reception";
-import { formatLocalDateInput, isValidCivilDate } from "@/domain/shared/date";
+import { formatCivilDate, formatLocalDateInput, parseDateInput } from "@/domain/shared/date";
 import { formatSaleDate } from '@/domain/sales/sales-history';
 import { reviewCostSettlement } from "@/domain/logistics/settlement-review";
 import type { Sale } from "@/domain/sales/sale";
@@ -70,7 +70,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
   const [operationId, setOperationId] = useState("");
   const [activity, setActivity] = useState<"load" | "unload">("unload");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(formatLocalDateInput);
+  const [date, setDate] = useState(() => formatCivilDate(formatLocalDateInput()));
   const [dialog, setDialog] = useState<"group" | "operation" | null>(null);
   const [confirm, setConfirm] = useState<"freight" | "stowage" | null>(null);
   const [deleteGroup, setDeleteGroup] = useState<WorkGroup | null>(null);
@@ -122,7 +122,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
       operations: [
         ...settlements.map(({ reception, settlement }) => ({
           id: settlement.id,
-          label: `Compra ${reception.receivedOn} · ${formatMoney(settlement.liquidAmountCents)}`,
+          label: `Compra ${formatCivilDate(reception.receivedOn)} · ${formatMoney(settlement.liquidAmountCents)}`,
           type: "purchase" as const,
         })),
         ...salePage.items
@@ -264,8 +264,9 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
   }
   async function addEntry() {
     if (sending.current || needsRefresh) return;
-    if (!isValidCivilDate(date)) {
-      setError('Ingresa una fecha válida en formato AAAA-MM-DD.');
+    const occurredOn = parseDateInput(date);
+    if (!occurredOn) {
+      setError('Ingresa una fecha válida en formato dd/mm/aaaa.');
       return;
     }
     const cents = moneyInputToCents(amount);
@@ -279,7 +280,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
       activity,
       amountCents: cents,
       clientOperationId: id,
-      occurredOn: date,
+      occurredOn,
       operationId: operation.id,
       operationType: operation.type,
       workGroupId: groupId,
@@ -387,6 +388,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
           editable={!locked}
           label="Fecha de operación"
           onChangeText={setDate}
+          placeholder="dd/mm/aaaa"
           value={date}
         />
         <AppCard title="Fletes pendientes">
@@ -544,7 +546,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
       <ConfirmationDialog
         busy={busy}
         confirmLabel="Liquidar"
-        message={settlementReview?.kind === "ready" ? `${confirm === "freight" ? "Flete" : "Estiba"} · Fecha ${settlementReview.settledOn}. ${settlementReview.entryCount} ${settlementReview.entryCount === 1 ? "registro seleccionado" : "registros seleccionados"}. Total provisional de salida de caja: ${formatMoney(settlementReview.totalAmountCents)}. El servidor comprobará que todos sigan pendientes antes de confirmar la liquidación.` : "Revisa la fecha y los registros pendientes antes de continuar."}
+        message={settlementReview?.kind === "ready" ? `${confirm === "freight" ? "Flete" : "Estiba"} · Fecha ${formatCivilDate(settlementReview.settledOn)}. ${settlementReview.entryCount} ${settlementReview.entryCount === 1 ? "registro seleccionado" : "registros seleccionados"}. Total provisional de salida de caja: ${formatMoney(settlementReview.totalAmountCents)}. El servidor comprobará que todos sigan pendientes antes de confirmar la liquidación.` : "Revisa la fecha y los registros pendientes antes de continuar."}
         onCancel={() => setConfirm(null)}
         onConfirm={() => void performSettlement()}
         title="¿Confirmar liquidación?"

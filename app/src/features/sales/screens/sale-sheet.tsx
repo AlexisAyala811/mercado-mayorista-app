@@ -14,6 +14,7 @@ import { useBottomNav } from '@/ui/navigation/app-chrome';
 import { AppHeader } from '@/ui/navigation/app-header';
 import { accent, color } from '@/ui/tokens';
 import { formatKilograms } from '@/domain/reception/whole-kilograms';
+import { formatCivilDate } from '@/domain/shared/date';
 
 const gridVisibleRows = 7;
 const gridOverscan = 4;
@@ -187,9 +188,9 @@ export function SaleSheet(props: SaleSheetProps) {
         <View style={p.detail}><FormField appearance="stitch" autoComplete="off" autoCorrect={false} importantForAutofill="no" editable={!busy && props.phoneEditable} keyboardType="phone-pad" label="N.° celular" onSubmitEditing={() => focusCell(0)} ref={phoneRef} returnKeyType="next" submitBehavior="submit" leadingIcon="call" maxLength={32} onChangeText={props.onBuyerPhoneChange} placeholder="999 000 000" value={props.buyerPhone} /></View>
         <View style={[buyerStyles.date, buyerStyles.dateField]}>
           <Text style={buyerStyles.dateLabel}>FECHA DESPACHO</Text>
-          <Pressable accessibilityHint="Abre el calendario con Hoy y Mañana" accessibilityLabel={`Fecha despacho: ${props.dispatchDate}`} accessibilityRole="button" disabled={busy} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [buyerStyles.dateControl, pressed && s.dimmed]} testID="sale-dispatch-date">
+          <Pressable accessibilityHint="Abre el calendario con Hoy y Mañana" accessibilityLabel={`Fecha despacho: ${formatCivilDate(props.dispatchDate)}`} accessibilityRole="button" disabled={busy} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [buyerStyles.dateControl, pressed && s.dimmed]} testID="sale-dispatch-date">
             <SymbolView fallback={null} name={{ android: 'calendar_today', ios: 'calendar', web: 'calendar_today' }} size={20} tintColor="#74777F" />
-            <Text style={buyerStyles.dateValue}>{props.dispatchDate}</Text>
+            <Text style={buyerStyles.dateValue}>{formatCivilDate(props.dispatchDate)}</Text>
           </Pressable>
         </View>
         {props.buyerNotice ? <Text accessibilityLiveRegion="polite" style={buyerStyles.notice}>{props.buyerNotice}</Text> : null}

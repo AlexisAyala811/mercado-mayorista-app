@@ -10,6 +10,7 @@ import {listReceiptHistory} from '@/services/api/receipts-api';
 import { downloadReceipt, shareReceipt,releaseReceiptUri } from '@/services/receipts/receipt-sharing';
 import { AppButton, AppCard, AppScreen, EmptyState, FeedbackState, LoadingState, ScreenHeader } from '@/ui/components';
 import { color, spacing, typography } from '@/ui/tokens';
+import { formatCivilDate } from '@/domain/shared/date';
 
 
 type ReceiptKind=ReceiptHistoryKind;
@@ -74,8 +75,8 @@ function ReceiptsWorkspace() {
     return <AppCard title={heading}>
       <Text style={styles.help}>{page.total} operaciones · Página {Math.floor(offset/20)+1}</Text>
       {page.items.length?page.items.map(item=>{
-        const title=`${kind==='purchases'?'Compra':'Venta'} ${item.occurredOn}`;const available=item.state==='confirmed';
-        return <View key={item.id} style={[styles.row,width<760&&styles.rowPhone]}><View style={[styles.copy,width<760&&styles.copyPhone]}><Text style={styles.title}>{item.occurredOn} · {formatMoney(item.amountCents)}</Text><Text style={styles.help}>{item.counterpartyName??'Sin contraparte disponible'} · Referencia {item.reference.slice(0,8)} · {available?'Vigente':'Comprobante invalidado'}</Text></View><View style={styles.actions}><AppButton disabled={Boolean(working)||!available} label={working===`preview-${item.id}`?'Abriendo…':'Vista previa'} onPress={()=>void openPreview(kind,item.id,title)} tone="secondary"/><AppButton disabled={Boolean(working)||!available} label={working===`share-${item.id}`?'Preparando…':'Compartir'} onPress={()=>void share(kind,item.id)} tone="secondary"/></View></View>;
+        const title=`${kind==='purchases'?'Compra':'Venta'} ${formatCivilDate(item.occurredOn)}`;const available=item.state==='confirmed';
+        return <View key={item.id} style={[styles.row,width<760&&styles.rowPhone]}><View style={[styles.copy,width<760&&styles.copyPhone]}><Text style={styles.title}>{formatCivilDate(item.occurredOn)} · {formatMoney(item.amountCents)}</Text><Text style={styles.help}>{item.counterpartyName??'Sin contraparte disponible'} · Referencia {item.reference.slice(0,8)} · {available?'Vigente':'Comprobante invalidado'}</Text></View><View style={styles.actions}><AppButton disabled={Boolean(working)||!available} label={working===`preview-${item.id}`?'Abriendo…':'Vista previa'} onPress={()=>void openPreview(kind,item.id,title)} tone="secondary"/><AppButton disabled={Boolean(working)||!available} label={working===`share-${item.id}`?'Preparando…':'Compartir'} onPress={()=>void share(kind,item.id)} tone="secondary"/></View></View>;
       }):<EmptyState title={offset?`Sin ${heading.toLocaleLowerCase()} en esta página`:`Sin ${heading.toLocaleLowerCase()}`} message="No hay operaciones para mostrar en esta página."/>}
       <AppButton label={`${heading} anteriores`} tone="secondary" disabled={Boolean(working)||offset===0} onPress={()=>changePage(kind,Math.max(0,offset-20))}/>
       <AppButton label={`${heading} siguientes`} tone="secondary" disabled={Boolean(working)||offset+page.items.length>=page.total} onPress={()=>changePage(kind,offset+20)}/>

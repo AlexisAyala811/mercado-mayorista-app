@@ -3,6 +3,7 @@ import type { SettlementScreenProps } from '../screens/settlement-screen';
 import { AppButton, AppCard, FormField } from '@/ui/components';
 import { useVisualStyles, type VisualPalette } from '@/ui/visual-theme';
 import { spacing, typography } from '@/ui/tokens';
+import { formatCivilDate, parseDateInput } from '@/domain/shared/date';
 
 export function PaymentTermsFields({ values, onChange, onAddInstallment, onChangeInstallment, onRemoveInstallment, isSubmitting }: Pick<SettlementScreenProps, 'values' | 'onChange' | 'onAddInstallment' | 'onChangeInstallment' | 'onRemoveInstallment' | 'isSubmitting'>) {
   const styles = useVisualStyles(createStyles);
@@ -15,7 +16,7 @@ export function PaymentTermsFields({ values, onChange, onAddInstallment, onChang
       {values.installments.map((installment, index) => <View key={installment.id} style={styles.installment}>
         <Text style={styles.installmentTitle}>Cuota {index + 1}</Text>
         <View style={styles.columns}>
-          <View style={styles.column}><FormField editable={!isSubmitting} label="Vence el" onChangeText={(value) => onChangeInstallment(installment.id, 'dueOn', value)} placeholder="aaaa-mm-dd" value={installment.dueOn} /></View>
+          <View style={styles.column}><FormField editable={!isSubmitting} label="Vence el" onChangeText={(value) => onChangeInstallment(installment.id, 'dueOn', parseDateInput(value) ?? value)} placeholder="dd/mm/aaaa" value={formatCivilDate(installment.dueOn)} /></View>
           <View style={styles.column}><FormField editable={!isSubmitting} keyboardType="decimal-pad" label="Importe (S/)" onChangeText={(value) => onChangeInstallment(installment.id, 'amount', value)} placeholder="0.00" value={installment.amount} /></View>
         </View>
         <AppButton disabled={isSubmitting} label="Quitar cuota" onPress={() => onRemoveInstallment(installment.id)} tone="secondary" />
