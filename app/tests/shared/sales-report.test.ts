@@ -32,6 +32,6 @@ it('filters the sales by state and client, newest first, and totals what is show
   expect(saleClientRows(rows, 'all', ' santa ').items.map((item) => item.id)).toEqual(['2']);
   expect(saleClientRows(rows, 'collected', 'santa').items).toEqual([]);
   // Collected is the total minus the open balance, even when no advance was given.
-  expect(saleClientRows(rows, 'all', 'santa').items[0]).toMatchObject({ collected: 'S/ 1,000.00', balance: 'S/ 2,850.00', date: '2026-11-12' });
-  expect(saleClientRows([row('d', 'Cliente', '2026-11-12 08:53:19', '90000', '0', '65000')], 'all', '').items[0]).toMatchObject({ collected: 'S/ 250.00', date: '2026-11-12' });
+  expect(saleClientRows(rows, 'all', 'santa').items[0]).toMatchObject({ collected: 'S/ 1,000.00', balance: 'S/ 2,850.00', date: '12/11/2026' });
+  expect(saleClientRows([row('d', 'Cliente', '2026-11-12 08:53:19', '90000', '0', '65000')], 'all', '').items[0]).toMatchObject({ collected: 'S/ 250.00', date: '12/11/2026' });
 });

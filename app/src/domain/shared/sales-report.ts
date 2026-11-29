@@ -1,5 +1,6 @@
 import { formatMoney } from '@/domain/reception/reception';
 import { formatKilograms } from '@/domain/reception/whole-kilograms';
+import { formatCivilDate } from '@/domain/shared/date';
 
 // Spec 011 (CL-ST33, Stitch «Reportes de ventas»): the figures of the sales
 // report, from the overview and the detail rows, with integers (cents and
@@ -54,7 +55,7 @@ export function saleClientRows(rows: readonly SaleRow[], filter: SaleRowFilter, 
     items: list.map((row) => ({
       id: row.id,
       client: row.counterparty,
-      date: row.date.slice(0, 10),
+      date: formatCivilDate(row.date.slice(0, 10)),
       sacks: `${row.sacks} ${row.sacks === '1' ? 'saco' : 'sacos'}`,
       weight: formatKilograms(row.weight),
       total: formatMoney(row.amount),

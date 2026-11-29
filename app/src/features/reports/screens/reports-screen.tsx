@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { formatMoney } from "@/domain/reception/reception";
-import { formatLocalDateInput, isValidCivilDate } from "@/domain/shared/date";
+import { formatCivilDate, formatInstantDate, formatInstantDateTime, formatLocalDateInput, parseDateInput } from "@/domain/shared/date";
 import { useSession } from "@/features/auth/session/session-provider";
 import { loadHistoricalCommercialFilters as loadCatalogs } from "@/services/api/analytics-api";
 import { analyticsFilterLabel } from '@/domain/analytics/analytics';
@@ -52,7 +52,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
   const token = session?.accessToken ?? '';
   const [initialPeriod] = useState(() => {
     const today = formatLocalDateInput();
-    return { from: `${today.slice(0, 8)}01`, to: today };
+    return { from: formatCivilDate(`${today.slice(0, 8)}01`), to: formatCivilDate(today) };
   });
   const [from, setFrom] = useState(initialPeriod.from);
   const [to, setTo] = useState(initialPeriod.to);
@@ -124,13 +124,11 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
 
   async function run() {
     if (!session) return;
-    if (
-      !isValidCivilDate(from) ||
-      !isValidCivilDate(to) ||
-      from > to
-    ) {
+    const fromDate = parseDateInput(from);
+    const toDate = parseDateInput(to);
+    if (!fromDate || !toDate || fromDate > toDate) {
       setError(
-        "Ingresa un periodo válido; la fecha inicial no puede ser posterior a la final.",
+        "Ingresa un periodo válido con fechas dd/mm/aaaa; la fecha inicial no puede ser posterior a la final.",
       );
       return;
     }
@@ -143,16 +141,16 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
     setPrices(null);
     try {
       const [summaryResult, alertResult, priceResult, overviewResult] = await Promise.all([
-        commercialSummary(session.accessToken, from, to),
-        reportAlerts(session.accessToken, to, to),
-        priceHistory(session.accessToken, from, to, {
+        commercialSummary(session.accessToken, fromDate, toDate),
+        reportAlerts(session.accessToken, toDate, toDate),
+        priceHistory(session.accessToken, fromDate, toDate, {
           buyerId: buyerId || undefined,
           providerId: providerId || undefined,
           varietyId: varietyId || undefined,
           qualityId: qualityId || undefined,
           originId: originId || undefined,
         }),
-        operationOverview(session.accessToken, reportOperation, from, to),
+        operationOverview(session.accessToken, reportOperation, fromDate, toDate),
       ]);
       if (sequence !== requestSequence.current) return;
       setData(summaryResult);
@@ -246,7 +244,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
             <View style={styles.heroTitleLine}>
               <View style={styles.heroBar} />
               <Text accessibilityRole="header" style={styles.heroTitle}>{reportOperation === 'purchase' ? 'Reportes de compras' : 'Reportes de ventas'}</Text>
-              <View style={styles.heroBadge}><Text style={styles.heroBadgeText}>{`RPT-${from.slice(0, 4)}-${reportOperation === 'purchase' ? 'C' : 'V'}`}</Text></View>
+              <View style={styles.heroBadge}><Text style={styles.heroBadgeText}>{`RPT-${from.slice(-4)}-${reportOperation === 'purchase' ? 'C' : 'V'}`}</Text></View>
             </View>
             <Text style={styles.heroSubtitle}>{reportOperation === 'purchase' ? 'CONSOLIDADO DE ACOPIO, PROVEEDORES, LIQUIDACIONES Y KILAJES' : 'CONSOLIDADO DE VENTAS, COMPRADORES, DESPACHOS Y COBRANZAS'}</Text>
           </View>
@@ -261,7 +259,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
                     if (preset === 'custom') { setPeriodPreset('custom'); return; }
                     invalidateResults();
                     const period = reportPeriod(preset);
-                    setFrom(period.from); setTo(period.to); setPeriodPreset(preset);
+                    setFrom(formatCivilDate(period.from)); setTo(formatCivilDate(period.to)); setPeriodPreset(preset);
                     setQueryRevision(value => value + 1);
                   }} />
               ))}
@@ -276,16 +274,16 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
             <SelectionField appearance="stitch" label="Período" placeholder="Seleccionar período" value={reportPeriodChoices.find(item => item.id === periodPreset)?.label} onPress={() => setDialog('period')} />
           </View>
           <View style={styles.periodField}>
-            <FormField label="Desde" appearance="stitch" onChangeText={(value) => { invalidateResults(); setFrom(value); setPeriodPreset('custom'); }} value={from} />
+            <FormField label="Desde" placeholder="dd/mm/aaaa" appearance="stitch" onChangeText={(value) => { invalidateResults(); setFrom(value); setPeriodPreset('custom'); }} value={from} />
           </View>
           <View style={styles.periodField}>
-            <FormField label="Hasta" appearance="stitch" onChangeText={(value) => { invalidateResults(); setTo(value); setPeriodPreset('custom'); }} value={to} />
+            <FormField label="Hasta" placeholder="dd/mm/aaaa" appearance="stitch" onChangeText={(value) => { invalidateResults(); setTo(value); setPeriodPreset('custom'); }} value={to} />
           </View>
           <View style={styles.periodActions}>
             <AppButton label="Restablecer período" displayLabel="Restablecer" appearance="stitch-action" tone="secondary" onPress={() => {
               invalidateResults();
               const period = reportPeriod('current-month');
-              setFrom(period.from); setTo(period.to); setPeriodPreset('current-month');
+              setFrom(formatCivilDate(period.from)); setTo(formatCivilDate(period.to)); setPeriodPreset('current-month');
             }} />
             <AppButton disabled={busy} appearance="stitch-action" stitchTone="brand"
               displayLabel={busy ? 'Consultando…' : 'Consultar'} accessibilityLabel={busy ? 'Consultando…' : 'Consultar'}
@@ -408,7 +406,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
         <>
           <Text style={styles.priceMeta}>
             Periodo: {from} a {to}. Resumen actualizado: {Number.isFinite(Date.parse(data.generatedAt))
-              ? new Date(data.generatedAt).toLocaleString('es-PE', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) + ' (Lima)'
+              ? formatInstantDateTime(data.generatedAt) + ' (Lima)'
               : 'fecha no disponible'}.
           </Text>
           <View style={styles.metrics}>
@@ -463,7 +461,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
               {alerts.accountAlerts.length ? alerts.accountAlerts.map((alert, index) => (
                 <View key={alert.installmentId ?? `${alert.accountId}:${alert.dueOn}:${index}`} style={styles.priceRow}>
                   <View style={styles.priceCopy}>
-                    <Text style={styles.priceTitle}>{alert.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {alert.status === 'overdue' ? 'Vencida al corte' : alert.dueOn === to ? 'Vence al corte' : 'Por vencer al corte'}</Text>
+                    <Text style={styles.priceTitle}>{alert.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {alert.status === 'overdue' ? 'Vencida al corte' : alert.dueOn === parseDateInput(to) ? 'Vence al corte' : 'Por vencer al corte'}</Text>
                     <Text style={styles.priceMeta}>Cuenta: {alert.accountId}</Text>
                     {alert.installmentId ? <Text style={styles.priceMeta}>Cuota: {alert.installmentId}</Text> : null}
                     <Text style={styles.priceMeta}>{accountDueLabel(alert.dueOn)}</Text>
@@ -491,7 +489,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
                       </Text>
                       <Text style={styles.priceMeta}>
                         {item.counterpartyName} ·{" "}
-                        {new Date(item.occurredAt).toLocaleDateString("es-PE", {timeZone:'America/Lima'})}
+                        {formatInstantDate(item.occurredAt)}
                       </Text>
                       <Text style={styles.priceMeta}>{commercialDescription(item)}</Text>
                     </View>
@@ -527,7 +525,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
             const preset = reportPeriodChoices.find(item => item.id === choice.id)?.id;
             if (preset) {
               setPeriodPreset(preset);
-              if (preset !== 'custom') { const period = reportPeriod(preset); setFrom(period.from); setTo(period.to); }
+              if (preset !== 'custom') { const period = reportPeriod(preset); setFrom(formatCivilDate(period.from)); setTo(formatCivilDate(period.to)); }
             }
           }
           if (dialog === "variety") setVarietyId(choice.id);

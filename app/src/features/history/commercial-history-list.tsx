@@ -17,6 +17,7 @@ import { AppButton, EmptyState, FeedbackState, FormField, LoadingState, MetricTi
 import { CountChips } from '@/ui/components/count-chips';
 import { color, spacing, typography } from '@/ui/tokens';
 import { DateDialog } from '@/features/sales/components/date-dialog';
+import { formatCivilDate } from '@/domain/shared/date';
 
 export type HistoryQuery = { from?: string; to?: string; search?: string };
 export type HistoryListState = { draft: { from: string; search: string; to: string }; query: HistoryQuery; chip: HistoryChip; offset: number };
@@ -154,10 +155,10 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
             <FormField accessibilityLabel={purchase ? "Buscar compras por proveedor" : "Buscar ventas por comprador"} appearance="search" autoComplete="off" autoCorrect={false} hideLabel importantForAutofill="no" label={purchase ? "Buscar compras" : "Buscar ventas"} leadingIcon="search" onChangeText={(value) => setDraft((current) => ({ ...current, search: value }))} placeholder={purchase ? "Buscar proveedor…" : "Buscar comprador…"} returnKeyType="search" value={draft.search} />
           </View>
           <View style={styles.dateChip}>
-            <Pressable accessibilityHint="Abre el calendario" accessibilityLabel={`Fecha: ${draft.from || 'todas'}`} accessibilityRole="button" disabled={disabled} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [styles.dateButton, pressed && styles.pressed]}>
+            <Pressable accessibilityHint="Abre el calendario" accessibilityLabel={`Fecha: ${draft.from ? formatCivilDate(draft.from) : 'todas'}`} accessibilityRole="button" disabled={disabled} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [styles.dateButton, pressed && styles.pressed]}>
               <SymbolView fallback={null} name={{ android: 'calendar_month', ios: 'calendar', web: 'calendar_month' }} size={20} tintColor="#64748B" />
               <Text style={styles.dateLabel}>FECHA:</Text>
-              <Text style={styles.dateValue}>{draft.from ? draft.from.split('-').reverse().join(' / ') : 'Todas'}</Text>
+              <Text style={styles.dateValue}>{draft.from ? formatCivilDate(draft.from) : 'Todas'}</Text>
             </Pressable>
             {draft.from ? (
               <Pressable accessibilityLabel="Quitar fecha" accessibilityRole="button" disabled={disabled} hitSlop={6} onPress={() => pickDate(null)} style={styles.dateClear}>

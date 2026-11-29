@@ -1,6 +1,6 @@
 import { formatMoney, type PurchaseSettlement } from '@/domain/reception/reception';
 import { formatKilograms } from '@/domain/reception/whole-kilograms';
-import { formatLimaDateInput } from '@/domain/shared/date';
+import { formatInstantDate } from '@/domain/shared/date';
 
 // Spec 011 (RQ-ST04, CL-ST18): the facts of the Stitch «Guardado
 // exitosamente» card: variety, sacks and weight, unit price and the total,
@@ -64,6 +64,6 @@ export function saleConfirmationSummary(sale: SaleLike, lines: readonly LineLike
   if (sale.freightAmountCents !== undefined) notes.push({ label: 'Flete / estiba', value: formatMoney(sale.freightAmountCents) });
   if (sale.discountsCents !== undefined) notes.push({ label: 'Descuentos', value: formatMoney(sale.discountsCents) });
   notes.push({ label: 'Pago', value: payment(sale.paymentMode) });
-  if (sale.createdAt) notes.push({ label: 'Emisión', value: formatLimaDateInput(new Date(sale.createdAt)) });
+  if (sale.createdAt) notes.push({ label: 'Emisión', value: formatInstantDate(sale.createdAt) });
   return { facts, notes, total: formatMoney(sale.totalAmountCents), totalLabel: 'Total neto a cobrar' };
 }

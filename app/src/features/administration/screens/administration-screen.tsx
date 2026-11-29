@@ -16,6 +16,7 @@ import {
 import { AppButton, AppCard, AppScreen, ConfirmationDialog, EmptyState, FeedbackState, FormField, LoadingState, ScreenHeader } from '@/ui/components';
 import { color, spacing, typography } from '@/ui/tokens';
 import { formatReplacementTime, replacementDurations, replacementWindow, replacementWindowFromNow, type ReplacementDuration } from '@/domain/administration/replacement-window';
+import { formatInstantDateTime } from '@/domain/shared/date';
 
 type Confirmation = { kind: 'deactivate'; assistant: Assistant } | { kind: 'revoke'; delegation: Delegation } | null;
 
@@ -144,7 +145,7 @@ export function AdministrationScreen() {
           {delegations.length ? delegations.map((delegation) => {
             const assistant = assistants.find((item) => item.id === delegation.assistantUserId);
             const active = !delegation.revokedAt && Date.parse(delegation.expiresAt) > renderTime;
-            return <View key={delegation.id} style={styles.row}><View style={styles.copy}><Text style={styles.title}>{assistant?.username ?? 'Encargado'}</Text><Text style={styles.meta}>{new Date(delegation.startsAt).toLocaleString('es-PE')} – {new Date(delegation.expiresAt).toLocaleString('es-PE')} · {delegation.revokedAt ? 'Revocado' : active ? 'Vigente' : 'Finalizado'}</Text>{delegation.reason ? <Text style={styles.meta}>{delegation.reason}</Text> : null}</View>{active ? <AppButton label="Revocar" onPress={() => setConfirmation({ kind: 'revoke', delegation })} tone="secondary" /> : null}</View>;
+            return <View key={delegation.id} style={styles.row}><View style={styles.copy}><Text style={styles.title}>{assistant?.username ?? 'Encargado'}</Text><Text style={styles.meta}>{formatInstantDateTime(delegation.startsAt)} – {formatInstantDateTime(delegation.expiresAt)} · {delegation.revokedAt ? 'Revocado' : active ? 'Vigente' : 'Finalizado'}</Text>{delegation.reason ? <Text style={styles.meta}>{delegation.reason}</Text> : null}</View>{active ? <AppButton label="Revocar" onPress={() => setConfirmation({ kind: 'revoke', delegation })} tone="secondary" /> : null}</View>;
           }) : <EmptyState title="Sin reemplazos" message="Aún no existen autorizaciones registradas." />}
         </AppCard>
       </AppScreen>

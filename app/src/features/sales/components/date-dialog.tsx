@@ -18,7 +18,7 @@ const weekDays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 const parse = (value: string) => (isValidCivilDate(value) ? new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10))) : new Date());
 
-// Date chosen with a tap instead of typing «aaaa-mm-dd» (spec 011, CL-ST25):
+// Date chosen with a tap instead of typing it (spec 011, CL-ST25):
 // «Hoy» and «Mañana» first, then a month calendar. No native module needed.
 export function DateDialog({ onCancel, onPick, title, value, visible }: Props) {
   const selected = parse(value);

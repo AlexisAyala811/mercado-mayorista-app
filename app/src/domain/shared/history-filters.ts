@@ -11,7 +11,7 @@ export function validateHistoryFilters(filters: {
       !Number.isFinite(date.getTime()) ||
       date.toISOString().slice(0, 10) !== value
     )
-      return "Ingresa fechas existentes con formato aaaa-mm-dd.";
+      return "Ingresa fechas existentes con formato dd/mm/aaaa.";
   }
   if (
     filters.from.trim() &&

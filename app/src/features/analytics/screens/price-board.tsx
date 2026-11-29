@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { AnalyticsPoint } from '@/domain/analytics/analytics';
 import { boardPrice, boardWindowStart, priceBoard, type BoardCard, type BoardPrice } from '@/domain/analytics/price-board';
 import { largestDifference, latestWeekVolume, priceDifference, priceTrend } from '@/domain/analytics/price-board-summary';
-import { formatLimaDateInput } from '@/domain/shared/date';
+import { formatCivilDate, formatLimaDateInput } from '@/domain/shared/date';
 import { analyticsSeries } from '@/services/api/analytics-api';
 import { FeedbackState } from '@/ui/components/feedback-state';
 import { LoadingState } from '@/ui/components/loading-state';
@@ -117,7 +117,7 @@ export function PriceBoard({ token, refreshKey = 0 }: { token: string; refreshKe
               <View style={styles.panel}>
                 <Text accessibilityRole="header" style={styles.panelTitle}>{`Evolución de precio (${selected.weeks.length} ${selected.weeks.length === 1 ? 'semana' : 'semanas'})`}</Text>
                 <Text style={styles.note}>{`${selected.varietyName} · precio ${selected.barsOf === 'sale' ? 'de venta' : 'de compra'} pactado por semana (S/ por kg)`}</Text>
-                <View accessible accessibilityLabel={selected.weeks.map((week) => `${week.weekStart}: S/ ${boardPrice(week.price)}`).join('. ')} style={styles.chart} testID="price-evolution">
+                <View accessible accessibilityLabel={selected.weeks.map((week) => `${formatCivilDate(week.weekStart)}: S/ ${boardPrice(week.price)}`).join('. ')} style={styles.chart} testID="price-evolution">
                   {(() => {
                     const max = Math.max(0, ...selected.weeks.map((week) => Number(week.price)));
                     return selected.weeks.map((week, index) => (
@@ -149,12 +149,12 @@ export function PriceBoard({ token, refreshKey = 0 }: { token: string; refreshKe
 }
 
 function weekLine(price: BoardPrice | null) {
-  return price ? `Semana del ${price.weekStart}${price.complete ? '' : ' (en curso)'}` : 'Sin operaciones';
+  return price ? `Semana del ${formatCivilDate(price.weekStart)}${price.complete ? '' : ' (en curso)'}` : 'Sin operaciones';
 }
 
 function Price({ label, value }: { label: string; value: BoardPrice | null }) {
   return (
-    <View style={styles.price} accessible accessibilityLabel={value ? `${label}: S/ ${boardPrice(value.price)} por kilo, semana del ${value.weekStart}` : `${label}: sin operaciones`}>
+    <View style={styles.price} accessible accessibilityLabel={value ? `${label}: S/ ${boardPrice(value.price)} por kilo, semana del ${formatCivilDate(value.weekStart)}` : `${label}: sin operaciones`}>
       <Text style={styles.priceLabel}>{label}</Text>
       <Text style={styles.priceValue}>{value ? `S/ ${boardPrice(value.price)}` : '—'}<Text style={styles.priceUnit}>{value ? ' /kg' : ''}</Text></Text>
     </View>

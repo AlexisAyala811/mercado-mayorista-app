@@ -39,7 +39,7 @@ import {
   type AccountFilters,
 } from "@/domain/accounts/account-filters";
 import { accountTotals } from "@/domain/accounts/account-totals";
-import { formatLimaDateInput } from "@/domain/shared/date";
+import { formatCivilDate, formatInstantDateTime, formatLimaDateInput } from "@/domain/shared/date";
 
 // Spec 011 (CL-FM18): one screen per kind, Deudas or Cobranzas.
 // openSourceId (spec 011, RQ-ST05): «Abonar» / «Cobrar» from Ver compras or Ver
@@ -408,7 +408,7 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
             {!detail.installments.length ? <EmptyState title="Sin vencimientos registrados" message="La cuenta consultada no contiene un calendario de vencimientos." /> : null}
             {detail.installments.map((x) => (
               <Text key={x.id} style={styles.text}>
-                {x.dueOn} · {formatMoney(x.balanceCents)} ·{" "}
+                {formatCivilDate(x.dueOn)} · {formatMoney(x.balanceCents)} ·{" "}
                 {installmentStateLabel(x.state, detail.account.state, detail.account.kind)}
               </Text>
             ))}
@@ -526,7 +526,7 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
                   {commercialLabel(x.category)}
                 </Text>
                 <Text style={styles.text}>
-                  {new Date(x.createdAt).toLocaleString("es-PE")} ·{" "}
+                  {formatInstantDateTime(x.createdAt)} ·{" "}
                   {commercialLabel(x.sourceType)}
                 </Text>
               </View>

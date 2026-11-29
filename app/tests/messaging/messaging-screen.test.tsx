@@ -27,7 +27,7 @@ it('shows a share requested after UTC midnight on the previous Lima civil day', 
   jest.mocked(loadShareHistory).mockResolvedValue([{ id: 'journal-a', clientOperationId: 'operation-a', recipientId: 'buyer-a', recipientKind: 'buyer', recipientName: 'Cliente A', channel: 'whatsapp', filename: 'venta.pdf', mimeType: 'application/pdf', sizeBytes: 300, state: 'sharing_requested', createdAt: '2026-10-27T00:16:40.371Z', updatedAt: '2026-10-27T00:16:40.371Z' }]);
   const root = await open();
   const rendered = JSON.stringify(root.toJSON());
-  expect(rendered).toContain('26/10/2026, 19:16');
+  expect(rendered).toContain('26/10/2026 19:16');
   expect(rendered).toContain('(Lima)');
   expect(rendered).not.toContain('2026-10-27T00:16');
   await act(async () => root.unmount());

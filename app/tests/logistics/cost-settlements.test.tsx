@@ -499,15 +499,15 @@ it("opens costs with the current local date and retains an edited date across mi
       first!.root.findAll(
         (node) => node.props.label === "Fecha de operación",
       )[0];
-    expect(field().props.value).toBe("2030-09-30");
+    expect(field().props.value).toBe("30/09/2030");
     await act(async () => {
-      field().props.onChangeText("2030-09-29");
+      field().props.onChangeText("29/09/2030");
     });
     jest.setSystemTime(new Date(2030, 9, 1, 0, 5));
     await act(async () => {
       first!.update(<CostSettlementsScreen />);
     });
-    expect(field().props.value).toBe("2030-09-29");
+    expect(field().props.value).toBe("29/09/2030");
     await act(async () => {
       second = create(<CostSettlementsScreen />);
     });
@@ -515,7 +515,7 @@ it("opens costs with the current local date and retains an edited date across mi
       second!.root.findAll(
         (node) => node.props.label === "Fecha de operación",
       )[0].props.value,
-    ).toBe("2030-10-01");
+    ).toBe("01/10/2030");
     expect(mockEnqueue).not.toHaveBeenCalled();
   } finally {
     await act(async () => {

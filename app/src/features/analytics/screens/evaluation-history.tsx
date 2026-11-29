@@ -1,4 +1,4 @@
-import { formatLimaDateTime } from '@/domain/shared/date';
+import { formatCivilDate, formatLimaDateTime } from '@/domain/shared/date';
 import { useEffect, useRef, useState } from 'react';
 import { Text } from 'react-native';
 import type { AnalyticsEvaluation } from '@/domain/analytics/analytics';
@@ -46,7 +46,7 @@ export function EvaluationHistory({token,varietyId,onPublished}:{token:string;va
     {!loading && !error && page?<>
       {!page.items.length?<EmptyState title="Sin evaluaciones conservadas" message="Todavía no se ha guardado una evaluación para esta variedad."/>:null}
       <Text style={textStyle}>{page.total} versiones · Página {Math.floor(offset/20)+1}</Text>
-      {page.items.map(item=><AppCard key={item.id} title={`Corte ${item.asOf}`} description={formatLimaDateTime(item.createdAt)}>
+      {page.items.map(item=><AppCard key={item.id} title={`Corte ${formatCivilDate(item.asOf)}`} description={formatLimaDateTime(item.createdAt)}>
         <Text style={textStyle}>Versión {item.id} · {item.algorithmVersion}</Text>
         <AppButton expandLabel label={`Abrir evaluación ${item.id}`} tone="secondary" onPress={()=>void open(item.id)}/>
       </AppCard>)}

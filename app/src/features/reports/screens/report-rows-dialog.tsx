@@ -7,6 +7,7 @@ import type { ReportSelection } from '@/services/reports/report-sharing';
 import { formatMoney } from '@/domain/reception/reception';
 import { AppButton, EmptyState, FeedbackState, LoadingState } from '@/ui/components';
 import { color, spacing, typography } from '@/ui/tokens';
+import { formatCivilDate, formatInstantDateTime } from '@/domain/shared/date';
 
 type Props = { token: string; selection: ReportSelection; report: 'detail' | 'variety'; onClose: () => void; onSessionExpired?: () => void | Promise<void> };
 export function ReportRowsDialog({ token, selection, report, onClose, onSessionExpired }: Props) {
@@ -39,12 +40,12 @@ export function ReportRowsDialog({ token, selection, report, onClose, onSessionE
       </View>
       <Text style={styles.help}>{from} a {to} · Operaciones confirmadas. Cada página consulta datos actuales. La descarga incluye todo el período.</Text>
       {loading ? <LoadingState label="Consultando reporte" /> : error ? <FeedbackState title="Reporte no disponible" message={error} tone="error" actionLabel="Reintentar consulta" onAction={retry} /> : page ? <>
-        <Text accessibilityLiveRegion="polite" style={styles.help}>{page.total} registros · Página {Math.floor(offset / 20) + 1} · Actualizado {new Date(page.generatedAt).toLocaleString('es-PE', { timeZone: 'America/Lima' })}</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.help}>{page.total} registros · Página {Math.floor(offset / 20) + 1} · Actualizado {formatInstantDateTime(page.generatedAt)}</Text>
         <ScrollView style={styles.list} contentContainerStyle={styles.content} key={offset}>
           {!page.items.length ? <EmptyState title="Sin registros en esta página" message="Cambia de página o consulta otro período." /> : null}
           {page.report === 'detail' ? page.items.map(row => <View key={row.id} style={styles.row}>
             <Text style={styles.rowTitle}>{row.counterparty}</Text>
-            <Text style={styles.help}>Fecha Lima: {row.date} · Referencia: {row.id}</Text>
+            <Text style={styles.help}>Fecha Lima: {formatCivilDate(row.date)} · Referencia: {row.id}</Text>
             <Text style={styles.help}>Contraparte: {row.counterpartyId}</Text>
             <Text style={styles.value}>Total confirmado: {formatMoney(row.amount)} · Saldo actual: {formatMoney(row.balance)}</Text>
             <Text style={styles.help}>{row.sacks} sacos · {row.weight} kg</Text>

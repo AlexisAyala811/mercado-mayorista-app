@@ -6,7 +6,7 @@ import { saleConfirmationSummary } from '@/domain/shared/confirmation-summary';
 import { SaleFlowScreen } from '@/features/sales/screens/sale-flow-screen';
 import { LotDialog } from '@/features/sales/components/lot-dialog';
 import { DateDialog } from '@/features/sales/components/date-dialog';
-import { formatLocalDateInput } from '@/domain/shared/date';
+import { formatCivilDate, formatLocalDateInput } from '@/domain/shared/date';
 import { Keyboard } from 'react-native';
 import { getSale, loadSaleCatalogs } from '@/services/api/sales-api';
 import { createCatalogItem } from '@/services/api/catalog-api';
@@ -196,12 +196,12 @@ it('moves through the cells with ✓, closes the keyboard on the last one and pi
   dismiss.mockRestore();
   // The date is chosen with a tap: «Mañana» or a day of the calendar.
   const today = new Date();
-  await act(async () => { press(root, `Fecha despacho: ${formatLocalDateInput(today)}`); });
+  await act(async () => { press(root, `Fecha despacho: ${formatCivilDate(formatLocalDateInput(today))}`); });
   expect(root.root.findAllByType(DateDialog)).toHaveLength(1);
   await act(async () => { root.root.findAll((node) => node.props.accessibilityRole === 'button' && typeof node.props.onPress === 'function' && [node.props.children].flat().some((child: any) => child?.props?.children === 'Mañana'))[0]!.props.onPress(); });
   const tomorrow = formatLocalDateInput(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1));
   expect(root.root.findAllByType(DateDialog)).toHaveLength(0);
-  expect(root.root.findAll((node) => node.props.accessibilityLabel === `Fecha despacho: ${tomorrow}`)).not.toHaveLength(0);
+  expect(root.root.findAll((node) => node.props.accessibilityLabel === `Fecha despacho: ${formatCivilDate(tomorrow)}`)).not.toHaveLength(0);
   await act(async () => root.unmount());
 });
 
@@ -241,6 +241,6 @@ it('keeps sacks and weight equal to the weighed sacks and sums the card facts', 
   expect(saleLineGrams(line)).toBe(99000n);
   const summary = saleConfirmationSummary({ totalAmountCents: '16000', paymentMode: 'credit', freightAmountCents: '500', discountsCents: '0', createdAt: '2026-11-10T15:00:00Z' }, [{ varietyId: 'v', sacks: 2, weightKg: '99.000', priceBasis: 'sack', unitPriceCents: '8000' }], () => 'Canchán');
   expect(summary.facts).toEqual([{ label: 'Variedades', value: 'Canchán' }, { label: 'Total sacos / peso', value: '2 sacos · 99 kg' }, { label: 'Precio de venta', value: 'S/ 80.00 / saco' }]);
-  expect(summary.notes).toEqual([{ label: 'Flete / estiba', value: 'S/ 5.00' }, { label: 'Descuentos', value: 'S/ 0.00' }, { label: 'Pago', value: 'Crédito' }, { label: 'Emisión', value: '2026-11-10' }]);
+  expect(summary.notes).toEqual([{ label: 'Flete / estiba', value: 'S/ 5.00' }, { label: 'Descuentos', value: 'S/ 0.00' }, { label: 'Pago', value: 'Crédito' }, { label: 'Emisión', value: '10/11/2026' }]);
   expect(summary).toMatchObject({ total: 'S/ 160.00', totalLabel: 'Total neto a cobrar' });
 });

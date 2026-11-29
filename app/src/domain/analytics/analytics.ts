@@ -1,3 +1,5 @@
+import { formatCivilDate } from '@/domain/shared/date';
+
 export type AnalyticsFilterOption = { id: string; name: string; isActive: boolean };
 export type PublicationOutcome={publicationId:string;takenAt:string;timeZone:string;state:'week_in_progress'|'no_valid_operations'|'compared';actualSolesPerKg:string|null;absoluteErrorSolesPerKg:string|null;covered:boolean|null;operationCount?:number;weightKg?:string;operationIds:string[];compensationIds:string[];excluded:AnalyticsSeries['excluded']};
 export type PublicationPreview={evaluationId:string;varietyId:string;inputsHash:string;takenAt:string;timeZone:string;weekStart:string;weekEnd:string;algorithmVersion:string;variables:string[];targetCoveragePercent:number;maeSolesPerKg:string;baselineMaeSolesPerKg:string;coveredWeeks:number;observedCoveragePercent:number;reviewRequired:true;publicationAvailable:false};
@@ -66,7 +68,7 @@ export function weeklyComparisons(points: readonly AnalyticsPoint[]) {
     } else if (!before.complete) {
       message = 'Sin variación semanal: la semana anterior es parcial.';
     } else {
-      message = `${priceChange(point.priceSolesPerKg, before.priceSolesPerKg)} respecto a la semana ${before.weekStart}`;
+      message = `${priceChange(point.priceSolesPerKg, before.priceSolesPerKg)} respecto a la semana ${formatCivilDate(before.weekStart)}`;
     }
     comparisons.set(analyticsPointKey(point), message);
     previous.set(series, point);

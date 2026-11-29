@@ -3,10 +3,11 @@ import {StyleSheet,Text,View} from 'react-native';
 import type {AnalyticsPoint} from '@/domain/analytics/analytics';
 import {AppButton} from '@/ui/components';
 import {color,spacing,typography} from '@/ui/tokens';
+import { formatCivilDate } from '@/domain/shared/date';
 
 export function PointSources({point}:{point:AnalyticsPoint}) {
   const [expanded,setExpanded]=useState(false);
-  const context=`${point.operationType==='purchase'?'compras':'ventas'} de ${point.varietyName}, semana ${point.weekStart}`;
+  const context=`${point.operationType==='purchase'?'compras':'ventas'} de ${point.varietyName}, semana ${formatCivilDate(point.weekStart)}`;
   return <View style={styles.section}>
     <AppButton label={expanded?'Ocultar referencias':'Ver referencias del análisis'}
       accessibilityLabel={`${expanded?'Ocultar':'Ver'} referencias de ${context}`}
