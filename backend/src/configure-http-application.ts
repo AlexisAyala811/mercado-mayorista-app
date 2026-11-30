@@ -25,7 +25,7 @@ export function configureHttpApplication(app: NestExpressApplication) {
   app.setGlobalPrefix('api/v1', {
     exclude: [
       { method: RequestMethod.GET, path: '/' },
-      { method: RequestMethod.GET, path: 'fondo-mercado.jpg' },
+      { method: RequestMethod.GET, path: 'fondo-mercado.webp' },
     ],
   });
   app.useSecurityHeaders();

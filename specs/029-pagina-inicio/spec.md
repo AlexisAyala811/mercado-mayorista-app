@@ -29,3 +29,7 @@ Que `https://manay-api.onrender.com` muestre una página pública de MAÑAY con 
 ## Documentos afectados
 
 `backend/src/platform/landing/`, `backend/src/platform/health/health.module.ts`, `backend/src/configure-http-application.ts`, `backend/test/health.e2e-spec.ts`, `README.md` y el índice de specs.
+
+## Cambio del 30 nov 2026 · portada
+
+A pedido del usuario se quita de la portada la tarjeta «Compra registrada», el fondo pasa a la foto original en WebP de 1800 px y el botón de descarga se anima (brillo, anillo y flecha). Todo es CSS: la CSP sigue sin permitir scripts y las animaciones se apagan con `prefers-reduced-motion`.
