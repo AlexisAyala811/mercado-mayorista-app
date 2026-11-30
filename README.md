@@ -25,6 +25,7 @@ Actualizado el 29 de noviembre de 2026. La solución está desplegada y en funci
 | Componente | Dónde corre | Acceso |
 | --- | --- | --- |
 | **App MAÑAY** (Expo / React Native) | Teléfono o tablet Android de 64 bits | [Descargar `MANAY.apk`](https://github.com/AlexisAyala811/mercado-mayorista-app/releases/latest/download/MANAY.apk) desde las [Releases](https://github.com/AlexisAyala811/mercado-mayorista-app/releases) |
+| **Página del proyecto** | Render, el mismo servicio ([spec 029](specs/029-pagina-inicio/spec.md)) | [`https://manay-api.onrender.com`](https://manay-api.onrender.com): estado del servidor y descarga de la app |
 | **API** (NestJS en Docker) | [Render](https://render.com), servicio web `manay-api` definido en [`render.yaml`](render.yaml), plan gratuito | `https://manay-api.onrender.com/api/v1` · estado: [`/health/ready`](https://manay-api.onrender.com/api/v1/health/ready) |
 | **Base de datos** (PostgreSQL 17) | [Supabase](https://supabase.com), plan gratuito, conexión TLS | Solo desde la API |
 | **Imagen de la API** | GitHub Container Registry (GHCR) | `ghcr.io/alexisayala811/mercado-mayorista-app/backend` |

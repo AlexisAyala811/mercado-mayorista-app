@@ -31,6 +31,7 @@ Este índice conecta la línea base documental, el diseño de Figma y el trabajo
 | [026](026-publicacion-apk/spec.md) | Publicación automática de la APK | Transversal: entrega | Implementada y publicada como `v1.0.0` el 29 de noviembre de 2026 | La etiqueta `v*` compila `MANAY.apk` en GitHub Actions y la publica como Release |
 | [027](027-teclado-celular/spec.md) | El teclado no tapa lo que se escribe | Transversal: interfaz | En curso en `fix/027-teclado-celular` desde el 29 de noviembre de 2026 | `KeyboardAvoidingView` en `AppScreen` (Android de borde a borde); APK para celular y emulador, versión 1.0.1 |
 | [028](028-revision-completa/spec.md) | Correcciones de la revisión completa | Transversal: calidad | Implementada y publicada como `v1.0.2` el 30 de noviembre de 2026 | Servidor dormido, motivo de anulación, variedades en reportes, avisos con nombre, exportar, auditoría en español |
+| [029](029-pagina-inicio/spec.md) | Página de inicio en el dominio del proyecto | Transversal: despliegue | Implementada en `feat/029-pagina-inicio` el 30 de noviembre de 2026 | `GET /` con estado del servidor y descarga de la app; la API sigue en `/api/v1` |
 
 ## Artefactos transversales
 
