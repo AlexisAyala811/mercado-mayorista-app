@@ -19,7 +19,7 @@ Que cualquiera, incluida la docente, descargue la APK de MAÑAY desde un enlace 
 
 - **CL-26-01 · GitHub Releases y no EAS.** La compilación se hace en GitHub Actions con Gradle, sin cuenta de Expo ni secretos nuevos. Solo usa el `GITHUB_TOKEN` del propio workflow con permiso `contents: write`.
 - **CL-26-02 · Firma de desarrollo.** Igual que la APK local, la de la Release se firma con el `debug.keystore` que trae la plantilla de Expo. Sirve para instalar directamente (*sideload*), no para Play Store. Una firma propia queda para cuando se publique en una tienda.
-- **CL-26-03 · Solo 64 bits.** Se compila `arm64-v8a`, que cubre los teléfonos y tablets Android actuales y reduce a la mitad el tiempo y el tamaño.
+- **CL-26-03 · Solo 64 bits.** Se compila `arm64-v8a`, que cubre los teléfonos y tablets Android actuales y reduce a la mitad el tiempo y el tamaño. **Actualizado el 30 nov 2026 ([spec 027](../027-teclado-celular/spec.md)):** también `x86_64`, para que la misma APK se instale en el emulador de la presentación.
 
 ## Fuera del alcance
 

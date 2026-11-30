@@ -2,7 +2,7 @@
   "expo": {
     "name": "MAÑAY",
     "slug": "mercado",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "icon": "./assets/brand/icon.png",
     "scheme": "mercado",
     "userInterfaceStyle": "light",
@@ -11,6 +11,7 @@
     },
     "android": {
       "package": "com.mercado.gestion",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/brand/adaptive-foreground.png"
