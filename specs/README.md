@@ -28,6 +28,7 @@ Este índice conecta la línea base documental, el diseño de Figma y el trabajo
 | [023](023-administrador-comerciantes/spec.md) | Administrador de comerciantes y soporte | Identidad y acceso | Implementada en `feat/023-administrador` el 26 de noviembre de 2026; faltan celular y despliegue | Alta, suspensión y soporte de cuentas sin ver operaciones |
 | [024](024-reporte-resultados-pruebas/spec.md) | Reporte de resultados de pruebas | Transversal: calidad | Aprobada e implementada en `feat/024-reporte-pruebas` el 26 de noviembre de 2026 | Resumen, JSON y JUnit por proyecto; artefacto en la CI; foto en [`test-results/`](../test-results/README.md) |
 | [025](025-formato-fechas/spec.md) | Fechas en formato día/mes/año | Transversal: interfaz | Implementada y revisada en el emulador en `feat/025-formato-fechas` el 28 de noviembre de 2026 | Toda fecha mostrada o escrita en `dd/mm/aaaa`; la API y los datos siguen en ISO |
+| [026](026-publicacion-apk/spec.md) | Publicación automática de la APK | Transversal: entrega | En curso en `docs/sprint3-despliegue` desde el 29 de noviembre de 2026 | La etiqueta `v*` compila `MANAY.apk` en GitHub Actions y la publica como Release |
 
 ## Artefactos transversales
 

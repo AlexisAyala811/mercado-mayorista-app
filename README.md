@@ -32,7 +32,7 @@ Actualizado el 29 de noviembre de 2026. La solución está desplegada y en funci
 
 **Comunicación entre componentes:** la app llama a la API por HTTPS (REST `/api/v1`, token de sesión opaco); la API lee y escribe en PostgreSQL dentro de una transacción por operación. La app guarda las operaciones sin conexión en una cola cifrada y las envía al recuperar la red; el servidor es la única autoridad de saldos.
 
-**Integración y despliegue:** cada pull request ejecuta la CI del backend (tipos, lint, pruebas unitarias y e2e en PostgreSQL, build e imagen), de la app (tipos, lint y pruebas) y de la documentación. Cada commit en `main` que cambia `backend/` publica la imagen en GHCR, y Render construye y despliega la nueva versión desde el mismo commit; las migraciones pendientes se aplican al arrancar.
+**Integración y despliegue:** cada pull request ejecuta la CI del backend (tipos, lint, pruebas unitarias y e2e en PostgreSQL, build e imagen), de la app (tipos, lint y pruebas) y de la documentación. Cada commit en `main` que cambia `backend/` publica la imagen en GHCR, y Render construye y despliega la nueva versión desde el mismo commit; las migraciones pendientes se aplican al arrancar. Cada etiqueta `v*` compila la APK en GitHub Actions y la publica como Release ([spec 026](specs/026-publicacion-apk/spec.md)).
 
 **Instalar la app:** descargar `MANAY.apk` en el teléfono, permitir la instalación de esta fuente cuando Android lo pida y abrir MAÑAY. Las cuentas de prueba se entregan en la presentación; no están en el repositorio. Con el plan gratuito, la API se suspende sin uso: la primera llamada puede tardar de 30 a 50 segundos.
 

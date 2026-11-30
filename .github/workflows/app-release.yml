@@ -1,0 +1,83 @@
+# Publicación de la APK de MAÑAY (spec 026): al subir una etiqueta v* (o a mano),
+# verifica la app, compila la APK de release contra la API de Render y la publica
+# como Release de GitHub. El enlace estable es
+# releases/latest/download/MANAY.apk.
+name: App · Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Etiqueta de la Release (debe existir), por ejemplo v1.0.0
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  apk:
+    name: Compilar y publicar MANAY.apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      # Nothing is published if the app does not pass its checks.
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --runInBand
+      - name: Generar el proyecto Android
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar la APK de release
+        working-directory: app/android
+        env:
+          NODE_ENV: production
+          EXPO_PUBLIC_API_URL: https://manay-api.onrender.com/api/v1
+        run: ./gradlew app:assembleRelease -PreactNativeArchitectures=arm64-v8a -x lint -x test --console=plain
+      - name: Preparar el archivo
+        run: cp android/app/build/outputs/apk/release/app-release.apk ../MANAY.apk
+      - name: Publicar la Release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          notes="docs/releases/${TAG}.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" MANAY.apk --clobber
+          else
+            gh release create "$TAG" MANAY.apk --title "MAÑAY ${TAG}" --latest "$@"
+          fi
+      - name: Resumen
+        working-directory: .
+        run: |
+          {
+            echo "### MANAY.apk publicada"
+            echo
+            echo "- Release: https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+            echo "- Descarga: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/MANAY.apk"
+            echo "- Tamaño: $(du -h MANAY.apk | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
