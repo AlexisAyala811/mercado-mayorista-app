@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { RequestMethod, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpAdapterHost } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -21,7 +21,10 @@ export function configureHttpApplication(app: NestExpressApplication) {
     'trust proxy',
     parseTrustProxy(config.getOrThrow<string>('TRUST_PROXY')),
   );
-  app.setGlobalPrefix('api/v1');
+  // Spec 029: only the public landing page answers at the domain root.
+  app.setGlobalPrefix('api/v1', {
+    exclude: [{ method: RequestMethod.GET, path: '/' }],
+  });
   app.useSecurityHeaders();
   app.use(requestContextMiddleware);
   app.useBodyParser('json', { limit: '100kb' });
