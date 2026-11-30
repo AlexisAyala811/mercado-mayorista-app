@@ -2,10 +2,10 @@ import { Controller, Get, Header, StreamableFile } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { DataSource } from 'typeorm';
 
-import { MARKET_JPEG_BASE64 } from './landing-background.js';
+import { MARKET_WEBP_BASE64 } from './landing-background.js';
 import { renderLandingPage } from './landing-page.js';
 
-const marketPhoto = Buffer.from(MARKET_JPEG_BASE64, 'base64');
+const marketPhoto = Buffer.from(MARKET_WEBP_BASE64, 'base64');
 
 // Spec 029: GET / and its background photo, outside the api/v1 prefix (see
 // configureHttpApplication). Public, read-only and without session: the page
@@ -27,8 +27,8 @@ export class LandingController {
     return renderLandingPage(await this.databaseReady());
   }
 
-  @Get('fondo-mercado.jpg')
-  @Header('Content-Type', 'image/jpeg')
+  @Get('fondo-mercado.webp')
+  @Header('Content-Type', 'image/webp')
   @Header('Cache-Control', 'public, max-age=86400')
   photo(): StreamableFile {
     return new StreamableFile(marketPhoto);

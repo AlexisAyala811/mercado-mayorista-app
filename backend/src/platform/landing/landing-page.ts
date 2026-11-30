@@ -61,42 +61,46 @@ export function renderLandingPage(databaseReady: boolean): string {
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
 a{color:inherit}.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-.hero{background:linear-gradient(100deg,rgba(9,28,18,.94) 0%,rgba(11,36,23,.82) 42%,rgba(11,36,23,.38) 100%),url('/fondo-mercado.jpg') center 35%/cover no-repeat,var(--deep);color:#eef7f1;padding-bottom:96px;min-height:min(92vh,860px)}
-@media (max-width:899px){.hero{background:linear-gradient(180deg,rgba(9,28,18,.9) 0%,rgba(9,28,18,.82) 55%,rgba(9,28,18,.95) 100%),url('/fondo-mercado.jpg') center/cover no-repeat,var(--deep)}}
-h1,.lead{text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.hero{position:relative;overflow:hidden;color:#eef7f1;min-height:min(94vh,900px);display:flex;flex-direction:column;background:#0b2416}
+.hero-bg{position:absolute;inset:0;background:url('/fondo-mercado.webp') center 40%/cover no-repeat;transform:scale(1.06);animation:drift 24s ease-in-out infinite alternate}
+.hero-shade{position:absolute;inset:0;background:linear-gradient(95deg,rgba(7,24,15,.93) 0%,rgba(9,30,19,.78) 38%,rgba(9,30,19,.30) 72%,rgba(9,30,19,.12) 100%),linear-gradient(0deg,rgba(7,24,15,.65) 0%,rgba(7,24,15,0) 35%)}
+.hero>.wrap{position:relative;z-index:1;width:100%;flex:1;display:flex;flex-direction:column}
+@keyframes drift{from{transform:scale(1.06) translate(0,0)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+@media (max-width:899px){.hero-shade{background:linear-gradient(180deg,rgba(7,24,15,.86) 0%,rgba(7,24,15,.74) 50%,rgba(7,24,15,.92) 100%)}}
+h1,.lead{text-shadow:0 2px 22px rgba(0,0,0,.45)}
 nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
 .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.5px;font-size:20px;text-decoration:none}
 .brand img{width:44px;height:44px;border-radius:12px;background:#fff}
 .nav-cta{display:none}
 @media (min-width:640px){.nav-cta{display:inline-flex}}
-.grid{display:grid;gap:40px;align-items:center;padding-top:32px}
-@media (min-width:900px){.grid{grid-template-columns:1.1fr .9fr}}
+.grid{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:680px;padding:24px 0 96px}
 .pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:7px 14px;border-radius:999px}
 .pill .dot{width:9px;height:9px;border-radius:50%}
 .ok{background:rgba(43,182,115,.16);color:var(--mint)}.ok .dot{background:var(--leaf);box-shadow:0 0 0 4px rgba(43,182,115,.25)}
 .down{background:rgba(229,99,82,.18);color:#ffd2cb}.down .dot{background:#e56352}
-h1{font-size:clamp(34px,5vw,56px);line-height:1.08;margin:18px 0 16px;letter-spacing:-.5px}
+h1{font-size:clamp(36px,5.6vw,64px);line-height:1.04;margin:20px 0 18px;letter-spacing:-1px}
 h1 span{color:var(--leaf)}
-.lead{font-size:19px;color:#d9e9df;max-width:560px;margin:0 0 28px}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:700;font-size:16px;border:1.5px solid transparent}
-.btn-primary{background:var(--leaf);color:var(--leaf-ink)}.btn-primary:hover{background:#3fcb88}
+.lead{font-size:20px;color:#e2efe7;max-width:600px;margin:0 0 30px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:14px;text-decoration:none;font-weight:700;font-size:16px;border:1.5px solid transparent;transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{position:relative;background:var(--leaf);color:var(--leaf-ink);animation:glow 2.4s ease-in-out infinite}.btn-primary:hover{background:#3fcb88;animation-play-state:paused;box-shadow:0 10px 30px rgba(43,182,115,.45)}
+.btn-primary svg{animation:dip 1.6s ease-in-out infinite}
+.btn-primary::after{content:'';position:absolute;inset:-4px;border-radius:18px;border:2px solid rgba(63,203,136,.7);opacity:0;animation:ring 2.4s ease-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(43,182,115,.0),0 8px 24px rgba(43,182,115,.25)}50%{box-shadow:0 0 0 6px rgba(43,182,115,.18),0 10px 34px rgba(43,182,115,.45)}}
+@keyframes dip{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(4px)}}
+@keyframes ring{0%{opacity:.8;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.12)}}
 .btn-ghost{border-color:rgba(255,255,255,.28);color:#eef7f1}.btn-ghost:hover{background:rgba(255,255,255,.08)}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
-.meta{margin-top:18px;font-size:14px;color:#bcd6c6}
-.photo-credit{position:absolute;right:20px;bottom:12px;margin:0;font-size:12px;color:rgba(238,247,241,.6)}
-.hero{position:relative}
-.device{background:#0b1f14;border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.35);max-width:420px;margin:0 auto;width:100%}
-.screen{background:#f6f8f4;color:#14301f;border-radius:18px;overflow:hidden}
-.screen-top{background:#14301f;color:#e7f2ea;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.screen-top b{font-size:16px}
-.ticket{padding:18px}
-.ok-badge{display:inline-flex;align-items:center;gap:6px;background:#e3f4ea;color:#145c38;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px}
-.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #d4ded7;font-size:15px}
-.row span:first-child{color:#58695f}
-.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
-.total b{font-size:28px;color:#0f6e3e}
-.sacks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 4px}
-.sack{background:#e8f5ed;border:1px solid #cfe6d8;border-radius:8px;text-align:center;padding:6px 0;font-size:13px;font-weight:700;color:#14301f}
+.meta{margin-top:20px;font-size:14px;color:#c6dccf}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.fact{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);padding:8px 14px;border-radius:999px;font-size:14px;color:#e8f3ec}
+.fact svg{width:18px;height:18px;color:var(--leaf)}
+.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.08s}.d2{animation-delay:.18s}.d3{animation-delay:.28s}.d4{animation-delay:.4s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.card,.step,.tech{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.card:hover,.step:hover,.tech:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(20,48,31,.12);border-color:rgba(43,182,115,.45)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.photo-credit{position:absolute;right:20px;bottom:14px;margin:0;font-size:12px;color:rgba(238,247,241,.55);z-index:1}
 section{padding:72px 0}
 .eyebrow{color:var(--leaf);font-weight:800;letter-spacing:2px;font-size:13px;text-transform:uppercase}
 h2{font-size:clamp(26px,3.4vw,38px);margin:8px 0 12px;letter-spacing:-.3px}
@@ -113,7 +117,7 @@ h2{font-size:clamp(26px,3.4vw,38px);margin:8px 0 12px;letter-spacing:-.3px}
 .stack{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .tech{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .tech .ico{margin:0;flex:none}.tech b{display:block}.tech span{color:var(--soft);font-size:14px}
-.cta{background:linear-gradient(rgba(9,28,18,.86),rgba(9,28,18,.86)),url('/fondo-mercado.jpg') center 60%/cover no-repeat,var(--deep);color:#eef7f1;border-radius:24px;padding:44px 28px;text-align:center}
+.cta{background:linear-gradient(rgba(8,26,17,.84),rgba(8,26,17,.84)),url('/fondo-mercado.webp') center 60%/cover no-repeat,var(--deep);color:#eef7f1;border-radius:24px;padding:56px 28px;text-align:center}
 .cta h2{color:#fff}.cta p{color:#c9ddd1;margin:0 auto 24px;max-width:560px}
 footer{padding:28px 0 40px;color:var(--soft);font-size:14px;text-align:center}
 footer a{color:var(--leaf)}
@@ -122,6 +126,8 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 </head>
 <body>
 <header class="hero">
+<div class="hero-bg" aria-hidden="true"></div>
+<div class="hero-shade" aria-hidden="true"></div>
 <div class="wrap">
 <nav>
 <a class="brand" href="/"><img src="${logo}" alt="">MAÑAY</a>
@@ -129,29 +135,15 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 </nav>
 <div class="grid">
 <div>
-<span class="pill ${status.css}" role="status"><span class="dot"></span>${status.text}</span>
-<h1>Del pesaje en la cancha <span>a la cobranza</span>, en una sola app</h1>
-<p class="lead">MAÑAY reemplaza el cuaderno del acopiador mayorista de papa: pesa saco por saco, compra, vende, cobra y genera reportes desde tu tablet o celular Android.</p>
-<div class="actions">
+<span class="pill ${status.css} rise" role="status"><span class="dot"></span>${status.text}</span>
+<h1 class="rise d1">Del pesaje en la cancha <span>a la cobranza</span>, en una sola app</h1>
+<p class="lead rise d2">MAÑAY reemplaza el cuaderno del acopiador mayorista de papa: pesa saco por saco, compra, vende, cobra y genera reportes desde tu tablet o celular Android.</p>
+<div class="actions rise d3">
 <a class="btn btn-primary" href="${APP_DOWNLOAD_URL}">${icons.download} Descargar la app gratis</a>
 <a class="btn btn-ghost" href="${RELEASES_URL}">Novedades de la versión</a>
 </div>
-<p class="meta">Para Android · Funciona sin conexión · Tus datos respaldados en la nube</p>
+<div class="facts rise d4"><span class="fact">${icons.scale} Pesaje saco por saco</span><span class="fact">${icons.offline} Funciona sin internet</span><span class="fact">${icons.report} Reportes PDF y Excel</span></div>
 <p class="photo-credit">Foto: mercado mayorista de papa</p>
-</div>
-<div class="device" aria-hidden="true">
-<div class="screen">
-<div class="screen-top"><b>Compra registrada</b><span>30/11/2026</span></div>
-<div class="ticket">
-<span class="ok-badge">✓ Guardado en el servidor</span>
-<div class="sacks"><div class="sack">51 kg</div><div class="sack">52 kg</div><div class="sack">49 kg</div><div class="sack">50 kg</div><div class="sack">50 kg</div></div>
-<div class="row"><span>Proveedor</span><b>Comunidad Ccochaccasa</b></div>
-<div class="row"><span>Variedad</span><b>Canchán · Primera</b></div>
-<div class="row"><span>Peso neto</span><b>252 kg</b></div>
-<div class="row"><span>Precio</span><b>S/ 1.40 / kg</b></div>
-<div class="total"><span>Total a pagar</span><b>S/ 352.80</b></div>
-</div>
-</div>
 </div>
 </div>
 </div>
