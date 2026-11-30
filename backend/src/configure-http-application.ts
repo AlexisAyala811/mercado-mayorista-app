@@ -23,7 +23,10 @@ export function configureHttpApplication(app: NestExpressApplication) {
   );
   // Spec 029: only the public landing page answers at the domain root.
   app.setGlobalPrefix('api/v1', {
-    exclude: [{ method: RequestMethod.GET, path: '/' }],
+    exclude: [
+      { method: RequestMethod.GET, path: '/' },
+      { method: RequestMethod.GET, path: 'fondo-mercado.jpg' },
+    ],
   });
   app.useSecurityHeaders();
   app.use(requestContextMiddleware);

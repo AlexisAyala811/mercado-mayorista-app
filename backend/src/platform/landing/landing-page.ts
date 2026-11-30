@@ -61,7 +61,9 @@ export function renderLandingPage(databaseReady: boolean): string {
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
 a{color:inherit}.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-.hero{background:radial-gradient(1200px 500px at 80% -10%,#2a6b47 0%,transparent 60%),linear-gradient(160deg,var(--deep) 0%,var(--deep2) 100%);color:#eef7f1;padding-bottom:72px}
+.hero{background:linear-gradient(100deg,rgba(9,28,18,.94) 0%,rgba(11,36,23,.82) 42%,rgba(11,36,23,.38) 100%),url('/fondo-mercado.jpg') center 35%/cover no-repeat,var(--deep);color:#eef7f1;padding-bottom:96px;min-height:min(92vh,860px)}
+@media (max-width:899px){.hero{background:linear-gradient(180deg,rgba(9,28,18,.9) 0%,rgba(9,28,18,.82) 55%,rgba(9,28,18,.95) 100%),url('/fondo-mercado.jpg') center/cover no-repeat,var(--deep)}}
+h1,.lead{text-shadow:0 2px 18px rgba(0,0,0,.35)}
 nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
 .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.5px;font-size:20px;text-decoration:none}
 .brand img{width:44px;height:44px;border-radius:12px;background:#fff}
@@ -75,12 +77,14 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0
 .down{background:rgba(229,99,82,.18);color:#ffd2cb}.down .dot{background:#e56352}
 h1{font-size:clamp(34px,5vw,56px);line-height:1.08;margin:18px 0 16px;letter-spacing:-.5px}
 h1 span{color:var(--leaf)}
-.lead{font-size:19px;color:#c9ddd1;max-width:560px;margin:0 0 28px}
+.lead{font-size:19px;color:#d9e9df;max-width:560px;margin:0 0 28px}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:700;font-size:16px;border:1.5px solid transparent}
 .btn-primary{background:var(--leaf);color:var(--leaf-ink)}.btn-primary:hover{background:#3fcb88}
 .btn-ghost{border-color:rgba(255,255,255,.28);color:#eef7f1}.btn-ghost:hover{background:rgba(255,255,255,.08)}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
-.meta{margin-top:18px;font-size:14px;color:#a9c7b5}
+.meta{margin-top:18px;font-size:14px;color:#bcd6c6}
+.photo-credit{position:absolute;right:20px;bottom:12px;margin:0;font-size:12px;color:rgba(238,247,241,.6)}
+.hero{position:relative}
 .device{background:#0b1f14;border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:14px;box-shadow:0 30px 60px rgba(0,0,0,.35);max-width:420px;margin:0 auto;width:100%}
 .screen{background:#f6f8f4;color:#14301f;border-radius:18px;overflow:hidden}
 .screen-top{background:#14301f;color:#e7f2ea;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
@@ -109,7 +113,7 @@ h2{font-size:clamp(26px,3.4vw,38px);margin:8px 0 12px;letter-spacing:-.3px}
 .stack{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .tech{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .tech .ico{margin:0;flex:none}.tech b{display:block}.tech span{color:var(--soft);font-size:14px}
-.cta{background:linear-gradient(160deg,var(--deep) 0%,var(--deep2) 100%);color:#eef7f1;border-radius:24px;padding:44px 28px;text-align:center}
+.cta{background:linear-gradient(rgba(9,28,18,.86),rgba(9,28,18,.86)),url('/fondo-mercado.jpg') center 60%/cover no-repeat,var(--deep);color:#eef7f1;border-radius:24px;padding:44px 28px;text-align:center}
 .cta h2{color:#fff}.cta p{color:#c9ddd1;margin:0 auto 24px;max-width:560px}
 footer{padding:28px 0 40px;color:var(--soft);font-size:14px;text-align:center}
 footer a{color:var(--leaf)}
@@ -133,6 +137,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 <a class="btn btn-ghost" href="${RELEASES_URL}">Novedades de la versión</a>
 </div>
 <p class="meta">Para Android · Funciona sin conexión · Tus datos respaldados en la nube</p>
+<p class="photo-credit">Foto: mercado mayorista de papa</p>
 </div>
 <div class="device" aria-hidden="true">
 <div class="screen">
