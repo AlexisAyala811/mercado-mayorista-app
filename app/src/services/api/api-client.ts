@@ -97,10 +97,33 @@ export async function revokeSession(token: string) {
   await apiRequest<void>('/auth/session', { method: 'DELETE', token });
 }
 
+// Spec 028: the free API server sleeps when idle and can take up to ~50 s to
+// wake up. The first attempt waits 12 s; if only our own timer stopped it, one
+// more attempt waits 50 s. Writes carry a clientOperationId, so a repeat never
+// duplicates an operation.
+export const FIRST_ATTEMPT_MS = 12_000;
+export const WAKE_UP_ATTEMPT_MS = 50_000;
+
 export async function apiRequest<T>(path: string, options: RequestOptions = {}) {
+  try {
+    return await requestOnce<T>(path, options, FIRST_ATTEMPT_MS);
+  } catch (error) {
+    if (!(error instanceof ApiTimeoutError) || options.signal?.aborted) throw error instanceof ApiTimeoutError ? new ApiUnavailableError() : error;
+    try {
+      return await requestOnce<T>(path, options, WAKE_UP_ATTEMPT_MS);
+    } catch (retryError) {
+      throw retryError instanceof ApiTimeoutError ? new ApiUnavailableError() : retryError;
+    }
+  }
+}
+
+class ApiTimeoutError extends Error {}
+
+async function requestOnce<T>(path: string, options: RequestOptions, timeoutMs: number) {
   const baseUrl = getApiBaseUrl();
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12_000);
+  let timedOut = false;
+  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
   const cancel = () => controller.abort();
   if (options.signal?.aborted) cancel();
   else options.signal?.addEventListener('abort', cancel, { once: true });
@@ -129,6 +152,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}) 
     return (await response.json()) as T;
   } catch (error) {
     if (error instanceof ApiError || error instanceof ApiConfigurationError) throw error;
+    if (timedOut && !options.signal?.aborted) throw new ApiTimeoutError();
     throw new ApiUnavailableError();
   } finally {
     clearTimeout(timeout);

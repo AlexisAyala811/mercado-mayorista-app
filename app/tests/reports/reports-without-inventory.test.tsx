@@ -179,17 +179,19 @@ it('ignores a delayed overview after switching operation', async () => {
 
 it('shows separate installments of one account with due dates and installment balances', async () => {
   jest.mocked(reportAlerts).mockResolvedValue({ accountAlerts: [
-    { accountId: 'same-account', installmentId: 'first-installment', kind: 'payable', dueOn: '2026-10-01', balanceCents: '7000', status: 'overdue' },
-    { accountId: 'same-account', installmentId: 'second-installment', kind: 'payable', dueOn: '2026-10-01', balanceCents: '7000', status: 'overdue' },
+    { accountId: 'same-account', installmentId: 'first-installment', kind: 'payable', counterpartyName: 'Asociación Papa Andina', dueOn: '2026-10-01', balanceCents: '7000', status: 'overdue' },
+    { accountId: 'same-account', installmentId: 'second-installment', kind: 'payable', counterpartyName: 'Asociación Papa Andina', dueOn: '2026-10-01', balanceCents: '7000', status: 'overdue' },
   ] });
   const root = await open();
   try {
     await act(async () => { control(root, 'Generar').props.onPress(); });
     expect(control(root, 'Cuotas').props.value).toBe('2');
     const rendered = JSON.stringify(root.toJSON());
-    for (const text of ['first-installment', 'second-installment', 'same-account', 'Vencida al corte', 'Vence: 01/10/2026', 'Saldo de cuota:', 'S/ 70.00']) expect(rendered).toContain(text);
+    // Spec 028: the provider name and a short reference, never the raw ids.
+    for (const text of ['Asociación Papa Andina', 'SAME-ACC', 'Vencida al corte', 'Vence: 01/10/2026', 'Saldo de cuota:', 'S/ 70.00']) expect(rendered).toContain(text);
+    expect(rendered).not.toContain('first-installment');
     await act(async () => { control(root, 'Hasta').props.onChangeText('2026-09-01'); });
-    expect(JSON.stringify(root.toJSON())).not.toContain('first-installment');
+    expect(JSON.stringify(root.toJSON())).not.toContain('Asociación Papa Andina');
   } finally { await act(async () => { root.unmount(); }); }
 });
 

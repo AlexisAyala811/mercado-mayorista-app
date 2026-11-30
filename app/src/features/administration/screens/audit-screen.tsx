@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSession } from '@/features/auth/session/session-provider';
 import { auditEventsFilters, emptyAuditFilters, type AuditFilters } from '@/domain/audit/audit-filters';
+import { auditActionLabel, auditActorLabel } from '@/domain/audit/audit-labels';
 import type { Page } from '@/domain/reception/reception';
 import { listAuditEvents, type AuditEvent } from '@/services/api/administration-api';
 import { AppButton, AppCard, AppScreen, EmptyState, FeedbackState, FormField, LoadingState, ScreenHeader } from '@/ui/components';
@@ -80,8 +81,8 @@ function AuditWorkspace({ token }: { token: string }) {
     {error ? <FeedbackState title="No se pudo consultar" message={error} tone="error" actionLabel={failed ? 'Reintentar consulta' : undefined} onAction={failed ? () => void load(failed.filters, failed.offset) : undefined} /> : null}
     {loading ? <LoadingState label="Consultando auditoría" /> : page ? <>
       <Text accessibilityLiveRegion="polite" style={styles.meta}>{page.items.length ? `${page.offset + 1}–${page.offset + page.items.length}` : '0 en esta página'} de {page.total} eventos · {applied.from.trim() || 'Sin inicio'} / {applied.to.trim() || 'Sin límite'} (Lima)</Text>
-      {page.items.length ? page.items.map(event => <AppCard key={event.id} title={humanize(event.action)} description={`${formatInstantDateTime(event.occurredAt)} · ${event.resourceType}`}>
-        <Text style={styles.meta}>Responsable: {event.actorUserId ?? 'Sistema'}</Text>
+      {page.items.length ? page.items.map(event => <AppCard key={event.id} title={auditActionLabel(event.action)} description={`${formatInstantDateTime(event.occurredAt)} · ${event.resourceType}`}>
+        <Text style={styles.meta}>Responsable: {auditActorLabel(event)}</Text>
         <Text style={styles.meta}>Recurso: {event.resourceId ?? 'Sin identificador'}</Text>
         {Object.keys(event.details).length ? <Text style={styles.details}>{JSON.stringify(event.details)}</Text> : null}
         <Text style={styles.retention}>Conservación hasta {formatInstantDate(event.retentionUntil)}</Text>
@@ -94,7 +95,6 @@ function AuditWorkspace({ token }: { token: string }) {
   </AppScreen>;
 }
 
-function humanize(value: string) { return value.replaceAll('.', ' · ').replaceAll('-', ' '); }
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.xl }, top: { alignItems: 'flex-start' }, filters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }, field: { flexBasis: 220, flexGrow: 1, minWidth: 0, maxWidth: '100%' }, actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: spacing.sm },

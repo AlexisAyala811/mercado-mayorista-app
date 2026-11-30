@@ -341,7 +341,7 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
           <ScreenHeader
             eyebrow={copy.eyebrow}
             title={copy.detailTitle}
-            description={`${accountCounterpartyName(detail.account)} · Referencia ${detail.account.id} · Origen: ${commercialLabel(detail.account.sourceType)}`}
+            description={`${accountCounterpartyName(detail.account)} · Referencia #${detail.account.id.slice(0, 8).toUpperCase()} · Origen: ${commercialLabel(detail.account.sourceType)}`}
           />
           {error ? (
             <FeedbackState
@@ -456,10 +456,10 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
           message={
             reverseTarget
               ? reversalReview?.kind === "ready"
-                ? `${accountCounterpartyName(detail.account)} · Referencia ${detail.account.id}. Movimiento ${reverseTarget.id}: ${formatMoney(reversalReview.amountCents)}. Saldo anterior ${formatMoney(reversalReview.beforeCents)}; saldo resultante provisional ${formatMoney(reversalReview.afterCents)}. Motivo: ${reversalReview.reason}. El servidor comprobará la versión y restaurará los vencimientos mediante un movimiento compensatorio en caja.`
+                ? `${accountCounterpartyName(detail.account)} · Referencia #${detail.account.id.slice(0, 8).toUpperCase()}. Movimiento ${reverseTarget.id}: ${formatMoney(reversalReview.amountCents)}. Saldo anterior ${formatMoney(reversalReview.beforeCents)}; saldo resultante provisional ${formatMoney(reversalReview.afterCents)}. Motivo: ${reversalReview.reason}. El servidor comprobará la versión y restaurará los vencimientos mediante un movimiento compensatorio en caja.`
                 : "Actualiza y revisa el movimiento y motivo antes de continuar."
               : paymentReview?.kind === "ready"
-                ? `${accountCounterpartyName(detail.account)} · Referencia ${detail.account.id}. ${copy.movement} ${formatMoney(paymentReview.amountCents)}. Saldo anterior ${formatMoney(paymentReview.beforeCents)}; saldo resultante provisional ${formatMoney(paymentReview.afterCents)}. El servidor comprobará la versión y aplicará el importe al vencimiento abierto más antiguo.`
+                ? `${accountCounterpartyName(detail.account)} · Referencia #${detail.account.id.slice(0, 8).toUpperCase()}. ${copy.movement} ${formatMoney(paymentReview.amountCents)}. Saldo anterior ${formatMoney(paymentReview.beforeCents)}; saldo resultante provisional ${formatMoney(paymentReview.afterCents)}. El servidor comprobará la versión y aplicará el importe al vencimiento abierto más antiguo.`
                 : "Actualiza y revisa el importe antes de continuar."
           }
           onCancel={() => setConfirm(false)}

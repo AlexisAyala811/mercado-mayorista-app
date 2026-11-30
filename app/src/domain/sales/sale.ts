@@ -41,6 +41,8 @@ export type Sale = {
   state: 'confirmed' | 'voided';
   version: number;
   createdAt: string;
+  // Spec 028: reason given when the sale was voided (from its audit event).
+  voidReason?: string | null;
 };
 
 export type SaleLineDraft = Partial<CommercialSnapshot>&{

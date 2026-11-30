@@ -265,7 +265,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
               ))}
             </View>
             <AppButton appearance="stitch-action" stitchTone="success" disabled={!overview}
-              label="Exportar PDF o Excel" displayLabel={reportOperation === 'sale' ? "+ EXPORTAR REPORTE (PDF/EXCEL)" : "+ EXPORTAR PDF / EXCEL"}
+              label={exportVisible ? "Ocultar exportación" : "Exportar PDF o Excel"} displayLabel={exportVisible ? "OCULTAR EXPORTACIÓN" : reportOperation === 'sale' ? "+ EXPORTAR REPORTE (PDF/EXCEL)" : "+ EXPORTAR PDF / EXCEL"}
               onPress={() => setExportVisible(value => !value)} />
           </View>
         </View>
@@ -292,10 +292,11 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
         </View>
       </View>
       <View style={styles.body}>
-      {overview ? <ReportIndicators overview={overview} /> : null}
-      {overview ? <ReportCharts key={`charts:${token}:${overview.operation}:${overview.period.from}:${overview.period.to}:${overview.generatedAt}`} token={token} selection={{ operation: overview.operation, ...overview.period }} /> : null}
+      {/* Spec 028: the downloads open right under «Exportar», where they were asked for. */}
       {overview && exportVisible ? <ReportDownloads key={`${token}:${overview.operation}:${overview.period.from}:${overview.period.to}:${overview.generatedAt}`}
         token={token} counts={overview} onSessionExpired={invalidateSession} selection={{ operation: overview.operation, ...overview.period }} /> : null}
+      {overview ? <ReportIndicators overview={overview} /> : null}
+      {overview ? <ReportCharts key={`charts:${token}:${overview.operation}:${overview.period.from}:${overview.period.to}:${overview.generatedAt}`} token={token} selection={{ operation: overview.operation, ...overview.period }} /> : null}
       <AppCard
         title="Filtros de precios"
         description="Los indicadores generales usan el periodo; estos filtros se aplican al historial de precios."
@@ -462,8 +463,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
                 <View key={alert.installmentId ?? `${alert.accountId}:${alert.dueOn}:${index}`} style={styles.priceRow}>
                   <View style={styles.priceCopy}>
                     <Text style={styles.priceTitle}>{alert.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {alert.status === 'overdue' ? 'Vencida al corte' : alert.dueOn === parseDateInput(to) ? 'Vence al corte' : 'Por vencer al corte'}</Text>
-                    <Text style={styles.priceMeta}>Cuenta: {alert.accountId}</Text>
-                    {alert.installmentId ? <Text style={styles.priceMeta}>Cuota: {alert.installmentId}</Text> : null}
+                    <Text style={styles.priceMeta}>{alert.counterpartyName ?? (alert.kind === 'payable' ? 'Proveedor' : 'Comprador')} · Ref. #{alert.accountId.slice(0, 8).toUpperCase()}</Text>
                     <Text style={styles.priceMeta}>{accountDueLabel(alert.dueOn)}</Text>
                   </View>
                   <Text style={styles.priceValue}>Saldo de cuota: {formatMoney(alert.balanceCents)}</Text>

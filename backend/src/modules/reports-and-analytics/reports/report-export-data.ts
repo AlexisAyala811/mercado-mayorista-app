@@ -66,9 +66,16 @@ export async function loadReportExport(source: DataSource, businessId: string, p
       rows = result.items; total = result.total;
     }
     if (kind === 'variety') {
+      // Spec 028: a settled purchase prices each variety in its settlement lots;
+      // only a settlement without lots (older single price) falls back to its
+      // sacks, whose amount by variety is unknown.
       const lines = purchase
-        ? `SELECT o.id AS operation_id, s.variety_id, 1 AS sacks, s.net_weight_kg AS weight, NULL::bigint AS subtotal
-           FROM selected o JOIN reception_sacks s ON s.reception_id=o.reception_id AND s.business_id=$1 AND s.voided_at IS NULL`
+        ? `SELECT o.id AS operation_id, pl.variety_id, pl.sacks, pl.net_weight_kg AS weight, pl.amount_cents AS subtotal
+           FROM selected o JOIN purchase_settlement_lots pl ON pl.settlement_id=o.id AND pl.business_id=$1
+           UNION ALL
+           SELECT o.id AS operation_id, s.variety_id, 1 AS sacks, s.net_weight_kg AS weight, NULL::bigint AS subtotal
+           FROM selected o JOIN reception_sacks s ON s.reception_id=o.reception_id AND s.business_id=$1 AND s.voided_at IS NULL
+           WHERE NOT EXISTS (SELECT 1 FROM purchase_settlement_lots x WHERE x.settlement_id=o.id AND x.business_id=$1)`
         : `SELECT o.id AS operation_id, l.variety_id, l.sacks, l.weight_kg AS weight, l.subtotal_cents AS subtotal
            FROM selected o JOIN sale_lines l ON l.sale_id=o.id`;
       const result = await readReportRows<VarietyReportRow>(manager, `

@@ -97,10 +97,24 @@ export class AuditService {
         { toDay: query.toDay },
       );
     const [items, total] = await builder.getManyAndCount();
+    // Spec 028: the screen names the responsible user, not only its id.
+    const actorIds = [
+      ...new Set(items.map((event) => event.actorUserId).filter(Boolean)),
+    ];
+    const actors: { id: string; username: string }[] = actorIds.length
+      ? await this.events.manager.query(
+          'SELECT id, username FROM users WHERE id = ANY($1::uuid[])',
+          [actorIds],
+        )
+      : [];
+    const usernames = new Map(actors.map((actor) => [actor.id, actor.username]));
     return toPage(
       items.map((event) => ({
         action: event.action,
         actorUserId: event.actorUserId,
+        actorUsername: event.actorUserId
+          ? (usernames.get(event.actorUserId) ?? null)
+          : null,
         businessId: event.businessId,
         details: event.details,
         id: event.id,

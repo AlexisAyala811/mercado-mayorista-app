@@ -368,7 +368,11 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
             <MetricTile label="Versión" value={String(detail.sale.version)} />
           </View>
           <View onLayout={(event) => { if (scrollToReason.current) { scrollToReason.current = false; detailScroll.current?.scrollTo({ animated: true, y: Math.max(0, event.nativeEvent.layout.y - 12) }); } }}>
+          {detail.sale.state === "voided" ? (
+            <Text style={styles.voidReason}>Motivo de la anulación: {detail.sale.voidReason ?? "No registrado"}</Text>
+          ) : (
           <FormField editable={!busy&&!sharingBusy&&!action&&!exitAction&&!detailStale} label="Motivo" onChangeText={value=>{if(!submitting.current&&!sharing.current&&!action&&!exitAction&&!detailStale)setReason(value);}} value={reason} />
+          )}
           </View>
           {allowReturns?<FormField
             editable={!busy&&!sharingBusy&&!action&&!exitAction&&!detailStale}
@@ -479,6 +483,7 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
 }
 const styles = StyleSheet.create({
   characteristics:{color:color.textSecondary,...typography.bodySmall},
+  voidReason:{color:color.textPrimary,...typography.body},
   screen: { gap: spacing.xl },
   top: { flexDirection: "row", justifyContent: "space-between" },
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
