@@ -1,6 +1,7 @@
 import { useVisualStyles, type VisualPalette } from "@/ui/visual-theme";
 import { useMemo, useRef, type ReactNode, type RefObject } from "react";
 import {
+  KeyboardAvoidingView,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -76,6 +77,9 @@ export function AppScreen({
 
   return (
     <SafeAreaView style={styles.safeArea} testID={testID}>
+      {/* Spec 027: Android apps are edge-to-edge, so the window no longer
+          shrinks for the keyboard; this padding keeps the form above it. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.keyboardArea}>
       <KeyboardFocusContext.Provider value={keyboardFocus}>
         <ScrollView
           showsVerticalScrollIndicator={showsVerticalScrollIndicator}
@@ -96,6 +100,7 @@ export function AppScreen({
           </View>
         </ScrollView>
       </KeyboardFocusContext.Provider>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -103,6 +108,7 @@ export function AppScreen({
 const createStyles = (color: VisualPalette) =>
   StyleSheet.create({
     safeArea: { backgroundColor: color.surface, flex: 1 },
+    keyboardArea: { flex: 1 },
     viewport: { alignItems: "center", flex: 1 },
     scrollContent: { alignItems: "center", flexGrow: 1 },
     content: {

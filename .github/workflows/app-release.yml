@@ -1,5 +1,6 @@
 # Publicación de la APK de MAÑAY (spec 026): al subir una etiqueta v* (o a mano),
-# verifica la app, compila la APK de release contra la API de Render y la publica
+# verifica la app, compila la APK de release (arm64-v8a y x86_64: teléfonos y
+# emulador, spec 027) contra la API de Render y la publica
 # como Release de GitHub. El enlace estable es
 # releases/latest/download/MANAY.apk.
 name: App · Release
@@ -56,7 +57,7 @@ jobs:
         env:
           NODE_ENV: production
           EXPO_PUBLIC_API_URL: https://manay-api.onrender.com/api/v1
-        run: ./gradlew app:assembleRelease -PreactNativeArchitectures=arm64-v8a -x lint -x test --console=plain
+        run: ./gradlew app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 -x lint -x test --console=plain
       - name: Preparar el archivo
         run: cp android/app/build/outputs/apk/release/app-release.apk ../MANAY.apk
       - name: Publicar la Release
