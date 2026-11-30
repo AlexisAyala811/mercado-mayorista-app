@@ -1,6 +1,6 @@
 # Entrega y despliegue continuos
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 2.2 · **Actualización:** 25 de noviembre de 2026 · **Fuente:** `.github/workflows/`, `render.yaml` y `backend/deploy/`
+> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 2.3 · **Actualización:** 29 de noviembre de 2026 · **Fuente:** `.github/workflows/`, `render.yaml` y `backend/deploy/`
 
 ## Principio
 
@@ -30,7 +30,8 @@ flowchart LR
 | --- | --- | --- |
 | `backend-ci.yml` | En cada PR que toca `backend/` | **Verificar:** `npm ci`, `typecheck`, `lint`, pruebas unitarias, `build` y `npm audit` sin vulnerabilidades altas. **PostgreSQL:** migraciones y pruebas e2e contra un PostgreSQL 17 efímero. **Imagen:** construcción de la imagen Docker. |
 | `backend-cd.yml` | En cada push a `main` que toca `backend/`, o manualmente | **CI** completa (reutiliza `backend-ci.yml`) → **Publicar** la imagen con etiquetas `sha-<commit>` y `latest` → **Desplegar** en producción si el entorno está habilitado. |
-| `app-ci.yml` | En cada push a una rama de trabajo y en cada PR que toca `app/` | **Verificar:** `npm ci`, tipos, lint y pruebas Jest. **Exportar:** exportación web con una URL de API de marcador. La compilación Android se hace con EAS, fuera de la CI. |
+| `app-ci.yml` | En cada push a una rama de trabajo y en cada PR que toca `app/` | **Verificar:** `npm ci`, tipos, lint y pruebas Jest. **Exportar:** exportación web con una URL de API de marcador. |
+| `app-release.yml` | Al subir una etiqueta `v*`, o manualmente | **Verificar** la app (tipos, lint y pruebas) → `expo prebuild` → **Compilar** la APK de release `arm64-v8a` contra la API de Render → **Publicar** la Release con `MANAY.apk` ([spec 026](../../specs/026-publicacion-apk/spec.md)). |
 | `docs-ci.yml` | En cada PR o push que toca Markdown o imágenes | Verifica que no haya enlaces ni anclas rotos. |
 
 ## Despliegue actual en Render
@@ -42,6 +43,14 @@ Desde el 20 de noviembre de 2026 el despliegue continuo lo hace Render (ADR-06, 
 3. Render comprueba `/api/v1/health/ready` y solo entonces pasa el tráfico a la versión nueva. Si falla, la anterior sigue atendiendo, y el panel permite volver a un despliegue previo con *Rollback*.
 
 En paralelo, `backend-cd.yml` sigue publicando la imagen en GitHub Container Registry. Los pasos para crear el servicio están en la [guía de despliegue](guia-despliegue-supabase-render.md).
+
+## Entrega de la app
+
+La app no se despliega en un servidor: se instala en el teléfono o la tablet. Cada versión se entrega como Release de GitHub ([spec 026](../../specs/026-publicacion-apk/spec.md)):
+
+1. Se etiqueta el commit de `main` (`git tag v1.0.0` y `git push origin v1.0.0`) y se agregan las notas en `docs/releases/<etiqueta>.md`.
+2. `app-release.yml` verifica la app, compila la APK y la publica con esas notas.
+3. El enlace [`releases/latest/download/MANAY.apk`](https://github.com/AlexisAyala811/mercado-mayorista-app/releases/latest/download/MANAY.apk) descarga siempre la última versión.
 
 ## Despliegue en un servidor propio
 
