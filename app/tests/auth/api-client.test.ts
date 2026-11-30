@@ -104,7 +104,7 @@ describe('identity API client', () => {
 
 // Spec 011, CL-ST36.
 describe('API address and cancellation', () => {
-  const { apiRequest, isAllowedApiUrl, ApiUnavailableError } = jest.requireActual('../../src/services/api/api-client') as typeof import('../../src/services/api/api-client');
+  const { apiRequest, isAllowedApiUrl, ApiUnavailableError, FIRST_ATTEMPT_MS, WAKE_UP_ATTEMPT_MS } = jest.requireActual('../../src/services/api/api-client') as typeof import('../../src/services/api/api-client');
   const originalUrl = process.env.EXPO_PUBLIC_API_URL;
   afterEach(() => { process.env.EXPO_PUBLIC_API_URL = originalUrl; jest.restoreAllMocks(); });
 
@@ -126,5 +126,40 @@ describe('API address and cancellation', () => {
     controller.abort();
     await expect(request).rejects.toBeInstanceOf(ApiUnavailableError);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  describe('spec 028: a sleeping server gets one longer attempt', () => {
+    const hanging = (_input: unknown, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+    });
+
+    beforeEach(() => { process.env.EXPO_PUBLIC_API_URL = 'https://api.example.pe/api/v1'; jest.useFakeTimers(); });
+    afterEach(() => jest.useRealTimers());
+
+    it('retries once with the wake-up wait after the first 12 s and returns its answer', async () => {
+      const fetchMock = jest.spyOn(globalThis, 'fetch')
+        .mockImplementationOnce(hanging as typeof fetch)
+        .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'ok' }), { status: 200 }));
+      const request = apiRequest<{ status: string }>('/health');
+      await jest.advanceTimersByTimeAsync(FIRST_ATTEMPT_MS);
+      await expect(request).resolves.toEqual({ status: 'ok' });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('reports the server as unavailable when the wake-up attempt also runs out', async () => {
+      const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation(hanging as typeof fetch);
+      const request = apiRequest('/health');
+      const outcome = expect(request).rejects.toBeInstanceOf(ApiUnavailableError);
+      await jest.advanceTimersByTimeAsync(FIRST_ATTEMPT_MS);
+      await jest.advanceTimersByTimeAsync(WAKE_UP_ATTEMPT_MS);
+      await outcome;
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not retry a request that failed for another reason', async () => {
+      const fetchMock = jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+      await expect(apiRequest('/health')).rejects.toBeInstanceOf(ApiUnavailableError);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
   });
 });

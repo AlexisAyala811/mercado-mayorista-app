@@ -227,10 +227,13 @@ export class ReportsService {
   async overdueAccounts(businessId: string, query: ReportAsOfDto) {
     return this.dataSource.query(
       `SELECT a.id AS "accountId", a.kind, a.counterparty_type AS "counterpartyType",
-              a.counterparty_id AS "counterpartyId", i.id AS "installmentId", i.due_on AS "dueOn",
+              a.counterparty_id AS "counterpartyId", i.id AS "installmentId", to_char(i.due_on, 'YYYY-MM-DD') AS "dueOn",
+              COALESCE(pr.name, bu.name) AS "counterpartyName",
               i.balance_cents::text AS "balanceCents"
        FROM account_installments i
        JOIN accounts a ON a.id = i.account_id
+       LEFT JOIN providers pr ON pr.id = a.counterparty_id AND pr.business_id = a.business_id AND a.counterparty_type = 'provider'
+       LEFT JOIN buyers bu ON bu.id = a.counterparty_id AND bu.business_id = a.business_id AND a.counterparty_type = 'buyer'
        WHERE a.business_id = $1 AND a.state = 'open' AND i.state = 'open' AND i.due_on < $2
        ORDER BY i.due_on ASC`,
       [businessId, query.asOf],
@@ -244,10 +247,13 @@ export class ReportsService {
       );
     const accounts = await this.dataSource.query(
       `SELECT a.id AS "accountId", a.kind, a.counterparty_type AS "counterpartyType",
-                a.counterparty_id AS "counterpartyId", i.id AS "installmentId", i.due_on AS "dueOn",
+                a.counterparty_id AS "counterpartyId", i.id AS "installmentId", to_char(i.due_on, 'YYYY-MM-DD') AS "dueOn",
+              COALESCE(pr.name, bu.name) AS "counterpartyName",
                 i.balance_cents::text AS "balanceCents",
                 CASE WHEN i.due_on < $3 THEN 'overdue' ELSE 'due_soon' END AS status
          FROM account_installments i JOIN accounts a ON a.id = i.account_id
+         LEFT JOIN providers pr ON pr.id = a.counterparty_id AND pr.business_id = a.business_id AND a.counterparty_type = 'provider'
+         LEFT JOIN buyers bu ON bu.id = a.counterparty_id AND bu.business_id = a.business_id AND a.counterparty_type = 'buyer'
          WHERE a.business_id = $1 AND a.state = 'open' AND i.state = 'open' AND i.due_on <= $2
          ORDER BY i.due_on ASC`,
       [businessId, query.through, query.asOf],

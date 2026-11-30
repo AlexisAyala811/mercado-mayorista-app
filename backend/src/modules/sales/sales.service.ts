@@ -142,8 +142,20 @@ export class SalesService {
     const buyer = await this.dataSource
       .getRepository(BuyerEntity)
       .findOneBy({ businessId, id: sale.buyerId });
+    // Spec 028: the reason of a void lives in its audit event; the detail shows it.
+    const voided: { reason: string | null }[] = sale.voidedAt
+      ? await this.dataSource.query(
+          `SELECT details->>'reason' AS reason FROM audit_events
+            WHERE business_id = $1 AND resource_type = 'sale' AND resource_id = $2 AND action = 'sale.voided'
+            ORDER BY occurred_at DESC LIMIT 1`,
+          [businessId, id],
+        )
+      : [];
     return {
-      sale: Object.assign({}, sale, { buyerName: buyer?.name ?? null }),
+      sale: Object.assign({}, sale, {
+        buyerName: buyer?.name ?? null,
+        voidReason: voided[0]?.reason ?? null,
+      }),
       lines: await this.lines.find({ where: { saleId: id } }),
     };
   }

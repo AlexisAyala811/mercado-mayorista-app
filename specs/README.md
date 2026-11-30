@@ -30,6 +30,7 @@ Este índice conecta la línea base documental, el diseño de Figma y el trabajo
 | [025](025-formato-fechas/spec.md) | Fechas en formato día/mes/año | Transversal: interfaz | Implementada y revisada en el emulador en `feat/025-formato-fechas` el 28 de noviembre de 2026 | Toda fecha mostrada o escrita en `dd/mm/aaaa`; la API y los datos siguen en ISO |
 | [026](026-publicacion-apk/spec.md) | Publicación automática de la APK | Transversal: entrega | Implementada y publicada como `v1.0.0` el 29 de noviembre de 2026 | La etiqueta `v*` compila `MANAY.apk` en GitHub Actions y la publica como Release |
 | [027](027-teclado-celular/spec.md) | El teclado no tapa lo que se escribe | Transversal: interfaz | En curso en `fix/027-teclado-celular` desde el 29 de noviembre de 2026 | `KeyboardAvoidingView` en `AppScreen` (Android de borde a borde); APK para celular y emulador, versión 1.0.1 |
+| [028](028-revision-completa/spec.md) | Correcciones de la revisión completa | Transversal: calidad | Implementada en `fix/028-revision-completa` el 30 de noviembre de 2026 | Servidor dormido, motivo de anulación, variedades en reportes, avisos con nombre, exportar, auditoría en español |
 
 ## Artefactos transversales
 
