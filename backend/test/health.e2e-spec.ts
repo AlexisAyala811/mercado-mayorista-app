@@ -34,6 +34,10 @@ describe('Health (e2e)', () => {
       .expect('Content-Type', /text\/html/);
     expect(page.headers['content-security-policy']).toContain("default-src 'none'");
     expect(page.text).toContain('base de datos conectada');
+    await request(app.getHttpServer())
+      .get('/fondo-mercado.jpg')
+      .expect(200)
+      .expect('Content-Type', /image\/jpeg/);
     await request(app.getHttpServer()).get('/health/ready').expect(404);
     await request(app.getHttpServer()).post('/').expect(404);
   });

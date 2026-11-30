@@ -1,12 +1,16 @@
-import { Controller, Get, Header } from '@nestjs/common';
+import { Controller, Get, Header, StreamableFile } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { DataSource } from 'typeorm';
 
+import { MARKET_JPEG_BASE64 } from './landing-background.js';
 import { renderLandingPage } from './landing-page.js';
 
-// Spec 029: GET / outside the api/v1 prefix (see configureHttpApplication).
-// Public, read-only and without session: it only checks that the database
-// answers, with a short limit so a slow database never blocks the page.
+const marketPhoto = Buffer.from(MARKET_JPEG_BASE64, 'base64');
+
+// Spec 029: GET / and its background photo, outside the api/v1 prefix (see
+// configureHttpApplication). Public, read-only and without session: the page
+// only checks that the database answers, with a short limit so a slow
+// database never blocks it.
 @ApiExcludeController()
 @Controller()
 export class LandingController {
@@ -17,10 +21,17 @@ export class LandingController {
   @Header('Cache-Control', 'no-store')
   @Header(
     'Content-Security-Policy',
-    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   )
   async page(): Promise<string> {
     return renderLandingPage(await this.databaseReady());
+  }
+
+  @Get('fondo-mercado.jpg')
+  @Header('Content-Type', 'image/jpeg')
+  @Header('Cache-Control', 'public, max-age=86400')
+  photo(): StreamableFile {
+    return new StreamableFile(marketPhoto);
   }
 
   private async databaseReady(): Promise<boolean> {
