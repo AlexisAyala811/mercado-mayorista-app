@@ -17,7 +17,7 @@ export class LandingController {
   @Header('Cache-Control', 'no-store')
   @Header(
     'Content-Security-Policy',
-    "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   )
   async page(): Promise<string> {
     return renderLandingPage(await this.databaseReady());
