@@ -42,7 +42,7 @@ it('reads the series once on opening and says when there are no prices, never in
   await act(async () => { root = create(<PriceBoard token="t" />); });
   expect(analyticsSeries).toHaveBeenCalledTimes(1);
   // CL-ST18: indicators, quote cards and the weekly evolution of the Stitch board.
-  expect(texts(root)).toEqual(expect.arrayContaining(['Pizarra de precios', 'PRECIO DE VENTA CANCHÁN', 'COTIZACIONES POR VARIEDAD', 'Canchán', 'Compra pactada', 'Venta pactada', 'Diferencia venta − compra', 'Evolución de precio (1 semana)', '1.95']));
+  expect(texts(root)).toEqual(expect.arrayContaining(['Pizarra de precios', 'Precio de venta · Canchán', 'Cotizaciones por variedad', 'Canchán', 'Compra pactada', 'Venta pactada', 'Diferencia venta − compra', 'Evolución de precio (1 semana)', '1.95']));
   expect(texts(root).some((text) => /margen|sugerida/i.test(text))).toBe(false);
   expect(texts(root).some((text) => /sugerido: S\//.test(text))).toBe(false);
   await act(async () => root.unmount());

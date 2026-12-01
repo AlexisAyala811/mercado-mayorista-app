@@ -1,6 +1,7 @@
 import { SymbolView } from '@/ui/components/symbol';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { ModuleCard } from '@/features/home/components/module-card';
 import type { MenuFacts } from '@/features/home/menu-facts';
@@ -39,7 +40,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
         title={`Menú principal de MAÑAY. Usuario ${userDisplayName}, ${roleLabel}`}
         trailing={onLogout ? (
           <Pressable accessibilityLabel="Cerrar sesión" accessibilityRole="button" onPress={onLogout} style={({ pressed }) => [styles.logout, pressed && styles.logoutPressed]} testID="logout">
-            <SymbolView fallback={<Text style={styles.logoutText}>Salir</Text>} name={{ android: 'logout', ios: 'rectangle.portrait.and.arrow.right', web: 'logout' }} size={22} tintColor="#475569" />
+            <SymbolView fallback={<Text style={styles.logoutText}>Salir</Text>} name={{ android: 'logout', ios: 'rectangle.portrait.and.arrow.right', web: 'logout' }} size={22} tintColor="#5B544A" />
           </Pressable>
         ) : null}
         variant="brand"
@@ -61,7 +62,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
                     onSideChange?.(item.id);
                   }}
                   style={[styles.switchOption, selected && styles.switchSelected]}>
-                  <SymbolView fallback={null} name={{ android: item.icon, ios: 'bag', web: item.icon }} size={22} tintColor={selected ? color.textOnBrand : '#334155'} />
+                  <SymbolView fallback={null} name={{ android: item.icon, ios: 'bag', web: item.icon }} size={22} tintColor={selected ? color.textOnBrand : '#3D372F'} />
                   <Text style={[styles.switchText, selected && styles.switchTextSelected]}>{item.title}</Text>
                 </Pressable>
               );
@@ -70,7 +71,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
 
           {cards.length ? (
             <View style={styles.grid}>
-              {cards.map((module, index) => (
+              {cards.map((module) => (
                 <View key={`${module.section}:${module.id}`} style={[styles.slot, { flexBasis: `${Math.floor(100 / columns) - 2}%` }]}>
                   <ModuleCard
                     badge={badges[module.id]}
@@ -80,7 +81,6 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
                     fact={facts[module.id]}
                     module={module}
                     onPress={() => onOpenModule?.(module)}
-                    order={index + 1}
                   />
                 </View>
               ))}
@@ -128,12 +128,12 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md, maxWidth: 1280, paddingBottom: spacing.xl, paddingTop: 0 },
   screenDense: { gap: 12 },
-  logout: { alignItems: 'center', borderColor: '#E2E8F0', borderRadius: radius.sm, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
-  logoutPressed: { backgroundColor: '#F8FAFC', transform: [{ scale: 0.95 }] },
-  logoutText: { color: '#475569', fontSize: 13, fontWeight: '700' },
+  logout: { alignItems: 'center', borderColor: '#E4DCCD', borderRadius: radius.sm, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
+  logoutPressed: { backgroundColor: '#FAF7F0', transform: [{ scale: 0.95 }] },
+  logoutText: { color: '#5B544A', fontSize: 13, fontWeight: '700' },
   switch: {
     alignSelf: 'center',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#E4DCCD',
     borderRadius: radius.lg,
     flexDirection: 'row',
     gap: spacing.sm,
@@ -142,13 +142,13 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   switchOption: { alignItems: 'center', borderRadius: radius.md, flex: 1, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', minHeight: 52, paddingHorizontal: spacing.lg },
-  switchSelected: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(15,23,42,0.18)' },
-  switchText: { color: '#334155', fontSize: 18, fontWeight: '700' },
+  switchSelected: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(28,26,23,0.18)' },
+  switchText: { color: '#3D372F', fontSize: 18, fontWeight: '700' },
   switchTextSelected: { color: color.textOnBrand },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   slot: { flexGrow: 1 },
   more: { gap: spacing.sm, marginTop: spacing.sm },
-  moreTitle: { color: color.textSecondary, fontSize: 14, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
+  moreTitle: { color: color.textSecondary, fontSize: 14, fontWeight: '700' },
   moreRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   moreChip: {
     alignItems: 'center',

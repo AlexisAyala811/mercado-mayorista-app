@@ -1,5 +1,6 @@
 import {WebPdfDocument} from './web-pdf-document';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { AppButton } from '@/ui/components';
 import { color, radius, spacing, typography } from '@/ui/tokens';

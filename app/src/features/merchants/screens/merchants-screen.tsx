@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { generateTemporaryPassword, groupForReading } from '@/features/merchants/temporary-password';
 import { createOperationId } from '@/domain/reception/reception';
@@ -156,7 +157,7 @@ export function MerchantsScreen() {
   return (
     <>
       <AppScreen contentContainerStyle={styles.screen}>
-        <ScreenHeader eyebrow="SOPORTE MAÑAY" title="Comerciantes" description="Das de alta a cada comerciante y atiendes su cuenta. No ves sus compras, ventas ni cuentas." />
+        <ScreenHeader eyebrow="Soporte MAÑAY" title="Comerciantes" description="Das de alta a cada comerciante y atiendes su cuenta. No ves sus compras, ventas ni cuentas." />
         <View style={styles.top}>
           <AppButton label="Actualizar" onPress={() => void load(search)} tone="secondary" />
           <AppButton label="Cerrar sesión" onPress={() => void logout()} tone="secondary" />
@@ -267,5 +268,5 @@ const styles = StyleSheet.create({
   title: { color: color.textPrimary, ...typography.body, fontWeight: '700' },
   meta: { color: color.textSecondary, ...typography.bodySmall },
   label: { color: color.textPrimary, ...typography.bodySmall, fontWeight: '700' },
-  secret: { color: color.textPrimary, ...typography.body, fontFamily: 'monospace', fontWeight: '700', letterSpacing: 1 },
+  secret: { color: color.textPrimary, ...typography.body, fontFamily: 'monospace', fontWeight: '700' },
 });

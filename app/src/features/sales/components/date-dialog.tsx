@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { formatLocalDateInput, isValidCivilDate } from '@/domain/shared/date';
 import { SymbolView } from '@/ui/components/symbol';
@@ -39,7 +40,7 @@ export function DateDialog({ onCancel, onPick, title, value, visible }: Props) {
           <View style={styles.head}>
             <Text accessibilityRole="header" style={styles.title}>{title}</Text>
             <Pressable accessibilityLabel="Cerrar" accessibilityRole="button" hitSlop={8} onPress={onCancel} style={styles.icon}>
-              <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={20} tintColor="#475569" />
+              <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={20} tintColor="#5B544A" />
             </Pressable>
           </View>
           <View style={styles.quick}>
@@ -51,11 +52,11 @@ export function DateDialog({ onCancel, onPick, title, value, visible }: Props) {
           </View>
           <View style={styles.monthRow}>
             <Pressable accessibilityLabel="Mes anterior" accessibilityRole="button" onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} style={styles.icon}>
-              <SymbolView fallback={null} name={{ android: 'chevron_left', ios: 'chevron.left', web: 'chevron_left' }} size={22} tintColor="#0F172A" />
+              <SymbolView fallback={null} name={{ android: 'chevron_left', ios: 'chevron.left', web: 'chevron_left' }} size={22} tintColor="#1C1A17" />
             </Pressable>
             <Text accessibilityLiveRegion="polite" style={styles.month}>{monthNames[month.getMonth()]} {month.getFullYear()}</Text>
             <Pressable accessibilityLabel="Mes siguiente" accessibilityRole="button" onPress={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} style={styles.icon}>
-              <SymbolView fallback={null} name={{ android: 'chevron_right', ios: 'chevron.right', web: 'chevron_right' }} size={22} tintColor="#0F172A" />
+              <SymbolView fallback={null} name={{ android: 'chevron_right', ios: 'chevron.right', web: 'chevron_right' }} size={22} tintColor="#1C1A17" />
             </Pressable>
           </View>
           <View style={styles.week}>{weekDays.map((day, index) => <Text key={index} style={styles.weekDay}>{day}</Text>)}</View>
@@ -81,22 +82,22 @@ export function DateDialog({ onCancel, onPick, title, value, visible }: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.45)', flex: 1, justifyContent: 'center', padding: 24 },
-  card: { backgroundColor: color.surfaceRaised, borderRadius: 16, boxShadow: '0px 16px 40px rgba(15,23,42,0.25)', gap: 6, maxWidth: 400, padding: 18, width: '100%' },
+  backdrop: { alignItems: 'center', backgroundColor: 'rgba(28,26,23,0.45)', flex: 1, justifyContent: 'center', padding: 24 },
+  card: { backgroundColor: color.surfaceRaised, borderRadius: 16, boxShadow: '0px 16px 40px rgba(28,26,23,0.25)', gap: 6, maxWidth: 400, padding: 18, width: '100%' },
   head: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  title: { color: '#0F172A', fontSize: 18, fontWeight: '700' },
+  title: { color: '#1C1A17', fontSize: 18, fontWeight: '700' },
   icon: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
   quick: { flexDirection: 'row', gap: 10, paddingVertical: 4 },
-  quickButton: { alignItems: 'center', backgroundColor: '#ECFDF5', borderColor: '#A7F3D0', borderRadius: 10, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44 },
+  quickButton: { alignItems: 'center', backgroundColor: '#EEF4EC', borderColor: '#C9DCC8', borderRadius: 10, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44 },
   quickText: { color: accent.emerald.pillInk, fontSize: 15, fontWeight: '700' },
   monthRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  month: { color: '#0F172A', fontSize: 16, fontWeight: '700' },
+  month: { color: '#1C1A17', fontSize: 16, fontWeight: '700' },
   week: { flexDirection: 'row' },
-  weekDay: { color: '#64748B', flex: 1, fontSize: 12, fontWeight: '700', textAlign: 'center' },
+  weekDay: { color: '#6B6358', flex: 1, fontSize: 12, fontWeight: '700', textAlign: 'center' },
   day: { alignItems: 'center', aspectRatio: 1, borderRadius: 22, flex: 1, justifyContent: 'center', maxHeight: 44 },
-  dayText: { color: '#0F172A', fontSize: 15 },
-  today: { borderColor: '#047857', borderWidth: 1 },
-  selected: { backgroundColor: '#047857' },
+  dayText: { color: '#1C1A17', fontSize: 15 },
+  today: { borderColor: '#2F6B3F', borderWidth: 1 },
+  selected: { backgroundColor: '#2F6B3F' },
   selectedText: { color: '#FFFFFF', fontWeight: '700' },
   pressed: { opacity: 0.6 },
 });

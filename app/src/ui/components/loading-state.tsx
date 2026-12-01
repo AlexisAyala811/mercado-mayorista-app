@@ -1,4 +1,5 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { color, radius, spacing, typography } from '@/ui/tokens';
 

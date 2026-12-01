@@ -1,6 +1,7 @@
 import {loadWebPdf} from '@/services/receipts/pdfjs.web';
 import {useEffect,useRef,useState} from 'react';
-import {StyleSheet,Text,View,useWindowDimensions} from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/ui/components/text';
 import type {PDFDocumentLoadingTask,PDFDocumentProxy,RenderTask} from 'pdfjs-dist';
 import {AppButton,FeedbackState,LoadingState} from '@/ui/components';
 import {color,spacing,typography} from '@/ui/tokens';

@@ -36,8 +36,12 @@
       [
         "expo-font",
         {
+          "ios": {
+            "fonts": ["./assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible_400Regular.ttf", "./assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible_700Bold.ttf"]
+          },
           "android": {
             "fonts": [
+              { "fontFamily": "Atkinson Hyperlegible", "fontDefinitions": [{ "path": "./assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible_400Regular.ttf", "weight": 400, "style": "normal" }, { "path": "./assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible_700Bold.ttf", "weight": 700, "style": "normal" }] },
               { "fontFamily": "LoginInterRegular", "fontDefinitions": [{ "path": "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf", "weight": 400 }] },
               { "fontFamily": "LoginInterSemiBold", "fontDefinitions": [{ "path": "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf", "weight": 600 }] },
               { "fontFamily": "LoginInterBold", "fontDefinitions": [{ "path": "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf", "weight": 700 }] },

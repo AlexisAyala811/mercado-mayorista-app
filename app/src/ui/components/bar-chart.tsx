@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { radius, spacing, typography } from '@/ui/tokens';
 import { useVisualStyles, type VisualPalette } from '@/ui/visual-theme';

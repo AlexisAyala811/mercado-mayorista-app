@@ -1,4 +1,4 @@
-import { accent, color } from '@/ui/tokens';
+import { accent, color, seriesColors } from '@/ui/tokens';
 import { reportVisual } from '@/ui/report-tokens';
 
 // Spec 011: the tablet is used mostly under direct sunlight, so every text
@@ -51,5 +51,18 @@ describe('MAÑAY contrast', () => {
     expect(contrast(family.ink, family.tint)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(family.ink, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
     expect(contrast(family.pillInk, family.pill)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Spec 030 (H01): chart series are graphics (3:1 on white) and two series
+  // never look alike (at least 60 apart in RGB).
+  it('keeps chart series visible and apart from each other', () => {
+    const rgb = (hex: string) => [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+    for (const shade of seriesColors) expect(contrast(shade, '#FFFFFF')).toBeGreaterThanOrEqual(3);
+    seriesColors.forEach((first, index) => {
+      for (const second of seriesColors.slice(index + 1)) {
+        const [a, b] = [rgb(first), rgb(second)];
+        expect(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!)).toBeGreaterThanOrEqual(60);
+      }
+    });
   });
 });

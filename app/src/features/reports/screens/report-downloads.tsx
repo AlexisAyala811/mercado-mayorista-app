@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/ui/components/text';
 import { prepareReport, shareReport, type PreparedReport, type ReportKind, type ReportSelection } from '@/services/reports/report-sharing';
 import { ReceiptPreview } from '@/features/receipts/components/receipt-preview';
 import { ApiError } from '@/services/api/api-client';

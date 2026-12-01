@@ -6,7 +6,8 @@ import {commercialDescription} from '@/domain/catalog/commercial-characteristic'
 import { useBrowserTraversalGuard } from '@/navigation/use-browser-traversal-guard';
 import { useSyncQueue } from "@/features/sync/sync-queue-provider";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, type ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, type ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/ui/components/text";
 import { useRouter, useNavigation, type Href } from "expo-router";
 import {usePreventRemove} from 'expo-router/react-navigation';
 import {
@@ -322,7 +323,7 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
         <AppScreen contentContainerStyle={styles.screen} scrollRef={detailScroll}>
           <BottomNavSlots back={{ label: "Atrás", accessibilityLabel: "Volver al historial", disabled: busy||sharingBusy||Boolean(exitAction), onPress: () => requestExit(closeDetail) }} />
           <ScreenHeader
-            eyebrow="VENTAS"
+            eyebrow="Ventas"
             title={allowReturns?"Detalle y devoluciones":"Detalle de la venta"}
             description={`${detail.sale.buyerName ?? "Comprador registrado"} · ${detail.sale.destinationDepartment} · ${formatSaleDate(detail.sale.createdAt)}`}
           />
@@ -459,7 +460,7 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
     );
   return (
     <AppScreen contentContainerStyle={styles.screen}>
-      <ScreenHeader eyebrow="VENTA" subtitle="Control de ventas y cobranzas" title="Ver ventas" />
+      <ScreenHeader eyebrow="Venta" subtitle="Control de ventas y cobranzas" title="Ver ventas" />
       {error ? <FeedbackState title="No se pudo abrir la venta" message={error} tone="error" /> : null}
       {notice ? <FeedbackState title="Operación confirmada" message={notice} tone="success" /> : null}
       <CommercialHistoryList

@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import type { PurchaseSettlement, SettlementLotView } from '@/domain/reception/reception';
 import { formatMoney } from '@/domain/reception/reception';

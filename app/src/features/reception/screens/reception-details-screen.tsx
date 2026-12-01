@@ -58,7 +58,7 @@ export function ReceptionDetailsScreen({
     <AppScreen contentContainerStyle={styles.screen} testID="reception-details-screen">
       <ScreenHeader
         description="Registra la información de llegada antes de iniciar la captura consecutiva de sacos."
-        eyebrow="RECEPCIÓN Y COMPRA"
+        eyebrow="Recepción y compra"
         title="Nueva recepción"
       />
 

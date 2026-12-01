@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import type { SettlementScreenProps } from '../screens/settlement-screen';
 import { AppButton, AppCard, FormField } from '@/ui/components';
 import { useVisualStyles, type VisualPalette } from '@/ui/visual-theme';

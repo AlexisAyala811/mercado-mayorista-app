@@ -1,7 +1,7 @@
 import { Text } from 'react-native';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 
-import { ModuleCard } from '@/features/home/components/module-card';
+import { liveLine, ModuleCard } from '@/features/home/components/module-card';
 import { menuBadges, menuFacts, useMenuFacts } from '@/features/home/menu-facts';
 import { menuModules } from '@/features/home/menu-modules';
 import type { ModuleId } from '@/features/auth/authorization/permissions';
@@ -81,21 +81,32 @@ it('hides only the line that could not be read and never asks for modules the pr
   expect(salesHistorySummary).not.toHaveBeenCalled();
 });
 
-it('shows the order, the pill, the icon and the live line of a card, and tells them to the screen reader', async () => {
+// Spec 030 (CL-30-03): no order number nor pill; title in normal case and one live line.
+it('shows the title, what it is for and the live line of a card, and tells them to the screen reader', async () => {
   const module = menuModules.find((item) => item.id === 'debts')!;
   let root!: ReactTestRenderer;
   await act(async () => {
-    root = create(<ModuleCard badge="3 pendientes" fact="Por pagar S/ 8420.00" module={module} order={4} />);
+    root = create(<ModuleCard badge="3 pendientes" fact="Por pagar S/ 8420.00" module={module} />);
   });
   const read = () => root.root.findAll((node) => node.type === Text).map((node) => [node.props.children].flat().join(''));
-  expect(read()).toEqual(expect.arrayContaining(['04', '3 pendientes', 'DE', 'DEUDAS', 'Por pagar S/ 8420.00']));
+  expect(read()).toEqual(expect.arrayContaining(['Deudas', module.description, '3 pendientes · Por pagar S/ 8420.00']));
+  expect(read()).not.toContain('04');
   const card = root.root.findAll((node) => node.props.accessibilityRole === 'button')[0]!;
   expect(card.props.accessibilityLabel).toBe('Deudas');
   expect(card.props.accessibilityHint).toContain('3 pendientes');
   expect(card.props.accessibilityHint).toContain('Por pagar S/ 8420.00');
-  // Without live data the card keeps its own pill and foot line, never an old value.
-  await act(async () => root.update(<ModuleCard module={module} order={4} />));
-  expect(read()).toEqual(expect.arrayContaining(['Proveedores', 'Saldos por pagar']));
+  // Without live data the card shows no line at all, never an old value or a filler.
+  await act(async () => root.update(<ModuleCard module={module} />));
+  expect(read()).not.toContain('3 pendientes · Por pagar S/ 8420.00');
+  expect(read()).not.toContain('Proveedores');
   expect(menuModules.every((item) => item.icon.length > 0)).toBe(true);
   await act(async () => root.unmount());
+});
+
+// Spec 030 (CL-30-03): «hoy» is said once in the live line of a card.
+it('joins the count and the amount of today in one line', () => {
+  expect(liveLine('12 hoy', 'Hoy S/ 80.00')).toBe('Hoy S/ 80.00 · 12 operaciones');
+  expect(liveLine('1 hoy', 'Hoy S/ 5.00')).toBe('Hoy S/ 5.00 · 1 operación');
+  expect(liveLine('3 pendientes', 'Por pagar S/ 10.00')).toBe('3 pendientes · Por pagar S/ 10.00');
+  expect(liveLine(undefined, undefined)).toBe('');
 });

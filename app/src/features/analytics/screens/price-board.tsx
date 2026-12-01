@@ -1,6 +1,7 @@
 import { SymbolView } from '@/ui/components/symbol';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import type { AnalyticsPoint } from '@/domain/analytics/analytics';
 import { boardPrice, boardWindowStart, priceBoard, type BoardCard, type BoardPrice } from '@/domain/analytics/price-board';
@@ -54,7 +55,7 @@ export function PriceBoard({ token, refreshKey = 0 }: { token: string; refreshKe
             return (
               <View key={card.varietyId} style={[styles.kpi, styles.kpiGreen]}>
                 <View style={styles.kpiHead}>
-                  <Text style={styles.kpiLabel}>{`PRECIO ${card.sale ? 'DE VENTA' : 'DE COMPRA'} ${card.varietyName.toUpperCase()}`}</Text>
+                  <Text style={styles.kpiLabel}>{`Precio de ${card.sale ? 'venta' : 'compra'} · ${card.varietyName}`}</Text>
                   <View style={[styles.trend, trend.tone === 'up' ? styles.trendUp : trend.tone === 'down' ? styles.trendDown : styles.trendFlat]}><Text style={[styles.trendText, trend.tone === 'down' && styles.trendTextDown]}>{trend.label}</Text></View>
                 </View>
                 <Text style={styles.kpiValue}>{price ? `S/ ${boardPrice(price.price)}` : '—'}<Text style={styles.kpiUnit}> / kg</Text></Text>
@@ -64,7 +65,7 @@ export function PriceBoard({ token, refreshKey = 0 }: { token: string; refreshKe
           })}
           <View style={[styles.kpi, styles.kpiDark]}>
             <View style={styles.kpiHead}>
-              <Text style={styles.kpiLabel}>VOLUMEN TOTAL DE LA SEMANA</Text>
+              <Text style={styles.kpiLabel}>Volumen total de la semana</Text>
               <View style={[styles.trend, styles.trendFlat]}><Text style={styles.trendText}>{volume.weekStart ? `Semana ${volume.weekStart.slice(8, 10)}/${volume.weekStart.slice(5, 7)}` : '—'}</Text></View>
             </View>
             <Text style={styles.kpiValue}>{volume.total.replace(' kg', '')}<Text style={styles.kpiUnit}> kg netos</Text></Text>
@@ -77,7 +78,7 @@ export function PriceBoard({ token, refreshKey = 0 }: { token: string; refreshKe
         <View style={styles.columns}>
           <View style={styles.left}>
             <View style={styles.sectionHead}>
-              <Text accessibilityRole="header" style={styles.section}>COTIZACIONES POR VARIEDAD</Text>
+              <Text accessibilityRole="header" style={styles.section}>Cotizaciones por variedad</Text>
               <Text style={styles.note}>{cards.length} {cards.length === 1 ? 'variedad' : 'variedades'}</Text>
             </View>
             {cards.map((card) => {
@@ -135,7 +136,7 @@ export function PriceBoard({ token, refreshKey = 0 }: { token: string; refreshKe
               <View style={styles.opportunity}>
                 <View style={styles.opportunityIcon}><SymbolView fallback={null} name={{ android: 'insights', ios: 'chart.line.uptrend.xyaxis', web: 'insights' }} size={22} tintColor={color.textOnBrand} /></View>
                 <View style={styles.opportunityCopy}>
-                  <Text style={styles.opportunityLabel}>MAYOR DIFERENCIA PACTADA</Text>
+                  <Text style={styles.opportunityLabel}>Mayor diferencia pactada</Text>
                   <Text style={styles.opportunityTitle}>{`${best.card.varietyName} (${best.display} /kg)`}</Text>
                   <Text style={styles.opportunityText}>Diferencia entre el precio pactado de venta y el de compra de la última semana con datos. No descuenta flete ni estiba, y no es un precio sugerido.</Text>
                 </View>
@@ -163,61 +164,61 @@ function Price({ label, value }: { label: string; value: BoardPrice | null }) {
 
 const styles = StyleSheet.create({
   board: { gap: 14 },
-  title: { color: '#0F172A', fontSize: 20, fontWeight: '800' },
-  note: { color: '#64748B', fontSize: 12 },
+  title: { color: '#1C1A17', fontSize: 20, fontWeight: '800' },
+  note: { color: '#6B6358', fontSize: 12 },
   kpis: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  kpi: { backgroundColor: color.surfaceRaised, borderBottomWidth: 4, borderColor: '#E2E8F0', borderRadius: 14, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexBasis: 240, minWidth: 0, flexGrow: 1, gap: 8, padding: 16 },
-  kpiGreen: { borderBottomColor: '#047857' },
+  kpi: { backgroundColor: color.surfaceRaised, borderBottomWidth: 4, borderColor: '#E4DCCD', borderRadius: 14, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', flexBasis: 240, minWidth: 0, flexGrow: 1, gap: 8, padding: 16 },
+  kpiGreen: { borderBottomColor: '#2F6B3F' },
   kpiDark: { borderBottomColor: '#0B2A1F' },
   kpiHead: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
-  kpiLabel: { color: '#334155', flexShrink: 1, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  kpiValue: { color: '#0F172A', fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
-  kpiUnit: { color: '#475569', fontSize: 13, fontWeight: '500' },
+  kpiLabel: { color: '#3D372F', flexShrink: 1, fontSize: 11, fontWeight: '700' },
+  kpiValue: { color: '#1C1A17', fontSize: 30, fontWeight: '800', letterSpacing: -0.5 },
+  kpiUnit: { color: '#5B544A', fontSize: 13, fontWeight: '500' },
   kpiFoot: { flexDirection: 'row', justifyContent: 'space-between' },
-  kpiFootLabel: { color: '#475569', fontSize: 12 },
-  kpiFootValue: { color: '#0F172A', fontSize: 12, fontWeight: '700' },
+  kpiFootLabel: { color: '#5B544A', fontSize: 12 },
+  kpiFootValue: { color: '#1C1A17', fontSize: 12, fontWeight: '700' },
   trend: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   trendUp: { backgroundColor: accent.emerald.pill },
-  trendDown: { backgroundColor: '#FEE2E2' },
-  trendFlat: { backgroundColor: '#E2E8F0' },
+  trendDown: { backgroundColor: '#F6DAD5' },
+  trendFlat: { backgroundColor: '#E4DCCD' },
   trendText: { color: accent.emerald.pillInk, fontSize: 10, fontWeight: '700' },
-  trendTextDown: { color: '#991B1B' },
+  trendTextDown: { color: '#A1261B' },
   columns: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   left: { flexBasis: 300, flexGrow: 1.6, gap: 12, minWidth: 0 },
   right: { flexBasis: 300, flexGrow: 1, gap: 12, minWidth: 0 },
   sectionHead: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  section: { color: '#0F172A', fontSize: 15, fontWeight: '800', letterSpacing: 0.6 },
-  quote: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderLeftColor: '#CBD5E1', borderLeftWidth: 4, borderRadius: 14, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', gap: 10, padding: 14 },
-  quoteActive: { borderLeftColor: '#047857' },
+  section: { color: '#1C1A17', fontSize: 15, fontWeight: '800' },
+  quote: { backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderLeftColor: '#D6CCBA', borderLeftWidth: 4, borderRadius: 14, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', gap: 10, padding: 14 },
+  quoteActive: { borderLeftColor: '#2F6B3F' },
   quoteHead: { alignItems: 'center', flexDirection: 'row', gap: 10 },
-  quoteIcon: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, height: 36, justifyContent: 'center', width: 36 },
+  quoteIcon: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 10, height: 36, justifyContent: 'center', width: 36 },
   quoteTitles: { flex: 1, gap: 2 },
   quoteTitleLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  variety: { color: '#0F172A', fontSize: 16, fontWeight: '700' },
-  quoteMeta: { color: '#64748B', fontSize: 12 },
-  history: { backgroundColor: '#F1F5F9', borderRadius: 8, justifyContent: 'center', minHeight: 36, paddingHorizontal: 12 },
-  historyText: { color: '#0F172A', fontSize: 12, fontWeight: '700' },
-  quotePrices: { alignItems: 'stretch', backgroundColor: '#F1F5F9', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 10 },
+  variety: { color: '#1C1A17', fontSize: 16, fontWeight: '700' },
+  quoteMeta: { color: '#6B6358', fontSize: 12 },
+  history: { backgroundColor: '#EFE9DD', borderRadius: 8, justifyContent: 'center', minHeight: 36, paddingHorizontal: 12 },
+  historyText: { color: '#1C1A17', fontSize: 12, fontWeight: '700' },
+  quotePrices: { alignItems: 'stretch', backgroundColor: '#EFE9DD', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 10 },
   price: { flexBasis: 110, flexGrow: 1, gap: 2, justifyContent: 'center', minWidth: 0, paddingHorizontal: 4 },
-  priceLabel: { color: '#475569', fontSize: 11, fontWeight: '600' },
-  priceValue: { color: '#0F172A', fontSize: 18, fontWeight: '800' },
-  priceUnit: { color: '#64748B', fontSize: 11, fontWeight: '500' },
-  difference: { alignItems: 'flex-end', backgroundColor: '#D1FAE5', borderRadius: 8, flexBasis: 150, flexGrow: 1, minWidth: 0, gap: 2, justifyContent: 'center', padding: 10 },
-  differenceLabel: { color: '#065F46', fontSize: 11, fontWeight: '600' },
-  differenceValue: { color: '#065F46', fontSize: 18, fontWeight: '800' },
-  panel: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 14, borderWidth: 1, gap: 8, padding: 16 },
-  panelTitle: { color: '#0F172A', fontSize: 15, fontWeight: '700' },
-  chart: { alignItems: 'flex-end', borderBottomColor: '#E2E8F0', borderBottomWidth: 1, flexDirection: 'row', gap: 8, height: 170, paddingBottom: 4 },
+  priceLabel: { color: '#5B544A', fontSize: 11, fontWeight: '600' },
+  priceValue: { color: '#1C1A17', fontSize: 18, fontWeight: '800' },
+  priceUnit: { color: '#6B6358', fontSize: 11, fontWeight: '500' },
+  difference: { alignItems: 'flex-end', backgroundColor: '#DDEBDB', borderRadius: 8, flexBasis: 150, flexGrow: 1, minWidth: 0, gap: 2, justifyContent: 'center', padding: 10 },
+  differenceLabel: { color: '#24553A', fontSize: 11, fontWeight: '600' },
+  differenceValue: { color: '#24553A', fontSize: 18, fontWeight: '800' },
+  panel: { backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 14, borderWidth: 1, gap: 8, padding: 16 },
+  panelTitle: { color: '#1C1A17', fontSize: 15, fontWeight: '700' },
+  chart: { alignItems: 'flex-end', borderBottomColor: '#E4DCCD', borderBottomWidth: 1, flexDirection: 'row', gap: 8, height: 170, paddingBottom: 4 },
   week: { alignItems: 'center', flex: 1, gap: 4, height: '100%', maxWidth: 64 },
-  weekValue: { color: '#475569', fontSize: 10, fontWeight: '600' },
+  weekValue: { color: '#5B544A', fontSize: 10, fontWeight: '600' },
   weekTrack: { flex: 1, justifyContent: 'flex-end', width: '60%' },
-  weekBar: { backgroundColor: '#A7F3D0', borderTopLeftRadius: 4, borderTopRightRadius: 4, width: '100%' },
-  weekBarLast: { backgroundColor: '#047857' },
-  weekLabel: { color: '#475569', fontSize: 10, fontWeight: '600' },
-  opportunity: { backgroundColor: '#D1FAE5', borderColor: '#A7F3D0', borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 12, padding: 16 },
-  opportunityIcon: { alignItems: 'center', backgroundColor: '#065F46', borderRadius: 10, height: 40, justifyContent: 'center', width: 40 },
+  weekBar: { backgroundColor: '#C9DCC8', borderTopLeftRadius: 4, borderTopRightRadius: 4, width: '100%' },
+  weekBarLast: { backgroundColor: '#2F6B3F' },
+  weekLabel: { color: '#5B544A', fontSize: 10, fontWeight: '600' },
+  opportunity: { backgroundColor: '#DDEBDB', borderColor: '#C9DCC8', borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 12, padding: 16 },
+  opportunityIcon: { alignItems: 'center', backgroundColor: '#24553A', borderRadius: 10, height: 40, justifyContent: 'center', width: 40 },
   opportunityCopy: { flex: 1, gap: 4 },
-  opportunityLabel: { color: '#047857', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  opportunityTitle: { color: '#0F172A', fontSize: 16, fontWeight: '800' },
-  opportunityText: { color: '#334155', fontSize: 12, lineHeight: 17 },
+  opportunityLabel: { color: '#2F6B3F', fontSize: 11, fontWeight: '700' },
+  opportunityTitle: { color: '#1C1A17', fontSize: 16, fontWeight: '800' },
+  opportunityText: { color: '#3D372F', fontSize: 12, lineHeight: 17 },
 });

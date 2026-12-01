@@ -1,7 +1,7 @@
 import { formatCivilDate, formatLimaDateTime } from '@/domain/shared/date';
 import { OutcomeHistory } from './outcome-history';
 import { useEffect, useRef, useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '@/ui/components/text';
 import type { PredictionPublication } from '@/domain/analytics/analytics';
 import type { Page } from '@/domain/reception/reception';
 import { useSession } from '@/features/auth/session/session-provider';

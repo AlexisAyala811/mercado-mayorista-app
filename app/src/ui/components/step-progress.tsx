@@ -1,5 +1,6 @@
 import { useVisualStyles, type VisualPalette } from '@/ui/visual-theme';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { spacing, typography } from '@/ui/tokens';
 

@@ -24,7 +24,7 @@ export function PurchaseVisualTheme({ children }: { children: ReactNode }) {
   return <VisualThemeContext.Provider value={purchasePalette}>{children}</VisualThemeContext.Provider>;
 }
 
-const menuPalette: VisualPalette = { ...purchasePalette, border: '#E2E8F0', cornerRadius: radius.lg };
+const menuPalette: VisualPalette = { ...purchasePalette, border: '#E4DCCD', cornerRadius: radius.lg };
 export function MenuVisualTheme({ children }: { children: ReactNode }) {
   return <VisualThemeContext.Provider value={menuPalette}>{children}</VisualThemeContext.Provider>;
 }

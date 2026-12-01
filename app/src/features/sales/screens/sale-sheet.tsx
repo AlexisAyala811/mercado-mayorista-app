@@ -1,6 +1,7 @@
 import { SymbolView } from '@/ui/components/symbol';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
+import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, View, type TextInput } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { formatMoney } from '@/domain/reception/reception';
 import type { SalePreview } from '@/domain/sales/sale-preview';
@@ -165,7 +166,7 @@ export function SaleSheet(props: SaleSheetProps) {
 
   return (
     <AppScreen contentContainerStyle={s.screen} scrollRef={screenRef} testID="sale-sheet">
-      <AppHeader eyebrow="MÓDULO DE VENTA" subtitle="Despacho y pesaje en cancha" title="Venta" />
+      <AppHeader eyebrow="Módulo de venta" subtitle="Despacho y pesaje en cancha" title="Venta" />
       {props.notice}
       {props.errorMessage ? <FeedbackState title="Revisa la operación" message={props.errorMessage} tone="error" /> : null}
 
@@ -187,7 +188,7 @@ export function SaleSheet(props: SaleSheetProps) {
         <View style={buyerStyles.document}><FormField appearance="stitch" autoComplete="off" autoCorrect={false} importantForAutofill="no" editable={!busy} keyboardType="number-pad" label="RUC / DNI" onSubmitEditing={() => (props.phoneEditable ? phoneRef.current?.focus() : focusCell(0))} ref={documentRef} returnKeyType="next" submitBehavior="submit" leadingIcon="badge" maxLength={11} onChangeText={(value) => props.onBuyerDocumentChange(value.replace(/[^0-9]/g, ''))} placeholder="20…" value={props.buyerDocument} /></View>
         <View style={p.detail}><FormField appearance="stitch" autoComplete="off" autoCorrect={false} importantForAutofill="no" editable={!busy && props.phoneEditable} keyboardType="phone-pad" label="N.° celular" onSubmitEditing={() => focusCell(0)} ref={phoneRef} returnKeyType="next" submitBehavior="submit" leadingIcon="call" maxLength={32} onChangeText={props.onBuyerPhoneChange} placeholder="999 000 000" value={props.buyerPhone} /></View>
         <View style={[buyerStyles.date, buyerStyles.dateField]}>
-          <Text style={buyerStyles.dateLabel}>FECHA DESPACHO</Text>
+          <Text style={buyerStyles.dateLabel}>Fecha despacho</Text>
           <Pressable accessibilityHint="Abre el calendario con Hoy y Mañana" accessibilityLabel={`Fecha despacho: ${formatCivilDate(props.dispatchDate)}`} accessibilityRole="button" disabled={busy} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [buyerStyles.dateControl, pressed && s.dimmed]} testID="sale-dispatch-date">
             <SymbolView fallback={null} name={{ android: 'calendar_today', ios: 'calendar', web: 'calendar_today' }} size={20} tintColor="#74777F" />
             <Text style={buyerStyles.dateValue}>{formatCivilDate(props.dispatchDate)}</Text>
@@ -220,11 +221,11 @@ export function SaleSheet(props: SaleSheetProps) {
         {active ? (
           <View style={[s.lotHeader, narrow && s.stack]}>
             <View style={s.lotChip}>
-              <SymbolView fallback={null} name={{ android: 'inventory_2', ios: 'shippingbox', web: 'inventory_2' }} size={20} tintColor="#6EE7B7" />
+              <SymbolView fallback={null} name={{ android: 'inventory_2', ios: 'shippingbox', web: 'inventory_2' }} size={20} tintColor="#E0B07A" />
               <Text numberOfLines={1} style={s.lotChipText}>{props.lineName(active)}</Text>
               {props.onEditLot || props.lotCharacteristics ? (
                 <Pressable accessibilityLabel="Editar o cambiar variedad y calidad" accessibilityRole="button" disabled={busy} onPress={() => (props.onEditLot ? props.onEditLot() : setCharacteristicsOpen(true))} style={p.edit}>
-                  <SymbolView fallback={null} name={{ android: 'edit', ios: 'pencil', web: 'edit' }} size={17} tintColor="#6EE7B7" />
+                  <SymbolView fallback={null} name={{ android: 'edit', ios: 'pencil', web: 'edit' }} size={17} tintColor="#E0B07A" />
                 </Pressable>
               ) : null}
             </View>
@@ -242,7 +243,7 @@ export function SaleSheet(props: SaleSheetProps) {
 
         <View style={[s.gridHeader, narrow && s.stack]}>
           <View style={[p.gridTitle, narrow && s.stack]}>
-            <Text accessibilityRole="header" style={s.overline}>PESAJE DE SACOS INDIVIDUALES (KG)</Text>
+            <Text accessibilityRole="header" style={s.overline}>Pesaje de sacos individuales (KG)</Text>
             <Text style={p.gridHint}>· Escribe el peso en cada casilla; toca × para limpiar un saco</Text>
           </View>
           <View style={s.countBadge}><Text style={s.countBadgeText}>{weights.length} de {slots.length} {sackWord(slots.length)} registrados</Text></View>
@@ -306,7 +307,7 @@ export function SaleSheet(props: SaleSheetProps) {
       </View>
 
       <Pressable accessibilityLabel="Ver cálculo consolidado y liquidación comercial" accessibilityRole="button" onPress={() => screenRef.current?.scrollTo({ animated: true, y: tableY.current })} style={({ pressed }) => [p.jump, pressed && s.dimmed]}>
-        <Text style={p.jumpText}>VER CÁLCULO CONSOLIDADO Y LIQUIDACIÓN COMERCIAL</Text>
+        <Text style={p.jumpText}>Ver cálculo consolidado y liquidación comercial</Text>
         <SymbolView fallback={null} name={{ android: 'arrow_downward', ios: 'arrow.down', web: 'arrow_downward' }} size={18} tintColor={accent.emerald.pillInk} />
       </Pressable>
 
@@ -320,12 +321,12 @@ export function SaleSheet(props: SaleSheetProps) {
         </View>
         <SheetTable>
         <View style={s.tableHead}>
-          <Text style={[s.th, s.colLot]}>LOTE</Text>
-          <Text style={[s.th, s.colVariety]}>VARIEDAD PAPA</Text>
-          <Text style={[s.th, s.colSacks]}>N.° SACOS</Text>
-          <Text style={[s.th, s.colWeight]}>PESO TOTAL (KG)</Text>
-          <Text style={[s.th, s.colPrice]}>PRECIO / KG (S/)</Text>
-          <Text style={[s.th, s.colAmount]}>SUBTOTAL (S/)</Text>
+          <Text style={[s.th, s.colLot]}>Lote</Text>
+          <Text style={[s.th, s.colVariety]}>Variedad papa</Text>
+          <Text style={[s.th, s.colSacks]}>N.° sacos</Text>
+          <Text style={[s.th, s.colWeight]}>Peso total (KG)</Text>
+          <Text style={[s.th, s.colPrice]}>Precio / kg (S/)</Text>
+          <Text style={[s.th, s.colAmount]}>Subtotal (S/)</Text>
         </View>
         {props.lines.length ? props.lines.map((line, index) => {
           const count = line.weights?.length ?? 0;
@@ -346,8 +347,8 @@ export function SaleSheet(props: SaleSheetProps) {
         }) : <Text style={s.empty}>Los lotes de la venta aparecen aquí.</Text>}
         </SheetTable>
         <View style={p.totals}>
-          <BigTotal label="TOTAL SACOS DESPACHADOS:" unit="uds" value={`${totalSacks}`} />
-          <BigTotal label="TOTAL KILAJE GENERAL:" unit="kg" value={formatKilograms(gramsToKg(totalGrams)).replace(' kg', '')} />
+          <BigTotal label="Total sacos DESPACHADOS:" unit="uds" value={`${totalSacks}`} />
+          <BigTotal label="Total kilaje GENERAL:" unit="kg" value={formatKilograms(gramsToKg(totalGrams)).replace(' kg', '')} />
           <BigTotal accessibilityLabel={`Total venta: ${money('grossCents')}`} label="TOTAL VENTA (S/):" strong value={money('grossCents')} />
         </View>
       </View>
@@ -375,7 +376,7 @@ export function SaleSheet(props: SaleSheetProps) {
               <SheetInput accessibilityLabel="Tarifa de flete (S/)" editable={!busy} keyboardType="decimal-pad" onChangeText={(value) => props.onChange('freightRate', value)} placeholder="0.00" style={s.freightInput} value={props.freightRate} />
             </View>
             <Text style={[s.help, narrow ? s.fullLine : s.grow]}>{props.freightRate.trim() && Number(props.freightRate.replace(',', '.')) > 0 ? 'Tarifa por unidad seleccionada' : 'Tarifa 0: la venta va sin flete'}</Text>
-            <Text style={p.freightLabel}>SUBTOTAL FLETE:</Text>
+            <Text style={p.freightLabel}>Subtotal FLETE:</Text>
             <Text accessibilityLabel={`Subtotal de flete: ${money('freightCents')}`} style={s.freightAmount}>{money('freightCents')}</Text>
           </View>
         )}
@@ -404,7 +405,7 @@ export function SaleSheet(props: SaleSheetProps) {
             <SymbolView fallback={null} name={{ android: 'account_balance_wallet', ios: 'wallet.pass', web: 'account_balance_wallet' }} size={22} tintColor={color.brand} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Resumen de liquidación</Text>
           </View>
-          <Text style={s.balance}>BALANCE COMERCIAL</Text>
+          <Text style={s.balance}>Balance comercial</Text>
         </View>
         <View style={p.summary}>
           <View style={p.summaryLeft}>
@@ -419,13 +420,13 @@ export function SaleSheet(props: SaleSheetProps) {
           <View style={[p.summaryRight, narrow && p.summaryRightNarrow]}>
             <View style={p.net}>
               <View>
-                <Text style={p.netTitle}>TOTAL NETO A COBRAR</Text>
+                <Text style={p.netTitle}>Total neto a cobrar</Text>
                 <Text style={p.netHelp}>{props.paymentMode === 'cash' ? 'Saldo a cobrar al despacho' : 'Saldo a crédito, en cuotas'}</Text>
               </View>
               <Text accessibilityLabel={`Total neto a cobrar: ${money('totalCents')}`} style={p.netValue}>{money('totalCents')}</Text>
             </View>
             <View style={p.payment}>
-              <Text style={p.payerLabel}>FORMA DE PAGO</Text>
+              <Text style={p.payerLabel}>Forma de pago</Text>
               <View accessibilityRole="radiogroup" style={p.segment}>
                 {([['cash', 'Contado'], ['credit', 'Crédito']] as const).map(([value, label]) => (
                   <Pressable accessibilityLabel={label} accessibilityRole="radio" accessibilityState={{ checked: props.paymentMode === value }} disabled={busy} key={value} onPress={() => props.onChange('paymentMode', value)} style={[p.segmentOption, props.paymentMode === value && p.segmentSelected]}>
@@ -449,7 +450,7 @@ export function SaleSheet(props: SaleSheetProps) {
           <Text style={s.clearText}>Limpiar registro</Text>
         </Pressable>
         <Pressable accessibilityLabel="Guardar venta" accessibilityRole="button" disabled={!canSave} onPress={props.onSave} style={({ pressed }) => [s.save, (pressed || !canSave) && s.dimmed]} testID="save-sale">
-          <SymbolView fallback={null} name={{ android: 'point_of_sale', ios: 'cart', web: 'point_of_sale' }} size={22} tintColor="#6EE7B7" />
+          <SymbolView fallback={null} name={{ android: 'point_of_sale', ios: 'cart', web: 'point_of_sale' }} size={22} tintColor="#E0B07A" />
           <Text style={s.saveText}>{busy ? 'Guardando…' : 'Guardar venta'}</Text>
         </Pressable>
       </View>
@@ -473,10 +474,10 @@ export function SaleSheet(props: SaleSheetProps) {
 // cells are dashed with a light number, weighed ones solid with a dark one.
 const slotStyles = StyleSheet.create({
   cell: { justifyContent: 'space-between', paddingHorizontal: 8 },
-  cellFilled: { backgroundColor: '#EFF4FF', borderColor: '#D3E4FE', borderStyle: 'solid', borderWidth: 1 },
-  cellEmpty: { backgroundColor: '#F8F9FF', borderColor: '#C2C8C3', borderStyle: 'dashed', borderWidth: 1 },
+  cellFilled: { backgroundColor: '#F3EEE3', borderColor: '#E4DCCD', borderStyle: 'solid', borderWidth: 1 },
+  cellEmpty: { backgroundColor: '#F6F2E9', borderColor: '#C2C8C3', borderStyle: 'dashed', borderWidth: 1 },
   cellInvalid: { borderColor: '#BA1A1A', borderStyle: 'solid' },
-  number: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 6, height: 26, justifyContent: 'center', width: 28 },
+  number: { alignItems: 'center', backgroundColor: '#ECE5D8', borderRadius: 6, height: 26, justifyContent: 'center', width: 28 },
   numberFilled: { backgroundColor: '#08241A' },
   numberText: { color: '#727974', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
   numberTextFilled: { color: '#FFFFFF' },
@@ -489,20 +490,20 @@ const slotStyles = StyleSheet.create({
 const buyerStyles = StyleSheet.create({
   document: { flexBasis: 150, flexGrow: 0.8, minWidth: 0 },
   date: { flexBasis: 150, flexGrow: 0.8, minWidth: 0 },
-  suggestions: { backgroundColor: '#FFFFFF', borderColor: '#D3E4FE', borderRadius: 10, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
-  suggestion: { alignItems: 'center', borderBottomColor: '#EFF4FF', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 12 },
-  suggestionText: { color: '#0B1C30', flexShrink: 1, fontSize: 14, fontWeight: '600' },
+  suggestions: { backgroundColor: '#FFFFFF', borderColor: '#E4DCCD', borderRadius: 10, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
+  suggestion: { alignItems: 'center', borderBottomColor: '#F3EEE3', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 12 },
+  suggestionText: { color: '#1C1A17', flexShrink: 1, fontSize: 14, fontWeight: '600' },
   suggestionHint: { color: '#727974', fontSize: 12, marginLeft: 'auto' },
   notice: { color: '#424844', flexBasis: '100%', fontSize: 12 },
   dateField: { gap: 6 },
-  dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
-  dateControl: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
-  dateValue: { color: '#0B1C30', fontSize: 14, fontWeight: '500' },
+  dateLabel: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  dateControl: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
+  dateValue: { color: '#1C1A17', fontSize: 14, fontWeight: '500' },
 });
 
 const sheetLayout2 = StyleSheet.create({
-  nameBox: { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 8, borderWidth: 1, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
-  nameText: { color: '#0F172A', fontSize: 15, fontWeight: '600' as const },
+  nameBox: { backgroundColor: '#FFFFFF', borderColor: '#E4DCCD', borderRadius: 8, borderWidth: 1, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
+  nameText: { color: '#1C1A17', fontSize: 15, fontWeight: '600' as const },
 });
 
 // Provisional amount of one lot, the same rounding as calculateSalePreview.

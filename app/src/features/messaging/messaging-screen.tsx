@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import { useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { useSession } from '@/features/auth/session/session-provider';
@@ -147,7 +148,7 @@ function MessagingWorkspace() {
   }
   if (!session) return null;
   return <AppScreen contentContainerStyle={styles.screen}>
-    <ScreenHeader eyebrow="COMUNICACIÓN COMERCIAL" title="Mensajería y notificaciones" description="Prepara un archivo para tu cliente o proveedor y confirma el envío en WhatsApp o correo." />
+    <ScreenHeader eyebrow="Comunicación comercial" title="Mensajería y notificaciones" description="Prepara un archivo para tu cliente o proveedor y confirma el envío en WhatsApp o correo." />
     {loading ? <LoadingState label="Cargando destinatarios e historial" /> : null}
     {error ? <FeedbackState title="Revisa la operación" message={error} tone="error" /> : null}
     {feedback ? <FeedbackState title="Estado del archivo" message={feedback} /> : null}

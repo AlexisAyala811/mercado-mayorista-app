@@ -32,6 +32,7 @@ Este índice conecta la línea base documental, el diseño de Figma y el trabajo
 | [027](027-teclado-celular/spec.md) | El teclado no tapa lo que se escribe | Transversal: interfaz | En curso en `fix/027-teclado-celular` desde el 29 de noviembre de 2026 | `KeyboardAvoidingView` en `AppScreen` (Android de borde a borde); APK para celular y emulador, versión 1.0.1 |
 | [028](028-revision-completa/spec.md) | Correcciones de la revisión completa | Transversal: calidad | Implementada y publicada como `v1.0.2` el 30 de noviembre de 2026 | Servidor dormido, motivo de anulación, variedades en reportes, avisos con nombre, exportar, auditoría en español |
 | [029](029-pagina-inicio/spec.md) | Página de inicio en el dominio del proyecto | Transversal: despliegue | Implementada y publicada el 30 de noviembre de 2026 | `GET /` con estado del servidor y descarga de la app; la API sigue en `/api/v1` |
+| [030](030-auditoria-visual/spec.md) | Auditoría visual y de experiencia de la app | App: interfaz | Auditoría hecha el 30 de noviembre de 2026; fases de cambio pendientes de aprobación | 17 hallazgos P0–P3 para que la app no se vea genérica |
 
 ## Artefactos transversales
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "@/ui/components/text";
 
 import { formatMoney } from "@/domain/reception/reception";
 import { formatCivilDate, formatInstantDate, formatInstantDateTime, formatLocalDateInput, parseDateInput } from "@/domain/shared/date";
@@ -226,7 +227,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
 
   return (
     <AppScreen contentContainerStyle={styles.screen}>
-      <AppHeader eyebrow={reportOperation === 'purchase' ? 'COMPRA' : 'VENTA'} subtitle="Consolidado del período y exportación" title="Reportes" />
+      <AppHeader eyebrow={reportOperation === 'purchase' ? 'Compra' : 'Venta'} subtitle="Consolidado del período y exportación" title="Reportes" />
       {/* Spec 011 (CL-ST18): the hero of the Stitch reports: operation, title,
           period chips and export. */}
       <View style={styles.hero}>
@@ -244,9 +245,8 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
             <View style={styles.heroTitleLine}>
               <View style={styles.heroBar} />
               <Text accessibilityRole="header" style={styles.heroTitle}>{reportOperation === 'purchase' ? 'Reportes de compras' : 'Reportes de ventas'}</Text>
-              <View style={styles.heroBadge}><Text style={styles.heroBadgeText}>{`RPT-${from.slice(-4)}-${reportOperation === 'purchase' ? 'C' : 'V'}`}</Text></View>
             </View>
-            <Text style={styles.heroSubtitle}>{reportOperation === 'purchase' ? 'CONSOLIDADO DE ACOPIO, PROVEEDORES, LIQUIDACIONES Y KILAJES' : 'CONSOLIDADO DE VENTAS, COMPRADORES, DESPACHOS Y COBRANZAS'}</Text>
+            <Text style={styles.heroSubtitle}>{reportOperation === 'purchase' ? 'Consolidado de acopio, proveedores, liquidaciones y kilajes' : 'Consolidado de ventas, compradores, despachos y cobranzas'}</Text>
           </View>
           <View style={styles.heroSide}>
             <View accessibilityRole="radiogroup" style={styles.presets}>
@@ -265,7 +265,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
               ))}
             </View>
             <AppButton appearance="stitch-action" stitchTone="success" disabled={!overview}
-              label={exportVisible ? "Ocultar exportación" : "Exportar PDF o Excel"} displayLabel={exportVisible ? "OCULTAR EXPORTACIÓN" : reportOperation === 'sale' ? "+ EXPORTAR REPORTE (PDF/EXCEL)" : "+ EXPORTAR PDF / EXCEL"}
+              label={exportVisible ? "Ocultar exportación" : "Exportar PDF o Excel"} displayLabel={exportVisible ? "Ocultar exportación" : reportOperation === 'sale' ? "+ Exportar reporte (PDF o Excel)" : "+ Exportar PDF / Excel"}
               onPress={() => setExportVisible(value => !value)} />
           </View>
         </View>
@@ -562,21 +562,21 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
 const styles = StyleSheet.create({
   screen: { gap: 16, maxWidth: 1280, paddingBottom: 28 },
   body: { gap: 16 },
-  hero: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', gap: 16, padding: 20 },
+  hero: { backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', gap: 16, padding: 20 },
   heroTop: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'space-between' },
   heroTitles: { flexBasis: 380, flexGrow: 1, gap: 8 },
   heroTitleLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  heroBar: { backgroundColor: '#047857', borderRadius: 3, height: 28, width: 6 },
-  heroTitle: { color: '#0F172A', fontSize: 26, fontWeight: '700', letterSpacing: -0.4 },
-  heroBadge: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 6, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
-  heroBadgeText: { color: '#334155', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
-  heroSubtitle: { color: '#475569', fontSize: 11, fontWeight: '600', letterSpacing: 0.8 },
+  heroBar: { backgroundColor: '#2F6B3F', borderRadius: 3, height: 28, width: 6 },
+  heroTitle: { color: '#1C1A17', fontSize: 26, fontWeight: '700', letterSpacing: -0.4 },
+  heroBadge: { backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 6, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
+  heroBadgeText: { color: '#3D372F', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
+  heroSubtitle: { color: '#5B544A', fontSize: 11, fontWeight: '600' },
   heroSide: { alignItems: 'flex-end', gap: 12 },
-  presets: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 4 },
+  presets: { backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 4 },
   periodField: { flexBasis: 180, flexGrow: 1, minWidth: 0, maxWidth: '100%' },
   periodActions: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  periodFields: { alignItems: 'flex-end', borderTopColor: '#F1F5F9', borderTopWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 14 },
-  operationTabs: { alignSelf: 'flex-start', backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 4, padding: 4 },
+  periodFields: { alignItems: 'flex-end', borderTopColor: '#EFE9DD', borderTopWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 14 },
+  operationTabs: { alignSelf: 'flex-start', backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 4, padding: 4 },
   top: { alignItems: "flex-start" },
   filters: {
     alignItems: "flex-end",

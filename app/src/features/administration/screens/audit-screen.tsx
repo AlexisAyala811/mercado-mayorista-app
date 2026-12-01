@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import { useSession } from '@/features/auth/session/session-provider';
 import { auditEventsFilters, emptyAuditFilters, type AuditFilters } from '@/domain/audit/audit-filters';
 import { auditActionLabel, auditActorLabel } from '@/domain/audit/audit-labels';
@@ -65,7 +66,7 @@ function AuditWorkspace({ token }: { token: string }) {
   }
 
   return <AppScreen contentContainerStyle={styles.screen}>
-    <ScreenHeader eyebrow="AUDITORÍA" title="Trazabilidad del negocio" description="Consulta quién realizó cada creación, cambio, pago, anulación o intento denegado. Fechas y horas de Lima." />
+    <ScreenHeader eyebrow="Auditoría" title="Trazabilidad del negocio" description="Consulta quién realizó cada creación, cambio, pago, anulación o intento denegado. Fechas y horas de Lima." />
     <AppCard title="Filtros">
       <View style={styles.filters}>
         <View style={styles.field}><FormField label="Acción exacta" maxLength={100} onChangeText={value => edit('action', value)} placeholder="sale.created" value={draft.action} /></View>

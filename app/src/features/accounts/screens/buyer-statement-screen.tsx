@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { createOperationId, formatMoney } from '@/domain/reception/reception';
 import { useSession } from '@/features/auth/session/session-provider';
@@ -68,7 +69,7 @@ export function BuyerStatementScreen({ buyerId }: Props) {
 
   if (loading) return <AppScreen><LoadingState label="Preparando el estado de cuenta" /></AppScreen>;
   return <AppScreen contentContainerStyle={styles.screen} testID="buyer-statement-screen">
-    <ScreenHeader eyebrow="VENTA · COBRANZAS" title="Estado de cuenta" description={statement ? `${statement.buyer.name} · N.⁠° ${statement.statementNumber} · corte ${formatCivilDate(statement.cutoffDate)}` : 'Resumen de lo que debe el comprador, calculado por el servidor.'} />
+    <ScreenHeader eyebrow="Venta · cobranzas" title="Estado de cuenta" description={statement ? `${statement.buyer.name} · N.⁠° ${statement.statementNumber} · corte ${formatCivilDate(statement.cutoffDate)}` : 'Resumen de lo que debe el comprador, calculado por el servidor.'} />
     {offline ? <FeedbackState title="Sin conexión" message="El estado de cuenta se calcula en el servidor con las cuentas confirmadas. Conéctate para verlo." tone="warning" actionLabel="Reintentar" onAction={() => void load()} /> : null}
     {error ? <FeedbackState title="No se pudo preparar el estado de cuenta" message={error} tone="error" actionLabel="Reintentar" onAction={() => void load()} /> : null}
     {statement ? <>

@@ -3,7 +3,8 @@ import { formatKilograms, kilogramsDraft, validateSackWeights } from "@/domain/r
 import { freightLabel, SettlementLotList } from "@/features/reception/components/settlement-lot-list";
 import {commercialDescription} from '@/domain/catalog/commercial-characteristic';
 import { useCallback, useRef, useState } from "react";
-import { type ScrollView, StyleSheet, Text, View } from "react-native";
+import { type ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/ui/components/text";
 import { useRouter, type Href } from "expo-router";
 
 import {
@@ -278,7 +279,7 @@ export function PurchaseHistoryScreen() {
     return (
       <AppScreen contentContainerStyle={styles.screen}>
         <ScreenHeader
-          eyebrow="COMPRA"
+          eyebrow="Compra"
           subtitle="Control de compras y liquidaciones"
           title="Ver compras"
         />
@@ -308,7 +309,7 @@ export function PurchaseHistoryScreen() {
       <AppScreen contentContainerStyle={styles.screen} scrollRef={detailScroll}>
         <BottomNavSlots back={{ label: "Atrás", accessibilityLabel: "Volver al historial", onPress: () => { setReception(null); setSettlement(null); } }} />
         <ScreenHeader
-          eyebrow="COMPRAS"
+          eyebrow="Compras"
           title="Detalle de recepción"
           description={`${reception.providerName ?? "Proveedor registrado"} · ${formatCivilDate(reception.receivedOn)} · ${reception.driverName}. Las correcciones conservan trazabilidad.`}
         />

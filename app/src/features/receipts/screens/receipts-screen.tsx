@@ -1,6 +1,7 @@
 import {ApiError} from '@/services/api/api-client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { formatMoney, type Page } from '@/domain/reception/reception';
 import type {ReceiptHistoryRow,ReceiptHistoryKind} from '@/domain/receipts/receipt';
@@ -89,7 +90,7 @@ function ReceiptsWorkspace() {
   return (
     <>
       <AppScreen contentContainerStyle={styles.screen}>
-        <ScreenHeader eyebrow="COMPROBANTES" title="Historial y documentos" description="Previsualiza el PDF vigente y compártelo mediante el panel seguro del dispositivo." />
+        <ScreenHeader eyebrow="Comprobantes" title="Historial y documentos" description="Previsualiza el PDF vigente y compártelo mediante el panel seguro del dispositivo." />
         <View style={styles.top}><AppButton label="Actualizar" disabled={Boolean(working)} onPress={load} tone="secondary" /></View>
         {historyError?<FeedbackState actionLabel="Reintentar historial" onAction={load} title="Historial no disponible" message={historyError} tone="error"/>:null}
         {error?<FeedbackState actionLabel={failedAction?'Reintentar documento':undefined} onAction={failedAction?()=>void documentAction(failedAction.kind,failedAction.id,failedAction.title,failedAction.mode):undefined} title="Documento no disponible" message={error} tone="error"/>:null}

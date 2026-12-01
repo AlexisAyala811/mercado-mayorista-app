@@ -1,4 +1,4 @@
-import { Text } from 'react-native';
+import { Text } from '@/ui/components/text';
 import type { PublicationOutcome } from '@/domain/analytics/analytics';
 import { FeedbackState } from '@/ui/components';
 import { color,typography } from '@/ui/tokens';

@@ -1,6 +1,7 @@
 import { SymbolView } from '@/ui/components/symbol';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputProps } from 'react-native';
+import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View, type TextInputProps } from 'react-native';
+import { appFontFamily, Text } from '@/ui/components/text';
 
 import { emptyLotDraft, formatPreviewMoney, previewLotAmount, type PurchaseLot, type PurchasePreview } from '@/domain/reception/purchase-preview';
 import { formatKilograms } from '@/domain/reception/whole-kilograms';
@@ -225,7 +226,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
 
   return (
     <AppScreen contentContainerStyle={s.screen} scrollRef={screenRef} testID="purchase-sheet">
-      <AppHeader eyebrow="MÓDULO DE COMPRA" subtitle="Recepción y pesaje en centro de acopio" title="Compra" />
+      <AppHeader eyebrow="Módulo de compra" subtitle="Recepción y pesaje en centro de acopio" title="Compra" />
       {props.notice ? <FeedbackState title={props.noticeTitle ?? 'Pendiente de confirmación central'} message={props.notice} /> : null}
       {props.errorMessage ? <FeedbackState title="No se pudo completar la operación" message={props.errorMessage} tone="error" /> : null}
 
@@ -251,7 +252,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         <View style={sheetLayout.detail}><FormField appearance="stitch" autoComplete="off" autoCorrect={false} importantForAutofill="no" editable={!props.detailsLocked && !locked} keyboardType="phone-pad" label="N.° celular" onSubmitEditing={() => driverRef.current?.focus()} ref={phoneRef} returnKeyType="next" submitBehavior="submit" leadingIcon="call" onChangeText={(value) => props.onChangeDetail('providerPhone', value)} placeholder="999 000 000" value={props.details.providerPhone} /></View>
         <View style={sheetLayout.detail}><FormField appearance="stitch" autoComplete="off" autoCorrect={false} importantForAutofill="no" editable={!props.detailsLocked && !locked} label="Conductor" onSubmitEditing={() => (draftRef.current ? draftRef.current.focus() : Keyboard.dismiss())} ref={driverRef} returnKeyType="next" submitBehavior="submit" leadingIcon="badge" onChangeText={(value) => props.onChangeDetail('driverName', value)} placeholder="Nombre del conductor" value={props.details.driverName} /></View>
         <View style={[sheetLayout.detail, sheetLayout.dateField]}>
-          <Text style={sheetLayout.dateLabel}>FECHA DE ACOPIO</Text>
+          <Text style={sheetLayout.dateLabel}>Fecha de acopio</Text>
           <Pressable accessibilityHint="Abre el calendario con Hoy y Mañana" accessibilityLabel={`Fecha de acopio: ${formatCivilDate(props.details.date)}`} accessibilityRole="button" accessibilityState={{ disabled: props.detailsLocked || locked }} disabled={props.detailsLocked || locked} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [sheetLayout.dateControl, pressed && s.dimmed]} testID="purchase-date">
             <SymbolView fallback={null} name={{ android: 'calendar_today', ios: 'calendar', web: 'calendar_today' }} size={20} tintColor="#74777F" />
             <Text style={[sheetLayout.dateValue, props.detailsLocked && sheetLayout.dateValueLocked]}>{formatCivilDate(props.details.date)}</Text>
@@ -298,12 +299,12 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         {active ? (
         <View style={[s.lotHeader, narrow && s.stack]}>
           <View style={s.lotChip}>
-            <SymbolView fallback={null} name={{ android: 'inventory_2', ios: 'shippingbox', web: 'inventory_2' }} size={20} tintColor="#6EE7B7" />
+            <SymbolView fallback={null} name={{ android: 'inventory_2', ios: 'shippingbox', web: 'inventory_2' }} size={20} tintColor="#E0B07A" />
             <Text numberOfLines={1} style={s.lotChipText}>{active?.name ?? 'Sin variedad'}</Text>
             {props.qualityName ? <View style={sheetLayout.quality}><Text style={sheetLayout.qualityText}>{props.qualityName}</Text></View> : null}
             {(props.onEditLot || props.characteristics) && !props.weighingLocked ? (
               <Pressable accessibilityLabel={props.onEditLot ? 'Editar o cambiar variedad y calidad' : 'Cambiar calidad y procedencia de los próximos sacos'} accessibilityRole="button" disabled={locked} onPress={() => (props.onEditLot ? props.onEditLot() : setCharacteristicsOpen(true))} style={sheetLayout.edit}>
-                <SymbolView fallback={null} name={{ android: 'edit', ios: 'pencil', web: 'edit' }} size={17} tintColor="#6EE7B7" />
+                <SymbolView fallback={null} name={{ android: 'edit', ios: 'pencil', web: 'edit' }} size={17} tintColor="#E0B07A" />
               </Pressable>
             ) : null}
           </View>
@@ -321,7 +322,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
 
         <View style={[s.gridHeader, narrow && s.stack]}>
           <View style={[sheetLayout.gridTitle, narrow && s.stack]}>
-            <Text accessibilityRole="header" style={s.overline}>PESAJE DE SACOS INDIVIDUALES (KG)</Text>
+            <Text accessibilityRole="header" style={s.overline}>Pesaje de sacos individuales (KG)</Text>
             <Text style={sheetLayout.gridHint}>{props.weighingLocked ? '· Pesaje cerrado: el detalle queda bloqueado' : '· Escribe el peso bruto en la celda; toca un saco para corregirlo'}</Text>
           </View>
           <View style={s.goTo}>
@@ -450,7 +451,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
       </View>
 
       <Pressable accessibilityLabel="Ver cálculo consolidado y liquidación comercial" accessibilityRole="button" onPress={() => screenRef.current?.scrollTo({ animated: true, y: tableY.current })} style={({ pressed }) => [sheetLayout.jump, pressed && s.dimmed]}>
-        <Text style={sheetLayout.jumpText}>VER CÁLCULO CONSOLIDADO Y LIQUIDACIÓN COMERCIAL</Text>
+        <Text style={sheetLayout.jumpText}>Ver cálculo consolidado y liquidación comercial</Text>
         <SymbolView fallback={null} name={{ android: 'arrow_downward', ios: 'arrow.down', web: 'arrow_downward' }} size={18} tintColor={accent.emerald.pillInk} />
       </Pressable>
 
@@ -464,12 +465,12 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         </View>
         <SheetTable>
         <View style={s.tableHead}>
-          <Text style={[s.th, s.colLot]}>LOTE</Text>
-          <Text style={[s.th, s.colVariety]}>VARIEDAD PAPA</Text>
-          <Text style={[s.th, s.colSacks]}>N.° SACOS</Text>
-          <Text style={[s.th, s.colWeight]}>PESO TOTAL (KG)</Text>
-          <Text style={[s.th, s.colPrice]}>PRECIO / KG (S/)</Text>
-          <Text style={[s.th, s.colAmount]}>SUBTOTAL (S/)</Text>
+          <Text style={[s.th, s.colLot]}>Lote</Text>
+          <Text style={[s.th, s.colVariety]}>Variedad papa</Text>
+          <Text style={[s.th, s.colSacks]}>N.° sacos</Text>
+          <Text style={[s.th, s.colWeight]}>Peso total (KG)</Text>
+          <Text style={[s.th, s.colPrice]}>Precio / kg (S/)</Text>
+          <Text style={[s.th, s.colAmount]}>Subtotal (S/)</Text>
         </View>
         {props.lots.length ? props.lots.map((lot) => {
           const draftLot = values.lots[lot.key] ?? emptyLotDraft;
@@ -505,8 +506,8 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         </SheetTable>
         {props.lots.length || props.varieties.length ? null : <Text style={s.empty}>Los lotes aparecen al registrar el primer saco.</Text>}
         <View style={sheetLayout.totals}>
-          <BigTotal label="TOTAL SACOS ACOPIADOS:" unit="uds" value={`${totalSacks}`} />
-          <BigTotal label="TOTAL KILAJE GENERAL:" unit="kg" value={formatKilograms(gramsToKg(totalGrams)).replace(' kg', '')} />
+          <BigTotal label="Total sacos acopiados:" unit="uds" value={`${totalSacks}`} />
+          <BigTotal label="Total kilaje general:" unit="kg" value={formatKilograms(gramsToKg(totalGrams)).replace(' kg', '')} />
           <BigTotal accessibilityLabel={`Total compra: ${money('grossCents')}`} label="TOTAL COMPRA (S/):" strong value={money('grossCents')} />
         </View>
       </View>
@@ -534,7 +535,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
               <SheetInput accessibilityLabel="Tarifa de flete (S/)" editable={!locked} keyboardType="decimal-pad" onChangeText={(value) => props.onChange('freightRate', value)} placeholder="0.00" style={s.freightInput} value={values.freightRate} />
             </View>
             <Text style={[s.help, narrow ? s.fullLine : s.grow]}>{freightOn ? 'Tarifa por unidad seleccionada' : 'Tarifa 0: la compra va sin flete'}</Text>
-            <Text style={sheetLayout.freightLabel}>SUBTOTAL FLETE:</Text>
+            <Text style={sheetLayout.freightLabel}>Subtotal flete:</Text>
             <Text accessibilityLabel={`Subtotal de flete: ${money('freightCents')}`} style={s.freightAmount}>{money('freightCents')}</Text>
           </View>
         )}
@@ -562,7 +563,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
             <SymbolView fallback={null} name={{ android: 'account_balance_wallet', ios: 'wallet.pass', web: 'account_balance_wallet' }} size={22} tintColor={color.brand} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Resumen de liquidación</Text>
           </View>
-          <Text style={s.balance}>BALANCE COMERCIAL</Text>
+          <Text style={s.balance}>Balance comercial</Text>
         </View>
         <View style={sheetLayout.summary}>
           <View style={sheetLayout.summaryLeft}>
@@ -576,19 +577,19 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
           </View>
           <View style={[sheetLayout.summaryRight, narrow && sheetLayout.summaryRightNarrow]}>
             <View style={[sheetLayout.advance, narrow && sheetLayout.lineWrap]}>
-              <Text style={[sheetLayout.payerLabel, narrow && sheetLayout.lineLabelFull]}>ADELANTO ENTREGADO:</Text>
+              <Text style={[sheetLayout.payerLabel, narrow && sheetLayout.lineLabelFull]}>Adelanto entregado:</Text>
               <Text style={sheetLayout.currency}>S/</Text>
               <SheetInput accessibilityLabel="Adelantos (S/)" editable={!locked} keyboardType="decimal-pad" onChangeText={(value) => props.onChange('advances', value)} placeholder="0.00" style={[sheetLayout.lineInput, narrow && sheetLayout.lineInputFill]} value={values.advances} />
             </View>
             <View style={sheetLayout.net}>
               <View>
-                <Text style={sheetLayout.netTitle}>TOTAL NETO A LIQUIDAR</Text>
+                <Text style={sheetLayout.netTitle}>Total neto a liquidar</Text>
                 <Text style={sheetLayout.netHelp}>{values.paymentMode === 'cash' ? 'Saldo a pagar en mano' : 'Saldo a crédito, en cuotas'}</Text>
               </View>
               <Text accessibilityLabel={`Total neto a liquidar: ${money('liquidCents')}`} style={sheetLayout.netValue}>{money('liquidCents')}</Text>
             </View>
             <View style={sheetLayout.payment}>
-              <Text style={sheetLayout.payerLabel}>FORMA DE PAGO</Text>
+              <Text style={sheetLayout.payerLabel}>Forma de pago</Text>
               <View accessibilityRole="radiogroup" style={sheetLayout.segment}>
                 {([['cash', 'Contado'], ['credit', 'Crédito']] as const).map(([value, label]) => (
                   <Pressable accessibilityLabel={label} accessibilityRole="radio" accessibilityState={{ checked: values.paymentMode === value }} disabled={locked} key={value} onPress={() => props.onChange('paymentMode', value)} style={[sheetLayout.segmentOption, values.paymentMode === value && sheetLayout.segmentSelected]}>
@@ -612,7 +613,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
           </Pressable>
         ) : null}
         <Pressable accessibilityLabel="Guardar compra" accessibilityRole="button" disabled={!canSave} onPress={props.onSave} style={({ pressed }) => [s.save, (pressed || !canSave) && s.dimmed]} testID="save-purchase">
-          <SymbolView fallback={null} name={{ android: 'check_circle', ios: 'checkmark.circle', web: 'check_circle' }} size={22} tintColor="#6EE7B7" />
+          <SymbolView fallback={null} name={{ android: 'check_circle', ios: 'checkmark.circle', web: 'check_circle' }} size={22} tintColor="#E0B07A" />
           <Text style={s.saveText}>{props.busy ? 'Guardando…' : 'Guardar compra'}</Text>
         </Pressable>
       </View>
@@ -662,8 +663,8 @@ export const sheetLayout = StyleSheet.create({
   tableScroll: { flexGrow: 1, minWidth: tableMinWidth },
   tableInner: { flex: 1, gap: spacing.md },
   tabsLinks: { marginRight: 8 },
-  emptyVariety: { color: '#475569', fontSize: 15, fontWeight: '600', paddingHorizontal: 12 },
-  emptyPrice: { color: '#94A3B8', fontSize: 12, fontWeight: '600' },
+  emptyVariety: { color: '#5B544A', fontSize: 15, fontWeight: '600', paddingHorizontal: 12 },
+  emptyPrice: { color: '#9A9184', fontSize: 12, fontWeight: '600' },
   quality: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
   qualityText: { color: color.textOnBrand, fontSize: 12, fontWeight: '600' },
   edit: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 8, height: 32, justifyContent: 'center', width: 32 },
@@ -673,31 +674,31 @@ export const sheetLayout = StyleSheet.create({
   gridTitle: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 6 },
   gridHint: { color: '#74777F', fontSize: 12, fontWeight: '500' },
   goToInput: { fontSize: 13, minHeight: 40, textAlign: 'center', width: 120 },
-  goToButton: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, height: 40, justifyContent: 'center', width: 44 },
-  cellDraft: { borderColor: '#10B981', borderStyle: 'dashed', borderWidth: 1.5 },
+  goToButton: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 10, height: 40, justifyContent: 'center', width: 44 },
+  cellDraft: { borderColor: '#3F8A52', borderStyle: 'dashed', borderWidth: 1.5 },
   clear: { alignItems: 'center', height: 24, justifyContent: 'center', width: 22 },
   clearIdle: {},
-  suggestions: { backgroundColor: '#FFFFFF', borderColor: '#D3E4FE', borderRadius: 10, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
-  suggestion: { alignItems: 'center', borderBottomColor: '#EFF4FF', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 12 },
-  suggestionText: { color: '#0B1C30', flexShrink: 1, fontSize: 14, fontWeight: '600' },
+  suggestions: { backgroundColor: '#FFFFFF', borderColor: '#E4DCCD', borderRadius: 10, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
+  suggestion: { alignItems: 'center', borderBottomColor: '#F3EEE3', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 12 },
+  suggestionText: { color: '#1C1A17', flexShrink: 1, fontSize: 14, fontWeight: '600' },
   suggestionHint: { color: '#727974', fontSize: 12, marginLeft: 'auto' },
   providerNotice: { color: '#424844', flexBasis: '100%', fontSize: 12 },
-  cellBlank: { backgroundColor: '#F8F9FF', borderColor: '#CBD5E1', borderStyle: 'dashed', borderWidth: 1 },
-  cellNumberBlank: { backgroundColor: '#E2E8F0' },
-  cellNumberBlankText: { color: '#64748B' },
-  cellBlankText: { color: '#94A3B8', fontSize: 16, fontWeight: '600' },
+  cellBlank: { backgroundColor: '#F6F2E9', borderColor: '#D6CCBA', borderStyle: 'dashed', borderWidth: 1 },
+  cellNumberBlank: { backgroundColor: '#E4DCCD' },
+  cellNumberBlankText: { color: '#6B6358' },
+  cellBlankText: { color: '#9A9184', fontSize: 16, fontWeight: '600' },
   quickLoad: { alignItems: 'center', backgroundColor: 'rgba(209,250,229,0.4)', borderColor: 'rgba(4,120,87,0.4)', borderRadius: 12, borderWidth: 1, flexBasis: 280, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 14, maxWidth: '100%' },
   quickLoadText: { color: accent.emerald.pillInk, fontSize: 14, fontWeight: '700' },
   quickLoadLabel: { flexShrink: 1, textAlign: 'center' },
   dateField: { gap: 6 },
-  dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
-  dateControl: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
-  dateValue: { color: '#0B1C30', fontSize: 14, fontWeight: '500' },
-  dateValueLocked: { color: '#475569' },
-  cellNumberDraft: { backgroundColor: '#047857' },
+  dateLabel: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  dateControl: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
+  dateValue: { color: '#1C1A17', fontSize: 14, fontWeight: '500' },
+  dateValueLocked: { color: '#5B544A' },
+  cellNumberDraft: { backgroundColor: '#2F6B3F' },
   cellInput: { flex: 1, fontSize: 16, fontWeight: '800', minHeight: 34, minWidth: 0, paddingHorizontal: 8, paddingVertical: 2, textAlign: 'right' },
   addRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  addSack: { alignItems: 'center', backgroundColor: '#EFF4FF', borderColor: 'rgba(4,120,87,0.4)', borderRadius: 12, borderStyle: 'dashed', borderWidth: 2, flexBasis: 300, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 12, maxWidth: '100%' },
+  addSack: { alignItems: 'center', backgroundColor: '#F3EEE3', borderColor: 'rgba(4,120,87,0.4)', borderRadius: 12, borderStyle: 'dashed', borderWidth: 2, flexBasis: 300, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 12, maxWidth: '100%' },
   addSackText: { color: accent.emerald.ink, fontSize: 14, fontWeight: '700' },
   tareBox: { alignItems: 'center', backgroundColor: 'rgba(209,250,229,0.4)', borderColor: 'rgba(4,120,87,0.4)', borderRadius: 12, borderWidth: 1, flexBasis: 300, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 12, maxWidth: '100%' },
   tareLabel: { color: accent.emerald.pillInk, fontSize: 14, fontWeight: '700' },
@@ -705,46 +706,46 @@ export const sheetLayout = StyleSheet.create({
   tareUnit: { color: accent.emerald.pillInk, fontSize: 12, fontWeight: '600' },
   cancel: { justifyContent: 'center', minHeight: 40, paddingHorizontal: 8 },
   cancelText: { color: color.brand, fontSize: 14, fontWeight: '700' },
-  subtotal: { alignItems: 'center', backgroundColor: '#EFF4FF', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', padding: 16 },
+  subtotal: { alignItems: 'center', backgroundColor: '#F3EEE3', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', padding: 16 },
   kgUnit: { color: '#74777F', fontSize: 12, fontWeight: '700' },
-  jump: { alignItems: 'center', backgroundColor: 'rgba(160,243,203,0.6)', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
-  jumpText: { color: accent.emerald.pillInk, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 },
+  jump: { alignItems: 'center', backgroundColor: 'rgba(224,176,122,0.6)', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
+  jumpText: { color: accent.emerald.pillInk, fontSize: 12, fontWeight: '700' },
   bullet: { backgroundColor: '#0B2A1F', borderRadius: 999, height: 8, width: 8 },
-  rowActive: { backgroundColor: '#EFF4FF', borderColor: '#9FB7D9', borderWidth: 1.5 },
-  lotTagIdle: { backgroundColor: '#E2E8F0' },
-  lotTagTextIdle: { color: '#1E293B' },
+  rowActive: { backgroundColor: '#F3EEE3', borderColor: '#9FB7D9', borderWidth: 1.5 },
+  lotTagIdle: { backgroundColor: '#E4DCCD' },
+  lotTagTextIdle: { color: '#2E2A24' },
   basis: { flexDirection: 'row', gap: 2 },
   basisOption: { alignItems: 'center', borderRadius: 6, justifyContent: 'center', minHeight: 32, minWidth: 40, paddingHorizontal: 4 },
-  basisText: { color: '#475569', fontSize: 11, fontWeight: '700' },
+  basisText: { color: '#5B544A', fontSize: 11, fontWeight: '700' },
   totals: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  bigTotal: { alignItems: 'center', backgroundColor: '#EFF4FF', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 240, flexDirection: 'row', flexGrow: 1, justifyContent: 'space-between', minHeight: 60, paddingHorizontal: 16, maxWidth: '100%' },
-  bigTotalStrong: { backgroundColor: 'rgba(160,243,203,0.6)', borderColor: '#6EE7B7' },
-  bigTotalLabel: { color: '#475569', fontSize: 11, fontWeight: '600', letterSpacing: 0.6 },
+  bigTotal: { alignItems: 'center', backgroundColor: '#F3EEE3', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexBasis: 240, flexDirection: 'row', flexGrow: 1, justifyContent: 'space-between', minHeight: 60, paddingHorizontal: 16, maxWidth: '100%' },
+  bigTotalStrong: { backgroundColor: 'rgba(224,176,122,0.6)', borderColor: '#E0B07A' },
+  bigTotalLabel: { color: '#5B544A', fontSize: 11, fontWeight: '600' },
   bigTotalLabelStrong: { color: accent.emerald.pillInk },
   bigTotalValueLine: { alignItems: 'baseline', flexDirection: 'row', gap: 4 },
-  bigTotalValue: { color: '#0F172A', fontSize: 20, fontWeight: '700' },
+  bigTotalValue: { color: '#1C1A17', fontSize: 20, fontWeight: '700' },
   bigTotalValueStrong: { color: accent.emerald.pillInk, fontSize: 21, fontWeight: '800' },
   bigTotalUnit: { color: '#74777F', fontSize: 11 },
-  segment: { backgroundColor: '#E5EEFF', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 3 },
+  segment: { backgroundColor: '#ECE5D8', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 3 },
   segmentOption: { alignItems: 'center', borderRadius: 8, justifyContent: 'center', minHeight: 36, paddingHorizontal: 12 },
   segmentSelected: { backgroundColor: '#0B2A1F' },
-  segmentText: { color: '#475569', fontSize: 12, fontWeight: '700' },
+  segmentText: { color: '#5B544A', fontSize: 12, fontWeight: '700' },
   freightUnit: { color: '#C4DBCD', fontSize: 12, fontWeight: '600' },
-  freightLabel: { color: '#74777F', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
+  freightLabel: { color: '#74777F', fontSize: 11, fontWeight: '700' },
   freightMore: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   vehicle: { flexBasis: 260, flexGrow: 1, maxWidth: '100%' },
   payer: { flexGrow: 1, gap: 6 },
-  payerLabel: { color: '#74777F', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  summaryHead: { borderBottomColor: '#EFF4FF', borderBottomWidth: 1, paddingBottom: 12 },
+  payerLabel: { color: '#74777F', fontSize: 11, fontWeight: '700' },
+  summaryHead: { borderBottomColor: '#F3EEE3', borderBottomWidth: 1, paddingBottom: 12 },
   summary: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
   summaryLeft: { flexBasis: 320, flexGrow: 1, gap: 10, maxWidth: '100%' },
-  summaryRight: { borderLeftColor: '#EFF4FF', borderLeftWidth: 1, flexBasis: 320, flexGrow: 1, gap: 10, maxWidth: '100%', paddingLeft: 24 },
+  summaryRight: { borderLeftColor: '#F3EEE3', borderLeftWidth: 1, flexBasis: 320, flexGrow: 1, gap: 10, maxWidth: '100%', paddingLeft: 24 },
   // Phone: the two halves stack, so the rule between them goes (spec 019).
   summaryRightNarrow: { borderLeftWidth: 0, paddingLeft: 0 },
   line: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between', minHeight: 40 },
-  lineLabel: { color: '#334155', flex: 1, fontSize: 14, fontWeight: '500' },
-  lineValueBox: { backgroundColor: '#EFF4FF', borderRadius: 8, minWidth: 140, paddingHorizontal: 12, paddingVertical: 6 },
-  lineValue: { color: '#0F172A', fontSize: 15, fontWeight: '700', textAlign: 'right' },
+  lineLabel: { color: '#3D372F', flex: 1, fontSize: 14, fontWeight: '500' },
+  lineValueBox: { backgroundColor: '#F3EEE3', borderRadius: 8, minWidth: 140, paddingHorizontal: 12, paddingVertical: 6 },
+  lineValue: { color: '#1C1A17', fontSize: 15, fontWeight: '700', textAlign: 'right' },
   currency: { color: '#74777F', fontSize: 12, fontWeight: '600' },
   lineInput: { fontSize: 15, fontWeight: '700', minHeight: 36, paddingVertical: 4, textAlign: 'right', width: 140 },
   // Phone (spec 019): label on its own line, value or input below it.
@@ -753,12 +754,12 @@ export const sheetLayout = StyleSheet.create({
   lineLabelFull: { flex: 0, width: '100%' },
   lineInputFill: { flex: 1, width: 'auto' },
   advance: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
-  net: { alignItems: 'center', backgroundColor: '#0B2A1F', borderRadius: 12, boxShadow: '0px 4px 6px rgba(15,23,42,0.2)', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', padding: 16 },
-  netTitle: { color: '#6EE7B7', fontSize: 12, fontWeight: '700', letterSpacing: 0.8 },
+  net: { alignItems: 'center', backgroundColor: '#0B2A1F', borderRadius: 12, boxShadow: '0px 4px 6px rgba(28,26,23,0.2)', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', padding: 16 },
+  netTitle: { color: '#E0B07A', fontSize: 12, fontWeight: '700' },
   netHelp: { color: '#C4DBCD', fontSize: 12 },
   netValue: { color: color.textOnBrand, fontSize: 28, fontWeight: '800' },
   payment: { gap: 6 },
-  modalBackdrop: { alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.45)', flex: 1, justifyContent: 'center', padding: 24 },
+  modalBackdrop: { alignItems: 'center', backgroundColor: 'rgba(28,26,23,0.45)', flex: 1, justifyContent: 'center', padding: 24 },
   modal: { backgroundColor: color.surfaceRaised, borderRadius: 20, gap: 16, maxWidth: 640, padding: 24, width: '100%' },
   modalDone: { alignSelf: 'flex-end' },
 });
@@ -778,14 +779,14 @@ export function SheetInput({ onFocus, ref: outerRef, style, ...props }: TextInpu
         keyboard?.focus(ref.current);
         onFocus?.(event);
       }}
-      placeholderTextColor="#64748B"
+      placeholderTextColor="#6B6358"
       ref={(node) => {
         ref.current = node;
         if (typeof outerRef === 'function') outerRef(node);
         else if (outerRef) outerRef.current = node;
       }}
       selectTextOnFocus
-      style={[sheetStyles.input, props.editable === false && sheetStyles.inputDisabled, style]}
+      style={[{ fontFamily: appFontFamily }, sheetStyles.input, props.editable === false && sheetStyles.inputDisabled, style]}
       {...props}
     />
   );
@@ -817,12 +818,12 @@ export function SummaryLine({ label, value }: { label: string; value: string }) 
   );
 }
 
-const line = '#E2E8F0';
-const soft = '#F1F5F9';
+const line = '#E4DCCD';
+const soft = '#EFE9DD';
 
 export const sheetStyles = StyleSheet.create({
   screen: { gap: spacing.md, maxWidth: 1280, paddingBottom: spacing.xl, paddingTop: spacing.sm },
-  card: { backgroundColor: color.surfaceRaised, borderColor: line, borderRadius: radius.lg, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)', gap: spacing.md, padding: spacing.md },
+  card: { backgroundColor: color.surfaceRaised, borderColor: line, borderRadius: radius.lg, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.06)', gap: spacing.md, padding: spacing.md },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   field: { flexBasis: 180, flexGrow: 1, maxWidth: '100%' },
   fieldWide: { flexBasis: 320, flexGrow: 2, maxWidth: '100%' },
@@ -854,7 +855,7 @@ export const sheetStyles = StyleSheet.create({
   lotBadgeText: { color: accent.emerald.pillInk, fontSize: 13, fontWeight: '700' },
   gridHeader: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
   gridTitles: { flexShrink: 1, gap: 2 },
-  overline: { color: color.textSecondary, fontSize: 13, fontWeight: '700', letterSpacing: 0.8 },
+  overline: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
   goTo: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   goToInput: { minHeight: 44, textAlign: 'center', width: 140 },
   goToButton: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: color.brand, borderRadius: radius.sm, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 48, paddingHorizontal: spacing.sm },
@@ -862,7 +863,7 @@ export const sheetStyles = StyleSheet.create({
   countBadge: { backgroundColor: accent.emerald.tint, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 6 },
   countBadgeText: { color: accent.emerald.ink, fontSize: 13, fontWeight: '700' },
   targetMessage: { color: color.danger, fontSize: 14, fontWeight: '600' },
-  gridBox: { backgroundColor: '#F8FAFC', borderColor: line, borderRadius: radius.md, borderWidth: 1, padding: 4 },
+  gridBox: { backgroundColor: '#FAF7F0', borderColor: line, borderRadius: radius.md, borderWidth: 1, padding: 4 },
   grid: { maxHeight: gridMaxHeight },
   gridRow: { flexDirection: 'row', gap: spacing.sm, height: sheetRowHeight, paddingHorizontal: 4, paddingVertical: 4 },
   cell: { alignItems: 'center', backgroundColor: soft, borderColor: line, borderRadius: radius.md, borderWidth: 1, flex: 1, flexDirection: 'row', gap: 6, minWidth: 0, paddingHorizontal: spacing.sm },
@@ -870,12 +871,12 @@ export const sheetStyles = StyleSheet.create({
   cellHighlighted: { backgroundColor: accent.emerald.tint, borderColor: color.successAccent },
   cellNumber: { alignItems: 'center', backgroundColor: color.brand, borderRadius: 6, height: 28, justifyContent: 'center', minWidth: 28, paddingHorizontal: 4 },
   cellNumberText: { color: color.textOnBrand, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
-  cellValue: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#CBD5E1', borderRadius: 6, borderWidth: 1, flex: 1, paddingHorizontal: spacing.sm, paddingVertical: 4 },
+  cellValue: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#D6CCBA', borderRadius: 6, borderWidth: 1, flex: 1, paddingHorizontal: spacing.sm, paddingVertical: 4 },
   cellValueText: { color: color.brand, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '800' },
   cellUnit: { color: color.textSecondary, fontSize: 12, fontWeight: '600' },
   empty: { color: color.textSecondary, fontSize: 15, lineHeight: 22, padding: spacing.md },
 
-  capture: { borderColor: '#94A3B8', borderRadius: radius.md, borderStyle: 'dashed', borderWidth: 2, gap: spacing.sm, padding: 12 },
+  capture: { borderColor: '#9A9184', borderRadius: radius.md, borderStyle: 'dashed', borderWidth: 2, gap: spacing.sm, padding: 12 },
   captureRow: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   captureTitle: { color: color.textPrimary, fontSize: 18, fontWeight: '800', minWidth: 120, paddingBottom: 12 },
   captureField: { gap: 4 },
@@ -886,9 +887,9 @@ export const sheetStyles = StyleSheet.create({
   cancelEdit: { justifyContent: 'center', minHeight: 48, paddingHorizontal: spacing.sm },
   cancelEditText: { color: color.brand, fontSize: 15, fontWeight: '700' },
 
-  subtotal: { alignItems: 'center', backgroundColor: '#EEF2FF', borderRadius: radius.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingVertical: 12 },
+  subtotal: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: radius.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingVertical: 12 },
   subtotalCopy: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: spacing.sm },
-  subtotalTitle: { color: color.textPrimary, fontSize: 14, fontWeight: '800', letterSpacing: 0.6 },
+  subtotalTitle: { color: color.textPrimary, fontSize: 14, fontWeight: '800' },
   subtotalWeight: { alignItems: 'baseline', flexDirection: 'row', gap: spacing.sm },
   subtotalValue: { color: color.brand, fontSize: 26, fontVariant: ['tabular-nums'], fontWeight: '800' },
 
@@ -896,8 +897,8 @@ export const sheetStyles = StyleSheet.create({
   sectionTitleRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
   sectionTitle: { color: color.textPrimary, flexShrink: 1, fontSize: 18, fontWeight: '700' },
   tableHead: { borderBottomColor: line, borderBottomWidth: 1, borderTopColor: line, borderTopWidth: 1, flexDirection: 'row', gap: spacing.sm, paddingVertical: 10 },
-  th: { color: color.textSecondary, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 },
-  tableRow: { alignItems: 'center', backgroundColor: '#F8FAFC', borderColor: line, borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, minHeight: 60, paddingVertical: 6 },
+  th: { color: color.textSecondary, fontSize: 12, fontWeight: '700' },
+  tableRow: { alignItems: 'center', backgroundColor: '#FAF7F0', borderColor: line, borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, minHeight: 60, paddingVertical: 6 },
   colLot: { paddingLeft: spacing.sm, width: 84 },
   colVariety: { flex: 1.6, minWidth: 0 },
   colSacks: { alignItems: 'center', textAlign: 'center', width: 110 },
@@ -928,14 +929,14 @@ export const sheetStyles = StyleSheet.create({
   option: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: color.brand, borderRadius: radius.md, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: spacing.md },
   optionChecked: { backgroundColor: color.brand },
   optionText: { color: color.brand, fontSize: 15, fontWeight: '700' },
-  freightRow: { alignItems: 'center', backgroundColor: '#EEF2FF', borderRadius: radius.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: 12 },
+  freightRow: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: radius.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: 12 },
   freightChip: { alignItems: 'center', backgroundColor: color.brand, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, paddingHorizontal: 12, paddingVertical: 6 },
   freightQuantity: { color: color.textOnBrand, fontSize: 18, fontWeight: '800' },
-  freightTimes: { color: '#6EE7B7', fontSize: 16, fontWeight: '700' },
+  freightTimes: { color: '#E0B07A', fontSize: 16, fontWeight: '700' },
   freightInput: { fontSize: 17, fontWeight: '800', minHeight: 44, textAlign: 'center', width: 110 },
   freightAmount: { color: color.textPrimary, fontSize: 22, fontVariant: ['tabular-nums'], fontWeight: '800' },
 
-  balance: { color: accent.emerald.ink, fontSize: 13, fontWeight: '800', letterSpacing: 0.8 },
+  balance: { color: accent.emerald.ink, fontSize: 13, fontWeight: '800' },
   summaryLine: { alignItems: 'center', borderBottomColor: soft, borderBottomWidth: 1, flexDirection: 'row', gap: spacing.md, justifyContent: 'space-between', minHeight: 48 },
   summaryLabel: { color: color.textPrimary, flexShrink: 1, fontSize: 16, fontWeight: '600' },
   summaryValue: { color: color.textPrimary, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '800' },
@@ -951,7 +952,7 @@ export const sheetStyles = StyleSheet.create({
   save: { alignItems: 'center', backgroundColor: color.brand, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', minHeight: 56, paddingHorizontal: spacing.xl },
   saveText: { color: color.textOnBrand, fontSize: 18, fontWeight: '800' },
 
-  input: { backgroundColor: color.surfaceRaised, borderColor: '#CBD5E1', borderRadius: radius.sm, borderWidth: 1, color: color.textPrimary, fontSize: 16, paddingHorizontal: 12, paddingVertical: 8 },
+  input: { backgroundColor: color.surfaceRaised, borderColor: '#D6CCBA', borderRadius: radius.sm, borderWidth: 1, color: color.textPrimary, fontSize: 16, paddingHorizontal: 12, paddingVertical: 8 },
   inputDisabled: { backgroundColor: soft, color: color.textSecondary },
 });
 

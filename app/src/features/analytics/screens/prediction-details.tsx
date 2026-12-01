@@ -1,5 +1,5 @@
 import { formatCivilDate, formatInstantDateTime, formatLimaDate, formatLimaDateTime } from '@/domain/shared/date';
-import { Text } from 'react-native';
+import { Text } from '@/ui/components/text';
 import type { PredictionPublication } from '@/domain/analytics/analytics';
 import { FeedbackState } from '@/ui/components';
 import { color,typography } from '@/ui/tokens';
