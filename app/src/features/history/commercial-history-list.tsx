@@ -231,7 +231,7 @@ function HistoryRow({ card, disabled, kind, onEdit, onOpen, onSettle, onTicket, 
               <Text numberOfLines={1} style={[styles.badgeText, { color: palette.pillInk }]}>{state}</Text>
             </View>
           </View>
-          <Text style={styles.meta}>{`#${card.id.slice(0, 8).toUpperCase()} • ${card.date}`}</Text>
+          <Text style={styles.meta}>{card.date}<Text style={styles.reference}>{`  ·  N.° ${card.id.slice(0, 8).toUpperCase()}`}</Text></Text>
         </View>
       </View>
       <View style={[styles.facts, { flexBasis: 320 * grow }]}>
@@ -256,8 +256,8 @@ function HistoryRow({ card, disabled, kind, onEdit, onOpen, onSettle, onTicket, 
         </View>
       )}
       <View style={styles.actions}>
-          {debt && card.sourceId ? <AppButton accessibilityLabel={`${purchase ? 'Abonar' : 'Cobrar'} a ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel={purchase ? 'ABONAR / LIQUIDAR' : 'COBRAR / LIQUIDAR'} label={purchase ? 'Abonar' : 'Cobrar'} onPress={() => onSettle(card)} stitchTone="danger" /> : null}
-          {card.sourceId && onTicket && card.state !== 'voided' ? <AppButton accessibilityLabel={`Ver ticket de ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel={debt ? 'TICKET' : 'VER TICKET'} label="Ver ticket" onPress={() => onTicket(card)} stitchTone={debt ? 'neutral' : 'success'} tone="secondary" /> : null}
+          {debt && card.sourceId ? <AppButton accessibilityLabel={`${purchase ? 'Abonar' : 'Cobrar'} a ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel={purchase ? 'Abonar o liquidar' : 'Cobrar o liquidar'} label={purchase ? 'Abonar' : 'Cobrar'} onPress={() => onSettle(card)} stitchTone="brand" /> : null}
+          {card.sourceId && onTicket && card.state !== 'voided' ? <AppButton accessibilityLabel={`Ver ticket de ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel="Ver ticket" label="Ver ticket" onPress={() => onTicket(card)} stitchTone={debt ? 'neutral' : 'success'} tone="secondary" /> : null}
           {!card.sourceId || card.state === 'voided' ? <AppButton accessibilityLabel={`Ver detalle de ${card.party}, ${card.date}, operación ${card.id}`} appearance="stitch-action" disabled={disabled} displayLabel="VER DETALLE" label="Ver detalle" onPress={() => onOpen(card)} stitchTone="success" tone="secondary" /> : null}
           {onEdit && card.state !== 'voided' && card.sourceId ? <IconAction accessibilityLabel={`Editar ${purchase ? 'compra' : 'venta'} de ${card.party}`} disabled={disabled} icon="edit" onPress={() => onEdit(card)} /> : null}
           {onVoid && card.state !== 'voided' ? <IconAction accessibilityLabel={`Anular ${purchase ? 'compra' : 'venta'} de ${card.party}`} danger disabled={disabled} icon="delete" onPress={() => onVoid(card)} /> : null}
@@ -315,6 +315,7 @@ const styles = StyleSheet.create({
   badge: { alignItems: 'center', borderRadius: 999, flexDirection: 'row', flexShrink: 0, gap: 5, paddingHorizontal: 8, paddingVertical: 2 },
   badgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
   meta: { color: '#64748B', fontSize: 12, fontWeight: '500' },
+  reference: { color: '#94A3B8', fontSize: 12 },
   facts: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 320, flexDirection: 'row', flexGrow: 2, flexShrink: 1, flexWrap: 'wrap', gap: 12, padding: 12 },
   fact: { flexBasis: 90, flexGrow: 1, flexShrink: 1, gap: 2, minWidth: 0 },
   factLabel: { color: '#64748B', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },

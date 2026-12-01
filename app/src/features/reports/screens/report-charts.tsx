@@ -11,12 +11,12 @@ import type { ReportSelection } from '@/services/reports/report-sharing';
 import { FeedbackState } from '@/ui/components/feedback-state';
 import { LoadingState } from '@/ui/components/loading-state';
 import { SalesByClient } from './sales-by-client';
-import { accent, color } from '@/ui/tokens';
+import { accent, color, seriesColors } from '@/ui/tokens';
 
 type Rows = { daily: DailyReportRow[]; varieties: VarietyReportRow[]; detail: OperationReportRow[] };
 
-// Shades of the Stitch charts, dark and light green alternating.
-const shades = ['#0B2A1F', '#34D399', '#1F3A2F', '#6EE7B7', '#047857', '#A7F3D0'];
+// Spec 030 (H01): one distinct colour per variety; the daily bars use the brand.
+const shades = seriesColors;
 
 // Spec 011 (RQ-ST07, CL-ST10, CL-ST18): the board of the Stitch reports: the
 // period by day in columns, the distribution by variety, the consolidated table
@@ -82,7 +82,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
                 <Pressable accessibilityLabel={`Día ${day.label}: ${day.display}`} accessibilityRole="button" disabled={!purchase} key={day.key} onPress={() => { const found = rows.daily.find((item) => item.date === day.key); if (found) setDayInfo(dayBadge(found)); }} style={styles.dayColumn}>
                   <Text numberOfLines={1} style={styles.dayValue}>{day.display.replace('S/ ', '')}</Text>
                   <View style={styles.dayTrack}>
-                    <View style={[styles.dayBar, { backgroundColor: shades[index % 2], height: `${max > 0 ? Math.max(4, Math.round((day.value / max) * 100)) : 0}%` }]} />
+                    <View style={[styles.dayBar, { backgroundColor: color.brand, height: `${max > 0 ? Math.max(4, Math.round((day.value / max) * 100)) : 0}%` }]} />
                   </View>
                   <Text style={styles.dayLabel}>{day.label}</Text>
                 </Pressable>

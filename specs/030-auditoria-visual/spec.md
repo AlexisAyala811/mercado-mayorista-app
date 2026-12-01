@@ -41,3 +41,14 @@ Las guías y skills de terceros no entran al repositorio (regla 12 del proyecto)
 ## Resultado
 
 [Auditoría visual de MAÑAY del 30 de noviembre de 2026](../../docs/sdd/auditoria-visual-manay-2026-11-30.md).
+
+## Fase 1 · correcciones de uso — 1 de diciembre de 2026
+
+Aprobada por el usuario el 30 de noviembre de 2026 («Sí, fase 1»).
+
+- **H01.** Los gráficos de reportes usan `seriesColors` de `app/src/ui/tokens.ts`: seis colores con contraste de 3:1 sobre blanco y separados entre sí. Las barras diarias usan el color de marca.
+- **H02 y H03. Reemplaza CL-ST18 de la spec 011.** «Siguiente» solo aparece cuando la pantalla declara un paso; en el menú no hay flechas. La conexión se muestra una vez, en el indicador de la cabecera; se quitan la píldora junto al usuario y los textos laterales de la barra inferior.
+- **H04.** Las tarjetas compactas del menú y sus íconos son más bajos.
+- **H05.** La tarjeta de compra o venta guardada deja un solo botón «Compartir comprobante»; WhatsApp, correo e impresora se eligen en la hoja de compartir del sistema.
+- **H06.** «Abonar o liquidar» y «Cobrar o liquidar» usan el color de marca; el rojo queda para anular.
+- **H07.** El número interno se muestra en gris después de la fecha o del tipo de documento, y el nombre de la contraparte no se repite en mayúsculas.

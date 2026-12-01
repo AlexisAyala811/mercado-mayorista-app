@@ -41,7 +41,6 @@ export function AppHeader({ eyebrow, subtitle, title, trailing, variant = 'scree
             <View style={styles.user}>
               <View style={styles.userLine}>
                 <Text accessibilityLabel={`Usuario: ${username}`} numberOfLines={1} style={styles.username}>{username}</Text>
-                {connection ? <StatePill connection={connection} /> : null}
               </View>
               {chrome?.role ? <Text numberOfLines={1} style={styles.role}>{chrome.role}</Text> : null}
             </View>
@@ -77,16 +76,7 @@ export function AppHeader({ eyebrow, subtitle, title, trailing, variant = 'scree
   );
 }
 
-function StatePill({ connection }: { connection: ChromeConnection }) {
-  const tone = toneOf(connection);
-  return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.pill, { backgroundColor: tone.pill, borderColor: tone.line }]}>
-      <View style={[styles.dot, { backgroundColor: tone.dot }]} />
-      <Text style={[styles.pillText, { color: tone.pillInk }]}>{connection.title === 'En línea' || connection.title === 'Sin conexión' ? connection.title : 'Revisar'}</Text>
-    </View>
-  );
-}
-
+// Spec 030 (H03): the connection is shown once, in the sync chip on the right.
 function SyncChip({ connection }: { connection: ChromeConnection }) {
   const tone = toneOf(connection);
   return (
@@ -124,9 +114,6 @@ const styles = StyleSheet.create({
   userLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   username: { color: '#0F172A', flexShrink: 1, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
   role: { color: '#64748B', fontSize: 12, fontWeight: '500' },
-  pill: { alignItems: 'center', borderRadius: 999, borderWidth: 1, flexDirection: 'row', gap: 4, paddingHorizontal: 8, paddingVertical: 2 },
-  dot: { borderRadius: 999, height: 6, width: 6 },
-  pillText: { fontSize: 12, fontWeight: '600' },
   center: { alignItems: 'center', flexShrink: 0, gap: 2 },
   centerNarrow: { alignItems: 'flex-start', flexBasis: '100%' },
   titleLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },

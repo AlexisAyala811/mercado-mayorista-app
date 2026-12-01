@@ -43,6 +43,11 @@ export const card = {
   boxShadow: '0px 4px 14px rgba(31,58,47,0.08)',
 } as const;
 
+// Spec 030 (H01): colours of chart series (varieties, providers). Each one
+// reaches 3:1 against white as a graphic and stays apart from the others, so
+// two varieties never share a shade. Checked in tests/ui/contrast.test.ts.
+export const seriesColors = ['#1F3A2F', '#C2410C', '#0E7490', '#9A7B00', '#8B3A62', '#5B7F1A'] as const;
+
 export const spacing = {
   xs: 4,
   sm: 8,

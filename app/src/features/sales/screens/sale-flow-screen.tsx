@@ -350,7 +350,7 @@ export function SaleFlowScreen() {
   if (sale || confirmedSaleId) return (
     <AppScreen contentContainerStyle={styles.saved}>
       <AppHeader eyebrow="DESPACHO" subtitle="Venta y despacho confirmados" title="Venta" />
-      {sale ? <ConfirmationCard documentLabel="NOTA DE VENTA" title="La venta" party={sale.buyerName ?? buyer?.name ?? 'Comprador registrado'} summary={saleConfirmationSummary(sale, saleLines, (id) => varieties.find((item) => item.id === id)?.name)} receipt={{ kind: 'sales', id: sale.id }} newLabel="Nueva venta" onNew={() => router.replace({ pathname: '/sale-flow', params: { nueva: String(Date.now()) } } as Href)} /> : <FeedbackState title="Venta confirmada" message="La venta fue registrada por el servidor. Falta cargar su detalle." tone="success" />}
+      {sale ? <ConfirmationCard documentLabel="Nota de venta" title="La venta" party={sale.buyerName ?? buyer?.name ?? 'Comprador registrado'} summary={saleConfirmationSummary(sale, saleLines, (id) => varieties.find((item) => item.id === id)?.name)} receipt={{ kind: 'sales', id: sale.id }} newLabel="Nueva venta" onNew={() => router.replace({ pathname: '/sale-flow', params: { nueva: String(Date.now()) } } as Href)} /> : <FeedbackState title="Venta confirmada" message="La venta fue registrada por el servidor. Falta cargar su detalle." tone="success" />}
       {error ? <FeedbackState title="No se pudo cargar el detalle de la venta confirmada" message={error} tone="error" /> : null}
       {!sale ? <AppButton disabled={busy} label={busy?'Cargando detalle…':'Reintentar consulta del detalle'} onPress={()=>void reloadConfirmedSale()} tone="secondary" /> : null}
     </AppScreen>

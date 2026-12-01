@@ -11,7 +11,9 @@ import { useAppChrome } from './app-chrome';
 // Spec 011 (RQ-ST02, CL-ST07, CL-ST18): the dock of the Stitch mockups fixed
 // at the bottom of every screen after sign-in: «Atrás», «Menú principal» and
 // «Siguiente», with their icons. «Siguiente» is the step action of a purchase
-// or a sale; elsewhere it is shown disabled, as a place, like in Stitch.
+// or a sale. Spec 030 (H02, H03) replaces CL-ST18: a disabled «Siguiente»
+// looked broken, so it only appears when the screen declares a step, and the
+// connection is shown once, in the header, not again at the sides of the dock.
 export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
   const chrome = useAppChrome();
   const router = useRouter();
@@ -25,26 +27,20 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
     if (!chrome?.press('home')) router.replace('/home' as Href);
   };
   const next = slots.next;
-  // On a phone the dock keeps its three places: arrows only for «Atrás» and an
-  // undeclared «Siguiente», and «Menú» for the menu.
+  // On a phone «Atrás» is an arrow only and the home button says «Menú».
   const narrow = width < 600;
-  const online = chrome?.connection?.tone === 'ok' || chrome?.connection?.title === 'En línea';
   return (
     <View accessibilityRole="toolbar" style={[styles.bar, narrow && styles.barNarrow, { paddingBottom: 12 + insets.bottom }]} testID="bottom-nav">
-      {width >= 1000 ? (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.side}>
-          <View style={[styles.dot, !online && styles.dotOff]} />
-          <Text style={styles.sideText}>MAÑAY</Text>
-        </View>
-      ) : null}
       <View style={[styles.dock, narrow && styles.dockNarrow]}>
-        <DockButton
-          accessibilityLabel={slots.back?.accessibilityLabel ?? 'Atrás'}
-          disabled={onMenu || slots.back?.disabled}
-          icon="arrow_back"
-          label={onMenu || narrow ? undefined : slots.back?.label ?? 'Atrás'}
-          onPress={back}
-        />
+        {onMenu ? null : (
+          <DockButton
+            accessibilityLabel={slots.back?.accessibilityLabel ?? 'Atrás'}
+            disabled={slots.back?.disabled}
+            icon="arrow_back"
+            label={narrow ? undefined : slots.back?.label ?? 'Atrás'}
+            onPress={back}
+          />
+        )}
         <DockButton
           accessibilityLabel={slots.home?.accessibilityLabel ?? 'Menú principal'}
           disabled={slots.home?.disabled}
@@ -53,21 +49,17 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
           onPress={home}
           primary
         />
-        <DockButton
-          accessibilityLabel={next ? next.accessibilityLabel ?? next.label : 'Siguiente'}
-          disabled={!next || next.disabled}
-          icon="arrow_forward"
-          label={onMenu || (narrow && !next) ? undefined : next?.label ?? 'Siguiente'}
-          onPress={() => chrome?.press('next')}
-          trailingIcon
-        />
+        {next && !onMenu ? (
+          <DockButton
+            accessibilityLabel={next.accessibilityLabel ?? next.label}
+            disabled={next.disabled}
+            icon="arrow_forward"
+            label={next.label}
+            onPress={() => chrome?.press('next')}
+            trailingIcon
+          />
+        ) : null}
       </View>
-      {width >= 1000 ? (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.side, styles.sideEnd]}>
-          <Text style={styles.sideText}>{online ? 'TABLET EN LÍNEA' : 'TABLET SIN CONEXIÓN'}</Text>
-          <View style={[styles.dot, !online && styles.dotOff]} />
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -102,11 +94,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 12,
   },
-  side: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 8 },
-  sideEnd: { justifyContent: 'flex-end' },
-  sideText: { color: '#94A3B8', fontFamily: 'monospace', fontSize: 11, letterSpacing: 0.8 },
-  dot: { backgroundColor: '#10B981', borderRadius: 999, height: 8, width: 8 },
-  dotOff: { backgroundColor: '#F59E0B' },
   barNarrow: { paddingHorizontal: 12 },
   dockNarrow: { flexShrink: 1, gap: 8, maxWidth: '100%' },
   dock: { alignItems: 'center', backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, flexDirection: 'row', gap: 16, padding: 6 },

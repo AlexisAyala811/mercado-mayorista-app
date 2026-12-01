@@ -15,7 +15,7 @@ export function PurchaseConfirmationScreen({ onNew, providerName, settlement }: 
   return (
     <AppScreen contentContainerStyle={styles.screen} testID="purchase-confirmation-screen">
       <AppHeader eyebrow="COMPRA" subtitle="Recepción y pesaje confirmados" title="Compra" />
-      <ConfirmationCard documentLabel="LIQUIDACIÓN DE COMPRA" title="La compra" party={providerName} summary={purchaseConfirmationSummary(settlement)} receipt={{ kind: 'purchases', id: settlement.id }} newLabel="Nueva compra" onNew={onNew} />
+      <ConfirmationCard documentLabel="Liquidación de compra" title="La compra" party={providerName} summary={purchaseConfirmationSummary(settlement)} receipt={{ kind: 'purchases', id: settlement.id }} newLabel="Nueva compra" onNew={onNew} />
     </AppScreen>
   );
 }

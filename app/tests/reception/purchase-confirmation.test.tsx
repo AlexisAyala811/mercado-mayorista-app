@@ -31,10 +31,11 @@ it('sums up the purchase in the Stitch card, shares its PDF receipt and starts a
   const onNew = jest.fn();
   let root!: ReactTestRenderer;
   await act(async () => { root = create(<PurchaseConfirmationScreen settlement={settlement} providerName="Aurelio Mamani" onNew={onNew} />); });
-  expect(texts(root)).toEqual(expect.arrayContaining(['Guardado exitosamente', 'LIQUIDACIÓN DE COMPRA #SETTLEME', 'AURELIO MAMANI', 'Amarilla, Canchán', '3 sacos · 145 kg', '2 lotes con su precio', 'Total neto a pagar', 'S/ 312.50']));
+  expect(texts(root)).toEqual(expect.arrayContaining(['Guardado exitosamente', 'Liquidación de compra', 'N.° SETTLEME', 'Amarilla, Canchán', '3 sacos · 145 kg', '2 lotes con su precio', 'Total neto a pagar', 'S/ 312.50']));
   await act(async () => { root.root.findAll((node) => node.props.accessibilityLabel === 'Compartir comprobante' && node.props.onPress)[0]!.props.onPress(); });
   expect(shareReceipt).toHaveBeenCalledWith('purchases', 'settlement', 'test-token', expect.any(Function));
-  for (const label of ['Enviar WhatsApp', 'Enviar correo', 'Imprimir']) expect(root.root.findAll((node) => node.props.accessibilityLabel === label && node.props.onPress)).not.toHaveLength(0);
+  // Spec 030 (H05): a single share button; WhatsApp, mail and printer are in the share sheet.
+  for (const label of ['Enviar WhatsApp', 'Enviar correo', 'Imprimir']) expect(root.root.findAll((node) => node.props.accessibilityLabel === label)).toHaveLength(0);
   await act(async () => { root.root.findAll((node) => node.props.accessibilityLabel === 'Nueva compra' && node.props.onPress)[0]!.props.onPress(); });
   expect(onNew).toHaveBeenCalledTimes(1);
   await act(async () => root.unmount());

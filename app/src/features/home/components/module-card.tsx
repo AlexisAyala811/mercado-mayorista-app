@@ -68,7 +68,7 @@ export function ModuleCard({ badge, compact = false, dense = false, disabled = f
           <SymbolView
             fallback={<Text style={[styles.iconText, { color: tone.ink }]}>{module.shortLabel}</Text>}
             name={{ android: module.icon, ios: 'square.grid.2x2', web: module.icon }}
-            size={compact || dense ? 36 : 46}
+            size={compact || dense ? 28 : 46}
             tintColor={tone.ink}
           />
         </View>
@@ -100,7 +100,8 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   cardDense: { gap: 2, minHeight: 0, paddingHorizontal: spacing.md, paddingVertical: 12 },
-  cardCompact: { minHeight: 168, padding: spacing.md },
+  // Spec 030 (H04): lower cards so «Más opciones» shows on an 800 px tablet.
+  cardCompact: { minHeight: 140, padding: spacing.md },
   pressed: { borderColor: color.successAccent, transform: [{ scale: 0.97 }] },
   disabled: { opacity: 0.45 },
   top: { alignItems: 'flex-start', flexDirection: 'row', gap: spacing.sm, justifyContent: 'space-between', width: '100%' },
@@ -110,7 +111,7 @@ const styles = StyleSheet.create({
   pillText: { fontSize: 11, fontWeight: '700', lineHeight: 16 },
   middle: { alignItems: 'center', alignSelf: 'stretch', gap: 2 },
   icon: { alignItems: 'center', borderRadius: radius.lg, borderWidth: 2, height: 80, justifyContent: 'center', marginBottom: spacing.sm, width: 80 },
-  iconCompact: { height: 60, marginBottom: 4, width: 60 },
+  iconCompact: { height: 48, marginBottom: 2, width: 48 },
   iconText: { fontSize: 16, fontWeight: '800', letterSpacing: 0.6 },
   title: { alignSelf: 'stretch', color: '#0F172A', fontSize: 16, fontWeight: '900', letterSpacing: 0.4, lineHeight: 22, marginTop: 2, textAlign: 'center' },
   description: { alignSelf: 'stretch', color: '#64748B', fontSize: 12, fontWeight: '500', lineHeight: 16, textAlign: 'center' },
