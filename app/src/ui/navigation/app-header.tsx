@@ -1,6 +1,7 @@
 import { SymbolView } from '@/ui/components/symbol';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { BrandMark } from '@/ui/components/brand-mark';
 import { accent, color, layout, spacing } from '@/ui/tokens';
@@ -54,14 +55,14 @@ export function AppHeader({ eyebrow, subtitle, title, trailing, variant = 'scree
             <BrandMark size={40} />
             <View>
               <Text accessibilityRole="header" accessibilityLabel={title} style={styles.brandName}>MAÑAY</Text>
-              <Text style={styles.brandTagline}>GESTIÓN COMERCIAL DE PAPA</Text>
+              <Text style={styles.brandTagline}>Gestión comercial de papa</Text>
             </View>
           </View>
         ) : (
           <>
             <View style={styles.titleLine}>
               <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-              {eyebrow ? <View style={styles.module}><Text numberOfLines={1} style={styles.moduleText}>{eyebrow}</Text></View> : null}
+              {/* Spec 030 (H10): no module pill next to the title; the title says where you are. */}
             </View>
             {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
           </>
@@ -96,14 +97,14 @@ function SyncChip({ connection }: { connection: ChromeConnection }) {
 }
 
 function toneOf(connection: ChromeConnection) {
-  if (connection.tone === 'warning') return { ...accent.rose, dot: '#E11D48' };
-  if (connection.tone === 'pending') return { ...accent.amber, dot: '#F59E0B' };
-  return { ...accent.emerald, dot: '#10B981' };
+  if (connection.tone === 'warning') return { ...accent.rose, dot: '#B83227' };
+  if (connection.tone === 'pending') return { ...accent.amber, dot: '#C98A1B' };
+  return { ...accent.emerald, dot: '#3F8A52' };
 }
 
 const styles = StyleSheet.create({
   header: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'space-between', paddingBottom: 8 },
-  bar: { backgroundColor: color.surfaceRaised, borderBottomColor: '#E2E8F0', borderBottomWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', paddingVertical: 12 },
+  bar: { backgroundColor: color.surfaceRaised, borderBottomColor: '#E4DCCD', borderBottomWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', paddingVertical: 12 },
   narrow: { alignItems: 'flex-start', flexWrap: 'wrap' },
   side: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 12, minWidth: 0 },
   sideEnd: { justifyContent: 'flex-end' },
@@ -112,19 +113,19 @@ const styles = StyleSheet.create({
   avatarText: { color: color.brand, fontSize: 18, fontWeight: '800' },
   user: { flexShrink: 1, gap: 2 },
   userLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  username: { color: '#0F172A', flexShrink: 1, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
-  role: { color: '#64748B', fontSize: 12, fontWeight: '500' },
+  username: { color: '#1C1A17', flexShrink: 1, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
+  role: { color: '#6B6358', fontSize: 12, fontWeight: '500' },
   center: { alignItems: 'center', flexShrink: 0, gap: 2 },
   centerNarrow: { alignItems: 'flex-start', flexBasis: '100%' },
   titleLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   title: { color: color.brand, fontSize: 30, fontWeight: '700', letterSpacing: -0.4, lineHeight: 36 },
   module: { backgroundColor: accent.emerald.ink, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  moduleText: { color: color.textOnBrand, fontSize: 10, fontWeight: '700', letterSpacing: 0.8 },
+  moduleText: { color: color.textOnBrand, fontSize: 10, fontWeight: '700' },
   subtitle: { color: accent.emerald.ink, fontSize: 14, fontWeight: '500', textAlign: 'center' },
   brand: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   brandName: { color: color.brand, fontSize: 18, fontWeight: '900', letterSpacing: -0.3 },
-  brandTagline: { color: '#64748B', fontSize: 9, fontWeight: '600', letterSpacing: 0.8 },
-  chip: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)', flexDirection: 'row', flexShrink: 1, gap: 8, minHeight: 44, paddingHorizontal: 14 },
+  brandTagline: { color: '#6B6358', fontSize: 9, fontWeight: '600' },
+  chip: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 12, boxShadow: '0px 1px 2px rgba(28,26,23,0.06)', flexDirection: 'row', flexShrink: 1, gap: 8, minHeight: 44, paddingHorizontal: 14 },
   chipDot: { borderRadius: 999, height: 10, width: 10 },
   chipText: { color: '#43474E', flexShrink: 1, fontSize: 12, fontWeight: '500' },
   pressed: { opacity: 0.7 },

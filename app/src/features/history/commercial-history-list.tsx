@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SymbolView } from '@/ui/components/symbol';
-import { Keyboard, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { formatMoney } from '@/domain/reception/reception';
 import {
@@ -156,18 +157,18 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
           </View>
           <View style={styles.dateChip}>
             <Pressable accessibilityHint="Abre el calendario" accessibilityLabel={`Fecha: ${draft.from ? formatCivilDate(draft.from) : 'todas'}`} accessibilityRole="button" disabled={disabled} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [styles.dateButton, pressed && styles.pressed]}>
-              <SymbolView fallback={null} name={{ android: 'calendar_month', ios: 'calendar', web: 'calendar_month' }} size={20} tintColor="#64748B" />
-              <Text style={styles.dateLabel}>FECHA:</Text>
+              <SymbolView fallback={null} name={{ android: 'calendar_month', ios: 'calendar', web: 'calendar_month' }} size={20} tintColor="#6B6358" />
+              <Text style={styles.dateLabel}>Fecha:</Text>
               <Text style={styles.dateValue}>{draft.from ? formatCivilDate(draft.from) : 'Todas'}</Text>
             </Pressable>
             {draft.from ? (
               <Pressable accessibilityLabel="Quitar fecha" accessibilityRole="button" disabled={disabled} hitSlop={6} onPress={() => pickDate(null)} style={styles.dateClear}>
-                <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={16} tintColor="#64748B" />
+                <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={16} tintColor="#6B6358" />
               </Pressable>
             ) : null}
           </View>
           <CountChips chips={historyChips(kind, counts).map((item) => ({ ...item, tone: item.id === 'paid' ? 'success' : item.id === 'debt' ? 'danger' : 'neutral' }))} disabled={disabled || loading} onSelect={choose} selected={chip} />
-          {onNew ? <AppButton appearance="stitch-action" disabled={disabled} displayLabel={purchase ? '+ NUEVA COMPRA' : '+ NUEVA VENTA'} label={purchase ? 'Nueva compra' : 'Nueva venta'} onPress={onNew} stitchTone="success" /> : null}
+          {onNew ? <AppButton appearance="stitch-action" disabled={disabled} displayLabel={purchase ? '+ Nueva compra' : '+ Nueva venta'} label={purchase ? 'Nueva compra' : 'Nueva venta'} onPress={onNew} stitchTone="success" /> : null}
           {dateOpen ? <DateDialog onCancel={() => setDateOpen(false)} onPick={(value) => pickDate(value)} title={purchase ? 'Fecha de las compras' : 'Fecha de las ventas'} value={draft.from} visible /> : null}
         </View>
 
@@ -203,10 +204,10 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
 }
 
 const stateTone = {
-  debt: { tile: '#FEF2F2', tileBorder: '#FECACA', ink: '#B91C1C', pill: '#FEE2E2', pillInk: '#991B1B' },
-  paid: { tile: '#ECFDF5', tileBorder: '#A7F3D0', ink: '#047857', pill: '#D1FAE5', pillInk: '#065F46' },
-  unsettled: { tile: '#FFFBEB', tileBorder: '#FDE68A', ink: '#B45309', pill: '#FEF3C7', pillInk: '#92400E' },
-  voided: { tile: '#F8FAFC', tileBorder: '#E2E8F0', ink: '#475569', pill: '#E2E8F0', pillInk: '#334155' },
+  debt: { tile: '#FBEDEA', tileBorder: '#EFC4BD', ink: '#A1261B', pill: '#F6DAD5', pillInk: '#A1261B' },
+  paid: { tile: '#EEF4EC', tileBorder: '#C9DCC8', ink: '#2F6B3F', pill: '#DDEBDB', pillInk: '#24553A' },
+  unsettled: { tile: '#FBF3E2', tileBorder: '#FDE68A', ink: '#B45309', pill: '#FEF3C7', pillInk: '#8A5A00' },
+  voided: { tile: '#FAF7F0', tileBorder: '#E4DCCD', ink: '#5B544A', pill: '#E4DCCD', pillInk: '#3D372F' },
 } as const;
 
 function HistoryRow({ card, disabled, kind, onEdit, onOpen, onSettle, onTicket, onVoid }: { card: HistoryCard; disabled: boolean; kind: HistoryKind; onEdit?: (card: HistoryCard) => void; onOpen: (card: HistoryCard) => void; onSettle: (card: HistoryCard) => void; onTicket?: (card: HistoryCard) => void; onVoid?: (card: HistoryCard) => void }) {
@@ -245,20 +246,20 @@ function HistoryRow({ card, disabled, kind, onEdit, onOpen, onSettle, onTicket, 
       </View>
       {/* Voided or not settled: no payment to show (spec 011, RQ-ST05). */}
       {debt || card.state === 'paid' ? (
-        <View style={[styles.amountBox, { backgroundColor: debt ? '#FEF2F2' : purchase ? '#FFFFFF' : '#ECFDF5', borderColor: debt ? '#FECACA' : purchase ? '#E2E8F0' : '#A7F3D0' }]}>
-          <Text style={[styles.amountLabel, { color: debt ? '#B91C1C' : '#64748B' }]}>{debt ? (purchase ? 'SALDO PENDIENTE' : 'SALDO POR COBRAR') : purchase ? 'TOTAL PAGADO' : 'TOTAL COBRADO'}</Text>
-          <Text accessibilityLabel={`${debt ? 'Saldo' : 'Pagado'}: ${formatMoney(debt ? card.balanceCents : card.paidCents)}`} style={[styles.amount, { color: debt ? '#B91C1C' : '#047857' }]}>{formatMoney(debt ? card.balanceCents : card.paidCents)}</Text>
+        <View style={[styles.amountBox, { backgroundColor: debt ? '#FBEDEA' : purchase ? '#FFFFFF' : '#EEF4EC', borderColor: debt ? '#EFC4BD' : purchase ? '#E4DCCD' : '#C9DCC8' }]}>
+          <Text style={[styles.amountLabel, { color: debt ? '#A1261B' : '#6B6358' }]}>{debt ? (purchase ? 'Saldo pendiente' : 'Saldo por cobrar') : purchase ? 'Total pagado' : 'Total cobrado'}</Text>
+          <Text accessibilityLabel={`${debt ? 'Saldo' : 'Pagado'}: ${formatMoney(debt ? card.balanceCents : card.paidCents)}`} style={[styles.amount, { color: debt ? '#A1261B' : '#2F6B3F' }]}>{formatMoney(debt ? card.balanceCents : card.paidCents)}</Text>
         </View>
       ) : (
-        <View style={[styles.amountBox, { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0' }]}>
-          <Text style={[styles.amountLabel, { color: '#64748B' }]}>{card.state === 'voided' ? 'SIN EFECTO' : 'SIN LIQUIDAR'}</Text>
+        <View style={[styles.amountBox, { backgroundColor: '#FAF7F0', borderColor: '#E4DCCD' }]}>
+          <Text style={[styles.amountLabel, { color: '#6B6358' }]}>{card.state === 'voided' ? 'SIN EFECTO' : 'SIN LIQUIDAR'}</Text>
           <Text style={[styles.amount, styles.noneText]}>—</Text>
         </View>
       )}
       <View style={styles.actions}>
           {debt && card.sourceId ? <AppButton accessibilityLabel={`${purchase ? 'Abonar' : 'Cobrar'} a ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel={purchase ? 'Abonar o liquidar' : 'Cobrar o liquidar'} label={purchase ? 'Abonar' : 'Cobrar'} onPress={() => onSettle(card)} stitchTone="brand" /> : null}
           {card.sourceId && onTicket && card.state !== 'voided' ? <AppButton accessibilityLabel={`Ver ticket de ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel="Ver ticket" label="Ver ticket" onPress={() => onTicket(card)} stitchTone={debt ? 'neutral' : 'success'} tone="secondary" /> : null}
-          {!card.sourceId || card.state === 'voided' ? <AppButton accessibilityLabel={`Ver detalle de ${card.party}, ${card.date}, operación ${card.id}`} appearance="stitch-action" disabled={disabled} displayLabel="VER DETALLE" label="Ver detalle" onPress={() => onOpen(card)} stitchTone="success" tone="secondary" /> : null}
+          {!card.sourceId || card.state === 'voided' ? <AppButton accessibilityLabel={`Ver detalle de ${card.party}, ${card.date}, operación ${card.id}`} appearance="stitch-action" disabled={disabled} displayLabel="Ver detalle" label="Ver detalle" onPress={() => onOpen(card)} stitchTone="success" tone="secondary" /> : null}
           {onEdit && card.state !== 'voided' && card.sourceId ? <IconAction accessibilityLabel={`Editar ${purchase ? 'compra' : 'venta'} de ${card.party}`} disabled={disabled} icon="edit" onPress={() => onEdit(card)} /> : null}
           {onVoid && card.state !== 'voided' ? <IconAction accessibilityLabel={`Anular ${purchase ? 'compra' : 'venta'} de ${card.party}`} danger disabled={disabled} icon="delete" onPress={() => onVoid(card)} /> : null}
         </View>
@@ -270,7 +271,7 @@ function HistoryRow({ card, disabled, kind, onEdit, onOpen, onSettle, onTicket, 
 function IconAction({ accessibilityLabel, danger = false, disabled, icon, onPress }: { accessibilityLabel: string; danger?: boolean; disabled: boolean; icon: 'edit' | 'delete'; onPress: () => void }) {
   return (
     <Pressable accessibilityLabel={accessibilityLabel} accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.iconAction, pressed && styles.pressed]}>
-      <SymbolView fallback={null} name={{ android: icon, ios: icon === 'edit' ? 'pencil' : 'trash', web: icon }} size={20} tintColor={danger ? '#DC2626' : '#334155'} />
+      <SymbolView fallback={null} name={{ android: icon, ios: icon === 'edit' ? 'pencil' : 'trash', web: icon }} size={20} tintColor={danger ? '#B83227' : '#3D372F'} />
     </Pressable>
   );
 }
@@ -283,56 +284,56 @@ function todayInput() {
 function Fact({ accessibilityValue, after, label, note, value }: { accessibilityValue?: string; after?: string; label: string; note?: { text: string; tone: 'success' | 'danger' }; value: string }) {
   return (
     <View accessibilityLabel={`${label}: ${accessibilityValue ?? value}${note ? ` ${note.text}` : ''}`} accessible style={styles.fact}>
-      <Text style={styles.factLabel}>{label.toUpperCase()}</Text>
+      <Text style={styles.factLabel}>{label}</Text>
       <Text numberOfLines={2} style={styles.factValue}>{value}{after ? <Text style={styles.factAfter}>{` ${after}`}</Text> : null}</Text>
-      {note ? <Text style={[styles.factNote, { color: note.tone === 'success' ? '#047857' : '#B91C1C' }]}>{note.text}</Text> : null}
+      {note ? <Text style={[styles.factNote, { color: note.tone === 'success' ? '#2F6B3F' : '#A1261B' }]}>{note.text}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: spacing.md },
-  toolbar: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 16 },
+  toolbar: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 16 },
   search: { flexBasis: 260, flexGrow: 2, flexShrink: 1 },
   date: { flexBasis: 140, flexGrow: 1, flexShrink: 1 },
   toolbarActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chipRow: { alignItems: 'center', flexBasis: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   note: { color: color.textSecondary, ...typography.bodySmall },
-  count: { color: '#64748B', fontSize: 13, fontWeight: '500' },
-  row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 16 },
+  count: { color: '#6B6358', fontSize: 13, fontWeight: '500' },
+  row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 16 },
   party: { alignItems: 'center', flexBasis: 240, flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 12, minWidth: 0 },
   avatar: { alignItems: 'center', borderRadius: 12, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
   partyCopy: { flexShrink: 1, gap: 4, minWidth: 0 },
   nameLine: { alignItems: 'center', flexDirection: 'row', gap: 8, minWidth: 0 },
   nameStack: { alignItems: 'flex-start', flexDirection: 'column', gap: 4 },
-  rowPaid: { borderColor: '#A7F3D0', borderWidth: 2 },
+  rowPaid: { borderColor: '#C9DCC8', borderWidth: 2 },
   rowDebt: { borderColor: '#FCA5A5', borderWidth: 2 },
   badgeDot: { borderRadius: 3, height: 6, width: 6 },
-  factAfter: { color: '#64748B', fontSize: 12, fontWeight: '500' },
+  factAfter: { color: '#6B6358', fontSize: 12, fontWeight: '500' },
   factNote: { fontSize: 11, fontWeight: '700' },
-  name: { color: '#0F172A', flexShrink: 1, fontSize: 16, fontWeight: '700', lineHeight: 22, minWidth: 0 },
+  name: { color: '#1C1A17', flexShrink: 1, fontSize: 16, fontWeight: '700', lineHeight: 22, minWidth: 0 },
   badge: { alignItems: 'center', borderRadius: 999, flexDirection: 'row', flexShrink: 0, gap: 5, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
-  meta: { color: '#64748B', fontSize: 12, fontWeight: '500' },
-  reference: { color: '#94A3B8', fontSize: 12 },
-  facts: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 320, flexDirection: 'row', flexGrow: 2, flexShrink: 1, flexWrap: 'wrap', gap: 12, padding: 12 },
+  badgeText: { fontSize: 11, fontWeight: '700' },
+  meta: { color: '#6B6358', fontSize: 12, fontWeight: '500' },
+  reference: { color: '#9A9184', fontSize: 12 },
+  facts: { backgroundColor: '#FAF7F0', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexBasis: 320, flexDirection: 'row', flexGrow: 2, flexShrink: 1, flexWrap: 'wrap', gap: 12, padding: 12 },
   fact: { flexBasis: 90, flexGrow: 1, flexShrink: 1, gap: 2, minWidth: 0 },
-  factLabel: { color: '#64748B', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
-  factValue: { color: '#0F172A', fontSize: 14, fontWeight: '700' },
+  factLabel: { color: '#6B6358', fontSize: 10, fontWeight: '700' },
+  factValue: { color: '#1C1A17', fontSize: 14, fontWeight: '700' },
   amountBox: { borderRadius: 12, borderWidth: 1, flexBasis: 140, flexGrow: 0, gap: 2, padding: 10 },
-  amountLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
+  amountLabel: { fontSize: 10, fontWeight: '700' },
   amount: { fontSize: 18, fontWeight: '800' },
-  noneText: { color: '#64748B' },
+  noneText: { color: '#6B6358' },
   actions: { flexDirection: 'row', flexShrink: 0, flexWrap: 'wrap', gap: 8 },
   pager: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'center' },
   toolbarRow: { alignItems: 'center' },
   searchRow: { flexBasis: 240, flexGrow: 1, flexShrink: 1 },
-  dateChip: { alignItems: 'center', backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexShrink: 0, minHeight: 46, paddingHorizontal: 12 },
+  dateChip: { alignItems: 'center', backgroundColor: '#FAF7F0', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexShrink: 0, minHeight: 46, paddingHorizontal: 12 },
   dateButton: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 44 },
-  dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '700' },
+  dateLabel: { color: '#6B6358', fontSize: 12, fontWeight: '700' },
   dateValue: { color: '#1F3A2F', fontSize: 14, fontWeight: '700' },
   dateClear: { alignItems: 'center', height: 32, justifyContent: 'center', marginLeft: 4, width: 28 },
-  iconAction: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
+  iconAction: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
   pressed: { opacity: 0.6 },
 });

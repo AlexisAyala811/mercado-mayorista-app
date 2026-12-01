@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { ApiError, ApiUnavailableError } from '@/services/api/api-client';
 import { AppButton, AppCard, AppScreen, FeedbackState, FormField, ScreenHeader } from '@/ui/components';
@@ -44,7 +45,7 @@ export function ChangePasswordScreen({ onChangePassword, onLogout, username }: P
   return (
     <AppScreen contentContainerStyle={styles.screen}>
       <ScreenHeader
-        eyebrow="PRIMER ACCESO"
+        eyebrow="Primer acceso"
         title="Crea tu contraseña"
         description={`Hola, ${username}. Ingresaste con una contraseña temporal. Crea una propia para continuar; solo tú la conocerás.`}
       />

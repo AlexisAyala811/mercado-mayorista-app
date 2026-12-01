@@ -267,7 +267,7 @@ function LogisticsWorkspace() {
   const selected = carriers.find((item) => item.id === carrierId);
 
   const editor=canEdit?<>
-    <ScreenHeader level="section" eyebrow="LOGÍSTICA" title="Registro de logística" description="Edita los datos del transportista y del vehículo por separado."/>
+    <ScreenHeader level="section" eyebrow="Logística" title="Registro de logística" description="Edita los datos del transportista y del vehículo por separado."/>
         <View style={styles.top}>
           <AppButton
             disabled={interactionsBlocked||loading}

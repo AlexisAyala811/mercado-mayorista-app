@@ -14,7 +14,7 @@ type Props = { onNew: () => void; providerName: string; settlement: PurchaseSett
 export function PurchaseConfirmationScreen({ onNew, providerName, settlement }: Props) {
   return (
     <AppScreen contentContainerStyle={styles.screen} testID="purchase-confirmation-screen">
-      <AppHeader eyebrow="COMPRA" subtitle="Recepción y pesaje confirmados" title="Compra" />
+      <AppHeader eyebrow="Compra" subtitle="Recepción y pesaje confirmados" title="Compra" />
       <ConfirmationCard documentLabel="Liquidación de compra" title="La compra" party={providerName} summary={purchaseConfirmationSummary(settlement)} receipt={{ kind: 'purchases', id: settlement.id }} newLabel="Nueva compra" onNew={onNew} />
     </AppScreen>
   );

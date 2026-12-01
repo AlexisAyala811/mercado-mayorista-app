@@ -1,5 +1,6 @@
 import { useVisualStyles, type VisualPalette } from '@/ui/visual-theme';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import type { AndroidSymbol } from 'expo-symbols';
 import { SymbolView } from './symbol';
 
@@ -50,17 +51,17 @@ export function MetricTile({ label, value, description, appearance = 'default', 
 }
 
 const stitchTones = {
-  neutral: { background: '#FFFFFF', border: '#E2E8F0', label: '#475569', value: '#1E293B', icon: '#F1F5F9' },
-  success: { background: '#ECFDF5', border: '#A7F3D0', label: '#047857', value: '#065F46', icon: '#A7F3D0' },
-  danger: { background: '#FEF2F2', border: '#FECACA', label: '#B91C1C', value: '#B91C1C', icon: '#FECACA' },
+  neutral: { background: '#FFFFFF', border: '#E4DCCD', label: '#5B544A', value: '#2E2A24', icon: '#EFE9DD' },
+  success: { background: '#EEF4EC', border: '#C9DCC8', label: '#2F6B3F', value: '#24553A', icon: '#C9DCC8' },
+  danger: { background: '#FBEDEA', border: '#EFC4BD', label: '#A1261B', value: '#A1261B', icon: '#EFC4BD' },
 } as const;
 
 const stitchStyles = StyleSheet.create({
-  container: { alignItems: 'center', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexBasis: 220, flexDirection: 'row', flexGrow: 1, gap: 12, justifyContent: 'space-between', minWidth: 0, paddingHorizontal: 16, paddingVertical: 12 },
+  container: { alignItems: 'center', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', flexBasis: 220, flexDirection: 'row', flexGrow: 1, gap: 12, justifyContent: 'space-between', minWidth: 0, paddingHorizontal: 16, paddingVertical: 12 },
   copy: { flexShrink: 1, gap: 2 },
-  label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
+  label: { fontSize: 11, fontWeight: '700' },
   value: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3 },
-  detail: { color: '#64748B', fontSize: 12 },
+  detail: { color: '#6B6358', fontSize: 12 },
   icon: { alignItems: 'center', borderRadius: 10, height: 36, justifyContent: 'center', width: 36 },
   iconText: { fontSize: 18, fontWeight: '900' },
 });
@@ -77,16 +78,16 @@ const reportStyles = StyleSheet.create({
 const createStyles = (color: VisualPalette) => StyleSheet.create({
   container: {
     backgroundColor: color.surfaceRaised,
-    borderColor: '#E2E8F0',
+    borderColor: '#E4DCCD',
     borderRadius: 16,
     borderWidth: 1,
-    boxShadow: '0px 1px 2px rgba(15,23,42,0.05)',
+    boxShadow: '0px 1px 2px rgba(28,26,23,0.05)',
     flexGrow: 1,
     gap: 2,
     minWidth: 150,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },
-  label: { color: '#475569', fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
-  value: { color: '#1E293B', fontSize: 22, fontWeight: '800', letterSpacing: -0.3, lineHeight: 28 },
+  label: { color: '#5B544A', fontSize: 11, fontWeight: '700' },
+  value: { color: '#2E2A24', fontSize: 22, fontWeight: '800', letterSpacing: -0.3, lineHeight: 28 },
 });

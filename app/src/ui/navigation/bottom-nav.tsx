@@ -1,7 +1,8 @@
 import { useRouter, type Href } from 'expo-router';
 import { SymbolView } from '@/ui/components/symbol';
 import type { AndroidSymbol } from 'expo-symbols';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { backOrHome } from '@/navigation/back-or-home';
@@ -45,7 +46,7 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
           accessibilityLabel={slots.home?.accessibilityLabel ?? 'Menú principal'}
           disabled={slots.home?.disabled}
           icon={onMenu ? 'grid_view' : 'home'}
-          label={onMenu ? 'MENÚ' : narrow ? 'Menú' : slots.home?.label ?? 'Menú principal'}
+          label={onMenu ? 'Menú' : narrow ? 'Menú' : slots.home?.label ?? 'Menú principal'}
           onPress={home}
           primary
         />
@@ -67,7 +68,7 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
 function DockButton({ accessibilityLabel, disabled, icon, label, onPress, primary = false, trailingIcon = false }: {
   accessibilityLabel: string; disabled?: boolean; icon: AndroidSymbol; label?: string; onPress: () => void; primary?: boolean; trailingIcon?: boolean;
 }) {
-  const symbol = <SymbolView fallback={null} name={{ android: icon, ios: 'chevron.left', web: icon }} size={primary ? 20 : 18} tintColor={primary ? '#34D399' : '#334155'} />;
+  const symbol = <SymbolView fallback={null} name={{ android: icon, ios: 'chevron.left', web: icon }} size={primary ? 20 : 18} tintColor={primary ? '#E0B07A' : '#3D372F'} />;
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
   bar: {
     alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.95)',
-    borderColor: '#E2E8F0',
+    borderColor: '#E4DCCD',
     borderTopWidth: 1,
     flexDirection: 'row',
     justifyContent: 'center',
@@ -96,12 +97,12 @@ const styles = StyleSheet.create({
   },
   barNarrow: { paddingHorizontal: 12 },
   dockNarrow: { flexShrink: 1, gap: 8, maxWidth: '100%' },
-  dock: { alignItems: 'center', backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, flexDirection: 'row', gap: 16, padding: 6 },
+  dock: { alignItems: 'center', backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, flexDirection: 'row', gap: 16, padding: 6 },
   button: { flexShrink: 1, alignItems: 'center', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
   iconOnly: { minWidth: 60 },
-  secondary: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)' },
-  primary: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(15,23,42,0.18)', paddingHorizontal: 20 },
-  label: { color: '#334155', fontSize: 14, fontWeight: '500' },
+  secondary: { backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.06)' },
+  primary: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(28,26,23,0.18)', paddingHorizontal: 20 },
+  label: { color: '#3D372F', fontSize: 14, fontWeight: '500' },
   primaryLabel: { color: color.textOnBrand, fontWeight: '600' },
   pressed: { transform: [{ scale: 0.95 }] },
   disabled: { opacity: 0.45 },

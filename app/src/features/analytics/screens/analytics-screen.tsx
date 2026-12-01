@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import { SymbolView } from '@/ui/components/symbol';
 import { analyticsExclusionReason, analyticsFilterLabel, analyticsPointKey, weeklyComparisons, type AnalyticsFilterOption, type AnalyticsSeries, type PredictionReadiness } from '@/domain/analytics/analytics';
 import { formatCivilDate, formatInstantDateTime, formatLimaDateInput, formatLimaDateTime, parseDateInput } from '@/domain/shared/date';
@@ -117,7 +118,7 @@ function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
   };
   const selectedDialog = dialogs[dialog ?? 'variety'];
   return <><AppScreen contentContainerStyle={styles.screen}>
-    <ScreenHeader eyebrow="ANALÍTICA" subtitle="Pizarra de precios, volumen y tendencias de operaciones confirmadas" title="Analítica de mercado" />
+    <ScreenHeader eyebrow="Analítica" subtitle="Pizarra de precios, volumen y tendencias de operaciones confirmadas" title="Analítica de mercado" />
     {priceBoard ? (
       <View style={styles.bar}>
         <View accessibilityRole="tablist" style={styles.tabs}>
@@ -134,7 +135,7 @@ function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
           </View>
           {tab === 'board' ? <Pressable accessibilityHint="Vuelve a leer los precios y el volumen" accessibilityLabel="Actualizar precios" accessibilityRole="button" onPress={() => setBoardRefresh((value) => value + 1)} style={({ pressed }) => [styles.refresh, pressed && styles.pressed]}>
             <SymbolView fallback={null} name={{ android: 'sync', ios: 'arrow.clockwise', web: 'sync' }} size={20} tintColor="#6FFBBE" />
-            <Text style={styles.refreshText}>ACTUALIZAR PRECIOS</Text>
+            <Text style={styles.refreshText}>Actualizar precios</Text>
           </Pressable> : null}
         </View>
       </View>
@@ -206,14 +207,14 @@ function AnalyticsContent({ priceBoard }: { priceBoard: boolean }) {
 }
 const styles = StyleSheet.create({ screen: { gap: spacing.lg },
   bar: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
-  tabs: { backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 6 },
+  tabs: { backgroundColor: '#F3EEE3', borderRadius: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 6 },
   tab: { alignItems: 'center', borderRadius: 8, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
   tabSelected: { backgroundColor: '#1F3A2F' },
   tabText: { color: '#424844', fontSize: 14, fontWeight: '600' },
   tabTextSelected: { color: '#FFFFFF', fontWeight: '700' },
   barEnd: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  dateChip: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 8, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 14 },
-  dateText: { color: '#0B1C30', fontSize: 13, fontWeight: '700' },
+  dateChip: { alignItems: 'center', backgroundColor: '#ECE5D8', borderRadius: 8, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 14 },
+  dateText: { color: '#1C1A17', fontSize: 13, fontWeight: '700' },
   refresh: { alignItems: 'center', backgroundColor: '#1F3A2F', borderRadius: 12, flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: 20 },
-  refreshText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700', letterSpacing: 0.5 },
+  refreshText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
   pressed: { opacity: 0.6 }, fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }, field: { flexGrow: 1, flexBasis: 220 }, text: { color: color.textPrimary, ...typography.body }, meta: { color: color.textSecondary, ...typography.bodySmall }, price: { color: color.textPrimary, ...typography.body, fontWeight: '700' } });

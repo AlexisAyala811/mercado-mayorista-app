@@ -1,4 +1,5 @@
-import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { AppButton } from './app-button';
 import { color, radius, spacing, typography } from '@/ui/tokens';

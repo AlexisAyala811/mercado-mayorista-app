@@ -4,13 +4,8 @@ import {
   type VisualPalette,
 } from "@/ui/visual-theme";
 import { useContext, useRef, type ReactNode, type Ref } from "react";
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputProps,
-} from "react-native";
+import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
+import { appFontFamily, Text } from "@/ui/components/text";
 
 import { spacing, typography } from "@/ui/tokens";
 import { KeyboardFocusContext } from "./keyboard-focus-context";
@@ -93,12 +88,13 @@ export function FormField({
           color.textSecondary
         }
         style={[
+          { fontFamily: appFontFamily },
           styles.input,
           appearance === "login" && loginStyles.input,
           appearance === 'report' && reportStyles.input,
           appearance === 'report' && reportFontsLoaded && {fontFamily:'ReportInterRegular'},
           appearance === 'stitch' && [stitchStyles.control, stitchStyles.value],
-          appearance === 'stitch' && props.editable === false && { color: '#475569' },
+          appearance === 'stitch' && props.editable === false && { color: '#5B544A' },
           appearance === 'search' && loginStyles.search,
           leadingIcon && { paddingLeft: 42 },
           trailing ? { paddingRight: 52 } : null,
@@ -121,9 +117,9 @@ const leadingStyles = StyleSheet.create({
   icon: { bottom: 0, justifyContent: 'center', left: 13, position: 'absolute', top: 0 },
 });
 const stitchStyles = StyleSheet.create({
-  label: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16, textTransform: 'uppercase' },
-  control: { backgroundColor: '#EFF4FF', borderRadius: 12, borderWidth: 0, minHeight: 44, paddingHorizontal: 14 },
-  value: { color: '#0B1C30', fontSize: 14, fontWeight: '500', lineHeight: 20 },
+  label: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  control: { backgroundColor: '#F3EEE3', borderRadius: 12, borderWidth: 0, minHeight: 44, paddingHorizontal: 14 },
+  value: { color: '#1C1A17', fontSize: 14, fontWeight: '500', lineHeight: 20 },
 });
 const reportStyles = StyleSheet.create({
   label: {color:reportVisual.secondary,fontSize:12,lineHeight:18,fontWeight:'600'},
@@ -133,9 +129,9 @@ const reportStyles = StyleSheet.create({
 const createStyles = (color: VisualPalette) =>
   StyleSheet.create({
     container: { gap: spacing.sm },
-    label: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16, textTransform: 'uppercase' },
+    label: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
     input: {
-      backgroundColor: '#EFF4FF',
+      backgroundColor: '#F3EEE3',
       borderColor: 'transparent',
       borderRadius: 12,
       borderWidth: 1,
@@ -156,7 +152,7 @@ const loginStyles = StyleSheet.create({
   container: { gap: 8 },
   labelRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   label: {
-    color: '#1E293B',
+    color: '#2E2A24',
     fontFamily: "LoginInterSemiBold",
     fontSize: 14,
     fontWeight: "600",
@@ -166,15 +162,15 @@ const loginStyles = StyleSheet.create({
   },
   input: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
+    borderColor: '#E4DCCD',
     borderRadius: 12,
     borderWidth: 1,
-    color: '#0F172A',
+    color: '#1C1A17',
     fontFamily: "LoginInterSemiBold",
     fontSize: 16,
     lineHeight: 20,
     minHeight: 52,
   },
-  search: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 12, borderWidth: 1, fontSize: 15, minHeight: 50 },
+  search: { backgroundColor: '#FFFFFF', borderColor: '#D6CCBA', borderRadius: 12, borderWidth: 1, fontSize: 15, minHeight: 50 },
   trailing: { bottom: 0, justifyContent: 'center', position: 'absolute', right: 4, top: 0 },
 });

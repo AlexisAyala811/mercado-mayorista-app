@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Image } from "expo-image";
-import { useFonts } from "expo-font";
 import { SymbolView } from "@/ui/components/symbol";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { appFontFamily, Text } from "@/ui/components/text";
 
 import {
   operatorInitials,
@@ -16,7 +16,7 @@ import {
   validateUsername,
   type LoginValidationErrors,
 } from "@/features/auth/validation/login-validation";
-import { AppButton, AppScreen, BrandMark, FormField, LoadingState } from "@/ui/components";
+import { AppButton, AppScreen, BrandMark, FormField } from "@/ui/components";
 import { accent, color, radius, spacing, typography } from "@/ui/tokens";
 
 type LoginCredentials = {
@@ -56,11 +56,6 @@ export function LoginScreen({
   const [forgotOpen, setForgotOpen] = useState(false);
   const [errors, setErrors] = useState<LoginValidationErrors>({});
   const isWide = width >= 1000;
-  const [fontsLoaded, fontError] = useFonts({
-    LoginInterRegular: require("@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf"),
-    LoginInterSemiBold: require("@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf"),
-    LoginInterBold: require("@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"),
-  });
   const canSubmit = Boolean(
     onSubmit &&
     username.trim() &&
@@ -84,12 +79,6 @@ export function LoginScreen({
     onSubmit(credentials, { keepStation });
   }
 
-  if (!fontsLoaded && !fontError)
-    return (
-      <AppScreen>
-        <LoadingState label="Preparando acceso" />
-      </AppScreen>
-    );
   return (
     <AppScreen
       edgeToEdge
@@ -128,9 +117,11 @@ export function LoginScreen({
               </View>
               <View>
                 <Text style={styles.brandName}>MAÑAY</Text>
-                <Text style={styles.brandKind}>CENTRO DE ACOPIO</Text>
+                <Text style={styles.brandKind}>Centro de acopio</Text>
               </View>
             </View>
+            {isWide ? (
+            <>
             <Text
               accessibilityLabel="MAÑAY. Gestión comercial de papa y tubérculos"
               accessibilityRole="header"
@@ -148,26 +139,10 @@ export function LoginScreen({
               Registra el pesaje por saco, las compras, las ventas y los
               comprobantes del mercado desde un solo lugar.
             </Text>
-            {/* The two tiles of the mockup, with what the app really does
-                (no scale is connected, CL-ST12). */}
-            <View style={styles.facts}>
-              <BrandFact icon="scale" label="PESAJE POR SACO" value="Kilos enteros y tara" />
-              <BrandFact icon="inventory_2" label="VARIEDADES" value="Por lote y calidad" />
-            </View>
+            </>
+            ) : null}
           </View>
 
-          <View style={[styles.roleNotice, !isWide && styles.roleNoticeCompact]}>
-            <View style={styles.roleIcon}>
-              <SymbolView fallback={null} name={{ android: "badge", ios: "person.text.rectangle", web: "badge" }} size={22} tintColor="#6EE7B7" />
-            </View>
-            <View style={styles.roleCopy}>
-              <Text style={styles.roleTitle}>Acceso por perfil asignado</Text>
-              <Text style={styles.roleDescription}>
-                Las opciones se habilitan según el perfil: Mayorista o
-                Encargado con reemplazo vigente.
-              </Text>
-            </View>
-          </View>
         </View>
 
         <View
@@ -177,13 +152,6 @@ export function LoginScreen({
           ]}
         >
           <View style={[styles.formCard, !isWide && styles.formCardCompact]}>
-            <View style={styles.cardTop}>
-              <View style={styles.securePill}>
-                <SymbolView fallback={null} name={{ android: "lock", ios: "lock", web: "lock" }} size={14} tintColor={accent.emerald.ink} />
-                <Text style={styles.securePillText}>Acceso seguro</Text>
-              </View>
-              <Text style={styles.stationId}>TABLET MAÑAY</Text>
-            </View>
             <Text accessibilityRole="header" style={styles.formTitle}>
               Iniciar sesión
             </Text>
@@ -195,7 +163,7 @@ export function LoginScreen({
               <View style={styles.operators}>
                 <View style={styles.operatorsHeader}>
                   <Text accessibilityRole="header" style={styles.operatorsTitle}>
-                    SELECCIÓN RÁPIDA DE OPERADOR:
+                    Selección rápida de operador:
                   </Text>
                   <Text style={styles.operatorsHint}>Tocar para autollenar</Text>
                 </View>
@@ -298,7 +266,7 @@ export function LoginScreen({
                 secureTextEntry={!showPassword}
                 trailing={
                   <Pressable accessibilityLabel={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} accessibilityRole="button" onPress={() => setShowPassword((current) => !current)} style={styles.eye}>
-                    <SymbolView fallback={null} name={{ android: showPassword ? "visibility" : "visibility_off", ios: "eye", web: "visibility" }} size={22} tintColor="#64748B" />
+                    <SymbolView fallback={null} name={{ android: showPassword ? "visibility" : "visibility_off", ios: "eye", web: "visibility" }} size={22} tintColor="#6B6358" />
                   </Pressable>
                 }
                 textContentType="password"
@@ -364,32 +332,18 @@ export function LoginScreen({
   );
 }
 
-function BrandFact({ icon, label, value }: { icon: "scale" | "inventory_2"; label: string; value: string }) {
-  return (
-    <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.fact}>
-      <View style={styles.factIcon}>
-        <SymbolView fallback={null} name={{ android: icon, ios: "square", web: icon }} size={18} tintColor="#6EE7B7" />
-      </View>
-      <View style={styles.factCopy}>
-        <Text numberOfLines={1} style={styles.factLabel}>{label}</Text>
-        <Text numberOfLines={1} style={styles.factValue}>{value}</Text>
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   screen: { flexGrow: 1 },
   facts: { flexDirection: "row", gap: 10, marginTop: 24 },
   fact: { alignItems: "center", backgroundColor: "rgba(27,59,44,0.7)", borderColor: "rgba(16,185,129,0.2)", borderRadius: 12, borderWidth: 1, flex: 1, flexDirection: "row", gap: 10, padding: 10 },
   factIcon: { alignItems: "center", backgroundColor: "rgba(16,185,129,0.15)", borderRadius: 8, height: 32, justifyContent: "center", width: 32 },
   factCopy: { flex: 1, minWidth: 0 },
-  factLabel: { color: "#6EE7B7", fontFamily: "LoginInterBold", fontSize: 10, letterSpacing: 0.5, lineHeight: 14 },
-  factValue: { color: "#FFFFFF", fontFamily: "LoginInterSemiBold", fontSize: 13, lineHeight: 18 },
+  factLabel: { color: "#E0B07A", fontFamily: appFontFamily, fontWeight: "700", fontSize: 10, lineHeight: 14 },
+  factValue: { color: "#FFFFFF", fontFamily: appFontFamily, fontWeight: "700", fontSize: 13, lineHeight: 18 },
   cardTop: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
-  stationId: { backgroundColor: "#F1F5F9", borderRadius: 6, color: "#64748B", fontFamily: "monospace", fontSize: 11, paddingHorizontal: 8, paddingVertical: 3 },
-  forgot: { color: accent.emerald.ink, fontFamily: "LoginInterSemiBold", fontSize: 13 },
-  forgotHelp: { color: color.textSecondary, fontFamily: "LoginInterRegular", fontSize: 13, lineHeight: 18 },
+  stationId: { backgroundColor: "#EFE9DD", borderRadius: 6, color: "#6B6358", fontFamily: "monospace", fontSize: 11, paddingHorizontal: 8, paddingVertical: 3 },
+  forgot: { color: accent.emerald.ink, fontFamily: appFontFamily, fontWeight: "700", fontSize: 13 },
+  forgotHelp: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
   eye: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
   securityRow: { alignItems: "center", flexDirection: "row", gap: 6, justifyContent: "center", marginTop: 10 },
   shell: { width: "100%", backgroundColor: color.surface },
@@ -430,31 +384,29 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   brandName: {
-    color: "#6EE7B7",
-    fontFamily: "LoginInterBold",
+    color: "#E0B07A",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 15,
-    letterSpacing: 0.6,
     lineHeight: 20,
   },
   brandKind: {
     color: "#C4DBCD",
-    fontFamily: "LoginInterSemiBold",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 13,
-    letterSpacing: 0.6,
     lineHeight: 18,
   },
   brandTitle: {
     color: color.textOnBrand,
-    fontFamily: "LoginInterBold",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 34,
     lineHeight: 40,
     marginTop: 24,
   },
   brandTitleCompact: { fontSize: 26, lineHeight: 32, marginTop: 16 },
-  brandTitleAccent: { color: "#34D399" },
+  brandTitleAccent: { color: "#E0B07A" },
   brandDescription: {
     color: "#D1E4D9",
-    fontFamily: "LoginInterRegular",
+    fontFamily: appFontFamily,
     fontSize: 15,
     lineHeight: 23,
     maxWidth: 380,
@@ -484,13 +436,13 @@ const styles = StyleSheet.create({
   roleCopy: { flex: 1, gap: 4 },
   roleTitle: {
     color: color.textOnBrand,
-    fontFamily: "LoginInterSemiBold",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 16,
     lineHeight: 20,
   },
   roleDescription: {
     color: "#C4DBCD",
-    fontFamily: "LoginInterRegular",
+    fontFamily: appFontFamily,
     fontSize: 14,
     lineHeight: 21,
   },
@@ -500,7 +452,7 @@ const styles = StyleSheet.create({
   formCard: {
     width: 440,
     backgroundColor: color.surfaceRaised,
-    borderColor: "#E2E8F0",
+    borderColor: "#E4DCCD",
     borderRadius: 24,
     borderWidth: 1,
     paddingHorizontal: 32,
@@ -522,26 +474,26 @@ const styles = StyleSheet.create({
   },
   securePillText: {
     color: accent.emerald.pillInk,
-    fontFamily: "LoginInterSemiBold",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 13,
     lineHeight: 18,
   },
   formTitle: {
     color: "#0C2317",
-    fontFamily: "LoginInterBold",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 26,
     lineHeight: 32,
   },
   formDescription: {
     color: color.textSecondary,
-    fontFamily: "LoginInterRegular",
+    fontFamily: appFontFamily,
     fontSize: 14,
     lineHeight: 20,
     marginTop: 4,
   },
   operators: {
-    backgroundColor: "#F8FAFC",
-    borderColor: "#E2E8F0",
+    backgroundColor: "#FAF7F0",
+    borderColor: "#E4DCCD",
     borderRadius: radius.md,
     borderWidth: 1,
     gap: spacing.sm,
@@ -557,14 +509,13 @@ const styles = StyleSheet.create({
   },
   operatorsTitle: {
     color: color.textSecondary,
-    fontFamily: "LoginInterSemiBold",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 12,
-    letterSpacing: 0.6,
     lineHeight: 16,
   },
   operatorsHint: {
     color: color.textSecondary,
-    fontFamily: "LoginInterRegular",
+    fontFamily: appFontFamily,
     fontSize: 12,
     lineHeight: 16,
   },
@@ -572,7 +523,7 @@ const styles = StyleSheet.create({
   operator: {
     alignItems: "center",
     backgroundColor: color.surfaceRaised,
-    borderColor: "#E2E8F0",
+    borderColor: "#E4DCCD",
     borderRadius: radius.sm,
     borderWidth: 1,
     flexBasis: "45%",
@@ -587,7 +538,7 @@ const styles = StyleSheet.create({
   operatorSelected: { backgroundColor: accent.emerald.tint, borderColor: color.successAccent },
   operatorAvatar: {
     alignItems: "center",
-    backgroundColor: "#E2E8F0",
+    backgroundColor: "#E4DCCD",
     borderRadius: 999,
     height: 32,
     justifyContent: "center",
@@ -596,19 +547,19 @@ const styles = StyleSheet.create({
   operatorAvatarOwner: { backgroundColor: accent.emerald.pill },
   operatorInitials: {
     color: accent.emerald.pillInk,
-    fontFamily: "LoginInterBold",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 13,
   },
   operatorCopy: { flex: 1 },
   operatorName: {
-    color: "#1E293B",
-    fontFamily: "LoginInterBold",
+    color: "#2E2A24",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 15,
     lineHeight: 19,
   },
   operatorRole: {
     color: color.textSecondary,
-    fontFamily: "LoginInterRegular",
+    fontFamily: appFontFamily,
     fontSize: 13,
     lineHeight: 17,
   },
@@ -617,7 +568,7 @@ const styles = StyleSheet.create({
   checkbox: {
     alignItems: "center",
     backgroundColor: color.surfaceRaised,
-    borderColor: "#94A3B8",
+    borderColor: "#9A9184",
     borderRadius: 4,
     borderWidth: 2,
     height: 20,
@@ -628,7 +579,7 @@ const styles = StyleSheet.create({
   checkboxMark: { color: color.textOnBrand, fontSize: 13, fontWeight: "800", lineHeight: 16 },
   keepText: {
     color: color.textSecondary,
-    fontFamily: "LoginInterSemiBold",
+    fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 15,
     lineHeight: 20,
   },
@@ -645,15 +596,15 @@ const styles = StyleSheet.create({
   },
   securityMessage: {
     color: color.textSecondary,
-    fontFamily: "LoginInterRegular",
+    fontFamily: appFontFamily,
     fontSize: 13,
     lineHeight: 17,
     textAlign: "center",
   },
-  divider: { backgroundColor: "#F1F5F9", height: 1, marginTop: 12 },
+  divider: { backgroundColor: "#EFE9DD", height: 1, marginTop: 12 },
   helpMessage: {
     color: color.textSecondary,
-    fontFamily: "LoginInterRegular",
+    fontFamily: appFontFamily,
     fontSize: 13,
     lineHeight: 18,
     textAlign: "center",

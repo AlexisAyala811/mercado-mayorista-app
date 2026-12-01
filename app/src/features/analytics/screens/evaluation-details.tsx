@@ -1,5 +1,5 @@
 import { formatCivilDate, formatLimaDate, formatLimaDateTime } from '@/domain/shared/date';
-import { Text } from 'react-native';
+import { Text } from '@/ui/components/text';
 import type { AnalyticsEvaluation } from '@/domain/analytics/analytics';
 import { AppCard, FeedbackState } from '@/ui/components';
 import { color, typography } from '@/ui/tokens';

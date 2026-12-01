@@ -1,7 +1,8 @@
 import { SymbolView } from '@/ui/components/symbol';
 import type { AndroidSymbol } from 'expo-symbols';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { topParties, varietyShares, varietyTableRow } from '@/domain/shared/report-board';
 import { dailyBars } from '@/domain/shared/report-figures';
@@ -59,7 +60,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
     <View style={styles.board}>
       {purchase && rows.varieties.length ? (
         <View accessibilityRole="radiogroup" style={styles.filter} testID="variety-filter">
-          <View style={styles.filterTitle}><SymbolView fallback={null} name={{ android: 'filter_alt', ios: 'line.3.horizontal.decrease', web: 'filter_alt' }} size={20} tintColor={color.brand} /><Text style={styles.filterLabel}>FILTRAR VARIEDAD DE PAPA:</Text></View>
+          <View style={styles.filterTitle}><SymbolView fallback={null} name={{ android: 'filter_alt', ios: 'line.3.horizontal.decrease', web: 'filter_alt' }} size={20} tintColor={color.brand} /><Text style={styles.filterLabel}>Filtrar variedad de papa:</Text></View>
           <View style={styles.filterChips}>
             {[{ id: 'all', name: `Todas (${rows.varieties.length})` }, ...rows.varieties].map((item, index) => {
               const checked = variety === item.id;
@@ -97,7 +98,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.stack}>
                 {shares.items.map((item, index) => <View key={item.id} style={{ backgroundColor: shades[index % shades.length], flex: Math.max(item.fraction, 0.01), opacity: purchase && variety !== 'all' && variety !== item.id ? 0.25 : 1 }} />)}
               </View>
-              <View style={styles.totalBox}><Text style={styles.totalLabel}>{chosenShare ? chosenShare.name.toUpperCase() : 'TOTAL'}</Text><Text style={styles.totalValue}>{chosenShare ? chosenShare.weight : shares.total}</Text>{chosenShare ? <Text style={styles.legendShare}>{`(${chosenShare.share} del total)`}</Text> : null}</View>
+              <View style={styles.totalBox}><Text style={styles.totalLabel}>{chosenShare ? chosenShare.name : 'Total'}</Text><Text style={styles.totalValue}>{chosenShare ? chosenShare.weight : shares.total}</Text>{chosenShare ? <Text style={styles.legendShare}>{`(${chosenShare.share} del total)`}</Text> : null}</View>
               {shares.items.map((item, index) => (
                 <Pressable accessibilityLabel={`${item.name}: ${item.weight}, ${item.share}`} accessibilityRole={purchase ? 'button' : undefined} accessibilityState={purchase ? { selected: variety === item.id } : undefined} accessible disabled={!purchase} key={item.id} onPress={() => setVariety(variety === item.id ? 'all' : item.id)} style={[styles.legend, purchase && variety === item.id && styles.legendOn]}>
                   <View style={[styles.dot, { backgroundColor: shades[index % shades.length] }]} />
@@ -115,12 +116,12 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
       <View style={styles.columns}>
         <Panel icon="table_view" subtitle="Sacos, kilos, precio promedio y total por variedad" title="Consolidado por variedad de papa" wide>
           <View style={styles.tableHead}>
-            <Text style={[styles.th, styles.cName]}>VARIEDAD</Text>
-            <Text style={[styles.th, styles.cNum]}>SACOS</Text>
-            <Text style={[styles.th, styles.cNum]}>KILOS NETOS</Text>
-            <Text style={[styles.th, styles.cNum]}>P. PROM. / KG</Text>
-            <Text style={[styles.th, styles.cTotal]}>{purchase ? 'TOTAL LIQUIDADO' : 'TOTAL VENDIDO'}</Text>
-            {purchase ? <Text style={[styles.th, styles.cAction]}>ACCIÓN</Text> : null}
+            <Text style={[styles.th, styles.cName]}>Variedad</Text>
+            <Text style={[styles.th, styles.cNum]}>Sacos</Text>
+            <Text style={[styles.th, styles.cNum]}>Kilos netos</Text>
+            <Text style={[styles.th, styles.cNum]}>P. PROM. / kg</Text>
+            <Text style={[styles.th, styles.cTotal]}>{purchase ? 'Total liquidado' : 'Total vendido'}</Text>
+            {purchase ? <Text style={[styles.th, styles.cAction]}>Acción</Text> : null}
           </View>
           {rows.varieties.length ? (purchase ? view.visible : rows.varieties).map((item) => {
             const index = rows.varieties.indexOf(item);
@@ -186,7 +187,7 @@ function FiguresWindow({ lines, onClose, subtitle, title, total }: { lines: [str
         <View accessibilityViewIsModal style={styles.window}>
           <View style={styles.windowHead}>
             <View style={styles.windowTitles}><Text accessibilityRole="header" style={styles.windowTitle}>{title}</Text><Text style={styles.windowSub}>{subtitle}</Text></View>
-            <Pressable accessibilityLabel="Cerrar" accessibilityRole="button" hitSlop={8} onPress={onClose} style={styles.windowClose}><SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={20} tintColor="#0F172A" /></Pressable>
+            <Pressable accessibilityLabel="Cerrar" accessibilityRole="button" hitSlop={8} onPress={onClose} style={styles.windowClose}><SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={20} tintColor="#1C1A17" /></Pressable>
           </View>
           <View style={styles.windowBody}>
             {lines.map(([label, value]) => <View key={label} style={styles.windowLine}><Text style={styles.windowLabel}>{label}</Text><Text style={styles.windowValue}>{value}</Text></View>)}
@@ -216,39 +217,39 @@ function Panel({ children, icon, subtitle, title, wide = false }: { children: Re
 
 const styles = StyleSheet.create({
   board: { gap: 16 },
-  filter: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', padding: 14 },
+  filter: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', padding: 14 },
   filterTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
-  filterLabel: { color: '#08241A', fontSize: 12, fontWeight: '700', letterSpacing: 0.6 },
+  filterLabel: { color: '#08241A', fontSize: 12, fontWeight: '700' },
   filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: 40, paddingHorizontal: 14 },
+  chip: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: 40, paddingHorizontal: 14 },
   chipOn: { backgroundColor: '#08241A' },
-  chipText: { color: '#0B1C30', fontSize: 13, fontWeight: '600' },
+  chipText: { color: '#1C1A17', fontSize: 13, fontWeight: '600' },
   chipTextOn: { color: '#FFFFFF', fontWeight: '700' },
-  badge: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#E5EEFF', borderRadius: 8, flexDirection: 'row', gap: 6, paddingHorizontal: 10, paddingVertical: 6 },
+  badge: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#ECE5D8', borderRadius: 8, flexDirection: 'row', gap: 6, paddingHorizontal: 10, paddingVertical: 6 },
   badgeText: { color: '#08241A', flexShrink: 1, fontSize: 12, fontWeight: '700' },
-  seeAll: { alignSelf: 'flex-start', backgroundColor: '#E5EEFF', borderRadius: 8, minHeight: 36, justifyContent: 'center', paddingHorizontal: 12 },
-  seeAllText: { color: '#006C49', fontSize: 12, fontWeight: '700' },
-  legendOn: { backgroundColor: '#E5EEFF', borderRadius: 8, paddingHorizontal: 6 },
-  best: { backgroundColor: '#EFF4FF', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', padding: 10 },
+  seeAll: { alignSelf: 'flex-start', backgroundColor: '#ECE5D8', borderRadius: 8, minHeight: 36, justifyContent: 'center', paddingHorizontal: 12 },
+  seeAllText: { color: '#2F6B3F', fontSize: 12, fontWeight: '700' },
+  legendOn: { backgroundColor: '#ECE5D8', borderRadius: 8, paddingHorizontal: 6 },
+  best: { backgroundColor: '#F3EEE3', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', padding: 10 },
   bestLabel: { color: '#08241A', fontSize: 12, fontWeight: '700' },
-  bestValue: { color: '#006C49', fontSize: 12, fontWeight: '700' },
+  bestValue: { color: '#2F6B3F', fontSize: 12, fontWeight: '700' },
   cAction: { alignItems: 'center', flex: 1 },
-  detailButton: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 8, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
+  detailButton: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 8, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
   detailText: { color: '#08241A', fontSize: 13, fontWeight: '700' },
   pressed: { opacity: 0.6 },
-  tableFooter: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 12 },
+  tableFooter: { alignItems: 'center', backgroundColor: '#ECE5D8', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 12 },
   footerText: { color: '#08241A', fontSize: 13, fontWeight: '800' },
   footerTotal: { color: '#08241A', fontSize: 16, fontWeight: '800', textAlign: 'right' },
   backdrop: { alignItems: 'center', backgroundColor: 'rgba(8,36,26,0.4)', flex: 1, justifyContent: 'center', padding: 16 },
   window: { backgroundColor: '#FFFFFF', borderRadius: 16, maxWidth: 520, overflow: 'hidden', width: '100%' },
-  windowHead: { alignItems: 'center', backgroundColor: '#EFF4FF', flexDirection: 'row', justifyContent: 'space-between', padding: 16 },
+  windowHead: { alignItems: 'center', backgroundColor: '#F3EEE3', flexDirection: 'row', justifyContent: 'space-between', padding: 16 },
   windowTitles: { flexShrink: 1 },
   windowTitle: { color: '#08241A', fontSize: 18, fontWeight: '700' },
-  windowSub: { color: '#006C49', fontSize: 12, fontWeight: '700' },
-  windowClose: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 999, height: 40, justifyContent: 'center', width: 40 },
+  windowSub: { color: '#2F6B3F', fontSize: 12, fontWeight: '700' },
+  windowClose: { alignItems: 'center', backgroundColor: '#ECE5D8', borderRadius: 999, height: 40, justifyContent: 'center', width: 40 },
   windowBody: { gap: 10, padding: 20 },
-  windowLine: { borderBottomColor: '#E5EEFF', borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
-  windowLabel: { color: '#0B1C30', fontSize: 14 },
+  windowLine: { borderBottomColor: '#ECE5D8', borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
+  windowLabel: { color: '#1C1A17', fontSize: 14 },
   windowValue: { color: '#08241A', fontSize: 14, fontWeight: '700' },
   windowTotal: { alignItems: 'center', backgroundColor: 'rgba(203,234,217,0.5)', borderRadius: 12, flexDirection: 'row', justifyContent: 'space-between', padding: 12 },
   windowTotalLabel: { color: '#042016', fontSize: 15, fontWeight: '700' },
@@ -256,51 +257,51 @@ const styles = StyleSheet.create({
   windowOk: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: '#08241A', borderRadius: 12, justifyContent: 'center', minHeight: 44, paddingHorizontal: 24 },
   windowOkText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   columns: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  panel: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexBasis: 300, minWidth: 0, flexGrow: 1, gap: 14, padding: 20 },
+  panel: { backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', flexBasis: 300, minWidth: 0, flexGrow: 1, gap: 14, padding: 20 },
   panelWide: { flexBasis: 340, flexGrow: 1.4 },
   panelHead: { alignItems: 'center', flexDirection: 'row', gap: 12 },
-  panelIcon: { alignItems: 'center', backgroundColor: '#F1F5F9', borderRadius: 10, height: 36, justifyContent: 'center', width: 36 },
+  panelIcon: { alignItems: 'center', backgroundColor: '#EFE9DD', borderRadius: 10, height: 36, justifyContent: 'center', width: 36 },
   panelTitles: { flexShrink: 1 },
-  panelTitle: { color: '#0F172A', fontSize: 16, fontWeight: '700' },
-  panelSubtitle: { color: '#64748B', fontSize: 12 },
-  empty: { color: '#64748B', fontSize: 14, paddingVertical: 12 },
-  chart: { alignItems: 'flex-end', borderBottomColor: '#E2E8F0', borderBottomWidth: 1, flexDirection: 'row', gap: 10, height: 180, paddingBottom: 4 },
+  panelTitle: { color: '#1C1A17', fontSize: 16, fontWeight: '700' },
+  panelSubtitle: { color: '#6B6358', fontSize: 12 },
+  empty: { color: '#6B6358', fontSize: 14, paddingVertical: 12 },
+  chart: { alignItems: 'flex-end', borderBottomColor: '#E4DCCD', borderBottomWidth: 1, flexDirection: 'row', gap: 10, height: 180, paddingBottom: 4 },
   dayColumn: { alignItems: 'center', flex: 1, gap: 4, height: '100%', maxWidth: 56 },
-  dayValue: { color: '#475569', fontSize: 10, fontWeight: '600' },
+  dayValue: { color: '#5B544A', fontSize: 10, fontWeight: '600' },
   dayTrack: { flex: 1, justifyContent: 'flex-end', width: '70%' },
   dayBar: { borderTopLeftRadius: 4, borderTopRightRadius: 4, width: '100%' },
-  dayLabel: { color: '#475569', fontSize: 11, fontWeight: '600' },
+  dayLabel: { color: '#5B544A', fontSize: 11, fontWeight: '600' },
   distribution: { gap: 10 },
   stack: { borderRadius: 999, flexDirection: 'row', height: 18, overflow: 'hidden' },
   totalBox: { alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', gap: 8 },
-  totalLabel: { color: '#64748B', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  totalValue: { color: '#0F172A', fontSize: 18, fontWeight: '800' },
+  totalLabel: { color: '#6B6358', fontSize: 11, fontWeight: '700' },
+  totalValue: { color: '#1C1A17', fontSize: 18, fontWeight: '800' },
   legend: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   dot: { borderRadius: 999, height: 10, width: 10 },
-  legendName: { color: '#0F172A', flex: 1, fontSize: 14, fontWeight: '600' },
-  legendValue: { color: '#0F172A', fontSize: 13, fontWeight: '700' },
-  legendShare: { color: '#64748B', fontSize: 12, width: 56 },
-  tableHead: { backgroundColor: '#F8FAFC', borderRadius: 8, flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  th: { color: '#475569', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
-  tableRow: { alignItems: 'center', borderBottomColor: '#F1F5F9', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 12 },
+  legendName: { color: '#1C1A17', flex: 1, fontSize: 14, fontWeight: '600' },
+  legendValue: { color: '#1C1A17', fontSize: 13, fontWeight: '700' },
+  legendShare: { color: '#6B6358', fontSize: 12, width: 56 },
+  tableHead: { backgroundColor: '#FAF7F0', borderRadius: 8, flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  th: { color: '#5B544A', fontSize: 10, fontWeight: '700' },
+  tableRow: { alignItems: 'center', borderBottomColor: '#EFE9DD', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 12 },
   cName: { flex: 1.6 },
   nameCell: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   cNum: { flex: 1, textAlign: 'right' },
   cTotal: { flex: 1.3, textAlign: 'right' },
-  td: { color: '#0F172A', flexShrink: 1, fontSize: 14 },
-  tdStrong: { color: '#0F172A', fontSize: 15, fontWeight: '800' },
-  party: { alignItems: 'center', backgroundColor: '#F8FAFC', borderRadius: 12, flexDirection: 'row', gap: 12, padding: 12 },
+  td: { color: '#1C1A17', flexShrink: 1, fontSize: 14 },
+  tdStrong: { color: '#1C1A17', fontSize: 15, fontWeight: '800' },
+  party: { alignItems: 'center', backgroundColor: '#FAF7F0', borderRadius: 12, flexDirection: 'row', gap: 12, padding: 12 },
   position: { alignItems: 'center', backgroundColor: '#0B2A1F', borderRadius: 999, height: 28, justifyContent: 'center', width: 28 },
-  positionLight: { backgroundColor: '#E2E8F0' },
+  positionLight: { backgroundColor: '#E4DCCD' },
   positionText: { color: color.textOnBrand, fontSize: 12, fontWeight: '800' },
-  positionTextLight: { color: '#334155' },
+  positionTextLight: { color: '#3D372F' },
   partyCopy: { flex: 1, minWidth: 0 },
-  partyName: { color: '#0F172A', fontSize: 15, fontWeight: '700' },
-  partyDetail: { color: '#64748B', fontSize: 12 },
+  partyName: { color: '#1C1A17', fontSize: 15, fontWeight: '700' },
+  partyDetail: { color: '#6B6358', fontSize: 12 },
   partyEnd: { alignItems: 'flex-end', gap: 4 },
-  partyWeight: { color: '#0F172A', fontSize: 16, fontWeight: '800' },
+  partyWeight: { color: '#1C1A17', fontSize: 16, fontWeight: '800' },
   state: { backgroundColor: accent.emerald.pill, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  statePending: { backgroundColor: '#FEE2E2' },
+  statePending: { backgroundColor: '#F6DAD5' },
   stateText: { color: accent.emerald.pillInk, fontSize: 11, fontWeight: '700' },
-  stateTextPending: { color: '#991B1B' },
+  stateTextPending: { color: '#A1261B' },
 });

@@ -1,46 +1,50 @@
-// MAÑAY (spec 011): values of the Stitch design system (DESIGN.md), light
-// theme only, chosen for high contrast under direct sunlight. Text pairs are
-// checked against WCAG in tests/ui/contrast.test.ts.
+// MAÑAY: light theme only, chosen for high contrast under direct sunlight.
+// Spec 030 (CL-30-01): the «Chacra» palette of the potato trade (leaf green,
+// jute of the sack, paper cream) replaces the Tailwind colours of the Stitch
+// mockups. Text pairs are checked against WCAG in tests/ui/contrast.test.ts.
 export const color = {
   brand: '#1F3A2F',
-  brandMuted: '#E3EDE7',
-  surface: '#F8F9FF',
-  surfaceRaised: '#FFFFFF',
-  textPrimary: '#0B1C30',
-  textSecondary: '#475569',
+  brandMuted: '#E7EDE2',
+  surface: '#F6F2E9',
+  surfaceRaised: '#FFFDF8',
+  textPrimary: '#1C1A17',
+  textSecondary: '#5B544A',
   textOnBrand: '#FFFFFF',
-  border: '#CBD5E1',
-  danger: '#991B1B',
-  dangerMuted: '#FEF2F2',
-  dangerAccent: '#EF4444',
-  success: '#065F46',
-  successMuted: '#ECFDF5',
-  successAccent: '#10B981',
-  warning: '#92400E',
-  warningMuted: '#FFFBEB',
+  border: '#D6CCBA',
+  danger: '#8E2117',
+  dangerMuted: '#FBEDEA',
+  dangerAccent: '#C0392B',
+  success: '#24553A',
+  successMuted: '#EEF4EC',
+  successAccent: '#3F8A52',
+  warning: '#7A4F00',
+  warningMuted: '#FBF3E2',
+  jute: '#8A5426',
 } as const;
 
-// Spec 011 (RQ-ST10): accent families of the Stitch mockups (Tailwind 50, 200,
-// 700, 100 and 800 of each hue). ink on tint and pillInk on pill meet
-// WCAG AA; emerald uses 700 instead of the mockup's 500, which does not.
+// Families used by screens for states and highlights. Spec 030 (CL-30-01):
+// each colour means one thing. emerald is «paid», amber «pending», rose
+// «overdue or void», indigo and purple the jute accent, and sky, teal and
+// slate the neutral brand. ink on tint and pillInk on pill meet WCAG AA.
+const leaf = { tint: '#F1F0EA', line: '#D6CCBA', ink: '#1F3A2F', pill: '#E7EDE2', pillInk: '#1F3A2F' };
+const jute = { tint: '#F7EEE4', line: '#E3C9A8', ink: '#8A5426', pill: '#F0E0CC', pillInk: '#6E421C' };
 export const accent = {
-  emerald: { tint: '#ECFDF5', line: '#A7F3D0', ink: '#047857', pill: '#D1FAE5', pillInk: '#065F46' },
-  amber: { tint: '#FFFBEB', line: '#FDE68A', ink: '#B45309', pill: '#FEF3C7', pillInk: '#92400E' },
-  sky: { tint: '#F0F9FF', line: '#BAE6FD', ink: '#0369A1', pill: '#E0F2FE', pillInk: '#075985' },
-  indigo: { tint: '#EEF2FF', line: '#C7D2FE', ink: '#4338CA', pill: '#E0E7FF', pillInk: '#3730A3' },
-  rose: { tint: '#FFF1F2', line: '#FECDD3', ink: '#BE123C', pill: '#FFE4E6', pillInk: '#9F1239' },
-  teal: { tint: '#F0FDFA', line: '#99F6E4', ink: '#0F766E', pill: '#CCFBF1', pillInk: '#115E59' },
-  purple: { tint: '#FAF5FF', line: '#E9D5FF', ink: '#7E22CE', pill: '#F3E8FF', pillInk: '#6B21A8' },
-  slate: { tint: '#F8FAFC', line: '#E2E8F0', ink: '#334155', pill: '#E2E8F0', pillInk: '#1E293B' },
+  emerald: { tint: '#EEF4EC', line: '#C9DCC8', ink: '#2F6B3F', pill: '#DDEBDB', pillInk: '#24553A' },
+  amber: { tint: '#FBF3E2', line: '#EBD3A6', ink: '#7A4F00', pill: '#F4E4C1', pillInk: '#6E4700' },
+  sky: leaf,
+  indigo: jute,
+  rose: { tint: '#FBEDEA', line: '#EFC4BD', ink: '#A1261B', pill: '#F6DAD5', pillInk: '#86200F' },
+  teal: leaf,
+  purple: jute,
+  slate: { tint: '#FAF7F0', line: '#E4DCCD', ink: '#3D372F', pill: '#ECE5D8', pillInk: '#2E2A24' },
 } as const;
 export type AccentName = keyof typeof accent;
 
-// Card of the mockups: 2 px slate-200 border, 16 px radius and the soft
-// "touch" shadow.
+// Spec 030 (CL-30-01): one thin warm border and a barely visible shadow.
 export const card = {
-  borderColor: '#E2E8F0',
-  borderWidth: 2,
-  boxShadow: '0px 4px 14px rgba(31,58,47,0.08)',
+  borderColor: '#E4DCCD',
+  borderWidth: 1,
+  boxShadow: '0px 1px 2px rgba(28,26,23,0.06)',
 } as const;
 
 // Spec 030 (H01): colours of chart series (varieties, providers). Each one
@@ -71,7 +75,7 @@ export const layout = {
 } as const;
 
 export const typography = {
-  eyebrow: { fontSize: 14, lineHeight: 20, fontWeight: '700' as const, letterSpacing: 1.2 },
+  eyebrow: { fontSize: 15, lineHeight: 20, fontWeight: '600' as const },
   title: { fontSize: 34, lineHeight: 42, fontWeight: '700' as const },
   body: { fontSize: 18, lineHeight: 27, fontWeight: '400' as const },
   bodySmall: { fontSize: 16, lineHeight: 24, fontWeight: '400' as const },

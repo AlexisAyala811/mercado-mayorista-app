@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { reviewAccountPayment } from '@/domain/accounts/payment-review';
 import { createOperationId, formatMoney } from '@/domain/reception/reception';
@@ -109,14 +110,14 @@ export function AccountPaymentDialog({ card, kind = 'purchase', onClose, onPaid,
               <Text style={styles.ticket}>#{card.id.slice(0, 8).toUpperCase()}</Text>
               <Text style={styles.partyName}>{card.party}</Text>
             </View>
-            {loading ? <ActivityIndicator accessibilityLabel="Consultando la cuenta" color="#047857" /> : null}
+            {loading ? <ActivityIndicator accessibilityLabel="Consultando la cuenta" color="#2F6B3F" /> : null}
             {account ? (
               <>
                 <View style={styles.balance}>
-                  <Text style={styles.balanceLabel}>SALDO PENDIENTE ACTUAL:</Text>
+                  <Text style={styles.balanceLabel}>Saldo pendiente actual:</Text>
                   <Text accessibilityLabel={`Saldo pendiente actual: ${formatMoney(account.balanceCents)}`} style={styles.balanceValue}>{formatMoney(account.balanceCents)}</Text>
                 </View>
-                <Text style={styles.label}>MONTO A CANCELAR / ABONAR (S/):</Text>
+                <Text style={styles.label}>Monto a cancelar / abonar (S/):</Text>
                 <SheetInput accessibilityLabel="Monto a cancelar o abonar (S/)" autoComplete="off" autoCorrect={false} editable={!busy} importantForAutofill="no" keyboardType="decimal-pad" onChangeText={(value) => { setAmount(value); setError(null); }} placeholder="0.00" style={styles.amount} value={amount} />
               </>
             ) : null}
@@ -124,10 +125,10 @@ export function AccountPaymentDialog({ card, kind = 'purchase', onClose, onPaid,
           </ScrollView>
           <View style={styles.footer}>
             <View style={styles.actions}>
-              <Pressable accessibilityRole="button" disabled={busy} onPress={onClose} style={styles.cancel}><Text style={styles.cancelText}>CANCELAR</Text></Pressable>
+              <Pressable accessibilityRole="button" disabled={busy} onPress={onClose} style={styles.cancel}><Text style={styles.cancelText}>Cancelar</Text></Pressable>
               <Pressable accessibilityLabel="Registrar pago" accessibilityRole="button" accessibilityState={{ disabled: !account || busy }} disabled={!account || busy} onPress={() => void pay()} style={({ pressed }) => [styles.pay, (pressed || !account || busy) && styles.dimmed]}>
                 <SymbolView fallback={null} name={{ android: 'check_circle', ios: 'checkmark.circle', web: 'check_circle' }} size={18} tintColor="#FFFFFF" />
-                <Text style={styles.payText}>{busy ? 'REGISTRANDO…' : 'REGISTRAR PAGO'}</Text>
+                <Text style={styles.payText}>{busy ? 'Registrando…' : 'Registrar pago'}</Text>
               </Pressable>
             </View>
           </View>
@@ -146,24 +147,24 @@ const styles = StyleSheet.create({
   backdrop: { alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.6)', flex: 1, justifyContent: 'center', padding: 16 },
   backdropTop: { justifyContent: 'flex-start', paddingTop: 12 },
   card: { backgroundColor: '#FFFFFF', borderRadius: 16, maxWidth: 448, overflow: 'hidden', width: '100%' },
-  head: { alignItems: 'center', backgroundColor: '#B91C1C', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 16 },
+  head: { alignItems: 'center', backgroundColor: '#A1261B', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 16 },
   titleRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   title: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
   close: { alignItems: 'center', height: 40, justifyContent: 'center', width: 40 },
   body: { gap: 16, padding: 24, paddingBottom: 12 },
-  party: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, padding: 14 },
-  ticket: { color: '#64748B', fontSize: 12, fontWeight: '700' },
-  partyName: { color: '#0F172A', fontSize: 16, fontWeight: '900' },
-  balance: { alignItems: 'center', backgroundColor: '#FEF2F2', borderColor: '#FECACA', borderRadius: 12, borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 14 },
+  party: { backgroundColor: '#FAF7F0', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, padding: 14 },
+  ticket: { color: '#6B6358', fontSize: 12, fontWeight: '700' },
+  partyName: { color: '#1C1A17', fontSize: 16, fontWeight: '900' },
+  balance: { alignItems: 'center', backgroundColor: '#FBEDEA', borderColor: '#EFC4BD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 14 },
   balanceLabel: { color: '#7F1D1D', fontSize: 12, fontWeight: '700' },
-  balanceValue: { color: '#DC2626', fontSize: 20, fontWeight: '900' },
-  label: { color: '#334155', fontSize: 12, fontWeight: '700', marginBottom: -10 },
-  amount: { borderColor: '#10B981', borderRadius: 12, borderWidth: 2, color: '#064E3B', fontSize: 20, fontWeight: '900', minHeight: 52 },
-  error: { color: '#B91C1C', fontSize: 13, fontWeight: '600' },
+  balanceValue: { color: '#B83227', fontSize: 20, fontWeight: '900' },
+  label: { color: '#3D372F', fontSize: 12, fontWeight: '700', marginBottom: -10 },
+  amount: { borderColor: '#3F8A52', borderRadius: 12, borderWidth: 2, color: '#064E3B', fontSize: 20, fontWeight: '900', minHeight: 52 },
+  error: { color: '#A1261B', fontSize: 13, fontWeight: '600' },
   footer: { paddingBottom: 20, paddingHorizontal: 24 },
   actions: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'flex-end' },
-  cancel: { alignItems: 'center', backgroundColor: '#F1F5F9', borderRadius: 12, justifyContent: 'center', minHeight: 44, paddingHorizontal: 20 },
-  cancelText: { color: '#334155', fontSize: 12, fontWeight: '700' },
+  cancel: { alignItems: 'center', backgroundColor: '#EFE9DD', borderRadius: 12, justifyContent: 'center', minHeight: 44, paddingHorizontal: 20 },
+  cancelText: { color: '#3D372F', fontSize: 12, fontWeight: '700' },
   pay: { alignItems: 'center', backgroundColor: '#059669', borderRadius: 12, flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: 24 },
   payText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   dimmed: { opacity: 0.5 },

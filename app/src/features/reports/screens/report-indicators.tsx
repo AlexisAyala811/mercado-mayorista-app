@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { formatMoney } from '@/domain/reception/reception';
 import { averagePricePerKilogram } from '@/domain/shared/report-figures';
@@ -41,7 +42,7 @@ export function ReportIndicators({ overview: o }: { overview: OperationOverview 
             <Text style={styles.effectivenessValue}>{collection.effective}%</Text>
           </View>
           <View style={styles.track}><View style={[styles.bar, { width: `${Math.round(collection.fraction * 100)}%` }]} /></View>
-          <View style={styles.scale}><Text style={styles.detail}>0%</Text><Text style={styles.detail}>TASA EFECTIVA</Text><Text style={styles.detail}>100%</Text></View>
+          <View style={styles.scale}><Text style={styles.detail}>0%</Text><Text style={styles.detail}>Tasa efectiva</Text><Text style={styles.detail}>100%</Text></View>
         </View>
       </>
     )}
@@ -52,12 +53,12 @@ export function ReportIndicators({ overview: o }: { overview: OperationOverview 
 const styles = StyleSheet.create({
   container: { gap: 8 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  detail: { color: '#64748B', fontSize: 12 },
-  effectiveness: { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, gap: 10, padding: 16 },
+  detail: { color: '#6B6358', fontSize: 12 },
+  effectiveness: { backgroundColor: '#FFFFFF', borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, gap: 10, padding: 16 },
   effectivenessHead: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   effectivenessTitle: { color: '#08241A', fontSize: 16, fontWeight: '700' },
   effectivenessValue: { color: '#08241A', fontSize: 34, fontWeight: '800' },
   track: { backgroundColor: '#DCE9FF', borderRadius: 999, height: 14, overflow: 'hidden' },
-  bar: { backgroundColor: '#006C49', borderRadius: 999, height: '100%' },
+  bar: { backgroundColor: '#2F6B3F', borderRadius: 999, height: '100%' },
   scale: { flexDirection: 'row', justifyContent: 'space-between' },
 });

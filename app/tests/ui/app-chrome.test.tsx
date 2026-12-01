@@ -97,15 +97,17 @@ describe('bottom bar', () => {
 
 // Spec 011 (RQ-ST03, CL-ST18).
 describe('header', () => {
-  it('shows the user with the role, the title with its module pill and, on the menu, the brand', async () => {
+  // Spec 030 (H10): the module pill is no longer drawn next to the title.
+  it('shows the user with the role, the title without a module pill and, on the menu, the brand', async () => {
     const root = await render(<AppHeader eyebrow="VENTA · COBRANZAS" subtitle="Saldos por cobrar" title="Cobranzas" />);
     expect(root.root.findAll((node) => node.props.testID === 'brand-mark')).toHaveLength(0);
-    expect(texts(root)).toEqual(expect.arrayContaining(['VENTA · COBRANZAS', 'Cobranzas', 'Saldos por cobrar', 'mayorista']));
+    expect(texts(root)).toEqual(expect.arrayContaining(['Cobranzas', 'Saldos por cobrar', 'mayorista']));
+    expect(texts(root)).not.toContain('VENTA · COBRANZAS');
     expect(root.root.findAll((node) => node.type === Text && node.props.accessibilityRole === 'header')[0]!.props.children).toBe('Cobranzas');
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Usuario: mayorista').length).toBeGreaterThan(0);
     await act(async () => root.update(withChrome(<AppHeader title="Menú principal" variant="brand" />, 'mayorista')));
     expect(root.root.findAll((node) => node.props.testID === 'brand-mark').length).toBeGreaterThan(0);
-    expect(texts(root)).toEqual(expect.arrayContaining(['MAÑAY', 'GESTIÓN COMERCIAL DE PAPA']));
+    expect(texts(root)).toEqual(expect.arrayContaining(['MAÑAY', 'Gestión comercial de papa']));
   });
 
   // Spec 030 (H03): the connection is shown once, in the chip, not next to the user.

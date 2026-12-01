@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { SymbolView } from '@/ui/components/symbol';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import type { AccountKindCopy } from '@/domain/accounts/account-kind';
 import type { AccountTotals } from '@/domain/accounts/account-totals';
@@ -32,9 +33,9 @@ type Props = {
 
 // Grey pill with a coloured dot, as in the Stitch «Deudas» mockup (CL-ST21).
 const stateTone = {
-  open: { dot: '#DC2626' },
-  paid: { dot: '#10B981' },
-  voided: { dot: '#94A3B8' },
+  open: { dot: '#B83227' },
+  paid: { dot: '#3F8A52' },
+  voided: { dot: '#9A9184' },
 } as const;
 
 function stateLabel(state: 'open' | 'paid' | 'voided', purchase: boolean) {
@@ -63,12 +64,12 @@ export function AccountsOverview(props: Props) {
   // With large text the blocks need more room and wrap to their own lines (T1190).
   const grow = Math.min(Math.max(useWindowDimensions().fontScale, 1), 2);
   return <AppScreen contentContainerStyle={styles.screen} testID="accounts-overview">
-    <AppHeader eyebrow={purchase ? 'COMPRA' : 'VENTA'} subtitle={purchase ? 'Control y cobranzas de saldos pendientes' : 'Control y recuperación de saldos pendientes - clientes'} title={copy.title} />
+    <AppHeader eyebrow={purchase ? 'Compra' : 'Venta'} subtitle={purchase ? 'Control y cobranzas de saldos pendientes' : 'Control y recuperación de saldos pendientes - clientes'} title={copy.title} />
     <View style={styles.toolbar}>
       <View style={styles.search}><FormField appearance="search" hideLabel label={copy.searchLabel} leadingIcon="search" value={props.search} onChangeText={props.onSearch} placeholder={purchase ? 'Buscar productor o referencia…' : 'Buscar comprador o referencia…'} autoCorrect={false} /></View>
       <AppButton appearance="stitch-action" label="Actualizar" tone="secondary" onPress={props.onRefresh} />
       {props.ready ? <AppButton appearance="stitch-action" label="Limpiar búsqueda de cuentas" displayLabel="Limpiar filtros" tone="secondary" onPress={props.onClearFilters} /> : null}
-      <AppButton appearance="stitch-action" displayLabel={purchase ? '+ NUEVA COMPRA' : '+ NUEVA VENTA'} label={copy.originLabel} onPress={props.onNewSource} stitchTone="success" />
+      <AppButton appearance="stitch-action" displayLabel={purchase ? '+ Nueva compra' : '+ Nueva venta'} label={copy.originLabel} onPress={props.onNewSource} stitchTone="success" />
     </View>
     {props.feedback}
     {props.ready ? <View style={styles.filters}>
@@ -98,7 +99,7 @@ export function AccountsOverview(props: Props) {
           return <View key={account.id} style={styles.row}>
             <View style={[styles.party, { flexBasis: 240 * grow }]}>
               <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
-                <SymbolView fallback={null} name={{ android: purchase ? 'person' : 'domain', ios: 'person.fill', web: 'person' }} size={24} tintColor="#475569" />
+                <SymbolView fallback={null} name={{ android: purchase ? 'person' : 'domain', ios: 'person.fill', web: 'person' }} size={24} tintColor="#5B544A" />
               </View>
               <View style={styles.partyCopy}>
                 <Text numberOfLines={2} style={styles.name}>{name}</Text>
@@ -112,12 +113,12 @@ export function AccountsOverview(props: Props) {
               <Fact label={purchase ? 'Total / abonado' : 'Total / adelanto'} value={`${formatMoney(account.initialAmountCents)}`} detail={paid === 0n ? (purchase ? '(Sin abono previo)' : '(Sin adelanto)') : `(${purchase ? 'Ab.' : 'Adel.'} ${formatMoney(paid.toString())})`} detailTone={paid === 0n ? 'danger' : 'success'} />
             </View>
             <View style={styles.balance}>
-              <Text style={styles.balanceLabel}>{account.state === 'open' ? 'SALDO PENDIENTE' : 'SALDO'}</Text>
+              <Text style={styles.balanceLabel}>{account.state === 'open' ? 'Saldo pendiente' : 'Saldo'}</Text>
               <Text accessibilityLabel={`Saldo: ${formatMoney(account.balanceCents)}`} style={styles.amount}>{formatMoney(account.balanceCents)}</Text>
             </View>
             <View style={styles.actions}>
-              {account.state === 'open' ? <AppButton appearance="stitch-action" label={settleLabel} displayLabel={purchase ? 'ABONAR / LIQUIDAR' : 'Registrar cobro'} accessibilityLabel={`${settleLabel}: ${name}, referencia ${account.id}`} onPress={() => props.onSettle(account)} stitchTone="success" /> : null}
-              <AppButton appearance="stitch-action" label="Ver detalle" displayLabel="DETALLE" accessibilityLabel={`Ver detalle de ${name}, referencia ${account.id}`} tone="secondary" onPress={() => props.onOpen(account)} />
+              {account.state === 'open' ? <AppButton appearance="stitch-action" label={settleLabel} displayLabel={purchase ? 'Abonar / liquidar' : 'Registrar cobro'} accessibilityLabel={`${settleLabel}: ${name}, referencia ${account.id}`} onPress={() => props.onSettle(account)} stitchTone="success" /> : null}
+              <AppButton appearance="stitch-action" label="Ver detalle" displayLabel="Detalle" accessibilityLabel={`Ver detalle de ${name}, referencia ${account.id}`} tone="secondary" onPress={() => props.onOpen(account)} />
             </View>
           </View>;
         })}
@@ -129,7 +130,7 @@ export function AccountsOverview(props: Props) {
 
 function Fact({ detail, detailTone = 'success', label, value }: { detail?: string; detailTone?: 'success' | 'danger'; label: string; value: string }) {
   return <View style={styles.fact}>
-    <Text style={styles.factLabel}>{label.toUpperCase()}</Text>
+    <Text style={styles.factLabel}>{label}</Text>
     <Text numberOfLines={2} style={styles.factValue}>{value}</Text>
     {detail ? <Text style={[styles.factDetail, detailTone === 'danger' && styles.factDetailDanger]}>{detail}</Text> : null}
   </View>;
@@ -140,31 +141,31 @@ const styles = StyleSheet.create({
   toolbar: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   search: { flexBasis: 320, flexGrow: 1 },
   filters: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
-  kinds: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', padding: 4 },
+  kinds: { backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', padding: 4 },
   kind: { borderRadius: 8, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
-  kindSelected: { backgroundColor: color.surfaceRaised, boxShadow: '0px 1px 2px rgba(15,23,42,0.08)' },
-  kindText: { color: '#475569', fontSize: 12, fontWeight: '600' },
-  kindTextSelected: { color: '#0F172A' },
+  kindSelected: { backgroundColor: color.surfaceRaised, boxShadow: '0px 1px 2px rgba(28,26,23,0.08)' },
+  kindText: { color: '#5B544A', fontSize: 12, fontWeight: '600' },
+  kindTextSelected: { color: '#1C1A17' },
   totals: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   actions: { flexDirection: 'row', flexShrink: 0, flexWrap: 'wrap', gap: 8 },
-  count: { color: '#64748B', fontSize: 13, fontWeight: '500' },
+  count: { color: '#6B6358', fontSize: 13, fontWeight: '500' },
   list: { gap: 12 },
-  row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 16 },
+  row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 16 },
   party: { alignItems: 'center', flexBasis: 240, flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 12, minWidth: 0 },
-  avatar: { alignItems: 'center', backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
+  avatar: { alignItems: 'center', backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
   partyCopy: { flexShrink: 1, gap: 4, minWidth: 0 },
-  name: { color: '#0F172A', fontSize: 16, fontWeight: '700', lineHeight: 22 },
-  reference: { color: '#64748B', fontSize: 12, fontWeight: '500' },
-  badge: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#F1F5F9', borderColor: '#CBD5E1', borderRadius: 6, borderWidth: 1, flexDirection: 'row', gap: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  name: { color: '#1C1A17', fontSize: 16, fontWeight: '700', lineHeight: 22 },
+  reference: { color: '#6B6358', fontSize: 12, fontWeight: '500' },
+  badge: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#EFE9DD', borderColor: '#D6CCBA', borderRadius: 6, borderWidth: 1, flexDirection: 'row', gap: 6, paddingHorizontal: 8, paddingVertical: 2 },
   badgeDot: { borderRadius: 3, height: 6, width: 6 },
-  badgeText: { color: '#334155', fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
-  facts: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 300, flexDirection: 'row', flexGrow: 2, flexShrink: 1, flexWrap: 'wrap', gap: 12, padding: 12 },
+  badgeText: { color: '#3D372F', fontSize: 11, fontWeight: '700' },
+  facts: { backgroundColor: '#FAF7F0', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexBasis: 300, flexDirection: 'row', flexGrow: 2, flexShrink: 1, flexWrap: 'wrap', gap: 12, padding: 12 },
   fact: { flexBasis: 90, flexGrow: 1, flexShrink: 1, gap: 2, minWidth: 0 },
-  factLabel: { color: '#64748B', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
-  factValue: { color: '#0F172A', fontSize: 13, fontWeight: '700' },
-  factDetail: { color: '#047857', fontSize: 11, fontWeight: '600' },
-  factDetailDanger: { color: '#B91C1C' },
-  balance: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 150, gap: 2, padding: 10 },
-  balanceLabel: { color: '#64748B', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
-  amount: { color: '#0F172A', fontFamily: 'monospace', fontSize: 18, fontWeight: '800' },
+  factLabel: { color: '#6B6358', fontSize: 10, fontWeight: '700' },
+  factValue: { color: '#1C1A17', fontSize: 13, fontWeight: '700' },
+  factDetail: { color: '#2F6B3F', fontSize: 11, fontWeight: '600' },
+  factDetailDanger: { color: '#A1261B' },
+  balance: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexBasis: 150, gap: 2, padding: 10 },
+  balanceLabel: { color: '#6B6358', fontSize: 10, fontWeight: '700' },
+  amount: { color: '#1C1A17', fontFamily: 'monospace', fontSize: 18, fontWeight: '800' },
 });

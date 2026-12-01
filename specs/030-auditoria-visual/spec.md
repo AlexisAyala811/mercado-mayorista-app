@@ -52,3 +52,13 @@ Aprobada por el usuario el 30 de noviembre de 2026 («Sí, fase 1»).
 - **H05.** La tarjeta de compra o venta guardada deja un solo botón «Compartir comprobante»; WhatsApp, correo e impresora se eligen en la hoja de compartir del sistema.
 - **H06.** «Abonar o liquidar» y «Cobrar o liquidar» usan el color de marca; el rojo queda para anular.
 - **H07.** El número interno se muestra en gris después de la fecha o del tipo de documento, y el nombre de la contraparte no se repite en mayúsculas.
+
+## Fase 2 · identidad propia — 1 de diciembre de 2026
+
+El 1 de diciembre de 2026 el usuario dijo que la app «igual parece hecho por IA» y eligió, entre opciones con vista previa:
+
+- **CL-30-01 · Paleta «Chacra».** Fondo crema `#F6F2E9`, tarjetas `#FFFDF8`, color principal verde hoja `#1F3A2F`, acento yute `#A86B32` y tinta `#1C1A17`. Estados: pagado verde, pendiente ocre y vencido rojo. Los ocho acentos pastel de Tailwind se reducen a estos colores, cada uno con un solo significado.
+- **CL-30-02 · Tipografía Atkinson Hyperlegible** en toda la app, por su legibilidad bajo el sol y porque no confunde 1, l, I, 0 y O.
+- **CL-30-03 · Menú con tarjetas sobrias.** Se queda la cuadrícula, sin número ni píldora: ícono en el color principal, título en tipo normal y un dato real.
+
+Además se aplican H10 (etiquetas en tipo normal), H11 (sin textos decorativos) y H12 (inicio de sesión sin portada de venta en el celular).

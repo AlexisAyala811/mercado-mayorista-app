@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { DateDialog } from '@/features/sales/components/date-dialog';
 import { AppButton, FormField } from '@/ui/components';
@@ -52,9 +53,9 @@ const styles = StyleSheet.create({
   row: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flexBasis: 220, flexGrow: 1, gap: 6 },
   remove: { flexBasis: 120 },
-  label: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
-  control: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
-  value: { color: '#0B1C30', fontSize: 14, fontWeight: '500' },
-  placeholder: { color: '#64748B' },
+  label: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  control: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
+  value: { color: '#1C1A17', fontSize: 14, fontWeight: '500' },
+  placeholder: { color: '#6B6358' },
   pressed: { opacity: 0.6 },
 });

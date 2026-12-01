@@ -1,5 +1,6 @@
 import {useState} from 'react';
-import {StyleSheet,Text,View} from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import type {AnalyticsPoint} from '@/domain/analytics/analytics';
 import {AppButton} from '@/ui/components';
 import {color,spacing,typography} from '@/ui/tokens';

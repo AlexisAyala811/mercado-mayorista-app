@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { SymbolView } from '@/ui/components/symbol';
-import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { appFontFamily, Text } from '@/ui/components/text';
 import type { Carrier, LogisticsVehicle } from '@/services/api/operations-api';
 import { AppButton, AppScreen, EmptyState } from '@/ui/components';
 import { AppHeader } from '@/ui/navigation/app-header';
@@ -46,12 +47,12 @@ export function ReferenceLogisticsScreen(props: Props) {
 
   return <View style={styles.root}>
     <AppScreen contentContainerStyle={styles.screen} testID="reference-logistics-screen">
-      <AppHeader eyebrow="COMPRA" subtitle="MAÑAY • Registro de vehículos y choferes" title="Carros" />
+      <AppHeader eyebrow="Compra" subtitle="MAÑAY • Registro de vehículos y choferes" title="Carros" />
       <View style={styles.column}>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
-            <TextInput accessibilityLabel="Buscar transportista o vehículo" autoCorrect={false} onChangeText={props.onSearchChange} placeholder="Buscar por placa, chofer o teléfono…" placeholderTextColor="#64748B" style={styles.searchInput} value={props.search} />
-            <SymbolView fallback={null} name={{ android: 'search', ios: 'magnifyingglass', web: 'search' }} size={22} tintColor="#475569" />
+            <TextInput accessibilityLabel="Buscar transportista o vehículo" autoCorrect={false} onChangeText={props.onSearchChange} placeholder="Buscar por placa, chofer o teléfono…" placeholderTextColor="#6B6358" style={styles.searchInput} value={props.search} />
+            <SymbolView fallback={null} name={{ android: 'search', ios: 'magnifyingglass', web: 'search' }} size={22} tintColor="#5B544A" />
           </View>
           {props.canEdit ? <Pressable accessibilityLabel="Registrar carro" accessibilityRole="button" disabled={!canCreate} onPress={() => { setEditorOpen(true); props.onNew(); }} style={({ pressed }) => [styles.register, (!canCreate || pressed) && styles.dimmed]} testID="logistics-register">
             <Text style={styles.registerText}>+ Registrar Carro</Text>
@@ -62,7 +63,7 @@ export function ReferenceLogisticsScreen(props: Props) {
           {chips.map(([id, label]) => {
             const checked = filter === id;
             return <Pressable accessibilityLabel={`${label} (${counts[id]})`} accessibilityRole="radio" accessibilityState={{ checked }} key={id} onPress={() => setFilter(id)} style={[styles.chip, checked && styles.chipOn]}>
-              <View style={[styles.chipDot, { backgroundColor: checked ? '#34D399' : '#10B981' }]} />
+              <View style={[styles.chipDot, { backgroundColor: checked ? '#E0B07A' : '#3F8A52' }]} />
               <Text style={[styles.chipText, checked && styles.chipTextOn]}>{`${label} (${counts[id]})`}</Text>
             </Pressable>;
           })}
@@ -72,7 +73,7 @@ export function ReferenceLogisticsScreen(props: Props) {
         {!props.unavailable ? <View style={styles.list}>{visible.map((row) => {
           const primary = row.vehicle ? `vehículo ${row.vehicle.plate}` : `transportista ${row.name}`;
           const driver = <View style={styles.box}>
-            <Text style={styles.boxLabel}>CHOFER ASIGNADO</Text>
+            <Text style={styles.boxLabel}>Chofer asignado</Text>
             <Text numberOfLines={1} style={styles.boxName}>{row.name}</Text>
             <Text numberOfLines={1} style={styles.boxMeta}>{row.phone ? `Cel. ${row.phone}` : 'Sin celular'}</Text>
           </View>;
@@ -87,7 +88,7 @@ export function ReferenceLogisticsScreen(props: Props) {
                   : <View style={styles.boxCell}>{driver}</View>}
                 <View style={[styles.boxCell, styles.box]}>
                   <View style={styles.boxHead}>
-                    <Text style={styles.boxLabel}>VEHÍCULO</Text>
+                    <Text style={styles.boxLabel}>Vehículo</Text>
                     {row.vehicle ? <View style={styles.plate}><Text style={styles.plateText}>{row.vehicle.plate}</Text></View> : null}
                   </View>
                   <Text numberOfLines={1} style={styles.boxName}>{row.vehicle?.description || (row.vehicle ? 'Sin descripción' : 'Sin vehículo')}</Text>
@@ -96,7 +97,7 @@ export function ReferenceLogisticsScreen(props: Props) {
               </View>
             </View>
             {props.canEdit ? <Pressable accessibilityLabel={`Ver registro de ${primary}`} accessibilityRole="button" disabled={disabled} onPress={() => open(row)} style={({ pressed }) => [styles.viewButton, (disabled || pressed) && styles.dimmed]}>
-              <SymbolView fallback={null} name={{ android: 'edit_square', ios: 'square.and.pencil', web: 'edit' }} size={16} tintColor="#475569" />
+              <SymbolView fallback={null} name={{ android: 'edit_square', ios: 'square.and.pencil', web: 'edit' }} size={16} tintColor="#5B544A" />
               <Text style={styles.viewText}>Ver Registro</Text>
             </Pressable> : null}
           </View>;
@@ -119,36 +120,36 @@ const styles = StyleSheet.create({
   screen: { gap: spacing.md, maxWidth: 1280, paddingBottom: 96 },
   column: { alignSelf: 'center', gap: 16, maxWidth: 960, width: '100%' },
   searchRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  searchBox: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 12, borderWidth: 1, flex: 1, flexBasis: 240, flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: 16 },
-  searchInput: { color: '#0F172A', flex: 1, fontSize: 14, fontWeight: '500', minHeight: 48 },
-  register: { alignItems: 'center', backgroundColor: '#1F3A2F', borderRadius: 12, boxShadow: '0px 4px 10px rgba(15,23,42,0.2)', justifyContent: 'center', minHeight: 48, paddingHorizontal: 20 },
+  searchBox: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#D6CCBA', borderRadius: 12, borderWidth: 1, flex: 1, flexBasis: 240, flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: 16 },
+  searchInput: { color: '#1C1A17', flex: 1, fontFamily: appFontFamily, fontSize: 14, fontWeight: '500', minHeight: 48 },
+  register: { alignItems: 'center', backgroundColor: '#1F3A2F', borderRadius: 12, boxShadow: '0px 4px 10px rgba(28,26,23,0.2)', justifyContent: 'center', minHeight: 48, paddingHorizontal: 20 },
   registerText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   filters: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  filterLabel: { color: '#64748B', fontSize: 12, fontWeight: '700' },
-  chip: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 6, minHeight: 40, paddingHorizontal: 14 },
+  filterLabel: { color: '#6B6358', fontSize: 12, fontWeight: '700' },
+  chip: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E4DCCD', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 6, minHeight: 40, paddingHorizontal: 14 },
   chipOn: { backgroundColor: '#1F3A2F', borderColor: '#1F3A2F' },
   chipDot: { borderRadius: 999, height: 8, width: 8 },
-  chipText: { color: '#334155', fontSize: 12, fontWeight: '700' },
+  chipText: { color: '#3D372F', fontSize: 12, fontWeight: '700' },
   chipTextOn: { color: '#FFFFFF' },
   list: { gap: 14 },
-  row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', padding: 14 },
+  row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', padding: 14 },
   rowMain: { alignItems: 'center', flex: 1, flexBasis: 360, flexDirection: 'row', gap: 14, minWidth: 0 },
   rowMainNarrow: { flexBasis: '100%' },
   avatar: { alignItems: 'center', backgroundColor: '#F2F7F4', borderColor: '#C5DCD2', borderRadius: 16, borderWidth: 1, height: 56, justifyContent: 'center', width: 56 },
   boxes: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8, minWidth: 0 },
   boxCell: { flexBasis: 180, flexGrow: 1, minWidth: 0 },
-  box: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, gap: 2, paddingHorizontal: 14, paddingVertical: 8 },
+  box: { backgroundColor: '#FAF7F0', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, gap: 2, paddingHorizontal: 14, paddingVertical: 8 },
   boxHead: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  boxLabel: { color: '#64748B', fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
-  boxName: { color: '#0F172A', fontSize: 14, fontWeight: '700' },
-  boxMeta: { color: '#64748B', fontFamily: 'monospace', fontSize: 11 },
+  boxLabel: { color: '#6B6358', fontSize: 11, fontWeight: '700' },
+  boxName: { color: '#1C1A17', fontSize: 14, fontWeight: '700' },
+  boxMeta: { color: '#6B6358', fontFamily: 'monospace', fontSize: 11 },
   boxKind: { color: '#1A4E3B', fontSize: 11, fontWeight: '600' },
-  plate: { backgroundColor: '#0F172A', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2 },
-  plateText: { color: '#FFFFFF', fontFamily: 'monospace', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
-  viewButton: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
-  viewText: { color: '#1E293B', fontSize: 12, fontWeight: '700' },
+  plate: { backgroundColor: '#1C1A17', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2 },
+  plateText: { color: '#FFFFFF', fontFamily: 'monospace', fontSize: 12, fontWeight: '700' },
+  viewButton: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#D6CCBA', borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
+  viewText: { color: '#2E2A24', fontSize: 12, fontWeight: '700' },
   editor: { gap: spacing.lg },
-  fab: { alignItems: 'center', backgroundColor: color.brand, borderRadius: 999, bottom: 20, boxShadow: '0px 8px 20px rgba(15,23,42,0.3)', height: 60, justifyContent: 'center', position: 'absolute', right: 24, width: 60 },
+  fab: { alignItems: 'center', backgroundColor: color.brand, borderRadius: 999, bottom: 20, boxShadow: '0px 8px 20px rgba(28,26,23,0.3)', height: 60, justifyContent: 'center', position: 'absolute', right: 24, width: 60 },
   fabText: { color: color.textOnBrand, fontSize: 34, fontWeight: '400', lineHeight: 38 },
   dimmed: { opacity: 0.5 },
 });

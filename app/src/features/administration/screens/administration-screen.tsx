@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { useSession } from '@/features/auth/session/session-provider';
 import {
@@ -113,7 +114,7 @@ export function AdministrationScreen() {
   return (
     <>
       <AppScreen contentContainerStyle={styles.screen}>
-        <ScreenHeader eyebrow="ADMINISTRACIÓN" title="Encargados y reemplazos" description="Gestiona credenciales individuales y autorizaciones temporales de hasta 24 horas." />
+        <ScreenHeader eyebrow="Administración" title="Encargados y reemplazos" description="Gestiona credenciales individuales y autorizaciones temporales de hasta 24 horas." />
         <View style={styles.top}><AppButton label="Actualizar" onPress={() => void load()} tone="secondary" /></View>
         {error ? <FeedbackState title="Revisa la operación" message={error} tone="error" /> : null}
         {success ? <FeedbackState title="Operación confirmada" message={success} tone="success" /> : null}

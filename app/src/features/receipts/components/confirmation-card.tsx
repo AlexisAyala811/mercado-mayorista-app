@@ -1,7 +1,8 @@
 import { SymbolView } from '@/ui/components/symbol';
 import type { AndroidSymbol } from 'expo-symbols';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import type { ConfirmationSummary } from '@/domain/shared/confirmation-summary';
 import { useSession } from '@/features/auth/session/session-provider';
@@ -61,7 +62,7 @@ export function ConfirmationCard({ documentLabel = 'Comprobante', title, party, 
       <View style={styles.box}>
         <View style={styles.boxHead}>
           <View style={styles.boxTitle}>
-            <SymbolView fallback={null} name={{ android: 'description', ios: 'doc.text', web: 'description' }} size={16} tintColor="#475569" />
+            <SymbolView fallback={null} name={{ android: 'description', ios: 'doc.text', web: 'description' }} size={16} tintColor="#5B544A" />
             <Text numberOfLines={1} style={styles.document}>{documentLabel}</Text>
             {receipt ? <Text numberOfLines={1} style={styles.reference}>{`N.° ${receipt.id.slice(0, 8).toUpperCase()}`}</Text> : null}
           </View>
@@ -100,38 +101,38 @@ export function ConfirmationCard({ documentLabel = 'Comprobante', title, party, 
 function Action({ disabled, icon, label, onPress, primary = false }: { disabled?: boolean; icon: AndroidSymbol; label: string; onPress: () => void; primary?: boolean }) {
   return (
     <Pressable accessibilityLabel={label} accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.action, primary ? styles.actionPrimary : styles.actionSecondary, (pressed || disabled) && styles.dimmed]}>
-      <SymbolView fallback={null} name={{ android: icon, ios: 'square.and.arrow.up', web: icon }} size={20} tintColor={primary ? color.textOnBrand : '#334155'} />
+      <SymbolView fallback={null} name={{ android: icon, ios: 'square.and.arrow.up', web: icon }} size={20} tintColor={primary ? color.textOnBrand : '#3D372F'} />
       <Text style={[styles.actionText, primary && styles.actionTextPrimary]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { alignItems: 'center', alignSelf: 'center', backgroundColor: color.surfaceRaised, borderColor: '#F1F5F9', borderRadius: 24, borderWidth: 1, boxShadow: '0px 10px 30px rgba(15,23,42,0.08)', gap: 8, maxWidth: 840, paddingHorizontal: 40, paddingVertical: 20, width: '100%' },
+  card: { alignItems: 'center', alignSelf: 'center', backgroundColor: color.surfaceRaised, borderColor: '#EFE9DD', borderRadius: 24, borderWidth: 1, boxShadow: '0px 10px 30px rgba(28,26,23,0.08)', gap: 8, maxWidth: 840, paddingHorizontal: 40, paddingVertical: 20, width: '100%' },
   check: { alignItems: 'center', backgroundColor: accent.emerald.tint, borderRadius: 999, height: 56, justifyContent: 'center', width: 56 },
-  title: { color: '#0F172A', fontSize: 28, fontWeight: '800', letterSpacing: -0.4, textAlign: 'center' },
-  lead: { color: '#475569', fontSize: 15, lineHeight: 22, maxWidth: 460, textAlign: 'center' },
-  box: { alignSelf: 'stretch', backgroundColor: 'rgba(248,250,252,0.8)', borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, gap: 10, marginTop: 4, padding: 16 },
-  boxHead: { alignItems: 'center', borderBottomColor: '#E2E8F0', borderBottomWidth: 1, flexDirection: 'row', gap: 8, justifyContent: 'space-between', paddingBottom: 12 },
+  title: { color: '#1C1A17', fontSize: 28, fontWeight: '800', letterSpacing: -0.4, textAlign: 'center' },
+  lead: { color: '#5B544A', fontSize: 15, lineHeight: 22, maxWidth: 460, textAlign: 'center' },
+  box: { alignSelf: 'stretch', backgroundColor: 'rgba(248,250,252,0.8)', borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, gap: 10, marginTop: 4, padding: 16 },
+  boxHead: { alignItems: 'center', borderBottomColor: '#E4DCCD', borderBottomWidth: 1, flexDirection: 'row', gap: 8, justifyContent: 'space-between', paddingBottom: 12 },
   boxTitle: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 6 },
-  document: { color: '#334155', flexShrink: 1, fontSize: 14, fontWeight: '700' },
-  reference: { color: '#64748B', flexShrink: 1, fontSize: 12 },
+  document: { color: '#3D372F', flexShrink: 1, fontSize: 14, fontWeight: '700' },
+  reference: { color: '#6B6358', flexShrink: 1, fontSize: 12 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  fact: { backgroundColor: color.surfaceRaised, borderColor: '#F1F5F9', borderRadius: 12, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexBasis: 150, flexGrow: 1, gap: 6, padding: 12 },
-  label: { color: '#64748B', fontSize: 12, fontWeight: '500' },
-  value: { color: '#0F172A', fontSize: 15, fontWeight: '700', lineHeight: 20 },
+  fact: { backgroundColor: color.surfaceRaised, borderColor: '#EFE9DD', borderRadius: 12, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', flexBasis: 150, flexGrow: 1, gap: 6, padding: 12 },
+  label: { color: '#6B6358', fontSize: 12, fontWeight: '500' },
+  value: { color: '#1C1A17', fontSize: 15, fontWeight: '700', lineHeight: 20 },
   total: { backgroundColor: accent.emerald.tint, borderColor: accent.emerald.line },
   totalLabel: { color: accent.emerald.pillInk, fontWeight: '700' },
   totalValue: { color: accent.emerald.pillInk, fontSize: 18, fontWeight: '800' },
-  notes: { borderTopColor: '#E2E8F0', borderTopWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 16, paddingTop: 10 },
-  note: { color: '#64748B', fontSize: 12 },
-  noteLabel: { color: '#475569', fontWeight: '700' },
+  notes: { borderTopColor: '#E4DCCD', borderTopWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 16, paddingTop: 10 },
+  note: { color: '#6B6358', fontSize: 12 },
+  noteLabel: { color: '#5B544A', fontWeight: '700' },
   actions: { alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'center', marginTop: 8 },
   action: { alignItems: 'center', borderRadius: 12, flexBasis: 240, flexDirection: 'row', flexGrow: 1, gap: 10, justifyContent: 'center', maxWidth: 270, minHeight: 52, paddingHorizontal: 20 },
-  actionPrimary: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(15,23,42,0.18)' },
-  actionSecondary: { backgroundColor: color.surfaceRaised, borderColor: '#CBD5E1', borderWidth: 2 },
-  actionText: { color: '#1E293B', fontSize: 16, fontWeight: '600' },
+  actionPrimary: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(28,26,23,0.18)' },
+  actionSecondary: { backgroundColor: color.surfaceRaised, borderColor: '#D6CCBA', borderWidth: 2 },
+  actionText: { color: '#2E2A24', fontSize: 16, fontWeight: '600' },
   actionTextPrimary: { color: color.textOnBrand, fontWeight: '700' },
-  help: { color: '#64748B', fontSize: 12, textAlign: 'center' },
+  help: { color: '#6B6358', fontSize: 12, textAlign: 'center' },
   dimmed: { opacity: 0.5 },
 });

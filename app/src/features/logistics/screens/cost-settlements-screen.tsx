@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "@/ui/components/text";
 import { useRouter, type Href } from "expo-router";
 
 import {
@@ -352,7 +353,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
     <>
       <AppScreen contentContainerStyle={styles.screen}>
         <ScreenHeader
-          eyebrow="LOGÍSTICA"
+          eyebrow="Logística"
           title="Flete y estiba"
           description="Registra costos operativos y liquida únicamente entradas pendientes."
         />
