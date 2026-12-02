@@ -1,0 +1,67 @@
+# Especificación 031: Interfaz sin cuadros para MAÑAY
+
+**Estado:** aprobada por el usuario el 1 de diciembre de 2026 («Sí, apruebo»). Plan y tareas pendientes.
+**Origen:** el 1 de diciembre de 2026 la calificadora dijo que la app «se nota que está hecha con IA». El usuario atribuyó la causa a que «tiene cuadros casi en todo» y pidió estudiar todas las pantallas antes de escribir la spec.
+**Evidencia:** [estudio de la interfaz](../../docs/sdd/estudio-interfaz-sin-cuadros-2026-12-01.md), con capturas en [`img/estudio-sin-cuadros-2026-12-01/`](../../img/estudio-sin-cuadros-2026-12-01/). Continúa la [spec 030](../030-auditoria-visual/spec.md), fases 1 y 2.
+
+## Objetivo
+
+Que la app deje de parecer una plantilla generada. Se reemplazan los recuadros que agrupan información por líneas, columnas y jerarquía de letra, sin perder la legibilidad bajo el sol ni la zona táctil de 48 px.
+
+## Decisiones del usuario (1 de diciembre de 2026)
+
+- **CL-31-01 · Agrupación.** Se usan **líneas finas, franjas alternas y jerarquía de letra con columnas alineadas** (respuesta literal: «la 2,3,5 esa mezcla»). El borde se reserva para lo que se toca o se escribe: botones, campos, celdas de saco y hojas flotantes.
+- **CL-31-02 · Barra inferior.** Se cambia por una **franja fina sin cápsula**, con «Atrás» y «Menú»; en Anote lleva además el total y «Guardar».
+- **CL-31-03 · Cifras.** Atkinson Hyperlegible se mantiene para los textos. Las cifras usan **otra fuente**, con cero normal y ancho fijo. La fuente se elige entre dos candidatas vistas en la tablet; esta elección está **pendiente**.
+- **CL-31-04 · Orden.** Primero la **base común**, que se revisa en la tablet. Después:
+  1. Anote compra y Anote venta.
+  2. Menú.
+  3. Listas y cuentas.
+  4. Reportes y Analítica.
+  5. Resto de pantallas.
+  6. Celular.
+- **CL-31-05 · Catálogo.** Está apagado en los permisos. Queda por decidir si se elimina o se deja oculto (**pendiente**).
+
+## Requisitos
+
+1. **RQ-31-01.** Ninguna sección, cifra o fila de lista va dentro de un recuadro con borde, fondo propio o sombra. Hay tres excepciones: controles táctiles, campos, celdas de saco y hojas flotantes.
+2. **RQ-31-02.** No hay recuadros dentro de recuadros en ninguna pantalla.
+3. **RQ-31-03.** Las listas de operaciones y cuentas se muestran como tabla:
+   - columnas alineadas;
+   - montos a la derecha con ancho fijo;
+   - líneas finas entre filas;
+   - franjas alternas en las listas largas.
+4. **RQ-31-04.** Cada pantalla tiene un único marco:
+   - título a la izquierda, sin eslogan ni avatar;
+   - estado de sincronización en texto pequeño;
+   - la franja inferior de CL-31-02.
+5. **RQ-31-05.** Los resúmenes son una franja de cifras sin tarjetas ni íconos. Con datos vacíos se muestra un solo mensaje, no tarjetas en cero.
+6. **RQ-31-06.** Los filtros usan un único estilo de pestañas de texto en toda la app.
+7. **RQ-31-07.** Navegar se ve distinto de actuar:
+   - para navegar, una fila o un texto con «›»;
+   - para actuar, un botón.
+   - Cada pantalla tiene una sola acción principal.
+8. **RQ-31-08.** Los textos usan el lenguaje del acopio:
+   - sin códigos internos visibles («Versión», «sale.created», UUID);
+   - trato de «tú»;
+   - un vocabulario único (C11 y C12 del estudio).
+9. **RQ-31-09.** Se corrigen los defectos del estudio:
+   - el cuadrito vacío de Deudas y Cobranzas;
+   - «Ver ticket» sin vista previa;
+   - la pantalla en blanco de Estado de cuenta;
+   - los dos botones de anular;
+   - los kilos con tres decimales.
+10. **RQ-31-10.** Se conservan las reglas vigentes: contraste comprobado en `tests/ui/contrast.test.ts`, zona táctil de 48 px, uso sin conexión, fechas dd/mm/aaaa y textos en español.
+
+## Criterios de aceptación
+
+- **Dado** cualquier pantalla de la tablet, **cuando** se compara con su captura del estudio, **entonces** no quedan recuadros para agrupar información ni recuadros anidados.
+- **Dado** Ver compras, Ver ventas, Deudas o Cobranzas con 10 filas, **cuando** se leen los montos, **entonces** quedan alineados en una columna.
+- **Dado** Anote compra con sacos pesados, **cuando** se mira la franja inferior, **entonces** se ven los sacos, los kilos y «Guardar compra» sin desplazar la pantalla.
+- **Dado** un resumen sin datos, **cuando** se abre la pantalla, **entonces** aparece un solo mensaje y ninguna tarjeta en cero.
+
+## Fuera de alcance
+
+- Los reportes PDF y Excel, y la página web del dominio.
+- El movimiento y la vibración (H13 de la spec 030), que siguen en esa spec.
+- Las pruebas en tablet física, bajo el sol y con lector de pantalla, salvo que se hagan y se registren.
