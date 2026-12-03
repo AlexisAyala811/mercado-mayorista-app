@@ -16,7 +16,7 @@ Spec [031](spec.md) · Plan [031](plan.md). Una tarea se marca `[x]` solo con ev
 
 ## Fuente de las cifras
 
-- [ ] **T3110.** Mostrar en la tablet IBM Plex Sans y Public Sans en los montos, registrar la elección (CL-31-03) e instalar la fuente elegida. *Verificación:* aclaración registrada y captura.
+- [x] **T3110.** Mostrar en la tablet IBM Plex Sans y Public Sans en los montos, registrar la elección (CL-31-03) e instalar la fuente elegida. *Verificación:* aclaración registrada y captura. *Evidencia:* [aclaración CL-31-03](../../docs/sdd/aclaraciones-interfaz-sin-cuadros-2026-12-01.md), [comparación](../../img/verificacion-emulador-2026-12-03-031-fuente/comparacion-fuentes.png) y [Ver compras con IBM Plex Sans](../../img/verificacion-emulador-2026-12-03-031-fuente/ver-compras-ibm-plex-sans.png) (APK de release del 3 de diciembre de 2026; 781 pruebas en verde). Los montos de cada fila siguen con su fuente propia hasta T3113.
 
 ## Pantallas (cada grupo con su aprobación y su revisión en la tablet)
 

@@ -53,9 +53,9 @@ export const card = {
 export const rule = { color: '#DDD3C2', width: 1, strong: '#1C1A17' } as const;
 export const band = '#EFE9DE';
 // Spec 031 (CL-31-03): figures (soles, kilos, dates) use their own family with
-// a plain zero and fixed-width digits. Until the user picks one on the tablet
-// they keep Atkinson Hyperlegible with tabular digits.
-export const figureFontFamily = 'Atkinson Hyperlegible';
+// a plain zero and fixed-width digits. The user chose IBM Plex Sans after
+// comparing it with Public Sans on the tablet on 3 December 2026.
+export const figureFontFamily = 'IBM Plex Sans';
 
 // Spec 030 (H01): colours of chart series (varieties, providers). Each one
 // reaches 3:1 against white as a graphic and stays apart from the others, so

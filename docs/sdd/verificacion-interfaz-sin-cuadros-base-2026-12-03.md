@@ -41,5 +41,5 @@ Emulador de 1280 × 800, cuenta demo de Mayorista, APK de release compilada en l
 
 - **Cuadros propios de cada pantalla.** Siguen las filas de los historiales y cuentas, la hoja de Anote, las tarjetas del menú, la barra de búsqueda de Ver compras y botones de ancho completo como «Estado de cuenta». Corresponden a T3111–T3115.
 - **Capturas.** Se capturaron 10 vistas de 9 rutas, no las 19. T3109 queda abierta hasta revisar el resto.
-- **Fuente de las cifras.** Todavía no se cambió: las cifras siguen en Atkinson, con el cero con barra (T3110).
+- **Fuente de las cifras.** Al cerrar la base las cifras seguían en Atkinson, con el cero con barra. El mismo día el usuario eligió IBM Plex Sans (T3110, [comparación](../../img/verificacion-emulador-2026-12-03-031-fuente/comparacion-fuentes.png)); los montos de cada fila la tomarán en T3113.
 - **No se probó** en tablet física, bajo el sol ni con lector de pantalla.

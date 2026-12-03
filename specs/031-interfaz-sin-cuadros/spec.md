@@ -12,7 +12,7 @@ Que la app deje de parecer una plantilla generada. Se reemplazan los recuadros q
 
 - **CL-31-01 · Agrupación.** Se usan **líneas finas, franjas alternas y jerarquía de letra con columnas alineadas** (respuesta literal: «la 2,3,5 esa mezcla»). El borde se reserva para lo que se toca o se escribe: botones, campos, celdas de saco y hojas flotantes.
 - **CL-31-02 · Barra inferior.** Se cambia por una **franja fina sin cápsula**, con «Atrás» y «Menú»; en Anote lleva además el total y «Guardar».
-- **CL-31-03 · Cifras.** Atkinson Hyperlegible se mantiene para los textos. Las cifras usan **otra fuente**, con cero normal y ancho fijo. La fuente se elige entre dos candidatas vistas en la tablet; esta elección está **pendiente**.
+- **CL-31-03 · Cifras.** Atkinson Hyperlegible se mantiene para los textos. Las cifras usan **otra fuente**, con cero normal y ancho fijo. La fuente se elige entre dos candidatas vistas en la tablet. *3 de diciembre de 2026:* el usuario eligió **IBM Plex Sans** frente a Public Sans, después de ver las cifras de Deudas con cada una ([comparación](../../img/verificacion-emulador-2026-12-03-031-fuente/comparacion-fuentes.png)).
 - **CL-31-04 · Orden.** Primero la **base común**, que se revisa en la tablet. Después:
   1. Anote compra y Anote venta.
   2. Menú.
