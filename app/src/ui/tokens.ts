@@ -47,6 +47,16 @@ export const card = {
   boxShadow: '0px 1px 2px rgba(28,26,23,0.06)',
 } as const;
 
+// Spec 031 (CL-31-01): information is grouped with thin rules, alternate
+// bands and aligned columns, never with boxes. A border is kept only for what
+// is touched or typed (buttons, fields, sack cells, floating sheets).
+export const rule = { color: '#DDD3C2', width: 1, strong: '#1C1A17' } as const;
+export const band = '#EFE9DE';
+// Spec 031 (CL-31-03): figures (soles, kilos, dates) use their own family with
+// a plain zero and fixed-width digits. Until the user picks one on the tablet
+// they keep Atkinson Hyperlegible with tabular digits.
+export const figureFontFamily = 'Atkinson Hyperlegible';
+
 // Spec 030 (H01): colours of chart series (varieties, providers). Each one
 // reaches 3:1 against white as a graphic and stays apart from the others, so
 // two varieties never share a shade. Checked in tests/ui/contrast.test.ts.
@@ -63,8 +73,8 @@ export const spacing = {
 
 export const radius = {
   sm: 8,
-  md: 12,
-  lg: 16,
+  md: 8,
+  lg: 8,
   xl: 24,
 } as const;
 

@@ -101,7 +101,9 @@ describe('header', () => {
   it('shows the user with the role, the title without a module pill and, on the menu, the brand', async () => {
     const root = await render(<AppHeader eyebrow="VENTA · COBRANZAS" subtitle="Saldos por cobrar" title="Cobranzas" />);
     expect(root.root.findAll((node) => node.props.testID === 'brand-mark')).toHaveLength(0);
-    expect(texts(root)).toEqual(expect.arrayContaining(['Cobranzas', 'Saldos por cobrar', 'mayorista']));
+    expect(texts(root)).toEqual(expect.arrayContaining(['Cobranzas', 'mayorista']));
+    // Spec 031 (RQ-31-04): no slogan under the title.
+    expect(texts(root)).not.toContain('Saldos por cobrar');
     expect(texts(root)).not.toContain('VENTA · COBRANZAS');
     expect(root.root.findAll((node) => node.type === Text && node.props.accessibilityRole === 'header')[0]!.props.children).toBe('Cobranzas');
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Usuario: mayorista').length).toBeGreaterThan(0);

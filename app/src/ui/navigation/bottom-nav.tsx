@@ -6,7 +6,7 @@ import { Text } from '@/ui/components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { backOrHome } from '@/navigation/back-or-home';
-import { color } from '@/ui/tokens';
+import { color, radius, rule } from '@/ui/tokens';
 import { useAppChrome } from './app-chrome';
 
 // Spec 011 (RQ-ST02, CL-ST07, CL-ST18): the dock of the Stitch mockups fixed
@@ -31,7 +31,7 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
   // On a phone «Atrás» is an arrow only and the home button says «Menú».
   const narrow = width < 600;
   return (
-    <View accessibilityRole="toolbar" style={[styles.bar, narrow && styles.barNarrow, { paddingBottom: 12 + insets.bottom }]} testID="bottom-nav">
+    <View accessibilityRole="toolbar" style={[styles.bar, narrow && styles.barNarrow, { paddingBottom: 6 + insets.bottom }]} testID="bottom-nav">
       <View style={[styles.dock, narrow && styles.dockNarrow]}>
         {onMenu ? null : (
           <DockButton
@@ -46,7 +46,7 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
           accessibilityLabel={slots.home?.accessibilityLabel ?? 'Menú principal'}
           disabled={slots.home?.disabled}
           icon={onMenu ? 'grid_view' : 'home'}
-          label={onMenu ? 'Menú' : narrow ? 'Menú' : slots.home?.label ?? 'Menú principal'}
+          label={onMenu ? 'Menú' : slots.home?.label ?? 'Menú'}
           onPress={home}
           primary
         />
@@ -57,6 +57,7 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
             icon="arrow_forward"
             label={next.label}
             onPress={() => chrome?.press('next')}
+            step
             trailingIcon
           />
         ) : null}
@@ -65,10 +66,10 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
   );
 }
 
-function DockButton({ accessibilityLabel, disabled, icon, label, onPress, primary = false, trailingIcon = false }: {
-  accessibilityLabel: string; disabled?: boolean; icon: AndroidSymbol; label?: string; onPress: () => void; primary?: boolean; trailingIcon?: boolean;
+function DockButton({ accessibilityLabel, disabled, icon, label, onPress, primary = false, step = false, trailingIcon = false }: {
+  accessibilityLabel: string; disabled?: boolean; icon: AndroidSymbol; label?: string; onPress: () => void; primary?: boolean; step?: boolean; trailingIcon?: boolean;
 }) {
-  const symbol = <SymbolView fallback={null} name={{ android: icon, ios: 'chevron.left', web: icon }} size={primary ? 20 : 18} tintColor={primary ? '#E0B07A' : '#3D372F'} />;
+  const symbol = <SymbolView fallback={null} name={{ android: icon, ios: 'chevron.left', web: icon }} size={20} tintColor={step ? color.textOnBrand : color.brand} />;
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
@@ -76,34 +77,39 @@ function DockButton({ accessibilityLabel, disabled, icon, label, onPress, primar
       accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, primary ? styles.primary : styles.secondary, !label && styles.iconOnly, pressed && styles.pressed, disabled && styles.disabled]}>
+      style={({ pressed }) => [styles.button, primary ? styles.primary : styles.secondary, step && styles.step, !label && styles.iconOnly, pressed && styles.pressed, disabled && styles.disabled]}>
       {trailingIcon ? null : symbol}
-      {label ? <Text numberOfLines={1} style={[styles.label, primary && styles.primaryLabel]}>{label}</Text> : null}
+      {label ? <Text numberOfLines={1} style={[styles.label, primary && styles.primaryLabel, step && styles.stepLabel]}>{label}</Text> : null}
       {trailingIcon ? symbol : null}
     </Pressable>
   );
 }
 
+// Spec 031 (CL-31-02): a thin strip on the bottom edge, on the screen's own
+// background with a rule above; no floating capsule or shadow. «Atrás» and
+// «Menú» are text buttons; the step action («Guardar compra») is the only
+// filled button, on the right.
 const styles = StyleSheet.create({
   bar: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.95)',
-    borderColor: '#E4DCCD',
-    borderTopWidth: 1,
+    backgroundColor: color.surface,
+    borderColor: rule.color,
+    borderTopWidth: rule.width,
     flexDirection: 'row',
-    justifyContent: 'center',
     paddingHorizontal: 24,
-    paddingTop: 12,
+    paddingTop: 6,
   },
   barNarrow: { paddingHorizontal: 12 },
-  dockNarrow: { flexShrink: 1, gap: 8, maxWidth: '100%' },
-  dock: { alignItems: 'center', backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, flexDirection: 'row', gap: 16, padding: 6 },
-  button: { flexShrink: 1, alignItems: 'center', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
-  iconOnly: { minWidth: 60 },
-  secondary: { backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.06)' },
-  primary: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(28,26,23,0.18)', paddingHorizontal: 20 },
-  label: { color: '#3D372F', fontSize: 14, fontWeight: '500' },
-  primaryLabel: { color: color.textOnBrand, fontWeight: '600' },
-  pressed: { transform: [{ scale: 0.95 }] },
-  disabled: { opacity: 0.45 },
+  dockNarrow: { gap: 4 },
+  dock: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 8 },
+  button: { alignItems: 'center', borderRadius: radius.sm, flexDirection: 'row', flexShrink: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 14 },
+  iconOnly: { minWidth: 48 },
+  secondary: {},
+  primary: {},
+  step: { backgroundColor: color.brand, marginLeft: 'auto', paddingHorizontal: 22 },
+  label: { color: color.textPrimary, fontSize: 15, fontWeight: '600' },
+  primaryLabel: { color: color.textPrimary, fontWeight: '700' },
+  stepLabel: { color: color.textOnBrand, fontWeight: '700' },
+  pressed: { opacity: 0.6 },
+  disabled: { opacity: 0.4 },
 });

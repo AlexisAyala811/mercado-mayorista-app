@@ -1,4 +1,4 @@
-import { accent, color, seriesColors } from '@/ui/tokens';
+import { accent, band, color, seriesColors } from '@/ui/tokens';
 import { reportVisual } from '@/ui/report-tokens';
 
 // Spec 011: the tablet is used mostly under direct sunlight, so every text
@@ -31,6 +31,11 @@ describe('MAÑAY contrast', () => {
     ['paid state', color.success, color.successMuted],
     ['debt state', color.danger, color.dangerMuted],
     ['report values', reportVisual.value, reportVisual.surface],
+    // Spec 031 (CL-31-01): text also sits on the alternate band of a table, and
+    // figures take the colour of their state on the canvas.
+    ['primary text on the alternate band', color.textPrimary, band],
+    ['paid figure on the canvas', color.success, color.surface],
+    ['owed figure on the canvas', color.danger, color.surface],
   ])('keeps %s at AAA', (_pair, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(7);
   });
@@ -42,6 +47,8 @@ describe('MAÑAY contrast', () => {
     ['warning state', color.warning, color.warningMuted],
     ['report titles', reportVisual.title, reportVisual.surface],
     ['report details', reportVisual.secondary, reportVisual.surface],
+    ['secondary text on the alternate band', color.textSecondary, band],
+    ['pending figure on the canvas', color.warning, color.surface],
   ])('keeps %s at AA', (_pair, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
   });
