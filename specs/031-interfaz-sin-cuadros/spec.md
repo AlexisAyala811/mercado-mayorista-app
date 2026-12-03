@@ -1,6 +1,6 @@
 # Especificación 031: Interfaz sin cuadros para MAÑAY
 
-**Estado:** aprobada por el usuario el 1 de diciembre de 2026 («Sí, apruebo»). Plan y tareas pendientes.
+**Estado:** aprobada por el usuario el 1 de diciembre de 2026 («Sí, apruebo»). Plan aprobado el 3 de diciembre de 2026; en curso en `feat/031-interfaz-sin-cuadros`. [Aclaraciones](../../docs/sdd/aclaraciones-interfaz-sin-cuadros-2026-12-01.md).
 **Origen:** el 1 de diciembre de 2026 la calificadora dijo que la app «se nota que está hecha con IA». El usuario atribuyó la causa a que «tiene cuadros casi en todo» y pidió estudiar todas las pantallas antes de escribir la spec.
 **Evidencia:** [estudio de la interfaz](../../docs/sdd/estudio-interfaz-sin-cuadros-2026-12-01.md), con capturas en [`img/estudio-sin-cuadros-2026-12-01/`](../../img/estudio-sin-cuadros-2026-12-01/). Continúa la [spec 030](../030-auditoria-visual/spec.md), fases 1 y 2.
 

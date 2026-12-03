@@ -1,0 +1,36 @@
+# Tareas 031: Interfaz sin cuadros
+
+Spec [031](spec.md) · Plan [031](plan.md). Una tarea se marca `[x]` solo con evidencia enlazable.
+
+## Base común
+
+- [ ] **T3101.** Agregar a `tokens.ts` `rule`, `band` y `figureFontFamily`, y crear `Figure` con `tabular-nums`. *Verificación:* prueba de `Figure` y `contrast.test.ts` con los pares nuevos.
+- [ ] **T3102.** `AppCard` y `FormSection` sin fondo, borde ni sombra, con título y línea fina. *Verificación:* prueba nueva de RQ-31-01 y captura de Reportes.
+- [ ] **T3103.** `MetricTile` con una sola apariencia, sin fondo ni ícono. *Verificación:* prueba de RQ-31-01 y capturas de Ver compras y Deudas (sin el cuadrito vacío).
+- [ ] **T3104.** `CountChips` como pestañas de texto con raya. *Verificación:* pruebas de los historiales (selección y lectura en TalkBack sin cambios) y captura.
+- [ ] **T3105.** `FeedbackState` sin recuadro ni barra lateral. *Verificación:* prueba y captura de Pendientes de envío vacío.
+- [ ] **T3106.** `FormField` con fondo claro y borde fino. *Verificación:* captura del detalle de cuenta y de Mensajería.
+- [ ] **T3107.** `AppHeader`: título a la izquierda, sin avatar ni subtítulo, y estado de sincronización en texto. *Verificación:* `app-chrome.test.tsx` actualizado y capturas.
+- [ ] **T3108.** `BottomNav` como franja fina con botones de texto y la acción del paso a la derecha. *Verificación:* `app-chrome.test.tsx` y captura de Anote compra.
+- [ ] **T3109.** Revisión de la base en la tablet: las 19 rutas capturadas y comparadas con el estudio. *Verificación:* `docs/sdd/verificacion-interfaz-sin-cuadros-base-AAAA-MM-DD.md`.
+
+## Fuente de las cifras
+
+- [ ] **T3110.** Mostrar en la tablet IBM Plex Sans y Public Sans en los montos, registrar la elección (CL-31-03) e instalar la fuente elegida. *Verificación:* aclaración registrada y captura.
+
+## Pantallas (cada grupo con su aprobación y su revisión en la tablet)
+
+- [ ] **T3111.** Anote compra y Anote venta: campos con línea, lote como pestaña, sacos en una sola celda, barra con total y un solo «Guardar» (maqueta del 1 de diciembre de 2026).
+- [ ] **T3112.** Menú del Mayorista y del Encargado (maqueta del 1 de diciembre de 2026).
+- [ ] **T3113.** Ver compras, Ver ventas, Deudas, Cobranzas, abonar o cobrar y detalle de compra y de venta, como tablas (líneas, franjas y columnas), con defectos de RQ-31-09.
+- [ ] **T3114.** Reportes y Analítica.
+- [ ] **T3115.** Carros, Flete y estiba, Comprobantes, Mensajería, Pendientes de envío, Encargados y Auditoría; textos de RQ-31-08.
+- [ ] **T3116.** Celular e inicio de sesión (textos cortados del 3 de diciembre de 2026: «Centro de», «Sincronización con el»).
+- [ ] **T3117.** Convergencia: estudio contra capturas finales, actualizar la spec, el índice y publicar la APK con aprobación del usuario.
+
+## Dependencias
+
+```
+T3101 → T3102, T3103, T3104, T3105, T3106, T3107, T3108 → T3109 → T3111 → T3112 → T3113 → T3114 → T3115 → T3116 → T3117
+T3101 → T3110 → T3113
+```

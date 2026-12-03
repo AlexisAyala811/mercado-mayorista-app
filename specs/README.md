@@ -33,7 +33,7 @@ Este índice conecta la línea base documental, el diseño de Figma y el trabajo
 | [028](028-revision-completa/spec.md) | Correcciones de la revisión completa | Transversal: calidad | Implementada y publicada como `v1.0.2` el 30 de noviembre de 2026 | Servidor dormido, motivo de anulación, variedades en reportes, avisos con nombre, exportar, auditoría en español |
 | [029](029-pagina-inicio/spec.md) | Página de inicio en el dominio del proyecto | Transversal: despliegue | Implementada y publicada el 30 de noviembre de 2026 | `GET /` con estado del servidor y descarga de la app; la API sigue en `/api/v1` |
 | [030](030-auditoria-visual/spec.md) | Auditoría visual y de experiencia de la app | App: interfaz | Auditoría hecha el 30 de noviembre de 2026; fases 1 y 2 fusionadas el 1 de diciembre de 2026; fases 3 y 4 pendientes | 17 hallazgos P0–P3 para que la app no se vea genérica |
-| [031](031-interfaz-sin-cuadros/spec.md) | Interfaz sin cuadros | App: interfaz | Spec aprobada el 1 de diciembre de 2026; plan y tareas pendientes | Líneas, franjas y columnas en lugar de recuadros en todas las pantallas |
+| [031](031-interfaz-sin-cuadros/spec.md) | Interfaz sin cuadros | App: interfaz | Spec aprobada el 1 y plan aprobado el 3 de diciembre de 2026; base común en curso | Líneas, franjas y columnas en lugar de recuadros en todas las pantallas |
 
 ## Artefactos transversales
 
