@@ -77,5 +77,5 @@ Emulador de 1280 × 800, cuenta demo de Mayorista y APK de release compilada en 
 - **El texto de Android.** La hoja de compartir dice «Sharing 1 file» porque es del sistema. No se puede cambiar desde la app.
 - **Estado de cuenta con un comprador.** No se capturó.
 - **Celular.** Corresponde a T3116.
-- **Aprobación del usuario** (CL-31-04): pendiente.
+- **Aprobación del usuario** (CL-31-04): dada el 3 de diciembre de 2026, «Sí, sigue con Reportes».
 - **No se probó** en una tablet física, bajo el sol ni con lector de pantalla.
