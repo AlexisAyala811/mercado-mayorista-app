@@ -30,7 +30,7 @@ it('opens on the price board and moves between the three tabs, refreshing only t
   await act(async () => { root = create(<AnalyticsScreen />); });
   expect(boards(root)).toHaveLength(1);
   expect(boards(root)[0]!.props.refreshKey).toBe(0);
-  expect(cardTitles(root)).not.toContain('Periodo, variedad y participantes');
+  expect(cardTitles(root)).not.toContain('Periodo y variedad');
 
   const refresh = () => root.root.findAll((node) => node.props.accessibilityLabel === 'Actualizar precios' && typeof node.props.onPress === 'function')[0]!;
   await act(async () => { refresh().props.onPress(); });
@@ -38,13 +38,13 @@ it('opens on the price board and moves between the three tabs, refreshing only t
 
   await act(async () => { tab(root, 'Rendimiento por variedad').props.onPress(); });
   expect(boards(root)).toHaveLength(0);
-  expect(cardTitles(root)).toContain('Periodo, variedad y participantes');
+  expect(cardTitles(root)).toContain('Periodo y variedad');
   expect(cardTitles(root)).not.toContain('Disponibilidad de estimaciones');
   expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Actualizar precios')).toHaveLength(0);
 
   await act(async () => { tab(root, 'Estimaciones y publicaciones').props.onPress(); });
   expect(cardTitles(root)).toContain('Disponibilidad de estimaciones');
-  expect(cardTitles(root)).not.toContain('Periodo, variedad y participantes');
+  expect(cardTitles(root)).not.toContain('Periodo y variedad');
   expect(tab(root, 'Estimaciones y publicaciones').props.accessibilityState).toEqual({ selected: true });
   await act(async () => root.unmount());
 });

@@ -10,7 +10,7 @@ export function PointSources({point}:{point:AnalyticsPoint}) {
   const [expanded,setExpanded]=useState(false);
   const context=`${point.operationType==='purchase'?'compras':'ventas'} de ${point.varietyName}, semana ${formatCivilDate(point.weekStart)}`;
   return <View style={styles.section}>
-    <AppButton label={expanded?'Ocultar referencias':'Ver referencias del análisis'}
+    <AppButton appearance="stitch-action" label={expanded?'Ocultar referencias':'Ver referencias del análisis'}
       accessibilityLabel={`${expanded?'Ocultar':'Ver'} referencias de ${context}`}
       accessibilityState={{expanded}} tone="secondary" onPress={()=>setExpanded(value=>!value)}/>
     {expanded?<>

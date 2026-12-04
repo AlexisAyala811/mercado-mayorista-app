@@ -64,6 +64,8 @@ it("keeps unavailable filters distinct from report generation and allows a compl
   await act(async () => {
     root = create(<ReportsScreen autoQuery={false} />);
   });
+  // Spec 031: the price filters are folded under «Filtros de precios ›».
+  await act(async () => { root.root.findAll((node) => node.props.label === 'Filtros de precios')[0]!.props.onPress(); });
   const control = (label: string) =>
     root.root.findAll((node) => node.props.label === label)[0];
   expect(control("Variedad").props.disabled).toBe(true);
@@ -145,6 +147,8 @@ async function open() {
   await act(async () => {
     root = create(<ReportsScreen autoQuery={false} />);
   });
+  // Spec 031: the price filters are folded under «Filtros de precios ›».
+  await act(async () => { root.root.findAll((node) => node.props.label === 'Filtros de precios')[0]!.props.onPress(); });
   return root;
 }
 

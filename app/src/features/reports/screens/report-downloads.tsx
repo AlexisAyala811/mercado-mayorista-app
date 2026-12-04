@@ -8,7 +8,7 @@ import { ReportRowsDialog } from './report-rows-dialog';
 import { AppButton, FeedbackState } from '@/ui/components';
 import { ReportAsset } from '@/ui/components/report-asset';
 import { useReportFonts } from '@/ui/report-fonts';
-import { reportVisual } from '@/ui/report-tokens';
+import { color, rule } from '@/ui/tokens';
 
 export function ReportDownloads({ selection, token, counts, onSessionExpired }: { selection: ReportSelection; token: string; counts?: { operationCount: string; counterpartyCount?: string; varietyCount?: string }; onSessionExpired?: () => void | Promise<void> }) {
   const fontsLoaded = useReportFonts();
@@ -96,22 +96,24 @@ export function ReportDownloads({ selection, token, counts, onSessionExpired }: 
   </View>;
 }
 
+// Spec 031 (RQ-31-01): the downloads are a table of rows over rules, with no
+// rounded frame, tinted head, document square or badge capsule.
 const styles = StyleSheet.create({
   section: { gap: 14 }, heading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   headingCopy: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  headingTitle: { color: reportVisual.title, fontSize: 18, lineHeight: 26, fontWeight: '700' },
-  help: { color: reportVisual.secondary, fontSize: 12, lineHeight: 18 },
-  table: { borderWidth: 1, borderColor: reportVisual.border, borderRadius: 20, backgroundColor: reportVisual.surface },
-  columns: { minHeight: 42, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 22, gap: 20, backgroundColor: reportVisual.control, borderTopLeftRadius: 20, borderTopRightRadius: 20 },
-  columnLabel: { fontSize: 12, lineHeight: 18, fontWeight: '600', color: reportVisual.title },
+  headingTitle: { color: color.textPrimary, fontSize: 18, lineHeight: 26, fontWeight: '700' },
+  help: { color: color.textSecondary, fontSize: 14, lineHeight: 20 },
+  table: { borderTopColor: rule.strong, borderTopWidth: rule.width },
+  columns: { minHeight: 40, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, gap: 20, borderBottomColor: rule.strong, borderBottomWidth: rule.width },
+  columnLabel: { fontSize: 13, lineHeight: 18, fontWeight: '700', color: color.textSecondary },
   info: { flex: 1, minWidth: 0 }, records: { width: 156 }, formatColumn: { width: 85 }, actionsColumn: { width: 252 },
-  alignEnd: { textAlign: 'right' }, row: { minHeight: 70, paddingHorizontal: 22, paddingVertical: 12, gap: 20, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: reportVisual.separator },
-  lastRow: { borderBottomWidth: 0 }, compactRow: { flexDirection: 'column', alignItems: 'stretch', gap: 12, padding: 16 },
-  description: { flexDirection: 'row', alignItems: 'center', gap: 14, minWidth: 0 },
-  document: { width: 40, height: 40, borderRadius: 10, backgroundColor: reportVisual.control, justifyContent: 'center', alignItems: 'center' },
-  copy: { flex: 1, minWidth: 0, gap: 5 }, rowTitle: { color: reportVisual.value, fontSize: 14, lineHeight: 20, fontWeight: '600' },
-  recordText: { color: reportVisual.secondary, fontSize: 13, lineHeight: 19 },
-  badge: { alignSelf: 'flex-start', backgroundColor: reportVisual.control, borderRadius: 6, paddingHorizontal: 9, paddingVertical: 5 },
-  badgeText: { color: reportVisual.title, fontSize: 11, lineHeight: 16, fontWeight: '600' },
+  alignEnd: { textAlign: 'right' }, row: { minHeight: 64, paddingHorizontal: 8, paddingVertical: 10, gap: 20, flexDirection: 'row', alignItems: 'center', borderBottomWidth: rule.width, borderBottomColor: rule.color },
+  lastRow: {}, compactRow: { flexDirection: 'column', alignItems: 'stretch', gap: 12, paddingVertical: 12 },
+  description: { flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 0 },
+  document: { width: 28, height: 40, justifyContent: 'center', alignItems: 'center' },
+  copy: { flex: 1, minWidth: 0, gap: 4 }, rowTitle: { color: color.textPrimary, fontSize: 16, lineHeight: 22, fontWeight: '600' },
+  recordText: { color: color.textSecondary, fontSize: 14, lineHeight: 20 },
+  badge: { alignSelf: 'flex-start' },
+  badgeText: { color: color.textSecondary, fontSize: 13, lineHeight: 18, fontWeight: '700' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 },
 });

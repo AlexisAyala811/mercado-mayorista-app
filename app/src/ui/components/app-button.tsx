@@ -59,7 +59,8 @@ export function AppButton({
         appearance === 'report-link' && [reportStyles.base, {backgroundColor:'transparent',borderWidth:0,paddingHorizontal:0}],
         appearance === "report-operation" && reportOperationStyles.base,
         appearance === "report-operation" && accessibilityState?.selected && reportOperationStyles.selected,
-        appearance === "stitch-chip" && [stitchStyles.chip, { backgroundColor: checked ? palette.solid : palette.soft, borderColor: checked ? palette.solid : palette.border }],
+        // Spec 031 (RQ-31-04): a chip is a text tab, underlined when chosen.
+        appearance === "stitch-chip" && [stitchStyles.chip, checked && { borderBottomColor: palette.solid }],
         // Spec 031 (RQ-31-07): a secondary action («Ver ticket», «Actualizar»)
         // is text in the brand colour, not a framed box; only the main action
         // of a row or screen is filled.
@@ -88,7 +89,7 @@ export function AppButton({
           appearance === "report-operation" && reportFontsLoaded && { fontFamily: 'ReportInterRegular' },
           stitch && stitchStyles.label,
           stitch && { minWidth: labelWidth(displayLabel ?? label) },
-          appearance === "stitch-chip" && { color: checked ? "#FFFFFF" : palette.ink },
+          appearance === "stitch-chip" && { color: checked ? brandColor.textPrimary : brandColor.textSecondary, fontSize: 15 },
           appearance === "stitch-action" && { color: isPrimary ? "#FFFFFF" : stitchTone === 'danger' ? palette.ink : brandColor.brand, fontSize: isPrimary ? 13 : 15 },
         ]}
       >
@@ -115,7 +116,7 @@ const stitchPalette = {
 } as const;
 
 const stitchStyles = StyleSheet.create({
-  chip: { borderRadius: 10, borderWidth: 1, minHeight: 44, paddingHorizontal: 14 },
+  chip: { backgroundColor: 'transparent', borderBottomColor: 'transparent', borderBottomWidth: 3, borderRadius: 0, borderWidth: 0, boxShadow: 'none', minHeight: 48, paddingHorizontal: 6 },
   action: { borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 16 },
   link: { backgroundColor: 'transparent', borderWidth: 0, boxShadow: 'none', minHeight: 48, paddingHorizontal: 8 },
   label: { flexShrink: 0, fontSize: 13, fontWeight: '700', lineHeight: 18 },

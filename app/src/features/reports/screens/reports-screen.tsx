@@ -32,7 +32,7 @@ import {
   SelectionField,
 } from "@/ui/components";
 import { AppHeader } from "@/ui/navigation/app-header";
-import { color, spacing, typography } from "@/ui/tokens";
+import { color, figureFontFamily, rule, spacing, typography } from "@/ui/tokens";
 import { ReportDownloads } from './report-downloads';
 import { ReportIndicators } from './report-indicators';
 import { ReportCharts } from './report-charts';
@@ -63,6 +63,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
   // Spec 011 (CL-ST18): a period chip queries at once; «Exportar» shows the downloads.
   const [queryRevision, setQueryRevision] = useState(0);
   const [exportVisible, setExportVisible] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [overview, setOverview] = useState<OperationOverview | null>(null);
   const [alerts, setAlerts] = useState<ReportAlerts | null>(null);
   const [prices, setPrices] = useState<PriceHistory | null>(null);
@@ -243,7 +244,6 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
               ))}
             </View>
             <View style={styles.heroTitleLine}>
-              <View style={styles.heroBar} />
               <Text accessibilityRole="header" style={styles.heroTitle}>{reportOperation === 'purchase' ? 'Reportes de compras' : 'Reportes de ventas'}</Text>
             </View>
             <Text style={styles.heroSubtitle}>{reportOperation === 'purchase' ? 'Consolidado de acopio, proveedores, liquidaciones y kilajes' : 'Consolidado de ventas, compradores, despachos y cobranzas'}</Text>
@@ -264,8 +264,8 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
                   }} />
               ))}
             </View>
-            <AppButton appearance="stitch-action" stitchTone="success" disabled={!overview}
-              label={exportVisible ? "Ocultar exportación" : "Exportar PDF o Excel"} displayLabel={exportVisible ? "Ocultar exportación" : reportOperation === 'sale' ? "+ Exportar reporte (PDF o Excel)" : "+ Exportar PDF / Excel"}
+            <AppButton appearance="stitch-action" tone="secondary" disabled={!overview}
+              label={exportVisible ? "Ocultar exportación" : "Exportar PDF o Excel"} displayLabel={exportVisible ? "Ocultar exportación" : "Exportar PDF o Excel"}
               onPress={() => setExportVisible(value => !value)} />
           </View>
         </View>
@@ -295,12 +295,22 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
       {/* Spec 028: the downloads open right under «Exportar», where they were asked for. */}
       {overview && exportVisible ? <ReportDownloads key={`${token}:${overview.operation}:${overview.period.from}:${overview.period.to}:${overview.generatedAt}`}
         token={token} counts={overview} onSessionExpired={invalidateSession} selection={{ operation: overview.operation, ...overview.period }} /> : null}
-      {overview ? <ReportIndicators overview={overview} /> : null}
-      {overview ? <ReportCharts key={`charts:${token}:${overview.operation}:${overview.period.from}:${overview.period.to}:${overview.generatedAt}`} token={token} selection={{ operation: overview.operation, ...overview.period }} /> : null}
-      <AppCard
-        title="Filtros de precios"
-        description="Los indicadores generales usan el periodo; estos filtros se aplican al historial de precios."
-      >
+      {/* Spec 031 (C13): an empty period is one message, not a page of zeros
+          and empty charts. */}
+      {overview && overview.operationCount === '0' ? <EmptyState title={overview.operation === 'purchase' ? 'Sin compras en este período' : 'Sin ventas en este período'} message="Elige otro período o vuelve cuando haya operaciones confirmadas." /> : null}
+      {overview && overview.operationCount !== '0' ? <ReportIndicators overview={overview} /> : null}
+      {overview && overview.operationCount !== '0' ? <ReportCharts key={`charts:${token}:${overview.operation}:${overview.period.from}:${overview.period.to}:${overview.generatedAt}`} token={token} selection={{ operation: overview.operation, ...overview.period }} /> : null}
+      {/* Spec 031 (study, Reportes): the price filters are folded under one
+          line; the indicators above use only the period. */}
+      <View style={styles.start}><AppButton
+        accessibilityState={{ expanded: filtersOpen }}
+        appearance="stitch-action"
+        displayLabel={filtersOpen ? 'Ocultar filtros de precios' : 'Filtros de precios ›'}
+        label="Filtros de precios"
+        onPress={() => setFiltersOpen((open) => !open)}
+        tone="secondary"
+      /></View>
+      {filtersOpen ? <AppCard title="Filtros de precios" description="Solo cambian el historial de precios.">
         <View style={styles.filters}>
           <View style={styles.field}>
             <SelectionField
@@ -362,8 +372,9 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
           <View style={styles.field}><SelectionField disabled={catalogsLoading || Boolean(catalogError)} label="Calidad comercial" placeholder="Todas las calidades" value={qualityId==='unreported'?'No informada':quality?analyticsFilterLabel(quality):undefined} onPress={()=>setDialog('quality')}/></View>
           <View style={styles.field}><SelectionField disabled={catalogsLoading || Boolean(catalogError)} label="Procedencia de la papa" placeholder="Todas las procedencias" value={originId==='unreported'?'No informada':origin?analyticsFilterLabel(origin):undefined} onPress={()=>setDialog('origin')}/></View>
         </View>
-        <Text style={styles.priceMeta}>Las listas incluyen opciones históricas desactivadas y muestran su nombre actual. «No informada» filtra solo ausencia del dato. Cada precio conserva las etiquetas originales de su operación; estos filtros no cambian los indicadores generales.</Text>
+        <Text style={styles.priceMeta}>«No informada» muestra solo los precios sin ese dato.</Text>
         <AppButton
+          appearance="stitch-action"
           label="Limpiar filtros"
           onPress={() => {
             invalidateResults();
@@ -395,7 +406,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
             }}
           />
         ) : null}
-      </AppCard>
+      </AppCard> : null}
       {error ? (
         <FeedbackState
           title="No se pudo generar"
@@ -462,11 +473,10 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
               {alerts.accountAlerts.length ? alerts.accountAlerts.map((alert, index) => (
                 <View key={alert.installmentId ?? `${alert.accountId}:${alert.dueOn}:${index}`} style={styles.priceRow}>
                   <View style={styles.priceCopy}>
-                    <Text style={styles.priceTitle}>{alert.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {alert.status === 'overdue' ? 'Vencida al corte' : alert.dueOn === parseDateInput(to) ? 'Vence al corte' : 'Por vencer al corte'}</Text>
-                    <Text style={styles.priceMeta}>{alert.counterpartyName ?? (alert.kind === 'payable' ? 'Proveedor' : 'Comprador')} · Ref. #{alert.accountId.slice(0, 8).toUpperCase()}</Text>
-                    <Text style={styles.priceMeta}>{accountDueLabel(alert.dueOn)}</Text>
+                    <Text style={styles.priceTitle}>{alert.counterpartyName ?? (alert.kind === 'payable' ? 'Proveedor' : 'Comprador')}</Text>
+                    <Text style={styles.priceMeta}>{alert.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {alert.status === 'overdue' ? 'Vencida al corte' : alert.dueOn === parseDateInput(to) ? 'Vence al corte' : 'Por vencer al corte'} · {accountDueLabel(alert.dueOn)} · Ref. #{alert.accountId.slice(0, 8).toUpperCase()}</Text>
                   </View>
-                  <Text style={styles.priceValue}>Saldo de cuota: {formatMoney(alert.balanceCents)}</Text>
+                  <Text accessibilityLabel={`Saldo de cuota: ${formatMoney(alert.balanceCents)}`} style={[styles.priceValue, alert.status === 'overdue' && styles.overdue]}>{formatMoney(alert.balanceCents)}</Text>
                 </View>
               )) : <EmptyState title="Sin cuotas pendientes al corte" message="No hay vencimientos pendientes hasta la fecha consultada." />}
             </AppCard>
@@ -489,9 +499,8 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
                       </Text>
                       <Text style={styles.priceMeta}>
                         {item.counterpartyName} ·{" "}
-                        {formatInstantDate(item.occurredAt)}
+                        {formatInstantDate(item.occurredAt)} · {commercialDescription(item)}
                       </Text>
-                      <Text style={styles.priceMeta}>{commercialDescription(item)}</Text>
                     </View>
                     <Text style={styles.priceValue}>
                       {formatMoney(item.unitPriceCents)} /{" "}
@@ -562,21 +571,22 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
 const styles = StyleSheet.create({
   screen: { gap: 16, maxWidth: 1280, paddingBottom: 28 },
   body: { gap: 16 },
-  hero: { backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', gap: 16, padding: 20 },
+  // Spec 031 (RQ-31-01, C09): the period and operation sit on the background,
+  // with no card, green bar or capsules.
+  hero: { gap: 16 },
   heroTop: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'space-between' },
   heroTitles: { flexBasis: 380, flexGrow: 1, gap: 8 },
   heroTitleLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  heroBar: { backgroundColor: '#2F6B3F', borderRadius: 3, height: 28, width: 6 },
   heroTitle: { color: '#1C1A17', fontSize: 26, fontWeight: '700', letterSpacing: -0.4 },
   heroBadge: { backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 6, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
   heroBadgeText: { color: '#3D372F', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
-  heroSubtitle: { color: '#5B544A', fontSize: 11, fontWeight: '600' },
+  heroSubtitle: { color: color.textSecondary, fontSize: 14 },
   heroSide: { alignItems: 'flex-end', gap: 12 },
-  presets: { backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4, padding: 4 },
+  presets: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   periodField: { flexBasis: 180, flexGrow: 1, minWidth: 0, maxWidth: '100%' },
   periodActions: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  periodFields: { alignItems: 'flex-end', borderTopColor: '#EFE9DD', borderTopWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 14 },
-  operationTabs: { alignSelf: 'flex-start', backgroundColor: '#EFE9DD', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 4, padding: 4 },
+  periodFields: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  operationTabs: { alignSelf: 'flex-start', flexDirection: 'row', gap: 16 },
   top: { alignItems: "flex-start" },
   filters: {
     alignItems: "flex-end",
@@ -586,17 +596,19 @@ const styles = StyleSheet.create({
   },
   field: { flexBasis: 220, flexGrow: 1 },
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  start: { alignSelf: 'flex-start' },
   priceRow: {
     alignItems: "center",
-    borderBottomColor: color.border,
-    borderBottomWidth: 1,
+    borderBottomColor: rule.color,
+    borderBottomWidth: rule.width,
     flexDirection: "row",
-    flexWrap: "wrap",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingVertical: spacing.md,
+    minHeight: 56,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
   },
-  priceCopy: { flexBasis: 220, flexGrow: 1, gap: spacing.xs },
+  priceCopy: { flexBasis: 220, flexGrow: 1, flexShrink: 1, gap: 2, minWidth: 0 },
   priceTitle: {
     color: color.textPrimary,
     ...typography.body,
@@ -605,7 +617,12 @@ const styles = StyleSheet.create({
   priceMeta: { color: color.textSecondary, ...typography.bodySmall },
   priceValue: {
     color: color.textPrimary,
-    ...typography.body,
+    flexShrink: 0,
+    fontFamily: figureFontFamily,
+    fontSize: 17,
+    fontVariant: ['tabular-nums'],
     fontWeight: "700",
+    textAlign: 'right',
   },
+  overdue: { color: color.danger },
 });
