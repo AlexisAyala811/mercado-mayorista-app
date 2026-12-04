@@ -71,5 +71,5 @@ Emulador de 1280 × 800, cuenta demo de Mayorista y APK de release compilada en 
 - **Dos totales distintos.** El indicador «Total inversión en compras» dice S/ 3,951.90 y TOTAL GENERAL de la tabla, S/ 3,998.90. Las cifras vienen del servidor y no cambiaron con esta tarea; queda por revisar qué mide cada una.
 - **No se capturaron** los filtros de precios desplegados, las descargas, la pestaña Ventas ni el gráfico de evolución con 3 semanas (la cuenta demo tiene una).
 - **Celular.** Corresponde a T3116.
-- **Aprobación del usuario** (CL-31-04): pendiente.
+- **Aprobación del usuario** (CL-31-04): dada el 3 de diciembre de 2026, «Sí, sigue con T3115».
 - **No se probó** en una tablet física, bajo el sol ni con lector de pantalla.
