@@ -20,7 +20,7 @@ Spec [031](spec.md) · Plan [031](plan.md). Una tarea se marca `[x]` solo con ev
 
 ## Pantallas (cada grupo con su aprobación y su revisión en la tablet)
 
-- [ ] **T3111.** Anote compra y Anote venta: campos con línea, lote como pestaña, sacos en una sola celda, barra con total y un solo «Guardar» (maqueta del 1 de diciembre de 2026).
+- [ ] **T3111.** Anote compra y Anote venta: campos con línea, lote como pestaña, sacos en una sola celda, barra con total y un solo «Guardar» (maqueta del 1 de diciembre de 2026). *Avance:* hoja de compra y de venta rediseñadas y revisadas en la tablet el 4 de diciembre de 2026 ([verificación](../../docs/sdd/verificacion-interfaz-sin-cuadros-anote-2026-12-04.md), 782 pruebas en verde); falta la aprobación del usuario.
 - [ ] **T3112.** Menú del Mayorista y del Encargado (maqueta del 1 de diciembre de 2026).
 - [ ] **T3113.** Ver compras, Ver ventas, Deudas, Cobranzas, abonar o cobrar y detalle de compra y de venta, como tablas (líneas, franjas y columnas), con defectos de RQ-31-09.
 - [ ] **T3114.** Reportes y Analítica.

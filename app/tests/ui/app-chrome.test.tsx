@@ -73,6 +73,24 @@ describe('bottom bar', () => {
     expect(mockBack).not.toHaveBeenCalled();
   });
 
+  // Spec 031 (CL-31-02): in Anote the strip shows what is saved beside «Guardar».
+  it('shows the summary of the step beside its action and updates it', async () => {
+    function Sheet({ summary }: { summary?: string }) {
+      useBottomNav({ next: { label: 'Guardar compra', onPress: jest.fn(), summary } });
+      return null;
+    }
+    let root!: ReactTestRenderer;
+    await act(async () => {
+      root = create(withChrome(<Sheet />));
+    });
+    expect(root.root.findAll((node) => node.props.testID === 'bottom-nav-summary')).toHaveLength(0);
+    await act(async () => {
+      root.update(withChrome(<Sheet summary="3 sacos · 316 kg · S/ 1,565.00" />));
+    });
+    const summary = root.root.findAll((node) => typeof node.type === 'string' && node.props.testID === 'bottom-nav-summary');
+    expect(summary.map((node) => node.props.accessibilityLabel)).toEqual(['Resumen: 3 sacos · 316 kg · S/ 1,565.00']);
+  });
+
   it('keeps the bar of the surrounding screen when a nested part declares nothing, and restores the default on unmount', async () => {
     const review = jest.fn();
     function Flow({ nested, mounted = true }: { nested: boolean; mounted?: boolean }) {

@@ -153,17 +153,19 @@ describe('lots, freight and settlement on the same screen', () => {
   it('recalculates provisional money per kilogram and saves only when it is ready', async () => {
     const root = await render();
     expect(nextAction()).toMatchObject({ label: 'Guardar compra', disabled: true });
-    expect(button(root, 'Guardar compra').props.disabled).toBe(true);
+    // Spec 031 (CL-31-02): one «Guardar», in the strip, beside what it saves.
+    expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Guardar compra')).toHaveLength(0);
+    expect(nextAction()).toMatchObject({ summary: '1 saco · 50 kg · Pendiente' });
     await act(async () => { input(root, 'Precio por kilogramo, lote A (S/)').props.onChangeText('2.50'); });
     expect(labelled(root, 'Importe del lote A: S/ 125.00')).not.toHaveLength(0);
     expect(labelled(root, 'Total neto a liquidar: S/ 125.00')).not.toHaveLength(0);
+    expect(nextAction()).toMatchObject({ summary: '1 saco · 50 kg · S/ 125.00' });
     // CL-ST28: as in the sale, the price is per kilogram only.
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Lote A: por saco')).toHaveLength(0);
     expect(handlers.onSave).not.toHaveBeenCalled();
     expect(nextAction().disabled).toBe(false);
-    await act(async () => { button(root, 'Guardar compra').props.onPress(); });
     await act(async () => { nextAction().onPress(); });
-    expect(handlers.onSave).toHaveBeenCalledTimes(2);
+    expect(handlers.onSave).toHaveBeenCalledTimes(1);
   });
 
   it('removes a stale total and blocks saving when deductions exceed the gross amount', async () => {
@@ -172,7 +174,6 @@ describe('lots, freight and settlement on the same screen', () => {
     await act(async () => { input(root, 'Otros descuentos (S/)').props.onChangeText('126'); });
     expect(labelled(root, 'Total neto a liquidar: S/ 125.00')).toHaveLength(0);
     expect(labelled(root, 'Total neto a liquidar: Pendiente')).not.toHaveLength(0);
-    expect(button(root, 'Guardar compra').props.disabled).toBe(true);
     expect(nextAction().disabled).toBe(true);
   });
 

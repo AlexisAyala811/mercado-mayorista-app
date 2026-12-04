@@ -15,7 +15,7 @@ import { AppScreen, FeedbackState, FormField, SelectionField } from '@/ui/compon
 import { KeyboardFocusContext } from '@/ui/components/keyboard-focus-context';
 import { useBottomNav } from '@/ui/navigation/app-chrome';
 import { AppHeader } from '@/ui/navigation/app-header';
-import { accent, color, radius, spacing } from '@/ui/tokens';
+import { accent, band, color, figureFontFamily, radius, rule, spacing } from '@/ui/tokens';
 import { formatCivilDate } from '@/domain/shared/date';
 
 // One sack in the grid. The cell shows the gross weight typed on the tablet;
@@ -207,8 +207,9 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
 
   useBottomNav({
     back: { label: 'Atrás', disabled: props.busy, onPress: props.onBack },
-    home: { label: 'Menú principal', disabled: props.busy, onPress: props.onGoHome },
-    next: { label: 'Guardar compra', disabled: !canSave, onPress: props.onSave },
+    home: { label: 'Menú', accessibilityLabel: 'Menú principal', disabled: props.busy, onPress: props.onGoHome },
+    // Spec 031 (CL-31-02): the strip carries what is saved and the only «Guardar».
+    next: { label: props.busy ? 'Guardando…' : 'Guardar compra', accessibilityLabel: 'Guardar compra', disabled: !canSave, onPress: props.onSave, summary: totalSacks ? `${totalSacks} ${sackWord(totalSacks)} · ${formatKilograms(gramsToKg(totalGrams))} · ${money('liquidCents')}` : undefined },
   });
 
   function goToSack() {
@@ -275,9 +276,9 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
                 onPress={() => props.onSelectVariety(variety.id)}
                 style={[s.tab, selected && s.tabSelected]}
                 testID={`lot-tab-${letter(index)}`}>
-                <View style={[s.tabLetter, selected && s.tabLetterSelected]}><Text style={[s.tabLetterText, selected && s.onBrand]}>{letter(index)}</Text></View>
-                <Text numberOfLines={1} style={[s.tabName, selected && s.onBrand]}>{variety.name}</Text>
-                <View style={[s.tabCount, selected && s.tabCountSelected]}><Text style={[s.tabCountText, selected && s.onBrand]}>{total} {sackWord(total)}</Text></View>
+                <Text style={[s.tabLetterText, selected && s.tabTextSelected]}>{letter(index)}</Text>
+                <Text numberOfLines={1} style={[s.tabName, selected && s.tabTextSelected]}>{variety.name}</Text>
+                <Text style={s.tabCountText}>{total} {sackWord(total)}</Text>
               </Pressable>
             );
           }) : <Text style={s.help}>Añade la primera variedad para empezar a pesar.</Text>}
@@ -289,22 +290,21 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
             at the start: the button stays, disabled, with the reason. */}
         {props.onAddVariety || props.addVarietyLockedReason ? (
           <Pressable accessibilityHint={props.addVarietyLockedReason} accessibilityLabel="Añadir lote o variedad" accessibilityRole="button" accessibilityState={{ disabled: locked || !props.onAddVariety }} disabled={locked || !props.onAddVariety} onPress={props.onAddVariety} style={({ pressed }) => [s.addLot, (pressed || locked || !props.onAddVariety) && s.dimmed]}>
-            <SymbolView fallback={null} name={{ android: 'add_circle', ios: 'plus.circle', web: 'add_circle' }} size={20} tintColor={color.textOnBrand} />
-            <Text style={s.addLotText}>+ Añadir lote / variedad</Text>
+            <SymbolView fallback={null} name={{ android: 'add', ios: 'plus', web: 'add' }} size={20} tintColor={color.brand} />
+            <Text style={s.addLotText}>Añadir lote / variedad</Text>
           </Pressable>
         ) : null}
       </View>
 
-      <View style={s.card} testID="sheet-lot">
+      <View style={[s.card, sheetLayout.lotSection]} testID="sheet-lot">
         {active ? (
         <View style={[s.lotHeader, narrow && s.stack]}>
           <View style={s.lotChip}>
-            <SymbolView fallback={null} name={{ android: 'inventory_2', ios: 'shippingbox', web: 'inventory_2' }} size={20} tintColor="#E0B07A" />
             <Text numberOfLines={1} style={s.lotChipText}>{active?.name ?? 'Sin variedad'}</Text>
             {props.qualityName ? <View style={sheetLayout.quality}><Text style={sheetLayout.qualityText}>{props.qualityName}</Text></View> : null}
             {(props.onEditLot || props.characteristics) && !props.weighingLocked ? (
               <Pressable accessibilityLabel={props.onEditLot ? 'Editar o cambiar variedad y calidad' : 'Cambiar calidad y procedencia de los próximos sacos'} accessibilityRole="button" disabled={locked} onPress={() => (props.onEditLot ? props.onEditLot() : setCharacteristicsOpen(true))} style={sheetLayout.edit}>
-                <SymbolView fallback={null} name={{ android: 'edit', ios: 'pencil', web: 'edit' }} size={17} tintColor="#E0B07A" />
+                <SymbolView fallback={null} name={{ android: 'edit', ios: 'pencil', web: 'edit' }} size={18} tintColor={color.brand} />
               </Pressable>
             ) : null}
           </View>
@@ -439,7 +439,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         <View style={sheetLayout.subtotal}>
           <View style={s.subtotalCopy}>
             <SymbolView fallback={null} name={{ android: 'scale', ios: 'scalemass', web: 'scale' }} size={22} tintColor={accent.emerald.ink} />
-            <Text style={s.subtotalTitle}>SUBTOTAL LOTE {active ? letter(activeIndex) : ''}</Text>
+            <Text style={s.subtotalTitle}>Subtotal del lote {active ? letter(activeIndex) : ''}</Text>
             <Text style={s.help}>({activeSacks.length} {sackWord(activeSacks.length)} con peso)</Text>
           </View>
           <View style={s.subtotalWeight}>
@@ -450,15 +450,9 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         </View>
       </View>
 
-      <Pressable accessibilityLabel="Ver cálculo consolidado y liquidación comercial" accessibilityRole="button" onPress={() => screenRef.current?.scrollTo({ animated: true, y: tableY.current })} style={({ pressed }) => [sheetLayout.jump, pressed && s.dimmed]}>
-        <Text style={sheetLayout.jumpText}>Ver cálculo consolidado y liquidación comercial</Text>
-        <SymbolView fallback={null} name={{ android: 'arrow_downward', ios: 'arrow.down', web: 'arrow_downward' }} size={18} tintColor={accent.emerald.pillInk} />
-      </Pressable>
-
       <View onLayout={(event) => { tableY.current = event.nativeEvent.layout.y; }} style={s.card} testID="sheet-table">
         <View style={s.sectionHeader}>
           <View style={s.sectionTitleRow}>
-            <View style={sheetLayout.bullet} />
             <Text accessibilityRole="header" style={s.sectionTitle}>Resultado de compra por variedad / lote</Text>
           </View>
           <Text style={s.help}>Cálculos automáticos acumulados</Text>
@@ -506,9 +500,9 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         </SheetTable>
         {props.lots.length || props.varieties.length ? null : <Text style={s.empty}>Los lotes aparecen al registrar el primer saco.</Text>}
         <View style={sheetLayout.totals}>
-          <BigTotal label="Total sacos acopiados:" unit="uds" value={`${totalSacks}`} />
-          <BigTotal label="Total kilaje general:" unit="kg" value={formatKilograms(gramsToKg(totalGrams)).replace(' kg', '')} />
-          <BigTotal accessibilityLabel={`Total compra: ${money('grossCents')}`} label="TOTAL COMPRA (S/):" strong value={money('grossCents')} />
+          <BigTotal label="Total sacos:" unit="uds" value={`${totalSacks}`} />
+          <BigTotal label="Total kilos:" unit="kg" value={formatKilograms(gramsToKg(totalGrams)).replace(' kg', '')} />
+          <BigTotal accessibilityLabel={`Total compra: ${money('grossCents')}`} label="Total compra:" strong value={money('grossCents')} />
         </View>
       </View>
 
@@ -543,7 +537,7 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
           <View style={sheetLayout.vehicle}><SelectionField appearance="stitch" disabled={props.detailsLocked || locked} label="Vehículo (opcional)" leadingIcon="local_shipping" onPress={props.onSelectVehicle} placeholder="Seleccionar placa" value={props.details.vehiclePlate} /></View>
           {freightOn ? (
             <View style={sheetLayout.payer}>
-              <Text style={sheetLayout.payerLabel}>¿QUIÉN ASUME EL FLETE?</Text>
+              <Text style={sheetLayout.payerLabel}>¿Quién asume el flete?</Text>
               <View accessibilityRole="radiogroup" style={sheetLayout.segment}>
                 {([['provider', 'Se descuenta al proveedor'], ['wholesaler', 'Lo paga el Mayorista']] as const).map(([value, label]) => (
                   <Pressable accessibilityLabel={label} accessibilityRole="radio" accessibilityState={{ checked: values.freightChargedTo === value }} disabled={locked} key={value} onPress={() => props.onChange('freightChargedTo', value)} style={[sheetLayout.segmentOption, values.freightChargedTo === value && sheetLayout.segmentSelected]}>
@@ -605,18 +599,15 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         <Text style={s.help}>Importes provisionales: el servidor los verifica al guardar y registra la compra, el flete y la caja o la cuenta por pagar.</Text>
       </View>
 
-      <View style={[s.actions, narrow && s.stack]}>
-        {props.onClear ? (
+      {/* Spec 031 (CL-31-02): «Guardar compra» lives only in the bottom strip. */}
+      {props.onClear ? (
+        <View style={s.actions}>
           <Pressable accessibilityLabel="Limpiar registro" accessibilityRole="button" disabled={locked} onPress={props.onClear} style={({ pressed }) => [s.clear, (pressed || locked) && s.dimmed]}>
-            <SymbolView fallback={null} name={{ android: 'restart_alt', ios: 'arrow.counterclockwise', web: 'restart_alt' }} size={22} tintColor={color.brand} />
+            <SymbolView fallback={null} name={{ android: 'restart_alt', ios: 'arrow.counterclockwise', web: 'restart_alt' }} size={20} tintColor={color.brand} />
             <Text style={s.clearText}>Limpiar registro</Text>
           </Pressable>
-        ) : null}
-        <Pressable accessibilityLabel="Guardar compra" accessibilityRole="button" disabled={!canSave} onPress={props.onSave} style={({ pressed }) => [s.save, (pressed || !canSave) && s.dimmed]} testID="save-purchase">
-          <SymbolView fallback={null} name={{ android: 'check_circle', ios: 'checkmark.circle', web: 'check_circle' }} size={22} tintColor="#E0B07A" />
-          <Text style={s.saveText}>{props.busy ? 'Guardando…' : 'Guardar compra'}</Text>
-        </Pressable>
-      </View>
+        </View>
+      ) : null}
 
       {dateOpen ? <DateDialog onCancel={() => setDateOpen(false)} onPick={(value) => { setDateOpen(false); props.onChangeDetail('date', value); }} title="Fecha de acopio" value={props.details.date} visible /> : null}
       <Modal animationType="fade" onRequestClose={() => setCharacteristicsOpen(false)} transparent visible={characteristicsOpen}>
@@ -654,113 +645,122 @@ export function Line({ label, value }: { label: string; value: string }) {
   );
 }
 
+// Figures of the sheet (spec 031, CL-31-03).
+const sheetFigure = { fontFamily: figureFontFamily, fontVariant: ['tabular-nums' as const] };
+
 // Styles of the purchase sheet that the sale sheet does not share.
 export const sheetLayout = StyleSheet.create({
-  details: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  // The header already ends in a rule: the first section and the lot under
+  // the tabs do not draw a second one.
+  details: { borderTopWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 16, paddingTop: 0 },
+  lotSection: { borderTopWidth: 0, paddingTop: 0 },
   // maxWidth keeps a 360 px field inside a phone-wide card (spec 019).
   detailWide: { flexBasis: 360, flexGrow: 2, maxWidth: '100%', minWidth: 0 },
   detail: { flexBasis: 170, flexGrow: 1, maxWidth: '100%', minWidth: 0 },
   tableScroll: { flexGrow: 1, minWidth: tableMinWidth },
   tableInner: { flex: 1, gap: spacing.md },
   tabsLinks: { marginRight: 8 },
-  emptyVariety: { color: '#5B544A', fontSize: 15, fontWeight: '600', paddingHorizontal: 12 },
-  emptyPrice: { color: '#9A9184', fontSize: 12, fontWeight: '600' },
-  quality: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
-  qualityText: { color: color.textOnBrand, fontSize: 12, fontWeight: '600' },
-  edit: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 8, height: 32, justifyContent: 'center', width: 32 },
+  emptyVariety: { color: color.textSecondary, fontSize: 15, fontWeight: '600' },
+  emptyPrice: { color: color.textSecondary, fontSize: 13, fontWeight: '600' },
+  quality: {},
+  qualityText: { color: color.textSecondary, fontSize: 15, fontWeight: '600' },
+  edit: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
   lotEnd: { alignItems: 'center', flexDirection: 'row', gap: 12 },
-  remove: { alignItems: 'center', flexDirection: 'row', gap: 4, minHeight: 40, paddingHorizontal: 8 },
-  removeText: { color: color.danger, fontSize: 13, fontWeight: '600' },
+  remove: { alignItems: 'center', flexDirection: 'row', gap: 4, minHeight: 44, paddingHorizontal: 8 },
+  removeText: { color: color.danger, fontSize: 14, fontWeight: '600' },
   gridTitle: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 6 },
-  gridHint: { color: '#74777F', fontSize: 12, fontWeight: '500' },
-  goToInput: { fontSize: 13, minHeight: 40, textAlign: 'center', width: 120 },
-  goToButton: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 10, height: 40, justifyContent: 'center', width: 44 },
-  cellDraft: { borderColor: '#3F8A52', borderStyle: 'dashed', borderWidth: 1.5 },
-  clear: { alignItems: 'center', height: 24, justifyContent: 'center', width: 22 },
-  clearIdle: {},
-  suggestions: { backgroundColor: '#FFFFFF', borderColor: '#E4DCCD', borderRadius: 10, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
-  suggestion: { alignItems: 'center', borderBottomColor: '#F3EEE3', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 12 },
-  suggestionText: { color: '#1C1A17', flexShrink: 1, fontSize: 14, fontWeight: '600' },
-  suggestionHint: { color: '#727974', fontSize: 12, marginLeft: 'auto' },
-  providerNotice: { color: '#424844', flexBasis: '100%', fontSize: 12 },
-  cellBlank: { backgroundColor: '#F6F2E9', borderColor: '#D6CCBA', borderStyle: 'dashed', borderWidth: 1 },
-  cellNumberBlank: { backgroundColor: '#E4DCCD' },
-  cellNumberBlankText: { color: '#6B6358' },
-  cellBlankText: { color: '#9A9184', fontSize: 16, fontWeight: '600' },
-  quickLoad: { alignItems: 'center', backgroundColor: 'rgba(209,250,229,0.4)', borderColor: 'rgba(4,120,87,0.4)', borderRadius: 12, borderWidth: 1, flexBasis: 280, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 14, maxWidth: '100%' },
-  quickLoadText: { color: accent.emerald.pillInk, fontSize: 14, fontWeight: '700' },
-  quickLoadLabel: { flexShrink: 1, textAlign: 'center' },
+  gridHint: { color: color.textSecondary, fontSize: 13, fontWeight: '500' },
+  goToInput: { fontSize: 14, minHeight: 44, textAlign: 'center', width: 120 },
+  goToButton: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
+  // The cell where the next sack is typed: a stronger rule, no dashed frame.
+  cellDraft: { borderBottomColor: color.brand, borderBottomWidth: 2 },
+  clear: { alignItems: 'center', height: 32, justifyContent: 'center', width: 28 },
+  clearIdle: { opacity: 0.4 },
+  suggestions: { backgroundColor: '#FFFDF8', borderColor: '#CFC6B5', borderRadius: 8, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
+  suggestion: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 12 },
+  suggestionText: { color: color.textPrimary, flexShrink: 1, fontSize: 14, fontWeight: '600' },
+  suggestionHint: { color: color.textSecondary, fontSize: 12, marginLeft: 'auto' },
+  providerNotice: { color: color.textSecondary, flexBasis: '100%', fontSize: 13 },
+  cellBlank: {},
+  cellNumberBlank: {},
+  cellNumberBlankText: { color: '#9A9184' },
+  cellBlankText: { ...sheetFigure, color: '#B5AC9E', fontSize: 16, fontWeight: '600' },
+  quickLoad: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: spacing.sm },
+  quickLoadText: { color: color.brand, fontSize: 15, fontWeight: '700' },
+  quickLoadLabel: { flexShrink: 1 },
   dateField: { gap: 6 },
   dateLabel: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
-  dateControl: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
-  dateValue: { color: '#1C1A17', fontSize: 14, fontWeight: '500' },
-  dateValueLocked: { color: '#5B544A' },
-  cellNumberDraft: { backgroundColor: '#2F6B3F' },
-  cellInput: { flex: 1, fontSize: 16, fontWeight: '800', minHeight: 34, minWidth: 0, paddingHorizontal: 8, paddingVertical: 2, textAlign: 'right' },
-  addRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  addSack: { alignItems: 'center', backgroundColor: '#F3EEE3', borderColor: 'rgba(4,120,87,0.4)', borderRadius: 12, borderStyle: 'dashed', borderWidth: 2, flexBasis: 300, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 12, maxWidth: '100%' },
-  addSackText: { color: accent.emerald.ink, fontSize: 14, fontWeight: '700' },
-  tareBox: { alignItems: 'center', backgroundColor: 'rgba(209,250,229,0.4)', borderColor: 'rgba(4,120,87,0.4)', borderRadius: 12, borderWidth: 1, flexBasis: 300, flexDirection: 'row', flexGrow: 1, gap: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 12, maxWidth: '100%' },
-  tareLabel: { color: accent.emerald.pillInk, fontSize: 14, fontWeight: '700' },
-  tareInput: { fontSize: 15, fontWeight: '800', minHeight: 36, paddingVertical: 2, textAlign: 'right', width: 72 },
-  tareUnit: { color: accent.emerald.pillInk, fontSize: 12, fontWeight: '600' },
-  cancel: { justifyContent: 'center', minHeight: 40, paddingHorizontal: 8 },
+  dateControl: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#CFC6B5', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 10, minHeight: 48, paddingHorizontal: 13 },
+  dateValue: { ...sheetFigure, color: color.textPrimary, fontSize: 15, fontWeight: '500' },
+  dateValueLocked: { color: color.textSecondary },
+  cellNumberDraft: {},
+  cellInput: { ...sheetFigure, flex: 1, fontSize: 17, fontWeight: '700', minHeight: 38, minWidth: 0, paddingHorizontal: 8, paddingVertical: 2, textAlign: 'right' },
+  addRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
+  addSack: { alignItems: 'center', flexDirection: 'row', gap: 6, minHeight: 48, paddingHorizontal: 4 },
+  addSackText: { color: color.brand, fontSize: 15, fontWeight: '700' },
+  tareBox: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 48 },
+  tareLabel: { color: color.textPrimary, fontSize: 15, fontWeight: '600' },
+  tareInput: { ...sheetFigure, fontSize: 16, fontWeight: '700', minHeight: 40, paddingVertical: 2, textAlign: 'right', width: 72 },
+  tareUnit: { color: color.textSecondary, fontSize: 13, fontWeight: '600' },
+  cancel: { justifyContent: 'center', minHeight: 44, paddingHorizontal: 8 },
   cancelText: { color: color.brand, fontSize: 14, fontWeight: '700' },
-  subtotal: { alignItems: 'center', backgroundColor: '#F3EEE3', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', padding: 16 },
-  kgUnit: { color: '#74777F', fontSize: 12, fontWeight: '700' },
-  jump: { alignItems: 'center', backgroundColor: 'rgba(224,176,122,0.6)', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 44, paddingHorizontal: 16 },
-  jumpText: { color: accent.emerald.pillInk, fontSize: 12, fontWeight: '700' },
-  bullet: { backgroundColor: '#0B2A1F', borderRadius: 999, height: 8, width: 8 },
-  rowActive: { backgroundColor: '#F3EEE3', borderColor: '#9FB7D9', borderWidth: 1.5 },
-  lotTagIdle: { backgroundColor: '#E4DCCD' },
-  lotTagTextIdle: { color: '#2E2A24' },
+  subtotal: { alignItems: 'center', borderTopColor: rule.strong, borderTopWidth: rule.width, flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', paddingTop: spacing.sm },
+  kgUnit: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  jump: {},
+  jumpText: {},
+  bullet: { display: 'none' },
+  rowActive: { backgroundColor: band },
+  lotTagIdle: {},
+  lotTagTextIdle: { color: color.textSecondary },
   basis: { flexDirection: 'row', gap: 2 },
   basisOption: { alignItems: 'center', borderRadius: 6, justifyContent: 'center', minHeight: 32, minWidth: 40, paddingHorizontal: 4 },
-  basisText: { color: '#5B544A', fontSize: 11, fontWeight: '700' },
-  totals: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  bigTotal: { alignItems: 'center', backgroundColor: '#F3EEE3', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, flexBasis: 240, flexDirection: 'row', flexGrow: 1, justifyContent: 'space-between', minHeight: 60, paddingHorizontal: 16, maxWidth: '100%' },
-  bigTotalStrong: { backgroundColor: 'rgba(224,176,122,0.6)', borderColor: '#E0B07A' },
-  bigTotalLabel: { color: '#5B544A', fontSize: 11, fontWeight: '600' },
-  bigTotalLabelStrong: { color: accent.emerald.pillInk },
+  basisText: { color: color.textSecondary, fontSize: 11, fontWeight: '700' },
+  totals: { borderTopColor: rule.strong, borderTopWidth: rule.width, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, justifyContent: 'flex-end', paddingTop: spacing.sm },
+  bigTotal: { alignItems: 'baseline', flexDirection: 'row', gap: spacing.sm, maxWidth: '100%' },
+  bigTotalStrong: {},
+  bigTotalLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
+  bigTotalLabelStrong: { color: color.textPrimary, fontWeight: '700' },
   bigTotalValueLine: { alignItems: 'baseline', flexDirection: 'row', gap: 4 },
-  bigTotalValue: { color: '#1C1A17', fontSize: 20, fontWeight: '700' },
-  bigTotalValueStrong: { color: accent.emerald.pillInk, fontSize: 21, fontWeight: '800' },
-  bigTotalUnit: { color: '#74777F', fontSize: 11 },
-  segment: { backgroundColor: '#ECE5D8', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 3 },
-  segmentOption: { alignItems: 'center', borderRadius: 8, justifyContent: 'center', minHeight: 36, paddingHorizontal: 12 },
-  segmentSelected: { backgroundColor: '#0B2A1F' },
-  segmentText: { color: '#5B544A', fontSize: 12, fontWeight: '700' },
-  freightUnit: { color: '#C4DBCD', fontSize: 12, fontWeight: '600' },
-  freightLabel: { color: '#74777F', fontSize: 11, fontWeight: '700' },
+  bigTotalValue: { ...sheetFigure, color: color.textPrimary, fontSize: 20, fontWeight: '600' },
+  bigTotalValueStrong: { color: color.textPrimary, fontSize: 24, fontWeight: '700' },
+  bigTotalUnit: { color: color.textSecondary, fontSize: 12 },
+  // Segments are touched, so they keep one thin frame.
+  segment: { alignSelf: 'flex-start', borderColor: '#CFC6B5', borderRadius: 8, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 2 },
+  segmentOption: { alignItems: 'center', borderRadius: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
+  segmentSelected: { backgroundColor: color.brand },
+  segmentText: { color: color.textPrimary, fontSize: 14, fontWeight: '600' },
+  freightUnit: { color: color.textSecondary, fontSize: 13, fontWeight: '600' },
+  freightLabel: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
   freightMore: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   vehicle: { flexBasis: 260, flexGrow: 1, maxWidth: '100%' },
   payer: { flexGrow: 1, gap: 6 },
-  payerLabel: { color: '#74777F', fontSize: 11, fontWeight: '700' },
-  summaryHead: { borderBottomColor: '#F3EEE3', borderBottomWidth: 1, paddingBottom: 12 },
-  summary: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
-  summaryLeft: { flexBasis: 320, flexGrow: 1, gap: 10, maxWidth: '100%' },
-  summaryRight: { borderLeftColor: '#F3EEE3', borderLeftWidth: 1, flexBasis: 320, flexGrow: 1, gap: 10, maxWidth: '100%', paddingLeft: 24 },
-  // Phone: the two halves stack, so the rule between them goes (spec 019).
-  summaryRightNarrow: { borderLeftWidth: 0, paddingLeft: 0 },
-  line: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between', minHeight: 40 },
-  lineLabel: { color: '#3D372F', flex: 1, fontSize: 14, fontWeight: '500' },
-  lineValueBox: { backgroundColor: '#F3EEE3', borderRadius: 8, minWidth: 140, paddingHorizontal: 12, paddingVertical: 6 },
-  lineValue: { color: '#1C1A17', fontSize: 15, fontWeight: '700', textAlign: 'right' },
-  currency: { color: '#74777F', fontSize: 12, fontWeight: '600' },
-  lineInput: { fontSize: 15, fontWeight: '700', minHeight: 36, paddingVertical: 4, textAlign: 'right', width: 140 },
+  payerLabel: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  summaryHead: {},
+  summary: { flexDirection: 'row', flexWrap: 'wrap', gap: 32 },
+  summaryLeft: { flexBasis: 320, flexGrow: 1, maxWidth: '100%' },
+  summaryRight: { flexBasis: 320, flexGrow: 1, gap: 12, maxWidth: '100%' },
+  // Phone: the two halves stack (spec 019).
+  summaryRightNarrow: {},
+  line: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: 8, justifyContent: 'space-between', minHeight: 48 },
+  lineLabel: { color: color.textPrimary, flex: 1, fontSize: 15, fontWeight: '500' },
+  lineValueBox: { minWidth: 140 },
+  lineValue: { ...sheetFigure, color: color.textPrimary, fontSize: 17, fontWeight: '600', textAlign: 'right' },
+  currency: { color: color.textSecondary, fontSize: 13, fontWeight: '600' },
+  lineInput: { ...sheetFigure, fontSize: 16, fontWeight: '600', minHeight: 40, paddingVertical: 4, textAlign: 'right', width: 140 },
   // Phone (spec 019): label on its own line, value or input below it.
   lineStacked: { alignItems: 'stretch', flexDirection: 'column', gap: 4 },
   lineWrap: { flexWrap: 'wrap', justifyContent: 'flex-start' },
   lineLabelFull: { flex: 0, width: '100%' },
   lineInputFill: { flex: 1, width: 'auto' },
-  advance: { alignItems: 'center', flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
-  net: { alignItems: 'center', backgroundColor: '#0B2A1F', borderRadius: 12, boxShadow: '0px 4px 6px rgba(28,26,23,0.2)', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', padding: 16 },
-  netTitle: { color: '#E0B07A', fontSize: 12, fontWeight: '700' },
-  netHelp: { color: '#C4DBCD', fontSize: 12 },
-  netValue: { color: color.textOnBrand, fontSize: 28, fontWeight: '800' },
+  advance: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: 8, justifyContent: 'space-between', minHeight: 48 },
+  // The net amount: a strong rule above, the biggest figure of the sheet.
+  net: { alignItems: 'baseline', borderTopColor: rule.strong, borderTopWidth: 2, flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', paddingTop: spacing.sm },
+  netTitle: { color: color.textPrimary, fontSize: 16, fontWeight: '700' },
+  netHelp: { color: color.textSecondary, fontSize: 13 },
+  netValue: { ...sheetFigure, color: color.brand, fontSize: 32, fontWeight: '700' },
   payment: { gap: 6 },
   modalBackdrop: { alignItems: 'center', backgroundColor: 'rgba(28,26,23,0.45)', flex: 1, justifyContent: 'center', padding: 24 },
-  modal: { backgroundColor: color.surfaceRaised, borderRadius: 20, gap: 16, maxWidth: 640, padding: 24, width: '100%' },
+  modal: { backgroundColor: color.surfaceRaised, borderRadius: 12, gap: 16, maxWidth: 640, padding: 24, width: '100%' },
   modalDone: { alignSelf: 'flex-end' },
 });
 
@@ -818,12 +818,16 @@ export function SummaryLine({ label, value }: { label: string; value: string }) 
   );
 }
 
-const line = '#E4DCCD';
-const soft = '#EFE9DD';
+// Spec 031 (RQ-31-01 to RQ-31-04, CL-31-01): the sheet is drawn with lines,
+// columns and type, not boxes. Sections open with a title over a thin rule;
+// only what is typed or touched (weights, prices, segments) keeps a border;
+// figures use the figure family with fixed-width digits.
+const line = rule.color;
+const figure = sheetFigure;
 
 export const sheetStyles = StyleSheet.create({
-  screen: { gap: spacing.md, maxWidth: 1280, paddingBottom: spacing.xl, paddingTop: spacing.sm },
-  card: { backgroundColor: color.surfaceRaised, borderColor: line, borderRadius: radius.lg, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.06)', gap: spacing.md, padding: spacing.md },
+  screen: { gap: spacing.lg, maxWidth: 1280, paddingBottom: spacing.xl, paddingTop: spacing.sm },
+  card: { borderTopColor: line, borderTopWidth: rule.width, gap: spacing.md, paddingTop: spacing.md },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   field: { flexBasis: 180, flexGrow: 1, maxWidth: '100%' },
   fieldWide: { flexBasis: 320, flexGrow: 2, maxWidth: '100%' },
@@ -833,127 +837,131 @@ export const sheetStyles = StyleSheet.create({
   dimmed: { opacity: 0.5 },
   onBrand: { color: color.textOnBrand },
 
-  tabsCard: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  // Lots as text tabs over one rule, the selected one underlined.
+  tabsCard: { alignItems: 'flex-end', borderBottomColor: line, borderBottomWidth: rule.width, borderTopWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingTop: 0 },
   stack: { alignItems: 'stretch', flexDirection: 'column', flexWrap: 'nowrap', justifyContent: 'flex-start' },
-  tabs: { alignItems: 'center', flexDirection: 'row', flexGrow: 1, flexShrink: 1, flexWrap: 'wrap', gap: 10 },
-  tab: { alignItems: 'center', backgroundColor: soft, borderColor: line, borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, minHeight: 48, paddingHorizontal: spacing.md },
-  tabSelected: { backgroundColor: color.brand, borderColor: color.brand, boxShadow: '0px 0px 0px 2px rgba(31,58,47,0.2)' },
-  tabLetter: { alignItems: 'center', backgroundColor: color.brandMuted, borderRadius: 6, height: 24, justifyContent: 'center', width: 24 },
-  tabLetterSelected: { backgroundColor: accent.emerald.ink },
-  tabLetterText: { color: color.brand, fontSize: 13, fontWeight: '800' },
-  tabName: { color: color.textPrimary, fontSize: 15, fontWeight: '700', maxWidth: 180 },
-  tabCount: { backgroundColor: color.brandMuted, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
-  tabCountSelected: { backgroundColor: 'rgba(255,255,255,0.2)' },
-  tabCountText: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
-  addLot: { alignItems: 'center', backgroundColor: accent.emerald.ink, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, minHeight: 48, paddingHorizontal: spacing.md },
-  addLotText: { color: color.textOnBrand, fontSize: 15, fontWeight: '700' },
+  tabs: { alignItems: 'flex-end', flexDirection: 'row', flexGrow: 1, flexShrink: 1, flexWrap: 'wrap', gap: spacing.md },
+  tab: { alignItems: 'center', borderBottomColor: 'transparent', borderBottomWidth: 3, flexDirection: 'row', gap: spacing.sm, marginBottom: -1, minHeight: 48, paddingHorizontal: 4 },
+  tabSelected: { borderBottomColor: color.brand },
+  tabLetter: {},
+  tabLetterSelected: {},
+  tabLetterText: { color: color.textSecondary, fontSize: 15, fontWeight: '700' },
+  tabName: { color: color.textSecondary, fontSize: 17, fontWeight: '600', maxWidth: 200 },
+  tabTextSelected: { color: color.textPrimary, fontWeight: '700' },
+  tabCount: {},
+  tabCountSelected: {},
+  tabCountText: { ...figure, color: color.textSecondary, fontSize: 14, fontWeight: '600' },
+  addLot: { alignItems: 'center', flexDirection: 'row', gap: 6, minHeight: 48, paddingHorizontal: spacing.sm },
+  addLotText: { color: color.brand, fontSize: 15, fontWeight: '700' },
 
-  lotHeader: { alignItems: 'center', borderBottomColor: line, borderBottomWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between', paddingBottom: 12 },
-  lotChip: { alignItems: 'center', backgroundColor: color.brand, borderRadius: radius.md, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: spacing.md },
-  lotChipText: { color: color.textOnBrand, fontSize: 16, fontWeight: '700', maxWidth: 360 },
-  lotBadge: { backgroundColor: accent.emerald.pill, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
-  lotBadgeText: { color: accent.emerald.pillInk, fontSize: 13, fontWeight: '700' },
+  lotHeader: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
+  lotChip: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: spacing.sm, minHeight: 44 },
+  lotChipText: { color: color.textPrimary, flexShrink: 1, fontSize: 22, fontWeight: '700', maxWidth: 420 },
+  lotBadge: {},
+  lotBadgeText: { color: color.textSecondary, fontSize: 14, fontWeight: '700' },
   gridHeader: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
   gridTitles: { flexShrink: 1, gap: 2 },
-  overline: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  overline: { color: color.textPrimary, fontSize: 15, fontWeight: '700' },
   goTo: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   goToInput: { minHeight: 44, textAlign: 'center', width: 140 },
-  goToButton: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: color.brand, borderRadius: radius.sm, borderWidth: 1, justifyContent: 'center', minHeight: 44, minWidth: 48, paddingHorizontal: spacing.sm },
+  goToButton: { alignItems: 'center', justifyContent: 'center', minHeight: 44, minWidth: 48, paddingHorizontal: spacing.sm },
   goToButtonText: { color: color.brand, fontSize: 15, fontWeight: '700' },
-  countBadge: { backgroundColor: accent.emerald.tint, borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 6 },
-  countBadgeText: { color: accent.emerald.ink, fontSize: 13, fontWeight: '700' },
+  countBadge: {},
+  countBadgeText: { ...figure, color: color.textSecondary, fontSize: 14, fontWeight: '600' },
   targetMessage: { color: color.danger, fontSize: 14, fontWeight: '600' },
-  gridBox: { backgroundColor: '#FAF7F0', borderColor: line, borderRadius: radius.md, borderWidth: 1, padding: 4 },
+  // The sacks: one cell per sack on a rule, no frame around the grid.
+  gridBox: {},
   grid: { maxHeight: gridMaxHeight },
-  gridRow: { flexDirection: 'row', gap: spacing.sm, height: sheetRowHeight, paddingHorizontal: 4, paddingVertical: 4 },
-  cell: { alignItems: 'center', backgroundColor: soft, borderColor: line, borderRadius: radius.md, borderWidth: 1, flex: 1, flexDirection: 'row', gap: 6, minWidth: 0, paddingHorizontal: spacing.sm },
-  cellGap: { opacity: 0 },
-  cellHighlighted: { backgroundColor: accent.emerald.tint, borderColor: color.successAccent },
-  cellNumber: { alignItems: 'center', backgroundColor: color.brand, borderRadius: 6, height: 28, justifyContent: 'center', minWidth: 28, paddingHorizontal: 4 },
-  cellNumberText: { color: color.textOnBrand, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
-  cellValue: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#D6CCBA', borderRadius: 6, borderWidth: 1, flex: 1, paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  cellValueText: { color: color.brand, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '800' },
+  gridRow: { flexDirection: 'row', gap: spacing.md, height: sheetRowHeight },
+  cell: { alignItems: 'center', borderBottomColor: line, borderBottomWidth: rule.width, flex: 1, flexDirection: 'row', gap: 6, minWidth: 0, paddingHorizontal: 4 },
+  cellGap: { borderBottomWidth: 0, opacity: 0 },
+  cellHighlighted: { backgroundColor: band, borderBottomColor: color.brand, borderBottomWidth: 2 },
+  cellNumber: { alignItems: 'flex-start', justifyContent: 'center', minWidth: 26 },
+  cellNumberText: { ...figure, color: color.textSecondary, fontSize: 13, fontWeight: '600' },
+  cellValue: { alignItems: 'flex-end', flex: 1, paddingHorizontal: 4 },
+  cellValueText: { ...figure, color: color.textPrimary, fontSize: 18, fontWeight: '700' },
   cellUnit: { color: color.textSecondary, fontSize: 12, fontWeight: '600' },
-  empty: { color: color.textSecondary, fontSize: 15, lineHeight: 22, padding: spacing.md },
+  empty: { color: color.textSecondary, fontSize: 15, lineHeight: 22, paddingVertical: spacing.md },
 
-  capture: { borderColor: '#9A9184', borderRadius: radius.md, borderStyle: 'dashed', borderWidth: 2, gap: spacing.sm, padding: 12 },
+  capture: { gap: spacing.sm },
   captureRow: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  captureTitle: { color: color.textPrimary, fontSize: 18, fontWeight: '800', minWidth: 120, paddingBottom: 12 },
+  captureTitle: { color: color.textPrimary, fontSize: 18, fontWeight: '700', minWidth: 120, paddingBottom: 12 },
   captureField: { gap: 4 },
   captureLabel: { color: color.textPrimary, fontSize: 14, fontWeight: '700' },
-  captureInput: { fontSize: 20, fontWeight: '800', minHeight: 48, textAlign: 'right', width: 150 },
-  addSack: { alignItems: 'center', backgroundColor: accent.emerald.pill, borderColor: accent.emerald.line, borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, minHeight: 48, paddingHorizontal: spacing.lg },
-  addSackText: { color: accent.emerald.pillInk, fontSize: 16, fontWeight: '800' },
+  captureInput: { ...figure, fontSize: 20, fontWeight: '700', minHeight: 48, textAlign: 'right', width: 150 },
+  addSack: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, minHeight: 48, paddingHorizontal: spacing.sm },
+  addSackText: { color: color.brand, fontSize: 16, fontWeight: '700' },
   cancelEdit: { justifyContent: 'center', minHeight: 48, paddingHorizontal: spacing.sm },
   cancelEditText: { color: color.brand, fontSize: 15, fontWeight: '700' },
 
-  subtotal: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: radius.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between', paddingHorizontal: spacing.md, paddingVertical: 12 },
+  subtotal: { alignItems: 'baseline', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
   subtotalCopy: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: spacing.sm },
-  subtotalTitle: { color: color.textPrimary, fontSize: 14, fontWeight: '800' },
+  subtotalTitle: { color: color.textPrimary, fontSize: 15, fontWeight: '700' },
   subtotalWeight: { alignItems: 'baseline', flexDirection: 'row', gap: spacing.sm },
-  subtotalValue: { color: color.brand, fontSize: 26, fontVariant: ['tabular-nums'], fontWeight: '800' },
+  subtotalValue: { ...figure, color: color.textPrimary, fontSize: 26, fontWeight: '700' },
 
   sectionHeader: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
   sectionTitleRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
   sectionTitle: { color: color.textPrimary, flexShrink: 1, fontSize: 18, fontWeight: '700' },
-  tableHead: { borderBottomColor: line, borderBottomWidth: 1, borderTopColor: line, borderTopWidth: 1, flexDirection: 'row', gap: spacing.sm, paddingVertical: 10 },
-  th: { color: color.textSecondary, fontSize: 12, fontWeight: '700' },
-  tableRow: { alignItems: 'center', backgroundColor: '#FAF7F0', borderColor: line, borderRadius: radius.md, borderWidth: 1, flexDirection: 'row', gap: spacing.sm, minHeight: 60, paddingVertical: 6 },
-  colLot: { paddingLeft: spacing.sm, width: 84 },
+  // Table: a strong rule under the head, a thin one under each row.
+  tableHead: { borderBottomColor: rule.strong, borderBottomWidth: rule.width, flexDirection: 'row', gap: spacing.sm, paddingVertical: 8 },
+  th: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  tableRow: { alignItems: 'center', borderBottomColor: line, borderBottomWidth: rule.width, flexDirection: 'row', gap: spacing.sm, minHeight: 60, paddingVertical: 6 },
+  colLot: { paddingLeft: 4, width: 84 },
   colVariety: { flex: 1.6, minWidth: 0 },
-  colSacks: { alignItems: 'center', textAlign: 'center', width: 110 },
-  colWeight: { alignItems: 'center', textAlign: 'center', width: 150 },
-  colPrice: { width: 220 },
-  colAmount: { paddingRight: spacing.md, textAlign: 'right', width: 150 },
-  lotTag: { alignSelf: 'flex-start', backgroundColor: accent.emerald.ink, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
-  lotTagText: { color: color.textOnBrand, fontSize: 13, fontWeight: '800' },
+  colSacks: { alignItems: 'flex-end', textAlign: 'right', width: 110 },
+  colWeight: { alignItems: 'flex-end', textAlign: 'right', width: 150 },
+  colPrice: { width: 200 },
+  colAmount: { paddingRight: 4, textAlign: 'right', width: 150 },
+  lotTag: { alignSelf: 'flex-start', minHeight: 40, justifyContent: 'center' },
+  lotTagText: { color: color.textPrimary, fontSize: 15, fontWeight: '700' },
   tableInput: { minHeight: 44 },
-  sacksPill: { backgroundColor: color.surfaceRaised, borderColor: line, borderRadius: radius.sm, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 6 },
-  sacksPillText: { color: color.textPrimary, fontSize: 15, fontWeight: '700' },
-  weightPill: { alignItems: 'center', alignSelf: 'stretch', backgroundColor: color.brand, borderRadius: radius.sm, paddingVertical: 8 },
-  weightPillText: { color: color.textOnBrand, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '800' },
+  sacksPill: {},
+  sacksPillText: { ...figure, color: color.textPrimary, fontSize: 16, fontWeight: '600' },
+  weightPill: {},
+  weightPillText: { ...figure, color: color.textPrimary, fontSize: 16, fontWeight: '700' },
   priceCell: { alignItems: 'center', flexDirection: 'row', gap: 6 },
-  basis: { backgroundColor: line, borderRadius: radius.sm, flexDirection: 'row', padding: 2 },
+  basis: { borderColor: line, borderRadius: radius.sm, borderWidth: 1, flexDirection: 'row', padding: 2 },
   basisOption: { alignItems: 'center', borderRadius: 6, justifyContent: 'center', minHeight: 40, minWidth: 46, paddingHorizontal: 6 },
   basisSelected: { backgroundColor: color.brand },
   basisText: { color: color.textPrimary, fontSize: 14, fontWeight: '700' },
-  priceInput: { flex: 1, fontSize: 17, fontWeight: '800', textAlign: 'center' },
-  amount: { color: color.textPrimary, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '800' },
+  priceInput: { ...figure, flex: 1, fontSize: 17, fontWeight: '700', textAlign: 'right' },
+  amount: { ...figure, color: color.textPrimary, fontSize: 18, fontWeight: '700' },
   totals: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
-  total: { alignItems: 'center', backgroundColor: soft, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 10 },
-  totalStrong: { backgroundColor: color.brand },
+  total: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, paddingVertical: 10 },
+  totalStrong: {},
   totalLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
-  totalValue: { color: color.textPrimary, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '800' },
+  totalValue: { ...figure, color: color.textPrimary, fontSize: 18, fontWeight: '700' },
 
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   option: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: color.brand, borderRadius: radius.md, borderWidth: 1, justifyContent: 'center', minHeight: 44, paddingHorizontal: spacing.md },
   optionChecked: { backgroundColor: color.brand },
   optionText: { color: color.brand, fontSize: 15, fontWeight: '700' },
-  freightRow: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: radius.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: 12 },
-  freightChip: { alignItems: 'center', backgroundColor: color.brand, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, paddingHorizontal: 12, paddingVertical: 6 },
-  freightQuantity: { color: color.textOnBrand, fontSize: 18, fontWeight: '800' },
-  freightTimes: { color: '#E0B07A', fontSize: 16, fontWeight: '700' },
-  freightInput: { fontSize: 17, fontWeight: '800', minHeight: 44, textAlign: 'center', width: 110 },
-  freightAmount: { color: color.textPrimary, fontSize: 22, fontVariant: ['tabular-nums'], fontWeight: '800' },
+  freightRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  freightChip: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
+  freightQuantity: { ...figure, color: color.textPrimary, fontSize: 20, fontWeight: '700' },
+  freightTimes: { color: color.textSecondary, fontSize: 16, fontWeight: '700' },
+  freightInput: { ...figure, fontSize: 17, fontWeight: '700', minHeight: 44, textAlign: 'right', width: 110 },
+  freightAmount: { ...figure, color: color.textPrimary, fontSize: 22, fontWeight: '700' },
 
-  balance: { color: accent.emerald.ink, fontSize: 13, fontWeight: '800' },
-  summaryLine: { alignItems: 'center', borderBottomColor: soft, borderBottomWidth: 1, flexDirection: 'row', gap: spacing.md, justifyContent: 'space-between', minHeight: 48 },
+  balance: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  summaryLine: { alignItems: 'center', borderBottomColor: line, borderBottomWidth: rule.width, flexDirection: 'row', gap: spacing.md, justifyContent: 'space-between', minHeight: 48 },
   summaryLabel: { color: color.textPrimary, flexShrink: 1, fontSize: 16, fontWeight: '600' },
-  summaryValue: { color: color.textPrimary, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '800' },
-  summaryInput: { fontSize: 17, fontWeight: '800', minHeight: 44, textAlign: 'right', width: 160 },
-  net: { alignItems: 'center', backgroundColor: color.brand, borderRadius: radius.md, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'space-between', padding: spacing.md },
-  netTitle: { color: color.textOnBrand, fontSize: 18, fontWeight: '800' },
-  netHelp: { color: color.brandMuted, fontSize: 14 },
-  netValue: { color: color.textOnBrand, fontSize: 30, fontVariant: ['tabular-nums'], fontWeight: '800' },
+  summaryValue: { ...figure, color: color.textPrimary, fontSize: 18, fontWeight: '700' },
+  summaryInput: { ...figure, fontSize: 17, fontWeight: '700', minHeight: 44, textAlign: 'right', width: 160 },
+  net: { alignItems: 'baseline', borderTopColor: rule.strong, borderTopWidth: 2, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'space-between', paddingTop: spacing.sm },
+  netTitle: { color: color.textPrimary, fontSize: 18, fontWeight: '700' },
+  netHelp: { color: color.textSecondary, fontSize: 14 },
+  netValue: { ...figure, color: color.textPrimary, fontSize: 30, fontWeight: '700' },
 
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'flex-end' },
-  clear: { alignItems: 'center', backgroundColor: '#DBEAFE', borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', minHeight: 56, paddingHorizontal: spacing.lg },
-  clearText: { color: color.brand, fontSize: 17, fontWeight: '700' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'flex-start' },
+  clear: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm, minHeight: 48, paddingHorizontal: spacing.sm },
+  clearText: { color: color.brand, fontSize: 16, fontWeight: '700' },
   save: { alignItems: 'center', backgroundColor: color.brand, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', minHeight: 56, paddingHorizontal: spacing.xl },
-  saveText: { color: color.textOnBrand, fontSize: 18, fontWeight: '800' },
+  saveText: { color: color.textOnBrand, fontSize: 18, fontWeight: '700' },
 
-  input: { backgroundColor: color.surfaceRaised, borderColor: '#D6CCBA', borderRadius: radius.sm, borderWidth: 1, color: color.textPrimary, fontSize: 16, paddingHorizontal: 12, paddingVertical: 8 },
-  inputDisabled: { backgroundColor: soft, color: color.textSecondary },
+  input: { backgroundColor: '#FFFDF8', borderColor: '#CFC6B5', borderRadius: radius.sm, borderWidth: 1, color: color.textPrimary, fontSize: 16, paddingHorizontal: 12, paddingVertical: 8 },
+  inputDisabled: { backgroundColor: 'transparent', borderColor: line, color: color.textSecondary },
 });
 
 const s = sheetStyles;

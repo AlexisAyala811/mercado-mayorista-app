@@ -6,7 +6,7 @@ import { Text } from '@/ui/components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { backOrHome } from '@/navigation/back-or-home';
-import { color, radius, rule } from '@/ui/tokens';
+import { color, figureFontFamily, radius, rule } from '@/ui/tokens';
 import { useAppChrome } from './app-chrome';
 
 // Spec 011 (RQ-ST02, CL-ST07, CL-ST18): the dock of the Stitch mockups fixed
@@ -51,15 +51,18 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
           primary
         />
         {next && !onMenu ? (
-          <DockButton
-            accessibilityLabel={next.accessibilityLabel ?? next.label}
-            disabled={next.disabled}
-            icon="arrow_forward"
-            label={next.label}
-            onPress={() => chrome?.press('next')}
-            step
-            trailingIcon
-          />
+          <View style={styles.stepGroup}>
+            {next.summary ? <Text accessibilityLabel={`Resumen: ${next.summary}`} numberOfLines={1} style={[styles.summary, narrow && styles.summaryNarrow]} testID="bottom-nav-summary">{next.summary}</Text> : null}
+            <DockButton
+              accessibilityLabel={next.accessibilityLabel ?? next.label}
+              disabled={next.disabled}
+              icon="arrow_forward"
+              label={next.label}
+              onPress={() => chrome?.press('next')}
+              step
+              trailingIcon
+            />
+          </View>
         ) : null}
       </View>
     </View>
@@ -106,10 +109,14 @@ const styles = StyleSheet.create({
   iconOnly: { minWidth: 48 },
   secondary: {},
   primary: {},
-  step: { backgroundColor: color.brand, marginLeft: 'auto', paddingHorizontal: 22 },
+  stepGroup: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 8, marginLeft: 'auto', minWidth: 0 },
+  step: { backgroundColor: color.brand, paddingHorizontal: 22 },
   label: { color: color.textPrimary, fontSize: 15, fontWeight: '600' },
   primaryLabel: { color: color.textPrimary, fontWeight: '700' },
   stepLabel: { color: color.textOnBrand, fontWeight: '700' },
+  // The summary pushes the step action to the right edge.
+  summary: { color: color.textPrimary, flexShrink: 1, fontFamily: figureFontFamily, fontSize: 17, fontVariant: ['tabular-nums'], fontWeight: '700', paddingHorizontal: 12 },
+  summaryNarrow: { fontSize: 14, paddingHorizontal: 4 },
   pressed: { opacity: 0.6 },
   disabled: { opacity: 0.4 },
 });

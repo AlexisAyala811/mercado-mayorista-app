@@ -19,6 +19,9 @@ export type ChromeAction = {
   onPress: () => void;
   disabled?: boolean;
   accessibilityLabel?: string;
+  // Spec 031 (CL-31-02): what the step saves («3 sacos · 316 kg · S/ 1,565.00»),
+  // shown in the strip beside the step action.
+  summary?: string;
 };
 
 type ActionView = Omit<ChromeAction, 'onPress'>;
@@ -123,11 +126,11 @@ export function useBottomNav(options: Partial<Record<SlotName, ChromeAction | nu
 }
 
 function viewOf(action: ChromeAction): ActionView {
-  return { accessibilityLabel: action.accessibilityLabel, disabled: action.disabled, label: action.label };
+  return { accessibilityLabel: action.accessibilityLabel, disabled: action.disabled, label: action.label, summary: action.summary };
 }
 
 function viewKey(action: ChromeAction) {
-  return `${action.label}|${action.accessibilityLabel ?? ''}|${action.disabled ? 1 : 0}`;
+  return `${action.label}|${action.accessibilityLabel ?? ''}|${action.disabled ? 1 : 0}|${action.summary ?? ''}`;
 }
 
 function sameSlots(left: Slots, right: Slots) {
