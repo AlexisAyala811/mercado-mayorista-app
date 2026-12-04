@@ -8,7 +8,7 @@ import type { MenuFacts } from '@/features/home/menu-facts';
 import { menuSides, type MenuModule, type MenuSide } from '@/features/home/menu-modules';
 import { AppScreen, EmptyState } from '@/ui/components';
 import { AppHeader } from '@/ui/navigation/app-header';
-import { accent, card, color, radius, spacing } from '@/ui/tokens';
+import { band, color, rule, spacing } from '@/ui/tokens';
 
 export type HomeScreenProps = {
   badges?: MenuFacts;
@@ -30,7 +30,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
   const [side, setSide] = useState<MenuSide>(initialSide);
   const cards = modules.filter((module) => module.section === side);
   const more = modules.filter((module) => module.section === 'more');
-  const columns = width >= 900 ? 3 : width >= 600 || fontScale <= 1.3 ? 2 : 1;
+  const columns = width >= 600 ? 2 : 1;
   const compact = width < 600;
   const dense = !compact && height < 900 && fontScale <= 1.3;
 
@@ -40,7 +40,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
         title={`Menú principal de MAÑAY. Usuario ${userDisplayName}, ${roleLabel}`}
         trailing={onLogout ? (
           <Pressable accessibilityLabel="Cerrar sesión" accessibilityRole="button" onPress={onLogout} style={({ pressed }) => [styles.logout, pressed && styles.logoutPressed]} testID="logout">
-            <SymbolView fallback={<Text style={styles.logoutText}>Salir</Text>} name={{ android: 'logout', ios: 'rectangle.portrait.and.arrow.right', web: 'logout' }} size={22} tintColor="#5B544A" />
+            <SymbolView fallback={<Text style={styles.logoutText}>Salir</Text>} name={{ android: 'logout', ios: 'rectangle.portrait.and.arrow.right', web: 'logout' }} size={22} tintColor={color.textSecondary} />
           </Pressable>
         ) : null}
         variant="brand"
@@ -48,6 +48,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
 
       {modules.length ? (
         <>
+          {/* Spec 031 (RQ-31-06): Compra / Venta are text tabs over one rule. */}
           <View accessibilityRole="tablist" style={styles.switch}>
             {menuSides.map((item) => {
               const selected = item.id === side;
@@ -62,7 +63,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
                     onSideChange?.(item.id);
                   }}
                   style={[styles.switchOption, selected && styles.switchSelected]}>
-                  <SymbolView fallback={null} name={{ android: item.icon, ios: 'bag', web: item.icon }} size={22} tintColor={selected ? color.textOnBrand : '#3D372F'} />
+                  <SymbolView fallback={null} name={{ android: item.icon, ios: 'bag', web: item.icon }} size={22} tintColor={selected ? color.brand : color.textSecondary} />
                   <Text style={[styles.switchText, selected && styles.switchTextSelected]}>{item.title}</Text>
                 </Pressable>
               );
@@ -70,24 +71,33 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
           </View>
 
           {cards.length ? (
-            <View style={styles.grid}>
-              {cards.map((module) => (
-                <View key={`${module.section}:${module.id}`} style={[styles.slot, { flexBasis: `${Math.floor(100 / columns) - 2}%` }]}>
-                  <ModuleCard
-                    badge={badges[module.id]}
-                    compact={compact}
-                    dense={dense}
-                    disabled={!onOpenModule}
-                    fact={facts[module.id]}
-                    module={module}
-                    onPress={() => onOpenModule?.(module)}
-                  />
-                </View>
-              ))}
-              {/* Fillers keep the last row aligned to the columns. */}
-              {Array.from({ length: (columns - (cards.length % columns)) % columns }, (_, index) => (
-                <View key={`filler-${index}`} style={[styles.slot, { flexBasis: `${Math.floor(100 / columns) - 2}%` }]} />
-              ))}
+            <View style={styles.list}>
+              {/* The first module of the side («Anote») is the main row. */}
+              <ModuleCard
+                badge={badges[cards[0]!.id]}
+                compact={compact}
+                dense={dense}
+                disabled={!onOpenModule}
+                fact={facts[cards[0]!.id]}
+                main
+                module={cards[0]!}
+                onPress={() => onOpenModule?.(cards[0]!)}
+              />
+              <View style={styles.grid}>
+                {cards.slice(1).map((module) => (
+                  <View key={`${module.section}:${module.id}`} style={[styles.slot, { flexBasis: columns === 1 ? '100%' : '48%' }]}>
+                    <ModuleCard
+                      badge={badges[module.id]}
+                      compact={compact}
+                      dense={dense}
+                      disabled={!onOpenModule}
+                      fact={facts[module.id]}
+                      module={module}
+                      onPress={() => onOpenModule?.(module)}
+                    />
+                  </View>
+                ))}
+              </View>
             </View>
           ) : (
             <EmptyState title="Sin opciones en este lado" message="Tu perfil no tiene operaciones habilitadas aquí." />
@@ -105,12 +115,12 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
                     disabled={!onOpenModule}
                     key={module.id}
                     onPress={() => onOpenModule?.(module)}
-                    style={({ pressed }) => [styles.moreChip, pressed && styles.moreChipPressed]}
+                    style={({ pressed }) => [styles.moreItem, { flexBasis: columns === 1 ? '100%' : '31%' }, pressed && styles.moreItemPressed]}
                     testID={`more-${module.id}`}>
-                    <SymbolView fallback={null} name={{ android: module.icon, ios: 'square.grid.2x2', web: module.icon }} size={22} tintColor={accent.slate.ink} />
+                    <SymbolView fallback={null} name={{ android: module.icon, ios: 'square.grid.2x2', web: module.icon }} size={22} tintColor={color.brand} />
                     <View style={styles.moreCopy}>
-                      <Text style={styles.moreText}>{module.title}</Text>
-                      {facts[module.id] ? <Text style={styles.moreFact} testID={`fact-${module.id}`}>{facts[module.id]}</Text> : null}
+                      <Text numberOfLines={1} style={styles.moreText}>{module.title}</Text>
+                      {facts[module.id] ? <Text numberOfLines={1} style={styles.moreFact} testID={`fact-${module.id}`}>{facts[module.id]}</Text> : null}
                     </View>
                   </Pressable>
                 ))}
@@ -125,45 +135,37 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
   );
 }
 
+// Spec 031 (RQ-31-01): the menu is a list with rules, not a grid of cards.
 const styles = StyleSheet.create({
-  screen: { gap: spacing.md, maxWidth: 1280, paddingBottom: spacing.xl, paddingTop: 0 },
-  screenDense: { gap: 12 },
-  logout: { alignItems: 'center', borderColor: '#E4DCCD', borderRadius: radius.sm, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
-  logoutPressed: { backgroundColor: '#FAF7F0', transform: [{ scale: 0.95 }] },
-  logoutText: { color: '#5B544A', fontSize: 13, fontWeight: '700' },
-  switch: {
-    alignSelf: 'center',
-    backgroundColor: '#E4DCCD',
-    borderRadius: radius.lg,
-    flexDirection: 'row',
-    gap: spacing.sm,
-    maxWidth: 448,
-    padding: 6,
-    width: '100%',
-  },
-  switchOption: { alignItems: 'center', borderRadius: radius.md, flex: 1, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', minHeight: 52, paddingHorizontal: spacing.lg },
-  switchSelected: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(28,26,23,0.18)' },
-  switchText: { color: '#3D372F', fontSize: 18, fontWeight: '700' },
-  switchTextSelected: { color: color.textOnBrand },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  slot: { flexGrow: 1 },
-  more: { gap: spacing.sm, marginTop: spacing.sm },
-  moreTitle: { color: color.textSecondary, fontSize: 14, fontWeight: '700' },
-  moreRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  moreChip: {
+  screen: { gap: spacing.lg, maxWidth: 1280, paddingBottom: spacing.xl, paddingTop: 0 },
+  screenDense: { gap: spacing.md },
+  logout: { alignItems: 'center', height: 48, justifyContent: 'center', width: 48 },
+  logoutPressed: { backgroundColor: band },
+  logoutText: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  switch: { borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: spacing.lg },
+  switchOption: { alignItems: 'center', borderBottomColor: 'transparent', borderBottomWidth: 3, flexDirection: 'row', gap: spacing.sm, marginBottom: -1, minHeight: 52, paddingHorizontal: 4 },
+  switchSelected: { borderBottomColor: color.brand },
+  switchText: { color: color.textSecondary, fontSize: 20, fontWeight: '600' },
+  switchTextSelected: { color: color.textPrimary, fontWeight: '700' },
+  list: { gap: 0 },
+  grid: { columnGap: spacing.lg, justifyContent: 'space-between', flexDirection: 'row', flexWrap: 'wrap' },
+  slot: { flexGrow: 0 },
+  more: { borderTopColor: rule.color, borderTopWidth: rule.width, gap: spacing.xs, paddingTop: spacing.md },
+  moreTitle: { color: color.textSecondary, fontSize: 15, fontWeight: '700' },
+  moreRow: { columnGap: spacing.lg, flexDirection: 'row', flexWrap: 'wrap' },
+  moreItem: {
     alignItems: 'center',
-    backgroundColor: color.surfaceRaised,
-    borderColor: card.borderColor,
-    borderRadius: radius.md,
-    borderWidth: card.borderWidth,
+    borderBottomColor: rule.color,
+    borderBottomWidth: rule.width,
     flexDirection: 'row',
+    flexGrow: 0,
     gap: spacing.sm,
     minHeight: 52,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: 4,
     paddingVertical: spacing.sm,
   },
-  moreChipPressed: { borderColor: color.successAccent },
+  moreItemPressed: { backgroundColor: band },
   moreCopy: { flexShrink: 1 },
-  moreText: { color: color.textPrimary, fontSize: 16, fontWeight: '700' },
+  moreText: { color: color.textPrimary, fontSize: 16, fontWeight: '600' },
   moreFact: { color: color.textSecondary, fontSize: 13, fontWeight: '600' },
 });

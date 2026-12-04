@@ -41,7 +41,7 @@ Emulador de 1280 × 800, cuenta demo de Mayorista, APK de release compilada en l
 
 ## Qué falta y qué no se verificó
 
-- **Aprobación del usuario** en la tablet (CL-31-04). T3111 queda abierta hasta tenerla.
+- **Aprobación del usuario** (CL-31-04): la dio el 4 de diciembre de 2026, después de ver las capturas: «Sí, sigue con el menú».
 - **Compra con sacos pesados.** No se capturó, para no crear una compra en la cuenta demo. La celda con peso y la franja con total se comprobaron en las pruebas y en la venta.
 - **Celular.** No se revisó; corresponde a T3116.
 - **Ventanas** (lote, cuotas, calendario): no se cambiaron.

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/text';
 
 import type { ModuleId } from '@/features/auth/authorization/permissions';
-import { card, color, radius, spacing, type AccentName } from '@/ui/tokens';
+import { band, color, figureFontFamily, rule, spacing, type AccentName } from '@/ui/tokens';
 
 export type HomeModule = {
   accent: AccentName;
@@ -36,11 +36,11 @@ type ModuleCardProps = {
   onPress?: (module: HomeModule) => void;
 };
 
-// Spec 030 (CL-30-03, H08): a sober card instead of the Stitch one. No order
-// number, no filler pill and no coloured tile: the icon in the brand colour,
-// the title in normal case, what the module is for and, when the server
-// answered, one line of real data (counts and balances).
-export function ModuleCard({ badge, compact = false, dense = false, disabled = false, fact, module, onPress }: ModuleCardProps) {
+// Spec 031 (RQ-31-01, RQ-31-07): a module is a row of a list, not a card: the
+// icon, the title, what it is for, the live line of real data (counts and
+// balances) and an arrow, over a thin rule. The first module of a side
+// («Anote») is the main row, with a bigger title.
+export function ModuleCard({ badge, compact = false, dense = false, disabled = false, fact, main = false, module, onPress }: ModuleCardProps & { main?: boolean }) {
   const live = liveLine(badge, fact);
   return (
     <Pressable
@@ -49,20 +49,21 @@ export function ModuleCard({ badge, compact = false, dense = false, disabled = f
       accessibilityRole="button"
       disabled={disabled}
       onPress={() => onPress?.(module)}
-      style={({ pressed }) => [styles.card, (dense || compact) && styles.cardTight, pressed && !disabled && styles.pressed, disabled && styles.disabled]}>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.head}>
+      style={({ pressed }) => [styles.row, main && styles.rowMain, (dense || compact) && !main && styles.rowTight, pressed && !disabled && styles.pressed, disabled && styles.disabled]}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.icon}>
         <SymbolView
           fallback={<Text style={styles.iconText}>{module.shortLabel}</Text>}
           name={{ android: module.icon, ios: 'square.grid.2x2', web: module.icon }}
-          size={26}
+          size={main ? 30 : 24}
           tintColor={color.brand}
         />
-        <Text numberOfLines={1} style={styles.title}>{module.title}</Text>
       </View>
-      <Text numberOfLines={2} style={styles.description}>{module.description}</Text>
-      {live ? (
-        <Text accessibilityElementsHidden importantForAccessibility="no-hide-descendants" numberOfLines={1} style={styles.live} testID={`fact-${module.id}`}>{live}</Text>
-      ) : null}
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.copy}>
+        <Text numberOfLines={1} style={[styles.title, main && styles.titleMain]}>{module.title}</Text>
+        <Text numberOfLines={compact ? 2 : 1} style={styles.description}>{module.description}</Text>
+        {live ? <Text numberOfLines={1} style={styles.live} testID={`fact-${module.id}`}>{live}</Text> : null}
+      </View>
+      <SymbolView fallback={null} name={{ android: 'chevron_right', ios: 'chevron.right', web: 'chevron_right' }} size={22} tintColor={color.textSecondary} />
     </Pressable>
   );
 }
@@ -75,24 +76,28 @@ export function liveLine(badge?: string, fact?: string): string {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: color.surfaceRaised,
-    borderColor: card.borderColor,
-    borderRadius: radius.md,
-    borderWidth: card.borderWidth,
-    boxShadow: card.boxShadow,
+  row: {
+    alignItems: 'center',
+    borderBottomColor: rule.color,
+    borderBottomWidth: rule.width,
     flex: 1,
-    gap: 6,
-    minHeight: 132,
-    padding: 20,
+    flexDirection: 'row',
+    gap: spacing.md,
+    minHeight: 76,
+    paddingHorizontal: 4,
+    paddingVertical: 12,
   },
-  // Spec 030 (H04): lower cards so «Más opciones» shows on an 800 px tablet.
-  cardTight: { minHeight: 0, paddingHorizontal: spacing.md, paddingVertical: 14 },
-  pressed: { backgroundColor: color.brandMuted, borderColor: color.brand },
+  // The main row of the side: a strong rule and a bigger title.
+  rowMain: { borderBottomColor: rule.strong, minHeight: 96 },
+  // Spec 030 (H04): lower rows so «Más opciones» shows on an 800 px tablet.
+  rowTight: { minHeight: 64, paddingVertical: 8 },
+  pressed: { backgroundColor: band },
   disabled: { opacity: 0.45 },
-  head: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  icon: { alignItems: 'center', width: 32 },
+  copy: { flex: 1, gap: 2, minWidth: 0 },
   iconText: { color: color.brand, fontSize: 14, fontWeight: '700' },
-  title: { color: color.textPrimary, flexShrink: 1, fontSize: 19, fontWeight: '700', lineHeight: 24 },
+  title: { color: color.textPrimary, fontSize: 19, fontWeight: '700', lineHeight: 24 },
+  titleMain: { fontSize: 26, lineHeight: 32 },
   description: { color: color.textSecondary, fontSize: 14, lineHeight: 20 },
-  live: { color: color.jute, fontSize: 15, fontWeight: '700', lineHeight: 20, marginTop: 'auto', paddingTop: 4 },
+  live: { color: color.jute, fontFamily: figureFontFamily, fontSize: 15, fontVariant: ['tabular-nums'], fontWeight: '700', lineHeight: 20 },
 });
