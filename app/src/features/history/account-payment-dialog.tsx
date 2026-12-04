@@ -9,6 +9,7 @@ import { SheetInput } from '@/features/reception/screens/purchase-sheet';
 import { useSyncQueue } from '@/features/sync/sync-queue-provider';
 import { findAccountBySource, type Account } from '@/services/api/operations-api';
 import { SymbolView } from '@/ui/components/symbol';
+import { color, figureFontFamily, rule } from '@/ui/tokens';
 
 type Props = {
   // «Abonar / Liquidar» of a purchase (payable account) or «Cobrar / Liquidar»
@@ -97,20 +98,17 @@ export function AccountPaymentDialog({ card, kind = 'purchase', onClose, onPaid,
       <View style={[styles.backdrop, keyboardTop > 0 && styles.backdropTop]}>
         <View accessibilityViewIsModal style={[styles.card, keyboardTop > 0 && { maxHeight: Math.max(220, keyboardTop - 24) }]}>
           <View style={styles.head}>
-            <View style={styles.titleRow}>
-              <SymbolView fallback={null} name={{ android: 'payments', ios: 'banknote', web: 'payments' }} size={24} tintColor="#FFFFFF" />
-              <Text accessibilityRole="header" style={styles.title}>{sale ? 'Cobrar / Liquidar venta' : 'Abonar / Liquidar deuda'}</Text>
-            </View>
+            <Text accessibilityRole="header" style={styles.title}>{sale ? 'Cobrar / Liquidar venta' : 'Abonar / Liquidar deuda'}</Text>
             <Pressable accessibilityLabel="Cerrar" accessibilityRole="button" disabled={busy} hitSlop={8} onPress={onClose} style={styles.close}>
-              <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={22} tintColor="#FFFFFF" />
+              <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={22} tintColor={color.textSecondary} />
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             <View style={styles.party}>
-              <Text style={styles.ticket}>#{card.id.slice(0, 8).toUpperCase()}</Text>
               <Text style={styles.partyName}>{card.party}</Text>
+              <Text style={styles.ticket}>N.° {card.id.slice(0, 8).toUpperCase()}</Text>
             </View>
-            {loading ? <ActivityIndicator accessibilityLabel="Consultando la cuenta" color="#2F6B3F" /> : null}
+            {loading ? <ActivityIndicator accessibilityLabel="Consultando la cuenta" color={color.brand} /> : null}
             {account ? (
               <>
                 <View style={styles.balance}>
@@ -127,7 +125,6 @@ export function AccountPaymentDialog({ card, kind = 'purchase', onClose, onPaid,
             <View style={styles.actions}>
               <Pressable accessibilityRole="button" disabled={busy} onPress={onClose} style={styles.cancel}><Text style={styles.cancelText}>Cancelar</Text></Pressable>
               <Pressable accessibilityLabel="Registrar pago" accessibilityRole="button" accessibilityState={{ disabled: !account || busy }} disabled={!account || busy} onPress={() => void pay()} style={({ pressed }) => [styles.pay, (pressed || !account || busy) && styles.dimmed]}>
-                <SymbolView fallback={null} name={{ android: 'check_circle', ios: 'checkmark.circle', web: 'check_circle' }} size={18} tintColor="#FFFFFF" />
                 <Text style={styles.payText}>{busy ? 'Registrando…' : 'Registrar pago'}</Text>
               </Pressable>
             </View>
@@ -143,29 +140,33 @@ function centsInput(cents: string) {
   return `${value / 100n}.${String(value % 100n).padStart(2, '0')}`;
 }
 
+const figure = { fontFamily: figureFontFamily, fontVariant: ['tabular-nums' as const] };
+
+// Spec 031 (RQ-31-01, RQ-31-07): a plain sheet, no coloured band or framed
+// blocks: the title over a rule, the balance as a line of figures, the amount
+// on its own line and one filled action; «Cancelar» is text.
 const styles = StyleSheet.create({
-  backdrop: { alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.6)', flex: 1, justifyContent: 'center', padding: 16 },
+  backdrop: { alignItems: 'center', backgroundColor: 'rgba(28,26,23,0.5)', flex: 1, justifyContent: 'center', padding: 16 },
   backdropTop: { justifyContent: 'flex-start', paddingTop: 12 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, maxWidth: 448, overflow: 'hidden', width: '100%' },
-  head: { alignItems: 'center', backgroundColor: '#A1261B', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 24, paddingVertical: 16 },
-  titleRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
-  title: { color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
-  close: { alignItems: 'center', height: 40, justifyContent: 'center', width: 40 },
+  card: { backgroundColor: color.surfaceRaised, borderRadius: 8, maxWidth: 448, overflow: 'hidden', width: '100%' },
+  head: { alignItems: 'center', borderBottomColor: rule.strong, borderBottomWidth: rule.width, flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: 24, paddingBottom: 12, paddingTop: 20 },
+  title: { color: color.textPrimary, fontSize: 20, fontWeight: '700' },
+  close: { alignItems: 'center', height: 48, justifyContent: 'center', marginRight: -12, width: 48 },
   body: { gap: 16, padding: 24, paddingBottom: 12 },
-  party: { backgroundColor: '#FAF7F0', borderColor: '#E4DCCD', borderRadius: 12, borderWidth: 1, padding: 14 },
-  ticket: { color: '#6B6358', fontSize: 12, fontWeight: '700' },
-  partyName: { color: '#1C1A17', fontSize: 16, fontWeight: '900' },
-  balance: { alignItems: 'center', backgroundColor: '#FBEDEA', borderColor: '#EFC4BD', borderRadius: 12, borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', padding: 14 },
-  balanceLabel: { color: '#7F1D1D', fontSize: 12, fontWeight: '700' },
-  balanceValue: { color: '#B83227', fontSize: 20, fontWeight: '900' },
-  label: { color: '#3D372F', fontSize: 12, fontWeight: '700', marginBottom: -10 },
-  amount: { borderColor: '#3F8A52', borderRadius: 12, borderWidth: 2, color: '#064E3B', fontSize: 20, fontWeight: '900', minHeight: 52 },
-  error: { color: '#A1261B', fontSize: 13, fontWeight: '600' },
+  party: { gap: 2 },
+  ticket: { ...figure, color: color.textSecondary, fontSize: 13, fontWeight: '500' },
+  partyName: { color: color.textPrimary, fontSize: 17, fontWeight: '700' },
+  balance: { alignItems: 'baseline', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 12 },
+  balanceLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
+  balanceValue: { ...figure, color: color.danger, fontSize: 22, fontWeight: '700' },
+  label: { color: color.textSecondary, fontSize: 14, fontWeight: '600', marginBottom: -10 },
+  amount: { ...figure, fontSize: 22, fontWeight: '700', minHeight: 52 },
+  error: { color: color.danger, fontSize: 14, fontWeight: '600' },
   footer: { paddingBottom: 20, paddingHorizontal: 24 },
   actions: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'flex-end' },
-  cancel: { alignItems: 'center', backgroundColor: '#EFE9DD', borderRadius: 12, justifyContent: 'center', minHeight: 44, paddingHorizontal: 20 },
-  cancelText: { color: '#3D372F', fontSize: 12, fontWeight: '700' },
-  pay: { alignItems: 'center', backgroundColor: '#059669', borderRadius: 12, flexDirection: 'row', gap: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: 24 },
-  payText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  cancel: { alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: 12 },
+  cancelText: { color: color.brand, fontSize: 15, fontWeight: '700' },
+  pay: { alignItems: 'center', backgroundColor: color.brand, borderRadius: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 24 },
+  payText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   dimmed: { opacity: 0.5 },
 });

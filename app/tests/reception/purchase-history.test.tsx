@@ -11,6 +11,7 @@ jest.mock('@/features/sync/sync-queue-provider',()=>({useSyncQueue:()=>({enqueue
 jest.mock('@/features/auth/session/session-provider',()=>({useSession:()=>({session:{accessToken:'test-token',user:{role:'wholesaler'}}})}));
 jest.mock('expo-router',()=>({useRouter:()=>({push:mockPush,back:jest.fn()})}));
 jest.mock('@/services/api/reception-api',()=>({getPurchaseSettlement:jest.fn(),getReception:jest.fn(),getSacks:jest.fn()}));
+jest.mock('@/features/receipts/components/receipt-preview', () => ({ ReceiptPreview: (props: object) => jest.requireActual('react').createElement('test-preview', props) }));
 jest.mock('@/services/api/history-api',()=>({listPurchaseHistory:jest.fn(),purchaseHistorySummary:jest.fn()}));
 jest.mock('@/domain/reception/reception',()=>({...jest.requireActual('@/domain/reception/reception'),createOperationId:()=> 'history-operation'}));
 jest.mock('@/ui/components',()=>{
@@ -61,7 +62,7 @@ async function prepare(kind:Kind='void-reception'){
   const correction=kind.startsWith('correct');
   await act(async()=>{root.root.findAll(node=>node.props.label===(correction?'Corregir':kind==='void-reception'?'Anular recepción':kind==='void-purchase'?'Anular compra':'Anular saco'))[0].props.onPress()});
   await act(async()=>{root.root.findAll(node=>node.props.label==='Motivo')[0].props.onChangeText('Corrección autorizada');if(correction)root.root.findAll(node=>node.props.label==='Peso bruto (kg)')[0].props.onChangeText('110')});
-  await act(async()=>{root.root.findAll(node=>node.props.label===(correction?'Revisar corrección':'Revisar anulación'))[0].props.onPress()});
+  await act(async()=>{root.root.findAll(node=>node.props.label===(correction?'Revisar corrección':kind==='void-reception'?'Anular recepción':kind==='void-purchase'?'Anular compra':'Anular saco'))[0].props.onPress()});
   return root;
 }
 async function confirm(root:ReactTestRenderer){await act(async()=>{root.root.findAll(node=>node.props.visible===true&&typeof node.props.onConfirm==='function')[0].props.onConfirm();await Promise.resolve()})}
