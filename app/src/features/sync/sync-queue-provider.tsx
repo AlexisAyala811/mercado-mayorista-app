@@ -48,7 +48,7 @@ function IdentitySyncQueueProvider({ children }: PropsWithChildren) {
     const id=input.id??createOperationId();
     const existing=currentOperations.current.find(item=>item.id===id);
     if(existing){
-      if(existing.type!==input.type||existing.path!==input.path||existing.method!==input.method||JSON.stringify(existing.body)!==JSON.stringify(input.body))throw new Error('El identificador ya corresponde a una operación guardada con otros datos. Conserva la operación original.');
+      if(existing.type!==input.type||existing.path!==input.path||existing.method!==input.method||JSON.stringify(existing.body)!==JSON.stringify(input.body))throw new Error('Esta tablet ya guardó esa operación con otros datos. Se conserva la original.');
       return existing;
     }
     const now=new Date().toISOString();
@@ -142,7 +142,7 @@ function IdentitySyncQueueProvider({ children }: PropsWithChildren) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const autoSyncIntervalMs = 60_000;
-export const idConflictMessage = 'El servidor ya tiene otra operación registrada con este identificador. No se reenviará sola: revisa el historial y, si esta operación no está registrada, reenvíala como nueva; si ya lo está, descártala.';
+export const idConflictMessage = 'El servidor ya tiene otra operación con el mismo código. No se reenviará sola: revisa el historial y, si esta operación no está registrada, reenvíala como nueva; si ya lo está, descártala.';
 export function useSyncQueue() { const value = useContext(Context); if (!value) throw new Error('useSyncQueue requiere SyncQueueProvider.'); return value; }
 function centralReferenceFromResponse(type: string, result: Record<string, unknown>) {
   const resource = type === 'sale.return' ? result?.saleReturn : result;

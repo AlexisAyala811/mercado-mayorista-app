@@ -7,11 +7,13 @@ import { useSession } from '@/features/auth/session/session-provider';
 import { loadMessagingAlerts, loadRecipients, loadShareHistory, recordShareAttempt, type FinancialAlert, type Recipient, type ShareAttempt, type ShareInput } from '@/services/api/messaging-api';
 import { downloadAttachmentCopy, pickAttachment, releaseAttachment, requestAttachmentShare, type Attachment } from '@/services/messaging/attachment-sharing';
 import { AppButton, AppCard, AppScreen, ChoiceDialog, EmptyState, FeedbackState, FormField, LoadingState, ScreenHeader, SelectionField } from '@/ui/components';
-import { color, spacing, typography } from '@/ui/tokens';
+import { band, color, figureFontFamily, rule, spacing, typography } from '@/ui/tokens';
 import { formatMoney } from '@/domain/reception/reception';
 import { formatCivilDate, formatInstantDateTime, formatLimaDateInput, parseDateInput } from '@/domain/shared/date';
 
-const labels = { prepared: 'Preparado', sharing_requested: 'Compartición solicitada', failed: 'Intento fallido' };
+// Spec 031 (RQ-31-08): the state of each attempt in plain words.
+const labels = { prepared: 'Preparado', sharing_requested: 'Abierto para enviar', failed: 'No se pudo abrir' };
+const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 export function MessagingScreen() {
   const { session } = useSession();
   return session?.user.role === 'wholesaler' ? <MessagingWorkspace key={session.accessToken} /> : null;
@@ -148,35 +150,68 @@ function MessagingWorkspace() {
   }
   if (!session) return null;
   return <AppScreen contentContainerStyle={styles.screen}>
-    <ScreenHeader eyebrow="Comunicación comercial" title="Mensajería y notificaciones" description="Prepara un archivo para tu cliente o proveedor y confirma el envío en WhatsApp o correo." />
+    <ScreenHeader eyebrow="Comunicación comercial" title="Mensajería y notificaciones" description="Elige un archivo y envíalo por WhatsApp o correo. El envío lo confirmas en esa aplicación." />
     {loading ? <LoadingState label="Cargando destinatarios e historial" /> : null}
     {error ? <FeedbackState title="Revisa la operación" message={error} tone="error" /> : null}
     {feedback ? <FeedbackState title="Estado del archivo" message={feedback} /> : null}
-    {pendingResult ? <FeedbackState title="Estado central pendiente" message="El intento aún no tiene su estado final conservado. Reintentar registro no vuelve a compartir el archivo." actionLabel="Reintentar registro" onAction={() => void retryRecord()} /> : null}
-    <AppCard title="Compartir un archivo">
-      <SelectionField label="Cliente o proveedor" value={recipient ? `${recipient.name} (${recipient.kind === 'buyer' ? 'Cliente' : 'Proveedor'})` : undefined} placeholder="Selecciona una contraparte" disabled={busy || loading || Boolean(pendingResult)} onPress={() => setChoosing(true)} />
-      {recipient?.phone ? <Text style={styles.text}>Teléfono registrado: {recipient.phone}. Confirma el contacto final en la aplicación externa.</Text> : null}
-      <View style={styles.actions}>{(['whatsapp', 'email'] as const).map(value => <AppButton key={value} label={value === 'whatsapp' ? 'Preparar para WhatsApp' : 'Preparar para correo'} tone={channel === value ? 'primary' : 'secondary'} disabled={busy || Boolean(pendingResult)} onPress={() => { setChannel(value); clearPreparation(); }} />)}</View>
-      <AppButton label="Seleccionar PDF, Word o imagen" disabled={busy || loading || Boolean(pendingResult)} tone="secondary" onPress={() => void selectFile()} />
-      {attachment ? <Text style={styles.text}>{attachment.filename} · {(attachment.sizeBytes / 1024 / 1024).toFixed(2)} MiB</Text> : <Text style={styles.text}>Un archivo de hasta 20 MiB. No se sube su contenido al servidor.</Text>}
-      {Platform.OS === 'web' ? <AppButton label="Descargar copia" tone="secondary" disabled={busy || loading || !attachment || Boolean(pendingResult)} onPress={downloadCopy} /> : null}
-      <AppButton label={busy ? 'Preparando…' : 'Revisado: abrir selector para compartir'} disabled={busy || loading || !attachment || !recipient || used || Boolean(pendingResult)} onPress={() => void share()} />
-      <Text style={styles.text}>El selector no fija el destinatario ni confirma entrega. Elige WhatsApp o correo y revisa el contacto antes de enviar.</Text>
-      <AppButton label="Ver comprobantes generados" tone="secondary" disabled={busy} onPress={() => router.push('/receipts')} />
+    {pendingResult ? <FeedbackState title="Falta guardar el resultado" message="El servidor aún no guardó cómo terminó el envío. Reintentar no vuelve a abrir WhatsApp ni el correo." actionLabel="Reintentar registro" onAction={() => void retryRecord()} /> : null}
+    {/* Spec 031 (RQ-31-01, RQ-31-06, RQ-31-07, RQ-31-08): the channel is a
+        text tab, secondary actions are text, one filled button sends, and the
+        lists are rows over rules. */}
+    <AppCard title="Enviar un archivo">
+      <View style={styles.narrow}><SelectionField label="Cliente o proveedor" value={recipient ? `${recipient.name} (${recipient.kind === 'buyer' ? 'Cliente' : 'Proveedor'})` : undefined} placeholder="Elige un cliente o proveedor" disabled={busy || loading || Boolean(pendingResult)} onPress={() => setChoosing(true)} /></View>
+      {recipient?.phone ? <Text style={styles.text}>Teléfono: {recipient.phone}. Revísalo antes de enviar.</Text> : null}
+      <View style={styles.tabs}><Text style={styles.label}>Enviar por:</Text>{(['whatsapp', 'email'] as const).map(value => <AppButton key={value} appearance="stitch-chip" accessibilityState={{ checked: channel === value }} displayLabel={value === 'whatsapp' ? 'WhatsApp' : 'Correo'} label={value === 'whatsapp' ? 'Preparar para WhatsApp' : 'Preparar para correo'} tone="secondary" disabled={busy || Boolean(pendingResult)} onPress={() => { setChannel(value); clearPreparation(); }} />)}</View>
+      <View style={styles.file}>
+        <AppButton appearance="stitch-action" displayLabel={attachment ? 'Cambiar archivo' : 'Elegir archivo (PDF, Word o imagen)'} label="Seleccionar PDF, Word o imagen" disabled={busy || loading || Boolean(pendingResult)} tone="secondary" onPress={() => void selectFile()} />
+        {attachment ? <Text style={styles.fileName}>{attachment.filename} · {megabytes(attachment.sizeBytes)}</Text> : <Text style={styles.text}>Hasta 20 MB. El archivo no se guarda en el servidor.</Text>}
+      </View>
+      {Platform.OS === 'web' ? <View style={styles.start}><AppButton appearance="stitch-action" label="Descargar copia" tone="secondary" disabled={busy || loading || !attachment || Boolean(pendingResult)} onPress={downloadCopy} /></View> : null}
+      <View style={styles.send}>
+        <AppButton displayLabel={busy ? 'Preparando…' : channel === 'whatsapp' ? 'Enviar por WhatsApp' : 'Enviar por correo'} label={busy ? 'Preparando…' : 'Revisado: abrir selector para compartir'} disabled={busy || loading || !attachment || !recipient || used || Boolean(pendingResult)} onPress={() => void share()} />
+        <AppButton appearance="stitch-action" label="Ver comprobantes ›" tone="secondary" disabled={busy} onPress={() => router.push('/receipts')} />
+      </View>
+      <Text style={styles.text}>Se abre la hoja de compartir del equipo. Elige ahí WhatsApp o el correo y revisa el contacto; la app no confirma la entrega.</Text>
     </AppCard>
-    <AppCard title="Notificaciones de pagos y cobranzas">
-      <FormField label="Fecha de corte (dd/mm/aaaa)" placeholder="dd/mm/aaaa" value={asOf} editable={!busy} onChangeText={value => { setAsOf(value); setAlerts(null); setAlertCut(null); }} />
-      <FormField label="Vencimientos hasta (dd/mm/aaaa)" placeholder="dd/mm/aaaa" value={through} editable={!busy} onChangeText={value => { setThrough(value); setAlerts(null); setAlertCut(null); }} />
-      <AppButton label="Consultar avisos" disabled={busy || loading} tone="secondary" onPress={() => void queryAlerts()} />
+    <AppCard title="Avisos de pagos y cobros">
+      <View style={styles.fields}>
+        <View style={styles.field}><FormField label="Fecha de corte (dd/mm/aaaa)" placeholder="dd/mm/aaaa" value={asOf} editable={!busy} onChangeText={value => { setAsOf(value); setAlerts(null); setAlertCut(null); }} /></View>
+        <View style={styles.field}><FormField label="Vencimientos hasta (dd/mm/aaaa)" placeholder="dd/mm/aaaa" value={through} editable={!busy} onChangeText={value => { setThrough(value); setAlerts(null); setAlertCut(null); }} /></View>
+        <AppButton appearance="stitch-action" label="Consultar avisos" disabled={busy || loading} tone="secondary" onPress={() => void queryAlerts()} />
+      </View>
       {alertCut ? <Text style={styles.text}>Corte: {alertCut}. Los avisos no registran pagos.</Text> : null}
-      {alerts?.length ? alerts.map(row => <View key={row.installmentId} style={styles.row}><Text style={styles.text}>{row.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {formatCivilDate(row.dueOn)} · {formatMoney(row.balanceCents)}</Text><Text style={styles.text}>{row.counterpartyName ?? (row.kind === 'payable' ? 'Proveedor' : 'Comprador')} · Ref. #{row.accountId.slice(0, 8).toUpperCase()} · {row.status === 'overdue' ? 'Vencida' : 'Próxima a vencer'}</Text></View>) : alerts ? <EmptyState title="Sin avisos en este corte" message="No hay cuotas abiertas para el intervalo consultado." /> : null}
+      {alerts?.length ? <View>{alerts.map((row, index) => <View key={row.installmentId} style={[styles.row, index % 2 === 1 && styles.rowBand]}>
+        <View style={styles.copy}><Text style={styles.rowTitle}>{row.counterpartyName ?? (row.kind === 'payable' ? 'Proveedor' : 'Comprador')}</Text><Text style={styles.meta}>{row.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {row.status === 'overdue' ? 'Vencida' : 'Por vencer'} · Vence: {formatCivilDate(row.dueOn)} · Ref. #{row.accountId.slice(0, 8).toUpperCase()}</Text></View>
+        <Text style={[styles.amount, row.status === 'overdue' && styles.overdue]}>{formatMoney(row.balanceCents)}</Text>
+      </View>)}</View> : alerts ? <EmptyState title="Sin avisos en este corte" message="No hay cuotas abiertas en esas fechas." /> : null}
     </AppCard>
-    <AppCard title="Últimos 50 intentos de compartición">
-      <AppButton label="Actualizar destinatarios e historial" tone="secondary" disabled={busy || loading} onPress={() => void load()} />
-      {history.map(row => <View key={row.id} style={styles.row}><Text style={styles.text}>{row.filename} · {row.recipientName}</Text><Text style={styles.text}>{labels[row.state]} · Canal previsto: {row.channel === 'email' ? 'Correo' : 'WhatsApp'} · {formatInstantDateTime(row.createdAt)} (Lima)</Text></View>)}
-      {!loading && !history.length ? <EmptyState title="Sin intentos registrados" message="Aquí se conservan metadatos, no archivos ni confirmaciones de entrega." /> : null}
+    <AppCard title="Archivos enviados" description="Los últimos 50. Se guarda el nombre del archivo, no su contenido.">
+      <View style={styles.start}><AppButton appearance="stitch-action" label="Actualizar destinatarios e historial" displayLabel="Actualizar" tone="secondary" disabled={busy || loading} onPress={() => void load()} /></View>
+      {history.length ? <View>{history.map((row, index) => <View key={row.id} style={[styles.row, index % 2 === 1 && styles.rowBand]}>
+        <View style={styles.copy}><Text style={styles.rowTitle}>{row.recipientName}</Text><Text style={styles.meta}>{row.filename} · {row.channel === 'email' ? 'Correo' : 'WhatsApp'} · {formatInstantDateTime(row.createdAt)} (Lima)</Text></View>
+        <Text style={[styles.state, row.state === 'failed' && styles.overdue]}>{labels[row.state]}</Text>
+      </View>)}</View> : null}
+      {!loading && !history.length ? <EmptyState title="Sin archivos enviados" message="Aquí aparecerán los archivos que envíes." /> : null}
     </AppCard>
     <ChoiceDialog title="Selecciona cliente o proveedor" visible={choosing} choices={recipients.map(value => ({ id: `${value.kind}:${value.id}`, label: value.name, supportingText: value.kind === 'buyer' ? 'Cliente' : 'Proveedor' }))} onClose={() => setChoosing(false)} onSelect={choice => { const value = recipients.find(item => `${item.kind}:${item.id}` === choice.id); if (value) { setRecipient(value); clearPreparation(); } setChoosing(false); }} />
   </AppScreen>;
 }
-const styles = StyleSheet.create({ screen: { gap: spacing.lg }, actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, text: { color: color.textPrimary, ...typography.bodySmall }, row: { paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border, gap: spacing.xs } });
+const styles = StyleSheet.create({
+  screen: { gap: spacing.lg }, start: { alignSelf: 'flex-start' }, narrow: { maxWidth: 560 },
+  tabs: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  label: { color: color.textSecondary, fontSize: 14, fontWeight: '700' },
+  file: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  fileName: { color: color.textPrimary, ...typography.bodySmall, fontWeight: '600' },
+  send: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
+  fields: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  field: { flexBasis: 240, flexGrow: 1, minWidth: 0 },
+  text: { color: color.textSecondary, ...typography.bodySmall },
+  row: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: spacing.md, minHeight: 56, paddingHorizontal: 8, paddingVertical: 8 },
+  rowBand: { backgroundColor: band },
+  copy: { flex: 1, gap: 2, minWidth: 0 },
+  rowTitle: { color: color.textPrimary, fontSize: 16, fontWeight: '700' },
+  meta: { color: color.textSecondary, ...typography.bodySmall },
+  amount: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 17, fontVariant: ['tabular-nums'], fontWeight: '700' },
+  overdue: { color: color.danger },
+  state: { color: color.textPrimary, fontSize: 14, fontWeight: '700' },
+});

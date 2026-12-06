@@ -173,7 +173,7 @@ export function SaleSheet(props: SaleSheetProps) {
 
       <View style={[s.card, p.details]} testID="sale-buyer">
         <View style={p.detailWide}>
-          <FormField appearance="stitch" autoComplete="off" autoCorrect={false} importantForAutofill="no" editable={!busy} label="Nombre del cliente / comprador" onSubmitEditing={() => documentRef.current?.focus()} returnKeyType="next" submitBehavior="submit" leadingIcon="domain" maxLength={160} onChangeText={props.onBuyerNameChange} placeholder="Ingrese nombre o razón social…" value={props.buyerName} />
+          <FormField appearance="stitch" autoComplete="off" autoCorrect={false} importantForAutofill="no" editable={!busy} label="Nombre del cliente / comprador" onSubmitEditing={() => documentRef.current?.focus()} returnKeyType="next" submitBehavior="submit" leadingIcon="domain" maxLength={160} onChangeText={props.onBuyerNameChange} placeholder="Nombre o razón social…" value={props.buyerName} />
           {props.buyerSuggestions.length ? (
             <View accessibilityLabel="Compradores que coinciden" style={buyerStyles.suggestions}>
               {props.buyerSuggestions.map((item) => (

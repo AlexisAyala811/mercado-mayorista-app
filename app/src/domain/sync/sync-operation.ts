@@ -54,14 +54,14 @@ export function transitionOperation(operation: SyncOperation, event: 'start' | '
 // zero sends; operations that waited on the original now wait on the copy.
 export function resendWithNewIdentity(operations: SyncOperation[], id: string, newId: string) {
   const original = operations.find((item) => item.id === id);
-  if (!original || original.status !== 'review' || original.conflictCode !== operationIdConflict) throw new Error('Solo se reenvía como nueva una operación cuyo identificador ya está registrado con otros datos.');
+  if (!original || original.status !== 'review' || original.conflictCode !== operationIdConflict) throw new Error('Solo se reenvía como nueva una operación que el servidor ya tenía registrada con otros datos.');
   const now = new Date().toISOString();
   const body = original.body && typeof original.body === 'object' && (original.body as { clientOperationId?: unknown }).clientOperationId === id ? { ...(original.body as object), clientOperationId: newId } : original.body;
   const copy: SyncOperation = { ...original, body, id: newId, attempts: 0, createdAt: now, status: 'pending', updatedAt: now };
   delete copy.conflictCode;
   delete copy.centralReference;
   delete copy.message;
-  const retired = transitionOperation(original, 'discard', { message: 'Reenviada como operación nueva: el identificador anterior ya estaba registrado con otros datos.' });
+  const retired = transitionOperation(original, 'discard', { message: 'Reenviada como operación nueva: el servidor ya tenía otra operación con el mismo código.' });
   return operations.flatMap((item) => item.id === id ? [retired, copy] : [{ ...item, path: item.path.split(`@${id}`).join(`@${newId}`) }]);
 }
 

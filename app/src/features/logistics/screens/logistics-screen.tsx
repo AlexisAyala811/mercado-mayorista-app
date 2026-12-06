@@ -267,9 +267,10 @@ function LogisticsWorkspace() {
   const selected = carriers.find((item) => item.id === carrierId);
 
   const editor=canEdit?<>
-    <ScreenHeader level="section" eyebrow="Logística" title="Registro de logística" description="Edita los datos del transportista y del vehículo por separado."/>
+    <ScreenHeader level="section" eyebrow="Logística" title="Registro de logística" description="El transportista y el vehículo se guardan por separado."/>
         <View style={styles.top}>
           <AppButton
+            appearance="stitch-action"
             disabled={interactionsBlocked||loading}
             label={loading?"Actualizando…":"Actualizar"}
             onPress={refresh}
@@ -296,9 +297,10 @@ function LogisticsWorkspace() {
                 value={phone}
               />
               <View style={styles.actions}>
-                {editingCarrier ? <AppButton disabled={interactionsBlocked} label="Desactivar transportista" onPress={()=>setRemoval({kind:'carrier',value:editingCarrier})} tone="secondary"/> : null}
+                {editingCarrier ? <AppButton appearance="stitch-action" stitchTone="danger" disabled={interactionsBlocked} label="Desactivar transportista" onPress={()=>setRemoval({kind:'carrier',value:editingCarrier})} tone="secondary"/> : null}
                 {editingCarrier ? (
                   <AppButton
+                    appearance="stitch-action"
                     disabled={interactionsBlocked}
                     label="Cancelar"
                     onPress={clearCarrier}
@@ -342,9 +344,10 @@ function LogisticsWorkspace() {
                 value={description}
               />
               <View style={styles.actions}>
-                {editingVehicle ? <AppButton disabled={interactionsBlocked} label="Desactivar vehículo" onPress={()=>{setError(null);setRemoval({kind:'vehicle',value:editingVehicle});}} tone="secondary"/> : null}
+                {editingVehicle ? <AppButton appearance="stitch-action" stitchTone="danger" disabled={interactionsBlocked} label="Desactivar vehículo" onPress={()=>{setError(null);setRemoval({kind:'vehicle',value:editingVehicle});}} tone="secondary"/> : null}
                 {editingVehicle ? (
                   <AppButton
+                    appearance="stitch-action"
                     disabled={interactionsBlocked}
                     label="Cancelar"
                     onPress={clearVehicle}
@@ -407,10 +410,10 @@ function LogisticsWorkspace() {
 
 const styles = StyleSheet.create({
   center: { justifyContent: "center" },
-  top: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", gap: spacing.sm },
+  top: { alignItems: "flex-start" },
   columns: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   column: { flexBasis: 360, flexGrow: 1 },
   columnsPhone: { flexDirection: "column" },
   columnPhone: { width: "100%" },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "flex-end" },
+  actions: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.md, justifyContent: "flex-end" },
 });

@@ -2,7 +2,8 @@ import { auditActionLabel, auditActorLabel } from '@/domain/audit/audit-labels';
 
 describe('spec 028: audit in Spanish', () => {
   it('translates known actions and composes subject and verb', () => {
-    expect(auditActionLabel('sale.voided')).toBe('Venta: anulado');
+    expect(auditActionLabel('sale.voided')).toBe('Venta: anulada');
+    expect(auditActionLabel('carrier.created')).toBe('Transportista: creado');
     expect(auditActionLabel('account.collection-recorded')).toBe('Cuenta: cobro registrado');
     expect(auditActionLabel('reception.sack-added')).toBe('Recepción: saco añadido');
     expect(auditActionLabel('session.created')).toBe('Inicio de sesión');
