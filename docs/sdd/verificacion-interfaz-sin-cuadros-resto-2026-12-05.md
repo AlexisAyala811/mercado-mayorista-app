@@ -95,5 +95,5 @@ En la primera revisión, la fecha y «Se conserva hasta …» de Auditoría ocup
   - el historial de mensajería con archivos;
   - una operación con varios intentos en Pendientes de envío.
 - **Celular.** Corresponde a T3116.
-- **Aprobación del usuario** (CL-31-04). Está pendiente.
+- **Aprobación del usuario** (CL-31-04): el 5 de diciembre de 2026 el usuario pidió mantener estas pantallas como están (CL-31-06) y aprobó el resultado con «Sí, apruebo».
 - **No se probó** en una tablet física, bajo el sol ni con lector de pantalla.

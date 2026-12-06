@@ -69,5 +69,5 @@ Las capturas 05 y 06 se tomaron antes de pasar los botones rellenos al verde osc
 - **Datos del encabezado.** La imagen dice «Terminal Acopio Norte • Turno A» y tiene un botón de actualizar. La app no tiene terminal ni turno, así que muestra el rol y el estado de sincronización, y deja «Cerrar sesión» a la derecha.
 - **Celular.** No se capturó el menú en celular; corresponde a T3116.
 - **Pantallas sin capturar.** No se capturaron el inicio de sesión (que tiene su propio panel verde) ni todas las demás pantallas con los colores nuevos.
-- **Aprobación del usuario** (CL-31-04). Está pendiente.
+- **Aprobación del usuario** (CL-31-04): dada el 5 de diciembre de 2026, «Sí, apruebo».
 - **No se probó** en una tablet física, bajo el sol ni con lector de pantalla.
