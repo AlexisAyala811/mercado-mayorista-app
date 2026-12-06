@@ -842,7 +842,7 @@ export const sheetStyles = StyleSheet.create({
   stack: { alignItems: 'stretch', flexDirection: 'column', flexWrap: 'nowrap', justifyContent: 'flex-start' },
   tabs: { alignItems: 'flex-end', flexDirection: 'row', flexGrow: 1, flexShrink: 1, flexWrap: 'wrap', gap: spacing.md },
   tab: { alignItems: 'center', borderBottomColor: 'transparent', borderBottomWidth: 3, flexDirection: 'row', gap: spacing.sm, marginBottom: -1, minHeight: 48, paddingHorizontal: 4 },
-  tabSelected: { borderBottomColor: color.brand },
+  tabSelected: { borderBottomColor: color.vividLine },
   tabLetter: {},
   tabLetterSelected: {},
   tabLetterText: { color: color.textSecondary, fontSize: 15, fontWeight: '700' },

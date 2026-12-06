@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { BrandMark } from '@/ui/components/brand-mark';
 import { SymbolView } from '@/ui/components/symbol';
 import { Text } from '@/ui/components/text';
-import { band, color, layout, rule, spacing } from '@/ui/tokens';
+import { color, layout, rule, spacing } from '@/ui/tokens';
 import { useAppChrome, type ChromeConnection } from './app-chrome';
 
 type AppHeaderProps = {
@@ -58,7 +58,8 @@ export function AppHeader({ title, trailing, variant = 'screen' }: AppHeaderProp
 // Spec 031 (CL-31-06): the menu header of the user's image. On the left the
 // avatar, the user, the connection as a small green pill and the role; the
 // MAÑAY mark in the middle; the menu's own buttons on the right. White, edge
-// to edge, over a thin rule.
+// to edge, over a thin rule. Spec 031 (CL-31-07): dark green with the mint of
+// the user's image, like the login panel.
 function MenuHeader({ connection, edge, narrow, role, title, trailing, username }: {
   connection: ChromeConnection | null;
   edge: number;
@@ -68,11 +69,11 @@ function MenuHeader({ connection, edge, narrow, role, title, trailing, username 
   trailing?: ReactNode;
   username: string | null;
 }) {
-  const tone = connection?.tone === 'warning' ? pill.warning : connection?.tone === 'pending' ? pill.pending : pill.ok;
+  const tone = connection?.tone === 'warning' ? pill.warning : connection?.tone === 'pending' ? pill.pending : pill.live;
   const user = (
   <View style={styles.menuSide}>
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
-      <SymbolView fallback={null} name={{ android: 'person', ios: 'person', web: 'person' }} size={26} tintColor={color.textSecondary} />
+      <SymbolView fallback={null} name={{ android: 'person', ios: 'person', web: 'person' }} size={26} tintColor={color.textOnBrand} />
     </View>
     <View style={styles.menuWho}>
       <View style={styles.menuNameRow}>
@@ -98,10 +99,10 @@ function MenuHeader({ connection, edge, narrow, role, title, trailing, username 
   );
   const brand = (
   <View style={styles.menuBrand}>
-    <BrandMark size={36} />
+    <View style={styles.markTile}><BrandMark size={32} /></View>
     <View>
-      <Text accessibilityLabel={title} accessibilityRole="header" style={styles.brandName}>MAÑAY</Text>
-      <Text style={[styles.brandTagline, styles.brandCaps]}>Gestión comercial de papa</Text>
+      <Text accessibilityLabel={title} accessibilityRole="header" style={[styles.brandName, styles.menuBrandName]}>MAÑAY</Text>
+      <Text style={[styles.brandTagline, styles.brandCaps, styles.menuBrandTagline]}>Gestión comercial de papa</Text>
     </View>
   </View>
   );
@@ -129,6 +130,7 @@ function MenuHeader({ connection, edge, narrow, role, title, trailing, username 
 }
 
 const pill = {
+  live: { background: 'rgba(52,211,153,0.18)', dot: color.vividBright, ink: color.vividBright },
   ok: { background: color.successMuted, dot: color.successAccent, ink: color.success },
   pending: { background: color.warningMuted, dot: '#C98A1B', ink: color.warning },
   warning: { background: color.dangerMuted, dot: color.dangerAccent, ink: color.danger },
@@ -184,23 +186,24 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   menuHeader: {
     alignItems: 'center',
-    backgroundColor: color.surfaceRaised,
-    borderBottomColor: rule.color,
-    borderBottomWidth: rule.width,
+    backgroundColor: color.brandDeep,
     flexDirection: 'row',
     gap: spacing.md,
     justifyContent: 'space-between',
-    paddingVertical: 12,
+    paddingVertical: 14,
   },
   menuSide: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 12, minWidth: 0 },
   menuEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
   menuHeaderNarrow: { alignItems: 'stretch', flexDirection: 'column', gap: 12 },
   menuTop: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  avatar: { alignItems: 'center', backgroundColor: band, borderColor: color.border, borderRadius: 999, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
+  avatar: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.24)', borderRadius: 999, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
   menuWho: { flexShrink: 1, gap: 2, minWidth: 0 },
   menuNameRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
-  menuName: { color: color.textPrimary, flexShrink: 1, fontSize: 17, fontWeight: '700' },
-  menuRole: { color: color.textSecondary, fontSize: 13 },
+  menuName: { color: color.textOnBrand, flexShrink: 1, fontSize: 17, fontWeight: '700' },
+  menuRole: { color: '#C7E6D8', fontSize: 13 },
+  markTile: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderRadius: 12, height: 44, justifyContent: 'center', width: 44 },
+  menuBrandName: { color: color.textOnBrand },
+  menuBrandTagline: { color: color.vividBright },
   pill: { alignItems: 'center', borderRadius: 999, flexDirection: 'row', gap: 5, minHeight: 24, paddingHorizontal: 10 },
   pillText: { fontSize: 12, fontWeight: '700' },
   menuBrand: { alignItems: 'center', flexDirection: 'row', flexShrink: 0, gap: 10 },

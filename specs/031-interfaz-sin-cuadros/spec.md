@@ -39,6 +39,11 @@ Que la app deje de parecer una plantilla generada. Se reemplazan los recuadros q
 
     El dibujo de las demás pantallas no cambia: siguen sin cuadros.
 
+- **CL-31-07 · Barra centrada, acentos vivos e Inter (5 de diciembre de 2026).** Al revisar T3116 el usuario pidió: «la barra de menu que este en el medio, y como la segunda imagen que tenga esos colores vivos, cambia el tipo de letra como las de la imagen, que todo el proyecto tenga colores vivos como la segunda imagen». Se decide:
+  - **Barra inferior.** Reemplaza la franja de CL-31-02 por una cápsula centrada con «←», «MENÚ» en verde oscuro con su ícono, y «→». La flecha «→» es la acción del paso («Guardar compra»), en verde vivo y con su nombre. Donde la pantalla no tiene paso, queda atenuada. El resumen del paso va a la derecha de la cápsula.
+  - **Colores vivos.** Las pantallas de trabajo siguen con fondo claro, respuesta literal: «Fondo claro, acentos vivos (Recomendada)». Toman el verde esmeralda y el menta de la imagen en las pestañas elegidas, en «En línea», en lo pagado y en Anote. El encabezado del menú y el panel de acceso van en verde oscuro con menta brillante.
+  - **Letra.** Inter, la de la imagen, reemplaza a Atkinson Hyperlegible (CL-30-02) en toda la app. Las cifras siguen en IBM Plex Sans (CL-31-03).
+
 ## Requisitos
 
 1. **RQ-31-01.** Ninguna sección, cifra o fila de lista va dentro de un recuadro con borde, fondo propio o sombra. Hay tres excepciones: controles táctiles, campos, celdas de saco y hojas flotantes.

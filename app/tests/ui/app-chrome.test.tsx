@@ -43,8 +43,10 @@ describe('bottom bar', () => {
     expect(mockReplace).toHaveBeenLastCalledWith('/home');
     await act(async () => barButton(root, 'Menú principal').props.onPress());
     expect(mockReplace).toHaveBeenCalledTimes(2);
-    // Spec 030 (H02): without a step there is no «Siguiente» at all.
+    // Spec 030 (H02): without a step there is no «Siguiente» at all. Spec 031
+    // (CL-31-07): the capsule keeps «→» in its place, dimmed and disabled.
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Siguiente')).toHaveLength(0);
+    expect(barButton(root, 'Sin paso siguiente').props.disabled).toBe(true);
   });
 
   it('uses the step back and the step action a screen declares, with their disabled state', async () => {
@@ -73,7 +75,8 @@ describe('bottom bar', () => {
     expect(mockBack).not.toHaveBeenCalled();
   });
 
-  // Spec 031 (CL-31-02): in Anote the strip shows what is saved beside «Guardar».
+  // Spec 031 (CL-31-02, CL-31-07): in Anote the summary of what is saved sits
+  // beside the capsule.
   it('shows the summary of the step beside its action and updates it', async () => {
     function Sheet({ summary }: { summary?: string }) {
       useBottomNav({ next: { label: 'Guardar compra', onPress: jest.fn(), summary } });

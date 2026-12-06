@@ -60,7 +60,7 @@ export function AppButton({
         appearance === "report-operation" && reportOperationStyles.base,
         appearance === "report-operation" && accessibilityState?.selected && reportOperationStyles.selected,
         // Spec 031 (RQ-31-04): a chip is a text tab, underlined when chosen.
-        appearance === "stitch-chip" && [stitchStyles.chip, checked && { borderBottomColor: palette.solid }],
+        appearance === "stitch-chip" && [stitchStyles.chip, checked && { borderBottomColor: brandColor.vividLine }],
         // Spec 031 (RQ-31-07): a secondary action («Ver ticket», «Actualizar»)
         // is text in the brand colour, not a framed box; only the main action
         // of a row or screen is filled.

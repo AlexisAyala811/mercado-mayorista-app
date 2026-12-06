@@ -8,7 +8,7 @@ import type { MenuFacts } from '@/features/home/menu-facts';
 import { menuSides, type MenuModule, type MenuSide } from '@/features/home/menu-modules';
 import { AppScreen, EmptyState } from '@/ui/components';
 import { AppHeader } from '@/ui/navigation/app-header';
-import { band, card, color, spacing } from '@/ui/tokens';
+import { card, color, spacing } from '@/ui/tokens';
 
 export type HomeScreenProps = {
   badges?: MenuFacts;
@@ -42,7 +42,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
         title={`Menú principal de MAÑAY. Usuario ${userDisplayName}, ${roleLabel}`}
         trailing={onLogout ? (
           <Pressable accessibilityLabel="Cerrar sesión" accessibilityRole="button" onPress={onLogout} style={({ pressed }) => [styles.logout, pressed && styles.logoutPressed]} testID="logout">
-            <SymbolView fallback={<Text style={styles.logoutText}>Salir</Text>} name={{ android: 'logout', ios: 'rectangle.portrait.and.arrow.right', web: 'logout' }} size={22} tintColor={color.textSecondary} />
+            <SymbolView fallback={<Text style={styles.logoutText}>Salir</Text>} name={{ android: 'logout', ios: 'rectangle.portrait.and.arrow.right', web: 'logout' }} size={22} tintColor={color.textOnBrand} />
           </Pressable>
         ) : null}
         variant="brand"
@@ -135,9 +135,9 @@ const slotBasis = (columns: number) => (columns === 1 ? '100%' : columns === 2 ?
 const styles = StyleSheet.create({
   screen: { gap: spacing.lg, maxWidth: 1280, paddingBottom: spacing.xl, paddingTop: 0 },
   screenDense: { gap: 12 },
-  logout: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: card.borderColor, borderRadius: 10, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
-  logoutPressed: { backgroundColor: band },
-  logoutText: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  logout: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.12)', borderColor: 'rgba(255,255,255,0.24)', borderRadius: 10, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
+  logoutPressed: { backgroundColor: 'rgba(255,255,255,0.24)' },
+  logoutText: { color: color.textOnBrand, fontSize: 13, fontWeight: '700' },
   switch: {
     alignSelf: 'center',
     backgroundColor: '#E2E8F0',

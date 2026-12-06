@@ -15,12 +15,21 @@ export const color = {
   danger: '#9F1239',
   dangerMuted: '#FFF1F2',
   dangerAccent: '#E11D48',
-  success: '#14532D',
+  success: '#065F46',
   successMuted: '#F0FDF4',
-  successAccent: '#16A34A',
+  successAccent: '#10B981',
   warning: '#92400E',
   warningMuted: '#FFFBEB',
   jute: '#334155',
+  // Spec 031 (CL-31-07): the vivid greens of the user's image on a light
+  // background. vivid fills buttons with white text (AA), vividLine draws
+  // underlines, borders and dots (3:1 as a graphic), vividBright is the mint
+  // used only on the dark green of the menu header and the login panel.
+  vivid: '#047857',
+  vividLine: '#059669',
+  vividTint: '#ECFDF5',
+  vividBright: '#34D399',
+  brandDeep: '#0F2E22',
 } as const;
 
 // Families used by screens for states and highlights. Spec 030 (CL-30-01):
@@ -30,7 +39,7 @@ export const color = {
 const leaf = { tint: '#F1F5F9', line: '#CBD5E1', ink: '#1F3A2F', pill: '#E8F3EE', pillInk: '#1F3A2F' };
 const jute = { tint: '#F1F5F9', line: '#CBD5E1', ink: '#334155', pill: '#E2E8F0', pillInk: '#1E293B' };
 export const accent = {
-  emerald: { tint: '#F0FDF4', line: '#A7F3D0', ink: '#047857', pill: '#D1FAE5', pillInk: '#14532D' },
+  emerald: { tint: '#ECFDF5', line: '#6EE7B7', ink: '#047857', pill: '#D1FAE5', pillInk: '#065F46' },
   amber: { tint: '#FFFBEB', line: '#FDE68A', ink: '#92400E', pill: '#FEF3C7', pillInk: '#78350F' },
   sky: leaf,
   indigo: jute,
