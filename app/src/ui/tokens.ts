@@ -4,7 +4,7 @@
 // rose for what is owed), replacing the «Chacra» palette of spec 030. Text
 // pairs are checked against WCAG in tests/ui/contrast.test.ts.
 export const color = {
-  brand: '#1F3A2F',
+  brand: '#16302B',
   brandMuted: '#E8F3EE',
   surface: '#F8FAFC',
   surfaceRaised: '#FFFFFF',
@@ -21,22 +21,21 @@ export const color = {
   warning: '#92400E',
   warningMuted: '#FFFBEB',
   jute: '#334155',
-  // Spec 031 (CL-31-07): the vivid greens of the user's image on a light
-  // background. vivid fills buttons with white text (AA), vividLine draws
-  // underlines, borders and dots (3:1 as a graphic), vividBright is the mint
-  // used only on the dark green of the menu header and the login panel.
-  vivid: '#047857',
-  vividLine: '#059669',
-  vividTint: '#ECFDF5',
-  vividBright: '#34D399',
+  // Spec 031 (CL-31-09): bright green means a live state only («En línea»),
+  // never decoration. brandDeep is the dark green of the menu header and the
+  // login panel. sale is the colour of the Venta mode in Anote, so a sale is
+  // never mistaken for a purchase; saleMuted is its light band.
+  live: '#34D399',
   brandDeep: '#0F2E22',
+  sale: '#1E3A8A',
+  saleMuted: '#EFF6FF',
 } as const;
 
 // Families used by screens for states and highlights. Spec 030 (CL-30-01):
 // each colour means one thing. emerald is «paid», amber «pending», rose
 // «overdue or void», indigo and purple the jute accent, and sky, teal and
 // slate the neutral brand. ink on tint and pillInk on pill meet WCAG AA.
-const leaf = { tint: '#F1F5F9', line: '#CBD5E1', ink: '#1F3A2F', pill: '#E8F3EE', pillInk: '#1F3A2F' };
+const leaf = { tint: '#F1F5F9', line: '#CBD5E1', ink: '#16302B', pill: '#E8F3EE', pillInk: '#16302B' };
 const jute = { tint: '#F1F5F9', line: '#CBD5E1', ink: '#334155', pill: '#E2E8F0', pillInk: '#1E293B' };
 export const accent = {
   emerald: { tint: '#ECFDF5', line: '#6EE7B7', ink: '#047857', pill: '#D1FAE5', pillInk: '#065F46' },
@@ -70,7 +69,7 @@ export const figureFontFamily = 'IBM Plex Sans';
 // Spec 030 (H01): colours of chart series (varieties, providers). Each one
 // reaches 3:1 against white as a graphic and stays apart from the others, so
 // two varieties never share a shade. Checked in tests/ui/contrast.test.ts.
-export const seriesColors = ['#1F3A2F', '#C2410C', '#0E7490', '#9A7B00', '#8B3A62', '#5B7F1A'] as const;
+export const seriesColors = ['#16302B', '#C2410C', '#0E7490', '#9A7B00', '#8B3A62', '#5B7F1A'] as const;
 
 export const spacing = {
   xs: 4,

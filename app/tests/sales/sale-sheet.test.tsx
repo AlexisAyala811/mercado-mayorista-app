@@ -119,17 +119,17 @@ it('starts the lot with its price and empty cells, types, clears with ×, loads 
   await act(async () => { root = create(withChrome(<SaleFlowScreen />)); });
   await createLot(root, 'peruanita', '1.45', 10);
   expect(cells(root)).toBe(10);
-  expect(badge(root, '0 de 10 sacos registrados')).not.toHaveLength(0);
+  expect(badge(root, '0 de 10 sacos')).not.toHaveLength(0);
   await weigh(root, ['50', '52']);
   await act(async () => { type(root, 'Peso del saco 7 (kg)', '49'); });
-  expect(badge(root, '3 de 10 sacos registrados')).not.toHaveLength(0);
+  expect(badge(root, '3 de 10 sacos')).not.toHaveLength(0);
   expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Importe del lote B: S/ 218.95')).not.toHaveLength(0);
   // Decimals are not kept: the cell holds whole kilograms only.
   await act(async () => { type(root, 'Peso del saco 3 (kg)', '50.5'); });
   expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Peso del saco 3 (kg)' && typeof node.props.onChangeText === 'function')[0]!.props.value).toBe('505');
   await act(async () => { press(root, 'Limpiar saco 3'); });
   await act(async () => { press(root, 'Limpiar saco 7'); });
-  expect(badge(root, '2 de 10 sacos registrados')).not.toHaveLength(0);
+  expect(badge(root, '2 de 10 sacos')).not.toHaveLength(0);
   expect(cells(root)).toBe(10);
   // «+ Añadir 1 saco» adds an empty cell; «×» on an extra cell removes it.
   await act(async () => { press(root, 'Añadir 1 saco'); });
@@ -139,13 +139,13 @@ it('starts the lot with its price and empty cells, types, clears with ×, loads 
   // Quick load fills the 8 empty cells and adds 2 more, all at 100 kg.
   await act(async () => { press(root, 'Carga rápida de 10 sacos a 100 kilos'); });
   expect(cells(root)).toBe(12);
-  expect(badge(root, '12 de 12 sacos registrados')).not.toHaveLength(0);
+  expect(badge(root, '12 de 12 sacos')).not.toHaveLength(0);
   expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Peso del saco 12 (kg)' && typeof node.props.onChangeText === 'function')[0]!.props.value).toBe('100');
   // Spec 031 (CL-31-08): «− Eliminar rápido» empties the last ten weighed cells
   // and drops the extra empty ones.
   await act(async () => { press(root, 'Eliminar rápido los últimos 10 sacos'); });
   expect(cells(root)).toBe(10);
-  expect(badge(root, '2 de 10 sacos registrados')).not.toHaveLength(0);
+  expect(badge(root, '2 de 10 sacos')).not.toHaveLength(0);
   await act(async () => root.unmount());
 });
 
@@ -186,7 +186,7 @@ it('asks before removing a lot with weighed sacks and sends no freight while the
   expect(dialog(second, '¿Quitar el lote?').props.visible).toBe(true);
   await act(async () => { dialog(second, '¿Quitar el lote?').props.onConfirm(); });
   // The last lot gives way to a fresh initial lot, as the mockup keeps one.
-  expect(badge(second, '0 de 10 sacos registrados')).not.toHaveLength(0);
+  expect(badge(second, '0 de 10 sacos')).not.toHaveLength(0);
   await act(async () => second.unmount());
 });
 

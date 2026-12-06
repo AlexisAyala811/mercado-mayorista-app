@@ -155,11 +155,13 @@ describe('lots, freight and settlement on the same screen', () => {
     expect(nextAction()).toMatchObject({ label: 'Guardar compra', disabled: true });
     // Spec 031 (CL-31-02): one «Guardar», in the strip, beside what it saves.
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Guardar compra')).toHaveLength(0);
-    expect(nextAction()).toMatchObject({ summary: '1 saco · 50 kg · Pendiente' });
+    // Spec 031 (CL-31-09): the summary and the step carry the mode.
+    expect(nextAction()).toMatchObject({ summary: 'COMPRA · 1 saco · 50 kg · Pendiente', tone: 'purchase' });
+    expect(root.root.findAll((node) => typeof node.type === 'string' && node.props.testID === 'anote-mode' && node.props.accessibilityLabel === 'Modo compra')).toHaveLength(1);
     await act(async () => { input(root, 'Precio por kilogramo, lote A (S/)').props.onChangeText('2.50'); });
     expect(labelled(root, 'Importe del lote A: S/ 125.00')).not.toHaveLength(0);
     expect(labelled(root, 'Total neto a liquidar: S/ 125.00')).not.toHaveLength(0);
-    expect(nextAction()).toMatchObject({ summary: '1 saco · 50 kg · S/ 125.00' });
+    expect(nextAction()).toMatchObject({ summary: 'COMPRA · 1 saco · 50 kg · S/ 125.00' });
     // CL-ST28: as in the sale, the price is per kilogram only.
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Lote A: por saco')).toHaveLength(0);
     expect(handlers.onSave).not.toHaveBeenCalled();
@@ -238,7 +240,7 @@ describe('improvements brought from the sale (CL-ST27)', () => {
     expect(drawnSacks(root)).toHaveLength(3);
     expect(labelled(root, 'Peso bruto (kg)')).not.toHaveLength(0);
     expect(blanks).toHaveLength(6);
-    expect(root.root.findAll((node) => typeof node.type === 'string' && [node.props.children].flat().join('') === '3 de 10 sacos registrados')).not.toHaveLength(0);
+    expect(root.root.findAll((node) => typeof node.type === 'string' && [node.props.children].flat().join('') === '3 de 10 sacos')).not.toHaveLength(0);
     // With the weighing closed there is nothing left to type.
     const closed = await render({ sacks: cells(3), weighingLocked: true });
     expect(closed.root.findAll((node) => /^sack-blank-\d+$/.test(String(node.props.testID ?? '')))).toHaveLength(0);
@@ -272,22 +274,26 @@ describe('improvements brought from the sale (CL-ST27)', () => {
   });
 });
 
-describe('× in every cell, as in the sale (CL-ST28)', () => {
-  it('clears the weight being typed, voids a weighed sack and keeps only digits', async () => {
+// Spec 031 (CL-31-09): a weighed sack has no × in its cell; it is voided from
+// its correction, with «Anular saco» in the row of the lot.
+describe('voiding a sack from its correction (CL-ST28, CL-31-09)', () => {
+  it('clears the weight being typed, keeps only digits and has no void in the cells', async () => {
     const onVoidSack = jest.fn();
     const root = await render({ gross: '45', onVoidSack });
     await act(async () => { button(root, 'Limpiar el peso del saco 2').props.onPress(); });
     expect(handlers.onGrossChange).toHaveBeenCalledWith('');
-    await act(async () => { button(root, 'Anular saco 1').props.onPress(); });
-    expect(onVoidSack).toHaveBeenCalledWith('sack-1');
+    expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Anular saco 1')).toHaveLength(0);
     await act(async () => { input(root, 'Peso bruto (kg)').props.onChangeText('4+5'); });
     expect(handlers.onGrossChange).toHaveBeenLastCalledWith('45');
-    // Empty cells draw the × too.
     expect(root.root.findAll((node) => typeof node.type === 'string' && /^sack-blank-\d+$/.test(String(node.props.testID ?? ''))).length).toBe(8);
   });
 
-  it('keeps the × of a weighed sack visible but disabled without connection', async () => {
-    const root = await render();
-    expect(button(root, 'Anular saco 1').props.disabled).toBe(true);
+  it('offers «Anular saco» while correcting a sack, disabled without connection', async () => {
+    const onVoidSack = jest.fn();
+    const root = await render({ editingSequence: 1, onVoidSack });
+    await act(async () => { button(root, 'Anular saco 1').props.onPress(); });
+    expect(onVoidSack).toHaveBeenCalledWith('sack-1');
+    const offline = await render({ editingSequence: 1 });
+    expect(button(offline, 'Anular saco 1').props.disabled).toBe(true);
   });
 });

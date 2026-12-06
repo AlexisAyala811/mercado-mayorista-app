@@ -230,7 +230,7 @@ const styles = StyleSheet.create({ screen: { gap: spacing.lg },
   // Spec 031 (RQ-31-04): text tabs, the chosen one underlined.
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
   tab: { alignItems: 'center', borderBottomColor: 'transparent', borderBottomWidth: 3, justifyContent: 'center', minHeight: 48, paddingHorizontal: 4 },
-  tabSelected: { borderBottomColor: color.vividLine },
+  tabSelected: { borderBottomColor: color.brand },
   tabText: { color: color.textSecondary, fontSize: 15, fontWeight: '600' },
   tabTextSelected: { color: color.textPrimary, fontWeight: '700' },
   barEnd: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

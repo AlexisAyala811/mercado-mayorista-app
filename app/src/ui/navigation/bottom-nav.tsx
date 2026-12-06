@@ -12,7 +12,8 @@ import { useAppChrome } from './app-chrome';
 // Spec 011 (RQ-ST02, CL-ST07): the dock fixed at the bottom of every screen
 // after sign-in. Spec 031 (CL-31-07, 5 December 2026) draws it as the user's
 // image: a capsule in the middle with «←», «MENÚ» in dark green and «→». «→» is
-// the step action of the screen («Guardar compra»), in vivid green with its
+// the step action of the screen («Guardar compra»), in the colour of the mode
+// (CL-31-09: green for a purchase, blue for a sale) with its
 // name; where the screen has no step it stays dimmed. The summary of the step
 // sits to the right of the capsule.
 export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
@@ -55,6 +56,7 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
             label={narrow ? undefined : next.label}
             onPress={() => chrome?.press('next')}
             step
+            tone={next.tone}
             trailingIcon
           />
         ) : (
@@ -62,14 +64,14 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
         )}
       </View>
       {narrow && !next?.summary ? null : <View style={[styles.side, styles.sideEnd]}>
-        {next?.summary ? <Text accessibilityLabel={`Resumen: ${next.summary}`} numberOfLines={2} style={[styles.summary, narrow && styles.summaryNarrow]} testID="bottom-nav-summary">{next.summary}</Text> : null}
+        {next?.summary ? <Text accessibilityLabel={`Resumen: ${next.summary}`} numberOfLines={1} style={[styles.summary, narrow && styles.summaryNarrow]} testID="bottom-nav-summary">{next.summary}</Text> : null}
       </View>}
     </View>
   );
 }
 
-function DockButton({ accessibilityLabel, disabled, icon, label, onPress, primary = false, step = false, trailingIcon = false }: {
-  accessibilityLabel: string; disabled?: boolean; icon: AndroidSymbol; label?: string; onPress: () => void; primary?: boolean; step?: boolean; trailingIcon?: boolean;
+function DockButton({ accessibilityLabel, disabled, icon, label, onPress, primary = false, step = false, tone, trailingIcon = false }: {
+  accessibilityLabel: string; disabled?: boolean; icon: AndroidSymbol; label?: string; onPress: () => void; primary?: boolean; step?: boolean; tone?: 'purchase' | 'sale'; trailingIcon?: boolean;
 }) {
   const ink = primary || step ? color.textOnBrand : color.textPrimary;
   const symbol = <SymbolView fallback={null} name={{ android: icon, ios: 'chevron.left', web: icon }} size={primary ? 18 : 22} tintColor={ink} />;
@@ -80,7 +82,7 @@ function DockButton({ accessibilityLabel, disabled, icon, label, onPress, primar
       accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, primary ? styles.primary : step ? styles.step : styles.secondary, pressed && styles.pressed, disabled && styles.disabled]}>
+      style={({ pressed }) => [styles.button, primary ? styles.primary : step ? [styles.step, tone === 'sale' && styles.stepSale] : styles.secondary, pressed && styles.pressed, disabled && styles.disabled]}>
       {trailingIcon ? null : symbol}
       {label ? <Text numberOfLines={1} style={[styles.label, { color: ink }]}>{label}</Text> : null}
       {trailingIcon ? symbol : null}
@@ -107,10 +109,11 @@ const styles = StyleSheet.create({
   button: { alignItems: 'center', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 48, minWidth: 64, paddingHorizontal: 16 },
   secondary: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)' },
   primary: { backgroundColor: color.brand, paddingHorizontal: 24 },
-  step: { backgroundColor: color.vivid, paddingHorizontal: 18 },
+  step: { backgroundColor: color.brand, paddingHorizontal: 18 },
+  stepSale: { backgroundColor: color.sale },
   label: { fontSize: 15, fontWeight: '700', letterSpacing: 0.3 },
-  summary: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '700', textAlign: 'right' },
-  summaryNarrow: { fontSize: 13 },
+  summary: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '700', textAlign: 'right' },
+  summaryNarrow: { fontSize: 14 },
   pressed: { opacity: 0.6 },
   disabled: { opacity: 0.4 },
 });

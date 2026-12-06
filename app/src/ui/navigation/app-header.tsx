@@ -130,7 +130,7 @@ function MenuHeader({ connection, edge, narrow, role, title, trailing, username 
 }
 
 const pill = {
-  live: { background: 'rgba(52,211,153,0.18)', dot: color.vividBright, ink: color.vividBright },
+  live: { background: 'rgba(52,211,153,0.18)', dot: color.live, ink: color.live },
   ok: { background: color.successMuted, dot: color.successAccent, ink: color.success },
   pending: { background: color.warningMuted, dot: '#C98A1B', ink: color.warning },
   warning: { background: color.dangerMuted, dot: color.dangerAccent, ink: color.danger },
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   menuRole: { color: '#C7E6D8', fontSize: 13 },
   markTile: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderRadius: 12, height: 44, justifyContent: 'center', width: 44 },
   menuBrandName: { color: color.textOnBrand },
-  menuBrandTagline: { color: color.vividBright },
+  menuBrandTagline: { color: '#C7E6D8' },
   pill: { alignItems: 'center', borderRadius: 999, flexDirection: 'row', gap: 5, minHeight: 24, paddingHorizontal: 10 },
   pillText: { fontSize: 12, fontWeight: '700' },
   menuBrand: { alignItems: 'center', flexDirection: 'row', flexShrink: 0, gap: 10 },

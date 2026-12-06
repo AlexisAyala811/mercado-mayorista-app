@@ -60,7 +60,7 @@ export function AppButton({
         appearance === "report-operation" && reportOperationStyles.base,
         appearance === "report-operation" && accessibilityState?.selected && reportOperationStyles.selected,
         // Spec 031 (RQ-31-04): a chip is a text tab, underlined when chosen.
-        appearance === "stitch-chip" && [stitchStyles.chip, checked && { borderBottomColor: brandColor.vividLine }],
+        appearance === "stitch-chip" && [stitchStyles.chip, checked && { borderBottomColor: brandColor.brand }],
         // Spec 031 (RQ-31-07): a secondary action («Ver ticket», «Actualizar»)
         // is text in the brand colour, not a framed box; only the main action
         // of a row or screen is filled.
@@ -111,7 +111,7 @@ function labelWidth(text: string) {
 const stitchPalette = {
   neutral: { solid: brandColor.brand, soft: '#FFFFFF', border: '#E2E8F0', ink: '#334155' },
   brand: { solid: brandColor.brand, soft: '#FFFFFF', border: '#E2E8F0', ink: brandColor.brand },
-  success: { solid: '#1F3A2F', soft: '#F0FDF4', border: '#A7F3D0', ink: '#14532D' },
+  success: { solid: '#16302B', soft: '#F0FDF4', border: '#A7F3D0', ink: '#14532D' },
   danger: { solid: '#E11D48', soft: '#FFF1F2', border: '#FECDD3', ink: '#BE123C' },
 } as const;
 

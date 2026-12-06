@@ -6,7 +6,7 @@ import { Text } from '@/ui/components/text';
 import { formatMoney } from '@/domain/reception/reception';
 import type { SalePreview } from '@/domain/sales/sale-preview';
 import { saleLineGrams, validSackWeight, type SaleLineDraft } from '@/domain/sales/sale';
-import { BigTotal, gramsToKg, Line, sheetLayout as p, sheetRowHeight, SheetInput, sheetStyles as s, SheetTable, useNarrowSheet, useSheetColumns } from '@/features/reception/screens/purchase-sheet';
+import { BigTotal, gramsToKg, Line, ModeStrip, sheetLayout as p, sheetRowHeight, SheetInput, sheetStyles as s, SheetTable, useNarrowSheet, useSheetColumns } from '@/features/reception/screens/purchase-sheet';
 import type { InstallmentDraft } from '@/features/reception/screens/settlement-screen';
 import { AppScreen, ConfirmationDialog, FeedbackState, FormField, SelectionField } from '@/ui/components';
 import { DateDialog } from '@/features/sales/components/date-dialog';
@@ -130,7 +130,7 @@ export function SaleSheet(props: SaleSheetProps) {
     back: { label: 'Atrás', disabled: busy, onPress: props.onBack },
     home: { label: 'Menú', accessibilityLabel: 'Menú principal', disabled: busy, onPress: props.onGoHome },
     // Spec 031 (CL-31-02): the strip carries what is saved and the only «Guardar».
-    next: { label: busy ? 'Guardando…' : 'Guardar venta', accessibilityLabel: 'Guardar venta', disabled: !canSave, onPress: props.onSave, summary: totalSacks ? `${totalSacks} ${sackWord(totalSacks)} · ${formatKilograms(gramsToKg(totalGrams))} · ${money('totalCents')}` : undefined },
+    next: { label: busy ? 'Guardando…' : 'Guardar venta', accessibilityLabel: 'Guardar venta', disabled: !canSave, onPress: props.onSave, tone: 'sale', summary: totalSacks ? `VENTA · ${totalSacks} ${sackWord(totalSacks)} · ${formatKilograms(gramsToKg(totalGrams))} · ${money('totalCents')}` : undefined },
   });
 
   function setSlots(next: string[]) {
@@ -177,7 +177,8 @@ export function SaleSheet(props: SaleSheetProps) {
 
   return (
     <AppScreen contentContainerStyle={s.screen} scrollRef={screenRef} testID="sale-sheet">
-      <AppHeader eyebrow="Módulo de venta" subtitle="Despacho y pesaje en cancha" title="Venta" />
+      <AppHeader eyebrow="Módulo de venta" subtitle="Despacho y pesaje en cancha" title="Anote" />
+      <ModeStrip mode="sale" />
       {props.notice}
       {props.errorMessage ? <FeedbackState title="Revisa la operación" message={props.errorMessage} tone="error" /> : null}
 
@@ -241,6 +242,13 @@ export function SaleSheet(props: SaleSheetProps) {
             </View>
             <View style={p.lotEnd}>
               <View style={s.lotBadge}><Text style={s.lotBadgeText}>Lote {letter(activeIndex)}</Text></View>
+              {/* Spec 031 (CL-31-09): what empties cells sits here, away from the capture row. */}
+              {weighedCells ? (
+                <Pressable accessibilityHint="Vacía las últimas casillas con peso, hasta diez" accessibilityLabel={`Eliminar rápido los últimos ${Math.min(weighedCells, quickLoad)} sacos`} accessibilityRole="button" disabled={busy} onPress={quickClear} style={({ pressed }) => [p.remove, (pressed || busy) && s.dimmed]} testID="sale-quick-void">
+                  <SymbolView fallback={null} name={{ android: 'delete_sweep', ios: 'trash', web: 'delete_sweep' }} size={18} tintColor={color.danger} />
+                  <Text style={p.removeText}>Eliminar {Math.min(weighedCells, quickLoad)} {Math.min(weighedCells, quickLoad) === 1 ? 'saco' : 'sacos'}</Text>
+                </Pressable>
+              ) : null}
               {props.onRemoveLot ? (
                 <Pressable accessibilityLabel={`Quitar lote ${letter(activeIndex)}`} accessibilityRole="button" disabled={busy} onPress={() => { if (weights.length) setRemoveAsked(true); else props.onRemoveLot?.(active.id); }} style={p.remove}>
                   <SymbolView fallback={null} name={{ android: 'delete_sweep', ios: 'trash', web: 'delete_sweep' }} size={16} tintColor={color.danger} />
@@ -253,10 +261,9 @@ export function SaleSheet(props: SaleSheetProps) {
 
         <View style={[s.gridHeader, narrow && s.stack]}>
           <View style={[p.gridTitle, narrow && s.stack]}>
-            <Text accessibilityRole="header" style={s.overline}>Pesaje de sacos individuales (KG)</Text>
-            <Text style={p.gridHint}>· Escribe el peso en cada casilla; toca × para limpiar un saco</Text>
+            <Text accessibilityRole="header" style={s.overline}>Sacos (kg)</Text>
           </View>
-          <View style={s.countBadge}><Text style={s.countBadgeText}>{weights.length} de {slots.length} {sackWord(slots.length)} registrados</Text></View>
+          <View style={s.countBadge}><Text style={s.countBadgeText}>{weights.length} de {slots.length} {sackWord(slots.length)}</Text></View>
         </View>
 
         <View style={s.gridBox}>
@@ -293,18 +300,12 @@ export function SaleSheet(props: SaleSheetProps) {
           <View style={p.addRow} testID="sale-capture">
             <Pressable accessibilityHint="Agrega una casilla vacía al lote" accessibilityLabel="Añadir 1 saco" accessibilityRole="button" disabled={busy} onPress={() => setSlots([...slots, ''])} style={({ pressed }) => [p.addSack, (pressed || busy) && s.dimmed]} testID="sale-add-cell">
               <SymbolView fallback={null} name={{ android: 'add_circle', ios: 'plus.circle', web: 'add_circle' }} size={18} tintColor={accent.emerald.ink} />
-              <Text style={p.addSackText}>+ Añadir 1 saco</Text>
+              <Text style={p.addSackText}>Añadir saco</Text>
             </Pressable>
-            <Pressable accessibilityHint="Llena con 100 kilos las casillas vacías y agrega las que falten hasta 10 sacos; luego puedes corregir cada peso" accessibilityLabel="Carga rápida de 10 sacos a 100 kilos" accessibilityRole="button" disabled={busy} onPress={quickFill} style={({ pressed }) => [p.tareBox, (pressed || busy) && s.dimmed]} testID="sale-quick-load">
+            <Pressable accessibilityHint="Llena con 100 kilos las casillas vacías y agrega las que falten hasta 10 sacos; luego puedes corregir cada peso" accessibilityLabel="Carga rápida de 10 sacos a 100 kilos" accessibilityRole="button" disabled={busy} onPress={quickFill} style={({ pressed }) => [p.quickLoad, (pressed || busy) && s.dimmed]} testID="sale-quick-load">
               <SymbolView fallback={null} name={{ android: 'library_add', ios: 'plus.square.on.square', web: 'library_add' }} size={18} tintColor={accent.emerald.pillInk} />
-              <Text style={[p.tareLabel, p.quickLoadLabel]}>+ Carga rápida (10 sacos a 100 kg)</Text>
+              <Text style={p.quickLoadText}>Carga rápida 10 × 100 kg</Text>
             </Pressable>
-            {weighedCells ? (
-              <Pressable accessibilityHint="Vacía las últimas casillas con peso, hasta diez" accessibilityLabel={`Eliminar rápido los últimos ${Math.min(weighedCells, quickLoad)} sacos`} accessibilityRole="button" disabled={busy} onPress={quickClear} style={({ pressed }) => [p.tareBox, (pressed || busy) && s.dimmed]} testID="sale-quick-void">
-                <SymbolView fallback={null} name={{ android: 'delete_sweep', ios: 'trash', web: 'delete_sweep' }} size={18} tintColor={color.danger} />
-                <Text style={[p.tareLabel, p.quickLoadLabel, p.quickVoidText]}>− Eliminar rápido ({Math.min(weighedCells, quickLoad)} {Math.min(weighedCells, quickLoad) === 1 ? 'saco' : 'sacos'})</Text>
-              </Pressable>
-            ) : null}
           </View>
         ) : null}
 
@@ -481,18 +482,18 @@ export function SaleSheet(props: SaleSheetProps) {
 // typed in its field, «kg» and «×». A weighed sack shows a dark number; an
 // invalid weight turns the rule red.
 const slotStyles = StyleSheet.create({
-  cell: { justifyContent: 'space-between', paddingHorizontal: 4 },
+  cell: { justifyContent: 'space-between' },
   cellFilled: {},
   cellEmpty: {},
-  cellInvalid: { borderBottomColor: color.danger, borderBottomWidth: 2 },
+  cellInvalid: { borderBottomColor: color.danger, borderColor: color.danger },
   number: { alignItems: 'flex-start', justifyContent: 'center', width: 28 },
   numberFilled: {},
   numberText: { color: '#94A3B8', fontFamily: figureFontFamily, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '600' },
   numberTextFilled: { color: color.textPrimary },
   right: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 4, minWidth: 0 },
-  input: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 6, borderWidth: 1, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '700', minHeight: 38, paddingHorizontal: 6, paddingVertical: 2, textAlign: 'right', flexBasis: 72, flexShrink: 1, minWidth: 0 },
+  input: { backgroundColor: 'transparent', borderWidth: 0, fontFamily: figureFontFamily, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '700', minHeight: 44, paddingHorizontal: 6, paddingVertical: 2, textAlign: 'right', flexBasis: 72, flexShrink: 1, minWidth: 0 },
   unit: { color: color.textSecondary, fontSize: 12, fontWeight: '500' },
-  clear: { alignItems: 'center', height: 32, justifyContent: 'center', width: 28 },
+  clear: { alignItems: 'center', height: 44, justifyContent: 'center', width: 36 },
 });
 
 const buyerStyles = StyleSheet.create({

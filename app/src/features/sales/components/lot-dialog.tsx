@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   actions: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'flex-end', paddingBottom: 18, paddingHorizontal: 20 },
   cancel: { justifyContent: 'center', minHeight: 44, paddingHorizontal: 12 },
   cancelText: { color: '#475569', fontSize: 14, fontWeight: '600' },
-  create: { alignItems: 'center', backgroundColor: '#1F3A2F', borderRadius: 10, flexDirection: 'row', gap: 6, minHeight: 44, paddingHorizontal: 16 },
+  create: { alignItems: 'center', backgroundColor: '#16302B', borderRadius: 10, flexDirection: 'row', gap: 6, minHeight: 44, paddingHorizontal: 16 },
   createText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   dimmed: { opacity: 0.5 },
   writeOption: { alignItems: 'center', justifyContent: 'flex-start', borderTopColor: '#E2E8F0', borderTopWidth: 1, flexDirection: 'row', gap: 8 },
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   writeBox: { borderTopColor: '#E2E8F0', borderTopWidth: 1, gap: 6, padding: 10 },
   writeRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   writeInput: { flex: 1 },
-  writeAdd: { alignItems: 'center', backgroundColor: '#1F3A2F', borderRadius: 10, justifyContent: 'center', minHeight: 46, paddingHorizontal: 16 },
+  writeAdd: { alignItems: 'center', backgroundColor: '#16302B', borderRadius: 10, justifyContent: 'center', minHeight: 46, paddingHorizontal: 16 },
   writeHint: { color: '#64748B', fontSize: 12 },
   writeError: { color: color.danger, fontSize: 12 },
 });

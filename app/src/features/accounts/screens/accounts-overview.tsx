@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   filters: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
   kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   kind: { borderBottomColor: 'transparent', borderBottomWidth: 3, justifyContent: 'center', minHeight: 48, paddingHorizontal: 4 },
-  kindSelected: { borderBottomColor: color.vividLine },
+  kindSelected: { borderBottomColor: color.brand },
   kindText: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
   kindTextSelected: { color: color.textPrimary, fontWeight: '700' },
   totals: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },

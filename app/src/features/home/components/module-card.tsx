@@ -45,7 +45,7 @@ type ModuleCardProps = {
 export function ModuleCard({ badge, compact = false, dense = false, disabled = false, fact, main = false, module, onPress }: ModuleCardProps & { main?: boolean }) {
   const pill = badge ?? module.badge;
   const owed = module.id === 'debts' || module.id === 'collections';
-  const pillTone = owed && badge ? accent.rose : main ? accent.emerald : accent.slate;
+  const pillTone = owed && badge ? accent.rose : accent.slate;
   const figure = splitFigure(fact);
   const small = dense || compact;
   return (
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   // Short screens (tablet lying down): the six cards and «Más opciones» fit at once.
   cardSmall: { gap: 2, minHeight: 0, paddingBottom: 10, paddingTop: 8 },
   // «Anote»: light green, a green border and a thicker one at the foot.
-  cardMain: { backgroundColor: color.vividTint, borderBottomWidth: 3, borderColor: color.vividLine },
+  cardMain: { backgroundColor: color.brandMuted, borderBottomWidth: 3, borderColor: color.brand },
   pressed: { backgroundColor: color.brandMuted, borderColor: color.brand },
   disabled: { opacity: 0.45 },
   top: { alignItems: 'center', alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', minHeight: 24 },
@@ -138,5 +138,5 @@ const styles = StyleSheet.create({
   owedLabel: { color: color.danger },
   figure: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '700' },
   owed: { color: color.danger },
-  dot: { backgroundColor: color.vividLine, borderRadius: 999, height: 8, width: 8 },
+  dot: { backgroundColor: color.brand, borderRadius: 999, height: 8, width: 8 },
 });

@@ -22,6 +22,8 @@ export type ChromeAction = {
   // Spec 031 (CL-31-02): what the step saves («3 sacos · 316 kg · S/ 1,565.00»),
   // shown in the strip beside the step action.
   summary?: string;
+  // Spec 031 (CL-31-09): the mode of Anote colours the step action.
+  tone?: 'purchase' | 'sale';
 };
 
 type ActionView = Omit<ChromeAction, 'onPress'>;
@@ -126,11 +128,11 @@ export function useBottomNav(options: Partial<Record<SlotName, ChromeAction | nu
 }
 
 function viewOf(action: ChromeAction): ActionView {
-  return { accessibilityLabel: action.accessibilityLabel, disabled: action.disabled, label: action.label, summary: action.summary };
+  return { accessibilityLabel: action.accessibilityLabel, disabled: action.disabled, label: action.label, summary: action.summary, tone: action.tone };
 }
 
 function viewKey(action: ChromeAction) {
-  return `${action.label}|${action.accessibilityLabel ?? ''}|${action.disabled ? 1 : 0}|${action.summary ?? ''}`;
+  return `${action.label}|${action.accessibilityLabel ?? ''}|${action.disabled ? 1 : 0}|${action.summary ?? ''}|${action.tone ?? ''}`;
 }
 
 function sameSlots(left: Slots, right: Slots) {

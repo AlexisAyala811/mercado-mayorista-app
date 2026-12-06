@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   filterLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
   filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   chip: { alignItems: 'center', borderBottomColor: 'transparent', borderBottomWidth: 3, flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: 4 },
-  chipOn: { borderBottomColor: color.vividLine },
+  chipOn: { borderBottomColor: color.brand },
   chipText: { color: color.textSecondary, fontSize: 15, fontWeight: '600' },
   chipTextOn: { color: color.textPrimary, fontWeight: '700' },
   badge: { alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', gap: 6 },

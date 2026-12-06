@@ -46,6 +46,13 @@ Que la app deje de parecer una plantilla generada. Se reemplazan los recuadros q
 - **CL-31-08 · Carga rápida a 100 kg y eliminación rápida (5 de diciembre de 2026).** El usuario pidió: «como hay para cargar , tambien que haya iliminar y cambia a 100 kg». Se decide, para Anote compra y Anote venta:
   - **Carga rápida.** Registra 10 sacos de 100 kg brutos en lugar de 50 kg (cambia CL-ST27).
   - **Eliminación rápida.** Al lado va «− Eliminar rápido (10 sacos)». En la compra anula los 10 últimos sacos del lote activo, o los que haya si son menos, con el motivo «Saco retirado al pesar la compra», después de confirmar: los sacos ya están en el servidor y no se borran (constitución, «no se borran hechos»). En la venta, donde los pesos aún no se guardan, vacía las 10 últimas casillas con peso.
+- **CL-31-09 · Anote con criterios de UX operativo (5 de diciembre de 2026).** El usuario pidió rediseñar Anote con ergonomía táctil, prevención de errores y color con significado estricto. Se decide:
+  - **Marca y color.** El verde de marca pasa a `#16302B`. El verde brillante queda solo para estados («En línea»): las pestañas, Anote en el menú, el botón del paso y el inicio de sesión vuelven al verde bosque. Esto corrige los acentos vivos de CL-31-07.
+  - **Modo imposible de confundir.** Anote muestra una franja de modo bajo el encabezado, «COMPRA» en verde bosque o «VENTA» en azul `#1E3A8A`, con su ícono. El botón «Guardar compra» o «Guardar venta» y el resumen de la barra («COMPRA · 10 sacos · …») llevan el color y el nombre del modo.
+  - **Zonas.** Lo frecuente (añadir saco, carga rápida, guardar) queda abajo. Lo destructivo («Eliminar rápido», «Quitar lote») va arriba, en la fila del lote. En la compra, la «×» de cada casilla se quita: el saco se anula desde su corrección, con «Anular saco».
+  - **Casillas y botones.** Las casillas de peso miden 56 px de alto, en 4 columnas en la tablet. Los botones de la fila de captura miden 56 px. Botones y casillas llevan relieve táctil (borde de 1 px y borde inferior de 4 px); las secciones siguen sin cuadros (RQ-31-01).
+  - **Textos y cifras.** Etiquetas de 2 o 3 palabras («Sacos (kg)», sin frase de ayuda). Totales en cifras tabulares, en una sola línea y más grandes en la barra.
+  - **Íconos.** Siguen los Material Symbols de la app.
 
 ## Requisitos
 

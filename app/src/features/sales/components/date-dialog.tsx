@@ -96,8 +96,8 @@ const styles = StyleSheet.create({
   weekDay: { color: '#64748B', flex: 1, fontSize: 12, fontWeight: '700', textAlign: 'center' },
   day: { alignItems: 'center', aspectRatio: 1, borderRadius: 22, flex: 1, justifyContent: 'center', maxHeight: 44 },
   dayText: { color: '#0F172A', fontSize: 15 },
-  today: { borderColor: '#1F3A2F', borderWidth: 1 },
-  selected: { backgroundColor: '#1F3A2F' },
+  today: { borderColor: '#16302B', borderWidth: 1 },
+  selected: { backgroundColor: '#16302B' },
   selectedText: { color: '#FFFFFF', fontWeight: '700' },
   pressed: { opacity: 0.6 },
 });
