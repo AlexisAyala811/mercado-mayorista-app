@@ -63,4 +63,4 @@ Se usó la APK de release compilada en la rama y la cuenta demo de Mayorista. No
 - **«Anular saco» de la compra no se vio en la tablet.** Para verlo hay que tener sacos guardados, y no se crearon datos en la cuenta demo. Lo cubren las pruebas automáticas.
 - **El selector Compra / Venta del menú sigue en verde** en los dos modos; el azul de la venta solo está dentro de Anote.
 - **No se probó** con guantes, bajo el sol, en un celular real ni con lector de pantalla.
-- **Aprobación del usuario.** Está pendiente.
+- **Aprobación del usuario.** El usuario la aprobó el 5 de diciembre de 2026: «Sí, apruebo».
