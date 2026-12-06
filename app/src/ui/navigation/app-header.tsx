@@ -39,7 +39,7 @@ export function AppHeader({ title, trailing, variant = 'screen' }: AppHeaderProp
       </View>
 
       <View style={[styles.trail, narrow && styles.trailNarrow]}>
-        <View style={styles.status}>
+        <View style={[styles.status, narrow && styles.statusNarrow]}>
           {username ? (
             <Text numberOfLines={1} style={styles.who}>
               <Text accessibilityLabel={`Usuario: ${username}`} style={styles.username}>{username}</Text>
@@ -69,40 +69,60 @@ function MenuHeader({ connection, edge, narrow, role, title, trailing, username 
   username: string | null;
 }) {
   const tone = connection?.tone === 'warning' ? pill.warning : connection?.tone === 'pending' ? pill.pending : pill.ok;
+  const user = (
+  <View style={styles.menuSide}>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
+      <SymbolView fallback={null} name={{ android: 'person', ios: 'person', web: 'person' }} size={26} tintColor={color.textSecondary} />
+    </View>
+    <View style={styles.menuWho}>
+      <View style={styles.menuNameRow}>
+        {username ? <Text accessibilityLabel={`Usuario: ${username}`} numberOfLines={1} style={styles.menuName}>{username}</Text> : null}
+        {connection ? (
+          <Pressable
+            accessibilityHint="Abre los pendientes de envío"
+            accessibilityLabel={connection.accessibilityLabel}
+            accessibilityRole="button"
+            disabled={!connection.onPress}
+            hitSlop={8}
+            onPress={connection.onPress}
+            style={({ pressed }) => [styles.pill, { backgroundColor: tone.background }, pressed && styles.pressed]}
+            testID="sync-chip">
+            <View style={[styles.dot, { backgroundColor: tone.dot }]} />
+            <Text numberOfLines={1} style={[styles.pillText, { color: tone.ink }]}>{connection.title}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {role || connection ? <Text numberOfLines={1} style={styles.menuRole}>{[role, connection?.detail].filter(Boolean).join(' · ')}</Text> : null}
+    </View>
+  </View>
+  );
+  const brand = (
+  <View style={styles.menuBrand}>
+    <BrandMark size={36} />
+    <View>
+      <Text accessibilityLabel={title} accessibilityRole="header" style={styles.brandName}>MAÑAY</Text>
+      <Text style={[styles.brandTagline, styles.brandCaps]}>Gestión comercial de papa</Text>
+    </View>
+  </View>
+  );
+  const edges = { marginHorizontal: -edge, paddingHorizontal: edge };
+  // On a phone the mark and the buttons go on top and the user below, so the
+  // name and the connection are never squeezed out.
+  if (narrow) {
+    return (
+      <View style={[styles.menuHeader, styles.menuHeaderNarrow, edges]} testID="app-header">
+        <View style={styles.menuTop}>
+          {brand}
+          <View style={styles.menuEnd}>{trailing}</View>
+        </View>
+        {user}
+      </View>
+    );
+  }
   return (
-    <View style={[styles.menuHeader, { marginHorizontal: -edge, paddingHorizontal: edge }, narrow && styles.narrow]} testID="app-header">
-      <View style={styles.menuSide}>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
-          <SymbolView fallback={null} name={{ android: 'person', ios: 'person', web: 'person' }} size={26} tintColor={color.textSecondary} />
-        </View>
-        <View style={styles.menuWho}>
-          <View style={styles.menuNameRow}>
-            {username ? <Text accessibilityLabel={`Usuario: ${username}`} numberOfLines={1} style={styles.menuName}>{username}</Text> : null}
-            {connection ? (
-              <Pressable
-                accessibilityHint="Abre los pendientes de envío"
-                accessibilityLabel={connection.accessibilityLabel}
-                accessibilityRole="button"
-                disabled={!connection.onPress}
-                hitSlop={8}
-                onPress={connection.onPress}
-                style={({ pressed }) => [styles.pill, { backgroundColor: tone.background }, pressed && styles.pressed]}
-                testID="sync-chip">
-                <View style={[styles.dot, { backgroundColor: tone.dot }]} />
-                <Text numberOfLines={1} style={[styles.pillText, { color: tone.ink }]}>{connection.title}</Text>
-              </Pressable>
-            ) : null}
-          </View>
-          {role || connection ? <Text numberOfLines={1} style={styles.menuRole}>{[role, connection?.detail].filter(Boolean).join(' · ')}</Text> : null}
-        </View>
-      </View>
-      <View style={styles.menuBrand}>
-        <BrandMark size={36} />
-        <View>
-          <Text accessibilityLabel={title} accessibilityRole="header" style={styles.brandName}>MAÑAY</Text>
-          <Text style={[styles.brandTagline, styles.brandCaps]}>Gestión comercial de papa</Text>
-        </View>
-      </View>
+    <View style={[styles.menuHeader, edges]} testID="app-header">
+      {user}
+      {brand}
       <View style={[styles.menuSide, styles.menuEnd]}>{trailing}</View>
     </View>
   );
@@ -153,6 +173,7 @@ const styles = StyleSheet.create({
   trail: { alignItems: 'center', flexDirection: 'row', flexShrink: 0, gap: spacing.md },
   trailNarrow: { flexBasis: '100%', justifyContent: 'space-between' },
   status: { alignItems: 'flex-end', gap: 2 },
+  statusNarrow: { alignItems: 'flex-start' },
   who: { color: color.textSecondary, fontSize: 13, lineHeight: 18 },
   username: { color: color.textPrimary, fontSize: 13, fontWeight: '700' },
   role: { color: color.textSecondary, fontSize: 13 },
@@ -172,7 +193,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   menuSide: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 12, minWidth: 0 },
-  menuEnd: { justifyContent: 'flex-end' },
+  menuEnd: { flexDirection: 'row', justifyContent: 'flex-end' },
+  menuHeaderNarrow: { alignItems: 'stretch', flexDirection: 'column', gap: 12 },
+  menuTop: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   avatar: { alignItems: 'center', backgroundColor: band, borderColor: color.border, borderRadius: 999, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
   menuWho: { flexShrink: 1, gap: 2, minWidth: 0 },
   menuNameRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },

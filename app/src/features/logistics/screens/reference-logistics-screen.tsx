@@ -76,16 +76,26 @@ export function ReferenceLogisticsScreen(props: Props) {
         {visible.map((row, index) => {
           const primary = row.vehicle ? `vehículo ${row.vehicle.plate}` : `transportista ${row.name}`;
           const carrierName = <Text numberOfLines={1} style={[styles.cell, styles.strong]}>{row.name}</Text>;
-          return <View key={row.key} style={[styles.row, index % 2 === 1 && styles.rowBand, narrow && styles.rowNarrow]}>
+          const view = props.canEdit ? <Pressable accessibilityLabel={`Ver registro de ${primary}`} accessibilityRole="button" disabled={disabled} onPress={() => open(row)} style={({ pressed }) => [styles.cAction, styles.view, (disabled || pressed) && styles.dimmed]}>
+            <Text style={styles.viewText}>Ver ›</Text>
+          </Pressable> : <View style={styles.cAction} />;
+          // Spec 031 (T3116): on a phone the row reads in two lines (plate and
+          // vehicle, then carrier and phone) instead of squeezed columns.
+          if (narrow) return <View key={row.key} style={[styles.row, index % 2 === 1 && styles.rowBand]}>
+            <View style={styles.stacked}>
+              <Text numberOfLines={1} style={styles.cell}><Text style={styles.plate}>{row.vehicle?.plate ?? 'Sin vehículo'}</Text>{row.vehicle ? `  ${row.vehicle.description || 'Sin descripción'}` : ''}</Text>
+              <Text numberOfLines={1} style={[styles.cell, styles.phone]}><Text style={[styles.strong, styles.carrierInk]}>{row.name}</Text>{` · ${row.phone ?? 'Sin celular'}`}</Text>
+            </View>
+            {view}
+          </View>;
+          return <View key={row.key} style={[styles.row, index % 2 === 1 && styles.rowBand]}>
             <Text style={[styles.plate, styles.cPlate]}>{row.vehicle?.plate ?? '—'}</Text>
             <Text numberOfLines={1} style={[styles.cell, styles.cVehicle]}>{row.vehicle ? (row.vehicle.description || 'Sin descripción') : 'Sin vehículo'}</Text>
             {props.canEdit && row.vehicle && row.carrier
               ? <Pressable accessibilityRole="button" accessibilityLabel={`Editar transportista ${row.name} para ${row.vehicle.plate}`} accessibilityHint="Abre el formulario del transportista. La placa se edita por separado." disabled={disabled} onPress={() => { setEditorOpen(true); props.onEditCarrier(row.carrier!); }} style={({ pressed }) => [styles.cCarrier, pressed && styles.dimmed]}>{carrierName}</Pressable>
               : <View style={styles.cCarrier}>{carrierName}</View>}
             <Text style={[styles.cell, styles.phone, styles.cPhone]}>{row.phone ?? 'Sin celular'}</Text>
-            {props.canEdit ? <Pressable accessibilityLabel={`Ver registro de ${primary}`} accessibilityRole="button" disabled={disabled} onPress={() => open(row)} style={({ pressed }) => [styles.cAction, styles.view, (disabled || pressed) && styles.dimmed]}>
-              <Text style={styles.viewText}>Ver ›</Text>
-            </Pressable> : <View style={styles.cAction} />}
+            {view}
           </View>;
         })}
       </View> : null}
@@ -115,7 +125,8 @@ const styles = StyleSheet.create({
   th: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
   row: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: 16, minHeight: 56, paddingHorizontal: 8, paddingVertical: 4 },
   rowBand: { backgroundColor: band },
-  rowNarrow: { flexWrap: 'wrap' },
+  stacked: { flex: 1, gap: 2, minWidth: 0 },
+  carrierInk: { color: color.textPrimary },
   cPlate: { width: 110 },
   cVehicle: { flex: 1.3, minWidth: 0 },
   cCarrier: { flex: 1.3, minWidth: 0 },

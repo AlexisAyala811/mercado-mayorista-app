@@ -31,7 +31,8 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
   const [side, setSide] = useState<MenuSide>(initialSide);
   const cards = modules.filter((module) => module.section === side);
   const more = modules.filter((module) => module.section === 'more');
-  const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
+  // Spec 031 (T3116): two columns also on a phone, so the six cards fit in little scrolling.
+  const columns = width >= 900 ? 3 : width >= 340 && fontScale <= 1.3 ? 2 : 1;
   const compact = width < 600;
   const dense = !compact && height < 900 && fontScale <= 1.3;
 
@@ -151,7 +152,8 @@ const styles = StyleSheet.create({
   switchSelected: { backgroundColor: color.brand, boxShadow: '0px 2px 4px rgba(15,23,42,0.18)' },
   switchText: { color: color.textSecondary, fontSize: 18, fontWeight: '700' },
   switchTextSelected: { color: color.textOnBrand },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'space-between' },
+  // The columns split the spare width (space-between), so 2 × 48% never overflows a phone.
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.md },
   slot: { flexGrow: 0 },
   more: { gap: spacing.sm },
   moreTitle: { color: color.textSecondary, fontSize: 14, fontWeight: '700' },

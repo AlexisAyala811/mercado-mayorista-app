@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   toolbar: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   search: { flexBasis: 320, flexGrow: 1 },
   filters: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
-  kinds: { flexDirection: 'row', gap: spacing.md },
+  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   kind: { borderBottomColor: 'transparent', borderBottomWidth: 3, justifyContent: 'center', minHeight: 48, paddingHorizontal: 4 },
   kindSelected: { borderBottomColor: color.brand },
   kindText: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },

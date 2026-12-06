@@ -69,7 +69,7 @@ export function ModuleCard({ badge, compact = false, dense = false, disabled = f
         />
       </View>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.copy}>
-        <Text numberOfLines={1} style={styles.title}>{module.title}</Text>
+        <Text adjustsFontSizeToFit numberOfLines={1} style={[styles.title, compact && styles.titleCompact]}>{module.title}</Text>
         <Text numberOfLines={compact ? 2 : 1} style={styles.description}>{module.description}</Text>
       </View>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.foot, small && styles.footInline]}>
@@ -128,6 +128,7 @@ const styles = StyleSheet.create({
   iconTextMain: { color: color.textOnBrand },
   copy: { alignItems: 'center', alignSelf: 'stretch', gap: 2, marginTop: 4 },
   title: { color: color.textPrimary, fontSize: 18, fontWeight: '800', letterSpacing: 0.3, lineHeight: 22, textTransform: 'uppercase' },
+  titleCompact: { fontSize: 15, letterSpacing: 0, lineHeight: 20 },
   description: { color: color.textSecondary, fontSize: 14, lineHeight: 19, textAlign: 'center' },
   foot: { alignItems: 'center', marginTop: 'auto', minHeight: 20, paddingTop: 4 },
   footInline: { alignItems: 'baseline', columnGap: 6, flexDirection: 'row', paddingTop: 2 },
