@@ -42,4 +42,4 @@ Se usó la APK de release compilada en la rama y la cuenta demo de Mayorista. No
 ## Qué falta y qué no se verificó
 
 - **Eliminación rápida de la compra en la tablet.** Para verla hay que registrar sacos en el servidor, y no se crearon datos en la cuenta demo. Solo la cubren las pruebas.
-- **Aprobación del usuario.** Está pendiente.
+- **Aprobación del usuario.** El usuario la aprobó el 5 de diciembre de 2026: «Sí, apruébalas».

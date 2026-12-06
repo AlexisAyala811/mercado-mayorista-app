@@ -62,5 +62,5 @@ Se usó la APK de release compilada en la rama y la cuenta demo de Mayorista. So
 - **Inicio de sesión.** No se capturó: la sesión estaba abierta y la contraseña la escribe el usuario. Se compiló con el panel oscuro y el menta, pero no se vio en pantalla.
 - **La carpeta `android/` no se versiona.** La familia `Inter` se añadió a mano en `res/font` y en `MainApplication.kt`, igual que lo haría `npx expo prebuild` a partir de `app.json`. No se ejecutó `prebuild`.
 - **Inter es más ancha que Atkinson Hyperlegible.** En las capturas no hay textos cortados, pero no se revisaron las 19 rutas (eso es T3109).
-- **Aprobación del usuario.** Está pendiente, igual que la de T3116.
+- **Aprobación del usuario.** El usuario la aprobó el 5 de diciembre de 2026: «Sí, apruébalas». Los acentos vivos de este documento los reemplazó después CL-31-09.
 - **No se probó** en un celular real, bajo el sol ni con lector de pantalla.

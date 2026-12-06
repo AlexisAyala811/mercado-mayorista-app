@@ -67,5 +67,5 @@ En las capturas 08 a 11, el usuario del encabezado sale todavía corrido a la de
 - **Celular real.** No se probó en un celular de verdad. El tamaño se simuló en el emulador de tablet.
 - **Pantallas de celular sin revisar a fondo.** Ver compras muestra la tabla en una sola columna larga, y Reportes y Deudas obligan a desplazarse mucho antes de llegar a los datos. Se ven sin cuadros y sin textos cortados, pero el orden de los bloques en celular no se rediseñó.
 - **No se capturaron en celular:** Ver ventas, Cobranzas, Flete y estiba, Comprobantes, Pendientes de envío, Encargados ni Analítica.
-- **Aprobación del usuario** (CL-31-04). Está pendiente.
+- **Aprobación del usuario** (CL-31-04). El usuario la aprobó el 5 de diciembre de 2026: «Sí, apruébalas».
 - **No se probó** bajo el sol ni con lector de pantalla.
