@@ -80,7 +80,7 @@ export type SaleSheetProps = {
 
 type Cell = { index: number; value: string };
 const quickLoad = 10;
-const quickWeight = '50';
+const quickWeight = '100';
 
 // Venta on one screen (spec 011, RQ-ST14, CL-ST18, CL-ST19, CL-ST22): the
 // Stitch «Registro de venta multilotes» layout. Buyer data in one row, one tab
@@ -144,13 +144,23 @@ export function SaleSheet(props: SaleSheetProps) {
   function clearSlot(index: number) {
     setSlots(slots.length > planned ? slots.filter((_, position) => position !== index) : slots.map((item, position) => (position === index ? '' : item)));
   }
-  // «+ Carga rápida (10 sacos a 50 kg)»: fills the empty cells first.
+  // «+ Carga rápida (10 sacos a 100 kg)» (CL-31-08): fills the empty cells first.
   function quickFill() {
     let left = quickLoad;
     const next = slots.map((item) => (!validSackWeight(item) && left > 0 ? (left -= 1, quickWeight) : item));
     while (left > 0) { next.push(quickWeight); left -= 1; }
     setSlots(next);
   }
+  // «− Eliminar rápido» (CL-31-08): empties the last ten cells with a weight;
+  // the extra cells beyond the first ten that end up empty go away.
+  function quickClear() {
+    let left = quickLoad;
+    const next = [...slots];
+    for (let index = next.length - 1; index >= 0 && left > 0; index -= 1) if (validSackWeight(next[index]!)) { next[index] = ''; left -= 1; }
+    while (next.length > planned && !next[next.length - 1]!.trim()) next.pop();
+    setSlots(next);
+  }
+  const weighedCells = slots.filter(validSackWeight).length;
   function focusCell(index: number) {
     if (index >= slots.length) { Keyboard.dismiss(); return; }
     const cell = cellRefs.current.get(index);
@@ -285,10 +295,16 @@ export function SaleSheet(props: SaleSheetProps) {
               <SymbolView fallback={null} name={{ android: 'add_circle', ios: 'plus.circle', web: 'add_circle' }} size={18} tintColor={accent.emerald.ink} />
               <Text style={p.addSackText}>+ Añadir 1 saco</Text>
             </Pressable>
-            <Pressable accessibilityHint="Llena con 50 kilos las casillas vacías y agrega las que falten hasta 10 sacos; luego puedes corregir cada peso" accessibilityLabel="Carga rápida de 10 sacos a 50 kilos" accessibilityRole="button" disabled={busy} onPress={quickFill} style={({ pressed }) => [p.tareBox, (pressed || busy) && s.dimmed]} testID="sale-quick-load">
+            <Pressable accessibilityHint="Llena con 100 kilos las casillas vacías y agrega las que falten hasta 10 sacos; luego puedes corregir cada peso" accessibilityLabel="Carga rápida de 10 sacos a 100 kilos" accessibilityRole="button" disabled={busy} onPress={quickFill} style={({ pressed }) => [p.tareBox, (pressed || busy) && s.dimmed]} testID="sale-quick-load">
               <SymbolView fallback={null} name={{ android: 'library_add', ios: 'plus.square.on.square', web: 'library_add' }} size={18} tintColor={accent.emerald.pillInk} />
-              <Text style={[p.tareLabel, p.quickLoadLabel]}>+ Carga rápida (10 sacos a 50 kg)</Text>
+              <Text style={[p.tareLabel, p.quickLoadLabel]}>+ Carga rápida (10 sacos a 100 kg)</Text>
             </Pressable>
+            {weighedCells ? (
+              <Pressable accessibilityHint="Vacía las últimas casillas con peso, hasta diez" accessibilityLabel={`Eliminar rápido los últimos ${Math.min(weighedCells, quickLoad)} sacos`} accessibilityRole="button" disabled={busy} onPress={quickClear} style={({ pressed }) => [p.tareBox, (pressed || busy) && s.dimmed]} testID="sale-quick-void">
+                <SymbolView fallback={null} name={{ android: 'delete_sweep', ios: 'trash', web: 'delete_sweep' }} size={18} tintColor={color.danger} />
+                <Text style={[p.tareLabel, p.quickLoadLabel, p.quickVoidText]}>− Eliminar rápido ({Math.min(weighedCells, quickLoad)} {Math.min(weighedCells, quickLoad) === 1 ? 'saco' : 'sacos'})</Text>
+              </Pressable>
+            ) : null}
           </View>
         ) : null}
 

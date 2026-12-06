@@ -110,6 +110,9 @@ export type PurchaseSheetProps = {
   onSaveSack: () => void;
   // «Carga rápida»: registers ten sacks of 50 kg with the tare of the lot.
   onQuickLoad?: () => void;
+  // Spec 031 (CL-31-08): voids the last sacks of the lot, up to ten.
+  onQuickVoid?: () => void;
+  quickVoidCount?: number;
   characteristics?: ReactNode;
   // Settlement.
   lots: readonly PurchaseLot[];
@@ -428,9 +431,15 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
               {editing ? <Pressable accessibilityLabel="Cancelar corrección" accessibilityRole="button" disabled={locked} onPress={props.onCancelEdit} style={sheetLayout.cancel}><Text style={sheetLayout.cancelText}>Cancelar</Text></Pressable> : null}
             </View>
             {props.onQuickLoad && !editing ? (
-              <Pressable accessibilityHint="Registra diez sacos de 50 kilos brutos con la tara del lote; luego puedes corregir cada peso" accessibilityLabel="Carga rápida de 10 sacos a 50 kilos" accessibilityRole="button" accessibilityState={{ disabled: !canCapture }} disabled={!canCapture} onPress={() => { Keyboard.dismiss(); props.onQuickLoad?.(); }} style={({ pressed }) => [sheetLayout.quickLoad, (pressed || !canCapture) && s.dimmed]} testID="purchase-quick-load">
+              <Pressable accessibilityHint="Registra diez sacos de 100 kilos brutos con la tara del lote; luego puedes corregir cada peso" accessibilityLabel="Carga rápida de 10 sacos a 100 kilos" accessibilityRole="button" accessibilityState={{ disabled: !canCapture }} disabled={!canCapture} onPress={() => { Keyboard.dismiss(); props.onQuickLoad?.(); }} style={({ pressed }) => [sheetLayout.quickLoad, (pressed || !canCapture) && s.dimmed]} testID="purchase-quick-load">
                 <SymbolView fallback={null} name={{ android: 'library_add', ios: 'plus.square.on.square', web: 'library_add' }} size={18} tintColor={accent.emerald.pillInk} />
-                <Text style={sheetLayout.quickLoadText}>+ Carga rápida (10 sacos a 50 kg)</Text>
+                <Text style={sheetLayout.quickLoadText}>+ Carga rápida (10 sacos a 100 kg)</Text>
+              </Pressable>
+            ) : null}
+            {props.onQuickVoid && !editing ? (
+              <Pressable accessibilityHint="Anula con su motivo los últimos sacos del lote, hasta diez; pide confirmación" accessibilityLabel={`Eliminar rápido los últimos ${props.quickVoidCount ?? 10} sacos`} accessibilityRole="button" accessibilityState={{ disabled: locked }} disabled={locked} onPress={() => { Keyboard.dismiss(); props.onQuickVoid?.(); }} style={({ pressed }) => [sheetLayout.quickLoad, (pressed || locked) && s.dimmed]} testID="purchase-quick-void">
+                <SymbolView fallback={null} name={{ android: 'delete_sweep', ios: 'trash', web: 'delete_sweep' }} size={18} tintColor={color.danger} />
+                <Text style={[sheetLayout.quickLoadText, sheetLayout.quickVoidText]}>− Eliminar rápido ({props.quickVoidCount ?? 10} {(props.quickVoidCount ?? 10) === 1 ? 'saco' : 'sacos'})</Text>
               </Pressable>
             ) : null}
           </View>
@@ -688,6 +697,7 @@ export const sheetLayout = StyleSheet.create({
   quickLoad: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: spacing.sm },
   quickLoadText: { color: color.brand, fontSize: 15, fontWeight: '700' },
   quickLoadLabel: { flexShrink: 1 },
+  quickVoidText: { color: color.danger },
   dateField: { gap: 6 },
   dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
   dateControl: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 10, minHeight: 48, paddingHorizontal: 13 },

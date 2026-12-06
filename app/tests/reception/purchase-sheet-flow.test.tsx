@@ -228,14 +228,14 @@ it('adds the lot from the lot window with its price and writes a new variety (CL
   await act(async () => { root.unmount(); });
 });
 
-it('quick load registers ten sacks of 50 kg one after another (CL-ST27)', async () => {
+it('quick load registers ten sacks of 100 kg one after another (CL-ST27, CL-31-08)', async () => {
   const root = await open();
   await fillDetails(root);
   jest.mocked(getReception).mockReset().mockImplementation(async () => ({ ...reception, state: 'weighing', version: jest.mocked(getReception).mock.calls.length }));
   await act(async () => { await sheet(root).props.onQuickLoad(); await new Promise((resolve) => setTimeout(resolve, 0)); });
   const adds = mockEnqueue.mock.calls.filter((call) => call[0].type === 'reception.sack-add');
   expect(adds).toHaveLength(10);
-  expect(adds.every((call) => call[0].body.grossWeightKg === adds[0]![0].body.grossWeightKg && Number(call[0].body.grossWeightKg) === 50)).toBe(true);
+  expect(adds.every((call) => call[0].body.grossWeightKg === adds[0]![0].body.grossWeightKg && Number(call[0].body.grossWeightKg) === 100)).toBe(true);
   expect(adds.map((call) => call[0].body.expectedReceptionVersion)).toEqual([...adds.keys()].map((index) => index + 1));
   await act(async () => { root.unmount(); });
 });
@@ -254,6 +254,26 @@ describe('purchase equal to the sale (CL-ST28)', () => {
     await addSack(root);
     expect(createCatalogItem).toHaveBeenCalledWith('test-token', 'providers', { name: 'Comunidad Nueva', phone: '988' });
     expect(mockEnqueue.mock.calls[0]![0].body).toMatchObject({ providerId: 'provider-new', expectedVarietyIds: ['variety-id'] });
+    await act(async () => { root.unmount(); });
+  });
+
+  it('voids the last sacks of the lot with «Eliminar rápido» after asking (CL-31-08)', async () => {
+    const root = await open();
+    await fillDetails(root);
+    await addSack(root);
+    jest.mocked(getReception).mockResolvedValue({ ...reception, state: 'weighing', version: 2 });
+    jest.mocked(getSacks).mockResolvedValue([{ ...sack, voidedAt: '2026-11-12T10:00:00Z' }] as never);
+    expect(sheet(root).props.quickVoidCount).toBe(1);
+    await act(async () => { sheet(root).props.onQuickVoid(); });
+    const confirm = dialog(root, '¿Anular el último saco?');
+    expect(confirm.props.visible).toBe(true);
+    expect(mockEnqueue.mock.calls.some((call) => call[0].type === 'reception.sack-void')).toBe(false);
+    await act(async () => { confirm.props.onConfirm(); await new Promise((resolve) => setTimeout(resolve, 0)); });
+    const voids = mockEnqueue.mock.calls.filter((call) => call[0].type === 'reception.sack-void');
+    expect(voids).toHaveLength(1);
+    expect(voids[0]![0]).toMatchObject({ path: '/receptions/reception-id/sacks/sack-id/void', body: { reason: 'Saco retirado al pesar la compra' } });
+    expect(sheet(root).props.sacks).toEqual([]);
+    expect(sheet(root).props.onQuickVoid).toBeUndefined();
     await act(async () => { root.unmount(); });
   });
 

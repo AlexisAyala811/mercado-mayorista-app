@@ -114,7 +114,7 @@ it('blocks saving while a lot has no sacks and lets the empty lot be removed', a
   await act(async () => root.unmount());
 });
 
-it('starts the lot with its price and empty cells, types, clears with × and loads 10 sacks of 50 kg', async () => {
+it('starts the lot with its price and empty cells, types, clears with ×, loads 10 sacks of 100 kg and empties them again', async () => {
   let root!: ReactTestRenderer;
   await act(async () => { root = create(withChrome(<SaleFlowScreen />)); });
   await createLot(root, 'peruanita', '1.45', 10);
@@ -136,10 +136,16 @@ it('starts the lot with its price and empty cells, types, clears with × and loa
   expect(cells(root)).toBe(11);
   await act(async () => { press(root, 'Limpiar saco 11'); });
   expect(cells(root)).toBe(10);
-  // Quick load fills the 8 empty cells and adds 2 more, all at 50 kg.
-  await act(async () => { press(root, 'Carga rápida de 10 sacos a 50 kilos'); });
+  // Quick load fills the 8 empty cells and adds 2 more, all at 100 kg.
+  await act(async () => { press(root, 'Carga rápida de 10 sacos a 100 kilos'); });
   expect(cells(root)).toBe(12);
   expect(badge(root, '12 de 12 sacos registrados')).not.toHaveLength(0);
+  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Peso del saco 12 (kg)' && typeof node.props.onChangeText === 'function')[0]!.props.value).toBe('100');
+  // Spec 031 (CL-31-08): «− Eliminar rápido» empties the last ten weighed cells
+  // and drops the extra empty ones.
+  await act(async () => { press(root, 'Eliminar rápido los últimos 10 sacos'); });
+  expect(cells(root)).toBe(10);
+  expect(badge(root, '2 de 10 sacos registrados')).not.toHaveLength(0);
   await act(async () => root.unmount());
 });
 

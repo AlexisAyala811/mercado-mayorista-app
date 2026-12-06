@@ -43,6 +43,9 @@ Que la app deje de parecer una plantilla generada. Se reemplazan los recuadros q
   - **Barra inferior.** Reemplaza la franja de CL-31-02 por una cápsula centrada con «←», «MENÚ» en verde oscuro con su ícono, y «→». La flecha «→» es la acción del paso («Guardar compra»), en verde vivo y con su nombre. Donde la pantalla no tiene paso, queda atenuada. El resumen del paso va a la derecha de la cápsula.
   - **Colores vivos.** Las pantallas de trabajo siguen con fondo claro, respuesta literal: «Fondo claro, acentos vivos (Recomendada)». Toman el verde esmeralda y el menta de la imagen en las pestañas elegidas, en «En línea», en lo pagado y en Anote. El encabezado del menú y el panel de acceso van en verde oscuro con menta brillante.
   - **Letra.** Inter, la de la imagen, reemplaza a Atkinson Hyperlegible (CL-30-02) en toda la app. Las cifras siguen en IBM Plex Sans (CL-31-03).
+- **CL-31-08 · Carga rápida a 100 kg y eliminación rápida (5 de diciembre de 2026).** El usuario pidió: «como hay para cargar , tambien que haya iliminar y cambia a 100 kg». Se decide, para Anote compra y Anote venta:
+  - **Carga rápida.** Registra 10 sacos de 100 kg brutos en lugar de 50 kg (cambia CL-ST27).
+  - **Eliminación rápida.** Al lado va «− Eliminar rápido (10 sacos)». En la compra anula los 10 últimos sacos del lote activo, o los que haya si son menos, con el motivo «Saco retirado al pesar la compra», después de confirmar: los sacos ya están en el servidor y no se borran (constitución, «no se borran hechos»). En la venta, donde los pesos aún no se guardan, vacía las 10 últimas casillas con peso.
 
 ## Requisitos
 

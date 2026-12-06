@@ -258,8 +258,14 @@ describe('improvements brought from the sale (CL-ST27)', () => {
     await act(async () => { button(root, 'Fecha de acopio: 09/11/2026').props.onPress(); });
     await act(async () => { button(root, '10 de noviembre de 2026').props.onPress(); });
     expect(handlers.onChangeDetail).toHaveBeenCalledWith('date', '2026-11-10');
-    await act(async () => { button(root, 'Carga rápida de 10 sacos a 50 kilos').props.onPress(); });
+    await act(async () => { button(root, 'Carga rápida de 10 sacos a 100 kilos').props.onPress(); });
     expect(onQuickLoad).toHaveBeenCalledTimes(1);
+    // Spec 031 (CL-31-08): «− Eliminar rápido» only where sacks can be voided.
+    expect(root.root.findAll((node) => node.props.testID === 'purchase-quick-void')).toHaveLength(0);
+    const onQuickVoid = jest.fn();
+    const voiding = await render({ onQuickLoad, onQuickVoid, quickVoidCount: 4 });
+    await act(async () => { button(voiding, 'Eliminar rápido los últimos 4 sacos').props.onPress(); });
+    expect(onQuickVoid).toHaveBeenCalledTimes(1);
     // Once the reception exists the date is fixed.
     const locked = await render({ onQuickLoad });
     expect(button(locked, 'Fecha de acopio: 09/11/2026').props.disabled).toBe(true);

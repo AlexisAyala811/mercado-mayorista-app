@@ -539,32 +539,50 @@ export function PurchaseFlowScreen({ initialReceptionId }: { initialReceptionId?
   // The server lists active sacks only but keeps counting the voided ones.
   const [voidedSequence,setVoidedSequence]=useState(0);
   const canVoidSacks=Boolean(reception&&reception.state==='weighing'&&!reception.id.startsWith('local:')&&!isOfflineSession);
+  // Voids the given sacks one confirmed operation after another, each with its
+  // reason; the first failure stops the rest.
+  async function voidSacks(list:typeof sacks){
+    if(!reception||capturing.current||!list.length)return;
+    if(pendingReceptionWrites.current||list.some((sack)=>sack.id.startsWith('local:'))){setError('Hay sacos pendientes de sincronizar: anula el saco cuando se confirmen.');return;}
+    capturing.current=true;setBusy(true);setError(null);
+    let target=reception;
+    try{
+      for(const sack of list){
+        const operationId=createOperationId();
+        let saved=false;
+        try{
+          await enqueue({body:{clientOperationId:operationId,expectedReceptionVersion:target.version,reason:'Saco retirado al pesar la compra'},id:operationId,method:'POST',path:`/receptions/${target.id}/sacks/${sack.id}/void`,type:'reception.sack-void'});
+          saved=true;
+          const outcome=await sendQueued(operationId);
+          if(outcome.status!=='confirmed'){router.replace('/sync-queue' as Href);return;}
+          const [freshReception,freshSacks]=await Promise.all([getReception(token,target.id),getSacks(token,target.id)]);
+          target=freshReception;setReception(freshReception);setSacks(freshSacks);setVoidedSequence((value)=>Math.max(value,sack.sequence));
+        }catch(cause){if(saved){router.replace('/sync-queue' as Href);return;}await handleError(cause);return;}
+      }
+    }finally{capturing.current=false;setBusy(false);}
+  }
   async function confirmVoidSack(){
     const sack=sacks.find((item)=>item.id===voidSackId);
     setVoidSackId(null);
-    if(!sack||!reception||capturing.current)return;
-    if(pendingReceptionWrites.current||sack.id.startsWith('local:')){setError('Hay sacos pendientes de sincronizar: anula el saco cuando se confirmen.');return;}
-    capturing.current=true;setBusy(true);setError(null);
-    const operationId=createOperationId();
-    let saved=false;
-    try{
-      await enqueue({body:{clientOperationId:operationId,expectedReceptionVersion:reception.version,reason:'Saco retirado al pesar la compra'},id:operationId,method:'POST',path:`/receptions/${reception.id}/sacks/${sack.id}/void`,type:'reception.sack-void'});
-      saved=true;
-      const outcome=await sendQueued(operationId);
-      if(outcome.status!=='confirmed'){router.replace('/sync-queue' as Href);return;}
-      const [freshReception,freshSacks]=await Promise.all([getReception(token,reception.id),getSacks(token,reception.id)]);
-      setReception(freshReception);setSacks(freshSacks);setVoidedSequence((value)=>Math.max(value,sack.sequence));
-    }catch(cause){if(saved){router.replace('/sync-queue' as Href);return;}await handleError(cause);}
-    finally{capturing.current=false;setBusy(false);}
+    if(sack)await voidSacks([sack]);
   }
-  // «Carga rápida»: ten sacks of 50 kg, one confirmed operation after another.
+  // Spec 031 (CL-31-08): «− Eliminar rápido» voids the last ten sacks of the
+  // active lot, newest first, after asking.
+  const [quickVoidAsked,setQuickVoidAsked]=useState(false);
+  const quickVoidSacks=useMemo(()=>activeSacks.filter((sack)=>sack.varietyId===captureVarietyId).sort((a,b)=>b.sequence-a.sequence).slice(0,10),[activeSacks,captureVarietyId]);
+  async function confirmQuickVoid(){
+    setQuickVoidAsked(false);
+    await voidSacks(quickVoidSacks);
+  }
+  // «Carga rápida»: ten sacks of 100 kg (CL-31-08), one confirmed operation
+  // after another.
   async function quickLoad(){
     if(busy||capturing.current||editingSackId)return;
     setError(null);
     let target=reception??await submitDetails();
     let known=sacks;
     for(let index=0;index<10&&target;index+=1){
-      const result=await saveSack(target,{gross:'50',tare:lotTare.current,sacks:known});
+      const result=await saveSack(target,{gross:'100',tare:lotTare.current,sacks:known});
       if(!result)break;
       target=result.reception;known=result.sacks;
     }
@@ -623,6 +641,7 @@ export function PurchaseFlowScreen({ initialReceptionId }: { initialReceptionId?
         varieties={expectedVarieties} activeVarietyId={captureVarietyId} onSelectVariety={selectSheetVariety}
         onAddVariety={started ? undefined : () => setDialog('lot')}
         onQuickLoad={() => void quickLoad()}
+        onQuickVoid={canVoidSacks && quickVoidSacks.length ? () => setQuickVoidAsked(true) : undefined} quickVoidCount={quickVoidSacks.length}
         addVarietyLockedReason={started ? 'Las variedades se eligen antes del primer saco.' : undefined}
         onRemoveVariety={started ? undefined : (id) => { const next = lotVarietyIds.filter((item) => item !== id); setExpectedVarietyIds(next); setDetails((current) => ({ ...current, expectedVarieties: varieties.filter((item) => next.includes(item.id)).map((item) => item.name).join(', ') })); }}
         qualityName={qualities.find((item) => item.id === qualityId)?.name ?? null}
@@ -642,6 +661,7 @@ export function PurchaseFlowScreen({ initialReceptionId }: { initialReceptionId?
       />
       <LotDialog askPlanned={false} initial={dialog === 'lot-edit' ? { varietyId: captureVarietyId, qualityId, originId, unitPrice: settlementDraft.lots[lotKey(captureVarietyId, qualityId)]?.unitPrice ?? '' } : undefined} key={dialog === 'lot' || dialog === 'lot-edit' ? `${dialog}-open` : 'lot-closed'} lockVariety={dialog === 'lot-edit' && started} onCancel={() => setDialog(null)} onCreate={dialog === 'lot-edit' ? editSheetLot : addSheetLot} onCreateChoice={canWriteChoices ? createChoice : undefined} origins={origins.filter((item) => item.isActive).map((item) => ({ id: item.id, label: item.name }))} qualities={qualities.filter((item) => item.isActive).map((item) => ({ id: item.id, label: item.name }))} varieties={varieties.map((item) => ({ id: item.id, label: item.name }))} visible={dialog === 'lot' || dialog === 'lot-edit'} />
       <ConfirmationDialog busy={busy} confirmLabel="Anular saco" message={`El saco ${sacks.find((item) => item.id === voidSackId)?.sequence ?? ''} se anula con el motivo «Saco retirado al pesar la compra» y queda en el historial de la recepción. Los demás sacos no cambian.`} onCancel={() => setVoidSackId(null)} onConfirm={() => void confirmVoidSack()} title="¿Anular el saco?" visible={voidSackId !== null} />
+      <ConfirmationDialog busy={busy} confirmLabel={`Anular ${quickVoidSacks.length} ${quickVoidSacks.length === 1 ? 'saco' : 'sacos'}`} message={`${quickVoidSacks.length === 1 ? "El saco" : "Los sacos"} ${[...quickVoidSacks].reverse().map((sack) => sack.sequence).join(', ')} del lote se ${quickVoidSacks.length === 1 ? "anula" : "anulan"} con el motivo «Saco retirado al pesar la compra» y ${quickVoidSacks.length === 1 ? "queda" : "quedan"} en el historial de la recepción.`} onCancel={() => setQuickVoidAsked(false)} onConfirm={() => void confirmQuickVoid()} title={quickVoidSacks.length === 1 ? "¿Anular el último saco?" : `¿Anular los últimos ${quickVoidSacks.length} sacos?`} visible={quickVoidAsked} />
       <ConfirmationDialog busy={busy} confirmLabel="Salir sin guardar la recepción" title="¿Salir de los datos de compra?" message="Los datos en edición todavía no se han guardado como recepción. Si sales, tendrás que ingresarlos nuevamente." visible={Boolean(detailsExitAction)} onCancel={() => setDetailsExitAction(null)} onConfirm={confirmDetailsExit} />
       <ConfirmationDialog busy={busy} confirmLabel="Salir sin guardar estos datos" title="¿Salir de la compra?" message="El peso, los precios, las deducciones y las cuotas en edición todavía no se han guardado. Los sacos ya registrados se conservan en la recepción." visible={stageExitAction !== null} onCancel={() => setStageExitAction(null)} onConfirm={confirmStageExit} />
       <ConfirmationDialog busy={busy} confirmLabel="Guardar compra" message={`${reception?.state === 'weighed' ? '' : 'Se cerrará el pesaje: después, cualquier corrección requiere autorización del Mayorista. '}${settlementConfirmationMessage}`} onCancel={() => setConfirmation(null)} onConfirm={() => void confirmSheetSave()} title="¿Guardar la compra?" visible={confirmation === 'settle'} />
