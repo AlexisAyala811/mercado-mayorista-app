@@ -9,4 +9,5 @@ Spec [031](../../specs/031-interfaz-sin-cuadros/spec.md). Las respuestas del usu
 | CL-31-03 | ¿Qué fuente usan las cifras? | «Otra fuente para números (Recomendada)»; el 3 de diciembre de 2026: «Comparar en la tablet (Recomendada)». Después de ver la [comparación](../../img/verificacion-emulador-2026-12-03-031-fuente/comparacion-fuentes.png) en la tablet: «IBM Plex Sans». | 1 y 3 de diciembre de 2026 |
 | CL-31-04 | ¿Cómo se avanza? | «Base común primero (Recomendada)» | 1 de diciembre de 2026 |
 | CL-31-05 | ¿Se elimina o se oculta el catálogo? | Pendiente. | — |
+| CL-31-06 | Revisión de T3115: ¿qué se ajusta? | «TENEMOS QUE AJUSTAR, MANTEN TODO COMO ESTA EN LAS DEMAS PANTALLAS SOLO CAMBIA LA PANTALLA DE MENU, COMO LA IMAGEN, UTILIZA LOS COLORES DE LA IMAGEN PARA CAMBIAR TODO, EN TEMA COLORES DE TODAS LAS PANTALLAS», con la imagen del menú en tarjetas (Compra/Venta, seis tarjetas con ícono, título, dato vivo y fondo gris azulado). | 5 de diciembre de 2026 |
 | Plan | ¿Se aprueba el plan? | «Sí, apruebo» | 3 de diciembre de 2026 |

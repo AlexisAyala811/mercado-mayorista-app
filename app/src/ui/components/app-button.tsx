@@ -109,10 +109,10 @@ function labelWidth(text: string) {
 }
 
 const stitchPalette = {
-  neutral: { solid: brandColor.brand, soft: '#FFFFFF', border: '#E4DCCD', ink: '#3D372F' },
-  brand: { solid: brandColor.brand, soft: '#FFFFFF', border: '#E4DCCD', ink: brandColor.brand },
-  success: { solid: '#2F6B3F', soft: '#EEF4EC', border: '#C9DCC8', ink: '#24553A' },
-  danger: { solid: '#B83227', soft: '#FBEDEA', border: '#EFC4BD', ink: '#A1261B' },
+  neutral: { solid: brandColor.brand, soft: '#FFFFFF', border: '#E2E8F0', ink: '#334155' },
+  brand: { solid: brandColor.brand, soft: '#FFFFFF', border: '#E2E8F0', ink: brandColor.brand },
+  success: { solid: '#1F3A2F', soft: '#F0FDF4', border: '#A7F3D0', ink: '#14532D' },
+  danger: { solid: '#E11D48', soft: '#FFF1F2', border: '#FECDD3', ink: '#BE123C' },
 } as const;
 
 const stitchStyles = StyleSheet.create({
@@ -137,10 +137,10 @@ const createStyles = (color: VisualPalette) =>
       minHeight: 48,
       paddingHorizontal: 20,
     },
-    primary: { backgroundColor: color.brand, boxShadow: '0px 2px 4px rgba(28,26,23,0.15)' },
+    primary: { backgroundColor: color.brand, boxShadow: '0px 2px 4px rgba(15,23,42,0.15)' },
     secondary: {
       backgroundColor: color.surfaceRaised,
-      borderColor: '#D6CCBA',
+      borderColor: '#CBD5E1',
       borderWidth: 1,
     },
     pressed: { opacity: 0.84 },
@@ -148,7 +148,7 @@ const createStyles = (color: VisualPalette) =>
     label: { fontSize: 15, fontWeight: "700", lineHeight: 21 },
     expandedLabel: { width: "100%", textAlign: "center" },
     primaryLabel: { color: color.textOnBrand },
-    secondaryLabel: { color: '#2E2A24' },
+    secondaryLabel: { color: '#1E293B' },
   });
 
 const loginStyles = StyleSheet.create({

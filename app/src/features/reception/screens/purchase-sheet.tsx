@@ -676,21 +676,21 @@ export const sheetLayout = StyleSheet.create({
   cellDraft: { borderBottomColor: color.brand, borderBottomWidth: 2 },
   clear: { alignItems: 'center', height: 32, justifyContent: 'center', width: 28 },
   clearIdle: { opacity: 0.4 },
-  suggestions: { backgroundColor: '#FFFDF8', borderColor: '#CFC6B5', borderRadius: 8, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
+  suggestions: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
   suggestion: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 44, paddingHorizontal: 12 },
   suggestionText: { color: color.textPrimary, flexShrink: 1, fontSize: 14, fontWeight: '600' },
   suggestionHint: { color: color.textSecondary, fontSize: 12, marginLeft: 'auto' },
   providerNotice: { color: color.textSecondary, flexBasis: '100%', fontSize: 13 },
   cellBlank: {},
   cellNumberBlank: {},
-  cellNumberBlankText: { color: '#9A9184' },
-  cellBlankText: { ...sheetFigure, color: '#B5AC9E', fontSize: 16, fontWeight: '600' },
+  cellNumberBlankText: { color: '#94A3B8' },
+  cellBlankText: { ...sheetFigure, color: '#94A3B8', fontSize: 16, fontWeight: '600' },
   quickLoad: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: spacing.sm },
   quickLoadText: { color: color.brand, fontSize: 15, fontWeight: '700' },
   quickLoadLabel: { flexShrink: 1 },
   dateField: { gap: 6 },
-  dateLabel: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
-  dateControl: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#CFC6B5', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 10, minHeight: 48, paddingHorizontal: 13 },
+  dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  dateControl: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 10, minHeight: 48, paddingHorizontal: 13 },
   dateValue: { ...sheetFigure, color: color.textPrimary, fontSize: 15, fontWeight: '500' },
   dateValueLocked: { color: color.textSecondary },
   cellNumberDraft: {},
@@ -725,7 +725,7 @@ export const sheetLayout = StyleSheet.create({
   bigTotalValueStrong: { color: color.textPrimary, fontSize: 24, fontWeight: '700' },
   bigTotalUnit: { color: color.textSecondary, fontSize: 12 },
   // Segments are touched, so they keep one thin frame.
-  segment: { alignSelf: 'flex-start', borderColor: '#CFC6B5', borderRadius: 8, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 2 },
+  segment: { alignSelf: 'flex-start', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 2, padding: 2 },
   segmentOption: { alignItems: 'center', borderRadius: 6, justifyContent: 'center', minHeight: 44, paddingHorizontal: 14 },
   segmentSelected: { backgroundColor: color.brand },
   segmentText: { color: color.textPrimary, fontSize: 14, fontWeight: '600' },
@@ -759,7 +759,7 @@ export const sheetLayout = StyleSheet.create({
   netHelp: { color: color.textSecondary, fontSize: 13 },
   netValue: { ...sheetFigure, color: color.brand, fontSize: 32, fontWeight: '700' },
   payment: { gap: 6 },
-  modalBackdrop: { alignItems: 'center', backgroundColor: 'rgba(28,26,23,0.45)', flex: 1, justifyContent: 'center', padding: 24 },
+  modalBackdrop: { alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.45)', flex: 1, justifyContent: 'center', padding: 24 },
   modal: { backgroundColor: color.surfaceRaised, borderRadius: 12, gap: 16, maxWidth: 640, padding: 24, width: '100%' },
   modalDone: { alignSelf: 'flex-end' },
 });
@@ -779,7 +779,7 @@ export function SheetInput({ onFocus, ref: outerRef, style, ...props }: TextInpu
         keyboard?.focus(ref.current);
         onFocus?.(event);
       }}
-      placeholderTextColor="#6B6358"
+      placeholderTextColor="#64748B"
       ref={(node) => {
         ref.current = node;
         if (typeof outerRef === 'function') outerRef(node);
@@ -960,7 +960,7 @@ export const sheetStyles = StyleSheet.create({
   save: { alignItems: 'center', backgroundColor: color.brand, borderRadius: radius.md, flexDirection: 'row', gap: spacing.sm, justifyContent: 'center', minHeight: 56, paddingHorizontal: spacing.xl },
   saveText: { color: color.textOnBrand, fontSize: 18, fontWeight: '700' },
 
-  input: { backgroundColor: '#FFFDF8', borderColor: '#CFC6B5', borderRadius: radius.sm, borderWidth: 1, color: color.textPrimary, fontSize: 16, paddingHorizontal: 12, paddingVertical: 8 },
+  input: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: radius.sm, borderWidth: 1, color: color.textPrimary, fontSize: 16, paddingHorizontal: 12, paddingVertical: 8 },
   inputDisabled: { backgroundColor: 'transparent', borderColor: line, color: color.textSecondary },
 });
 

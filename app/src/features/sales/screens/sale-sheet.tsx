@@ -471,10 +471,10 @@ const slotStyles = StyleSheet.create({
   cellInvalid: { borderBottomColor: color.danger, borderBottomWidth: 2 },
   number: { alignItems: 'flex-start', justifyContent: 'center', width: 28 },
   numberFilled: {},
-  numberText: { color: '#9A9184', fontFamily: figureFontFamily, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '600' },
+  numberText: { color: '#94A3B8', fontFamily: figureFontFamily, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '600' },
   numberTextFilled: { color: color.textPrimary },
   right: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 4, minWidth: 0 },
-  input: { backgroundColor: '#FFFDF8', borderColor: '#CFC6B5', borderRadius: 6, borderWidth: 1, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '700', minHeight: 38, paddingHorizontal: 6, paddingVertical: 2, textAlign: 'right', flexBasis: 72, flexShrink: 1, minWidth: 0 },
+  input: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 6, borderWidth: 1, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '700', minHeight: 38, paddingHorizontal: 6, paddingVertical: 2, textAlign: 'right', flexBasis: 72, flexShrink: 1, minWidth: 0 },
   unit: { color: color.textSecondary, fontSize: 12, fontWeight: '500' },
   clear: { alignItems: 'center', height: 32, justifyContent: 'center', width: 28 },
 });

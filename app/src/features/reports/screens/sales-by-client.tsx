@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   footer: { borderTopColor: rule.strong, borderTopWidth: 2, flexDirection: 'row', flexWrap: 'wrap', gap: 24, justifyContent: 'flex-end', paddingTop: 12 },
   footerLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
   footerValue: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 17, fontWeight: '700' },
-  backdrop: { alignItems: 'center', backgroundColor: 'rgba(28,26,23,0.5)', flex: 1, justifyContent: 'center', padding: 16 },
+  backdrop: { alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.5)', flex: 1, justifyContent: 'center', padding: 16 },
   dialog: { backgroundColor: color.surfaceRaised, borderRadius: 8, maxWidth: 560, overflow: 'hidden', width: '100%' },
   dialogHead: { alignItems: 'center', borderBottomColor: rule.strong, borderBottomWidth: rule.width, flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: 20, paddingBottom: 12, paddingTop: 18 },
   dialogTitles: { flexShrink: 1 },

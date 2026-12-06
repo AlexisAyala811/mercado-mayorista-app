@@ -146,7 +146,7 @@ const figure = { fontFamily: figureFontFamily, fontVariant: ['tabular-nums' as c
 // blocks: the title over a rule, the balance as a line of figures, the amount
 // on its own line and one filled action; «Cancelar» is text.
 const styles = StyleSheet.create({
-  backdrop: { alignItems: 'center', backgroundColor: 'rgba(28,26,23,0.5)', flex: 1, justifyContent: 'center', padding: 16 },
+  backdrop: { alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.5)', flex: 1, justifyContent: 'center', padding: 16 },
   backdropTop: { justifyContent: 'flex-start', paddingTop: 12 },
   card: { backgroundColor: color.surfaceRaised, borderRadius: 8, maxWidth: 448, overflow: 'hidden', width: '100%' },
   head: { alignItems: 'center', borderBottomColor: rule.strong, borderBottomWidth: rule.width, flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: 24, paddingBottom: 12, paddingTop: 20 },

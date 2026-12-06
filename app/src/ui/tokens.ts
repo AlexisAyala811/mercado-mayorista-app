@@ -1,57 +1,58 @@
 // MAÑAY: light theme only, chosen for high contrast under direct sunlight.
-// Spec 030 (CL-30-01): the «Chacra» palette of the potato trade (leaf green,
-// jute of the sack, paper cream) replaces the Tailwind colours of the Stitch
-// mockups. Text pairs are checked against WCAG in tests/ui/contrast.test.ts.
+// Spec 031 (CL-31-06, 5 December 2026): the colours come from the user's menu
+// image (cool grey-blue canvas, white surfaces, slate text, dark leaf green and
+// rose for what is owed), replacing the «Chacra» palette of spec 030. Text
+// pairs are checked against WCAG in tests/ui/contrast.test.ts.
 export const color = {
   brand: '#1F3A2F',
-  brandMuted: '#E7EDE2',
-  surface: '#F6F2E9',
-  surfaceRaised: '#FFFDF8',
-  textPrimary: '#1C1A17',
-  textSecondary: '#5B544A',
+  brandMuted: '#E8F3EE',
+  surface: '#F8FAFC',
+  surfaceRaised: '#FFFFFF',
+  textPrimary: '#0F172A',
+  textSecondary: '#475569',
   textOnBrand: '#FFFFFF',
-  border: '#D6CCBA',
-  danger: '#8E2117',
-  dangerMuted: '#FBEDEA',
-  dangerAccent: '#C0392B',
-  success: '#24553A',
-  successMuted: '#EEF4EC',
-  successAccent: '#3F8A52',
-  warning: '#7A4F00',
-  warningMuted: '#FBF3E2',
-  jute: '#8A5426',
+  border: '#CBD5E1',
+  danger: '#9F1239',
+  dangerMuted: '#FFF1F2',
+  dangerAccent: '#E11D48',
+  success: '#14532D',
+  successMuted: '#F0FDF4',
+  successAccent: '#16A34A',
+  warning: '#92400E',
+  warningMuted: '#FFFBEB',
+  jute: '#334155',
 } as const;
 
 // Families used by screens for states and highlights. Spec 030 (CL-30-01):
 // each colour means one thing. emerald is «paid», amber «pending», rose
 // «overdue or void», indigo and purple the jute accent, and sky, teal and
 // slate the neutral brand. ink on tint and pillInk on pill meet WCAG AA.
-const leaf = { tint: '#F1F0EA', line: '#D6CCBA', ink: '#1F3A2F', pill: '#E7EDE2', pillInk: '#1F3A2F' };
-const jute = { tint: '#F7EEE4', line: '#E3C9A8', ink: '#8A5426', pill: '#F0E0CC', pillInk: '#6E421C' };
+const leaf = { tint: '#F1F5F9', line: '#CBD5E1', ink: '#1F3A2F', pill: '#E8F3EE', pillInk: '#1F3A2F' };
+const jute = { tint: '#F1F5F9', line: '#CBD5E1', ink: '#334155', pill: '#E2E8F0', pillInk: '#1E293B' };
 export const accent = {
-  emerald: { tint: '#EEF4EC', line: '#C9DCC8', ink: '#2F6B3F', pill: '#DDEBDB', pillInk: '#24553A' },
-  amber: { tint: '#FBF3E2', line: '#EBD3A6', ink: '#7A4F00', pill: '#F4E4C1', pillInk: '#6E4700' },
+  emerald: { tint: '#F0FDF4', line: '#A7F3D0', ink: '#047857', pill: '#D1FAE5', pillInk: '#14532D' },
+  amber: { tint: '#FFFBEB', line: '#FDE68A', ink: '#92400E', pill: '#FEF3C7', pillInk: '#78350F' },
   sky: leaf,
   indigo: jute,
-  rose: { tint: '#FBEDEA', line: '#EFC4BD', ink: '#A1261B', pill: '#F6DAD5', pillInk: '#86200F' },
+  rose: { tint: '#FFF1F2', line: '#FECDD3', ink: '#BE123C', pill: '#FFE4E6', pillInk: '#9F1239' },
   teal: leaf,
   purple: jute,
-  slate: { tint: '#FAF7F0', line: '#E4DCCD', ink: '#3D372F', pill: '#ECE5D8', pillInk: '#2E2A24' },
+  slate: { tint: '#F8FAFC', line: '#E2E8F0', ink: '#334155', pill: '#E2E8F0', pillInk: '#1E293B' },
 } as const;
 export type AccentName = keyof typeof accent;
 
-// Spec 030 (CL-30-01): one thin warm border and a barely visible shadow.
+// Spec 030 (CL-30-01), recoloured by CL-31-06: one thin border and a barely visible shadow.
 export const card = {
-  borderColor: '#E4DCCD',
+  borderColor: '#E2E8F0',
   borderWidth: 1,
-  boxShadow: '0px 1px 2px rgba(28,26,23,0.06)',
+  boxShadow: '0px 1px 2px rgba(15,23,42,0.06)',
 } as const;
 
 // Spec 031 (CL-31-01): information is grouped with thin rules, alternate
 // bands and aligned columns, never with boxes. A border is kept only for what
 // is touched or typed (buttons, fields, sack cells, floating sheets).
-export const rule = { color: '#DDD3C2', width: 1, strong: '#1C1A17' } as const;
-export const band = '#EFE9DE';
+export const rule = { color: '#E2E8F0', width: 1, strong: '#0F172A' } as const;
+export const band = '#F1F5F9';
 // Spec 031 (CL-31-03): figures (soles, kilos, dates) use their own family with
 // a plain zero and fixed-width digits. The user chose IBM Plex Sans after
 // comparing it with Public Sans on the tablet on 3 December 2026.

@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { BrandMark } from '@/ui/components/brand-mark';
+import { SymbolView } from '@/ui/components/symbol';
 import { Text } from '@/ui/components/text';
-import { color, layout, rule, spacing } from '@/ui/tokens';
+import { band, color, layout, rule, spacing } from '@/ui/tokens';
 import { useAppChrome, type ChromeConnection } from './app-chrome';
 
 type AppHeaderProps = {
@@ -30,20 +31,11 @@ export function AppHeader({ title, trailing, variant = 'screen' }: AppHeaderProp
   const edge = width >= layout.tabletMinWidth ? spacing.xl : spacing.lg;
   const username = chrome?.username ?? null;
   const connection = chrome?.connection ?? null;
+  if (variant === 'brand') return <MenuHeader connection={connection} edge={edge} narrow={narrow} role={chrome?.role ?? null} title={title} trailing={trailing} username={username} />;
   return (
     <View style={[styles.header, { marginHorizontal: -edge, paddingHorizontal: edge }, narrow && styles.narrow]} testID="app-header">
       <View style={styles.lead}>
-        {variant === 'brand' ? (
-          <View style={styles.brand}>
-            <BrandMark size={36} />
-            <View>
-              <Text accessibilityLabel={title} accessibilityRole="header" style={styles.brandName}>MAÑAY</Text>
-              <Text style={styles.brandTagline}>Gestión comercial de papa</Text>
-            </View>
-          </View>
-        ) : (
-          <Text accessibilityRole="header" numberOfLines={2} style={styles.title}>{title}</Text>
-        )}
+        <Text accessibilityRole="header" numberOfLines={2} style={styles.title}>{title}</Text>
       </View>
 
       <View style={[styles.trail, narrow && styles.trailNarrow]}>
@@ -62,6 +54,65 @@ export function AppHeader({ title, trailing, variant = 'screen' }: AppHeaderProp
     </View>
   );
 }
+
+// Spec 031 (CL-31-06): the menu header of the user's image. On the left the
+// avatar, the user, the connection as a small green pill and the role; the
+// MAÑAY mark in the middle; the menu's own buttons on the right. White, edge
+// to edge, over a thin rule.
+function MenuHeader({ connection, edge, narrow, role, title, trailing, username }: {
+  connection: ChromeConnection | null;
+  edge: number;
+  narrow: boolean;
+  role: string | null;
+  title: string;
+  trailing?: ReactNode;
+  username: string | null;
+}) {
+  const tone = connection?.tone === 'warning' ? pill.warning : connection?.tone === 'pending' ? pill.pending : pill.ok;
+  return (
+    <View style={[styles.menuHeader, { marginHorizontal: -edge, paddingHorizontal: edge }, narrow && styles.narrow]} testID="app-header">
+      <View style={styles.menuSide}>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
+          <SymbolView fallback={null} name={{ android: 'person', ios: 'person', web: 'person' }} size={26} tintColor={color.textSecondary} />
+        </View>
+        <View style={styles.menuWho}>
+          <View style={styles.menuNameRow}>
+            {username ? <Text accessibilityLabel={`Usuario: ${username}`} numberOfLines={1} style={styles.menuName}>{username}</Text> : null}
+            {connection ? (
+              <Pressable
+                accessibilityHint="Abre los pendientes de envío"
+                accessibilityLabel={connection.accessibilityLabel}
+                accessibilityRole="button"
+                disabled={!connection.onPress}
+                hitSlop={8}
+                onPress={connection.onPress}
+                style={({ pressed }) => [styles.pill, { backgroundColor: tone.background }, pressed && styles.pressed]}
+                testID="sync-chip">
+                <View style={[styles.dot, { backgroundColor: tone.dot }]} />
+                <Text numberOfLines={1} style={[styles.pillText, { color: tone.ink }]}>{connection.title}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+          {role || connection ? <Text numberOfLines={1} style={styles.menuRole}>{[role, connection?.detail].filter(Boolean).join(' · ')}</Text> : null}
+        </View>
+      </View>
+      <View style={styles.menuBrand}>
+        <BrandMark size={36} />
+        <View>
+          <Text accessibilityLabel={title} accessibilityRole="header" style={styles.brandName}>MAÑAY</Text>
+          <Text style={[styles.brandTagline, styles.brandCaps]}>Gestión comercial de papa</Text>
+        </View>
+      </View>
+      <View style={[styles.menuSide, styles.menuEnd]}>{trailing}</View>
+    </View>
+  );
+}
+
+const pill = {
+  ok: { background: color.successMuted, dot: color.successAccent, ink: color.success },
+  pending: { background: color.warningMuted, dot: '#C98A1B', ink: color.warning },
+  warning: { background: color.dangerMuted, dot: color.dangerAccent, ink: color.danger },
+} as const;
 
 // Spec 030 (H03): the connection is shown once. Spec 031: as text with a dot,
 // not as a chip; it only takes colour when something is pending or failed.
@@ -97,7 +148,6 @@ const styles = StyleSheet.create({
   narrow: { alignItems: 'flex-start', flexWrap: 'wrap' },
   lead: { flexShrink: 1, minWidth: 0 },
   title: { color: color.textPrimary, fontSize: 26, fontWeight: '700', lineHeight: 32 },
-  brand: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   brandName: { color: color.brand, fontSize: 20, fontWeight: '700', lineHeight: 24 },
   brandTagline: { color: color.textSecondary, fontSize: 12, lineHeight: 16 },
   trail: { alignItems: 'center', flexDirection: 'row', flexShrink: 0, gap: spacing.md },
@@ -111,4 +161,25 @@ const styles = StyleSheet.create({
   dot: { borderRadius: 999, height: 8, width: 8 },
   syncText: { fontSize: 13, fontWeight: '600' },
   pressed: { opacity: 0.6 },
+  menuHeader: {
+    alignItems: 'center',
+    backgroundColor: color.surfaceRaised,
+    borderBottomColor: rule.color,
+    borderBottomWidth: rule.width,
+    flexDirection: 'row',
+    gap: spacing.md,
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+  },
+  menuSide: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 12, minWidth: 0 },
+  menuEnd: { justifyContent: 'flex-end' },
+  avatar: { alignItems: 'center', backgroundColor: band, borderColor: color.border, borderRadius: 999, borderWidth: 1, height: 44, justifyContent: 'center', width: 44 },
+  menuWho: { flexShrink: 1, gap: 2, minWidth: 0 },
+  menuNameRow: { alignItems: 'center', flexDirection: 'row', gap: spacing.sm },
+  menuName: { color: color.textPrimary, flexShrink: 1, fontSize: 17, fontWeight: '700' },
+  menuRole: { color: color.textSecondary, fontSize: 13 },
+  pill: { alignItems: 'center', borderRadius: 999, flexDirection: 'row', gap: 5, minHeight: 24, paddingHorizontal: 10 },
+  pillText: { fontSize: 12, fontWeight: '700' },
+  menuBrand: { alignItems: 'center', flexDirection: 'row', flexShrink: 0, gap: 10 },
+  brandCaps: { fontSize: 11, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase' },
 });

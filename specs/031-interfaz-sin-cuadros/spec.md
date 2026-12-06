@@ -22,6 +22,23 @@ Que la app deje de parecer una plantilla generada. Se reemplazan los recuadros q
   6. Celular.
 - **CL-31-05 · Catálogo.** Está apagado en los permisos. Queda por decidir si se elimina o se deja oculto (**pendiente**).
 
+## Cambio del 5 de diciembre de 2026
+
+- **CL-31-06 · Menú en tarjetas y colores de la imagen.** Al revisar T3115 el usuario pidió: «TENEMOS QUE AJUSTAR, MANTEN TODO COMO ESTA EN LAS DEMAS PANTALLAS SOLO CAMBIA LA PANTALLA DE MENU, COMO LA IMAGEN, UTILIZA LOS COLORES DE LA IMAGEN PARA CAMBIAR TODO, EN TEMA COLORES DE TODAS LAS PANTALLAS». Se decide:
+  - **El menú vuelve a tarjetas**, como la imagen del usuario. El selector Compra/Venta va en una cápsula, con lo elegido en verde oscuro. Hay seis tarjetas blancas con borde fino, cada una con estas partes:
+    - una etiqueta arriba a la izquierda y una flecha;
+    - el ícono en un cuadro gris claro (en Anote, en verde oscuro);
+    - el título en mayúsculas y la descripción;
+    - el dato vivo abajo.
+
+    Anote se destaca con fondo verde claro y borde verde. El encabezado del menú muestra a la izquierda el usuario, su estado y su rol, y al centro la marca. El menú es la única excepción a RQ-31-01.
+  - **Colores de toda la app desde la imagen.** La paleta «Chacra» (crema y yute, CL-30-01) cambia por la de la imagen:
+    - fondo gris azulado muy claro, superficies blancas y líneas gris azulado;
+    - texto pizarra oscuro y verde oscuro de marca;
+    - rojo rosado para lo vencido y por pagar.
+
+    El dibujo de las demás pantallas no cambia: siguen sin cuadros.
+
 ## Requisitos
 
 1. **RQ-31-01.** Ninguna sección, cifra o fila de lista va dentro de un recuadro con borde, fondo propio o sombra. Hay tres excepciones: controles táctiles, campos, celdas de saco y hojas flotantes.

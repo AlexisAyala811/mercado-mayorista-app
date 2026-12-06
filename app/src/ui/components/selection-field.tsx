@@ -65,9 +65,9 @@ export function SelectionField({
 }
 
 const stitchStyles = StyleSheet.create({
-  label: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
-  control: { backgroundColor: '#FFFDF8', borderColor: '#CFC6B5', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
-  value: { color: '#1C1A17', fontSize: 14, fontWeight: '500', lineHeight: 20 },
+  label: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  control: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
+  value: { color: '#0F172A', fontSize: 14, fontWeight: '500', lineHeight: 20 },
 });
 const reportStyles = StyleSheet.create({
   label: {color:reportVisual.secondary,fontSize:12,lineHeight:18,fontWeight:'600'},
@@ -76,11 +76,11 @@ const reportStyles = StyleSheet.create({
 });
 const createStyles = (color: VisualPalette) => StyleSheet.create({
   container: { gap: spacing.sm },
-  label: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  label: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
   control: {
     alignItems: 'center',
-    backgroundColor: '#FFFDF8',
-    borderColor: '#CFC6B5',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#CBD5E1',
     borderRadius: 8,
     borderWidth: 1,
     flexDirection: 'row',

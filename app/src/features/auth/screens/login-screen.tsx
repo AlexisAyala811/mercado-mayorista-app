@@ -266,7 +266,7 @@ export function LoginScreen({
                 secureTextEntry={!showPassword}
                 trailing={
                   <Pressable accessibilityLabel={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} accessibilityRole="button" onPress={() => setShowPassword((current) => !current)} style={styles.eye}>
-                    <SymbolView fallback={null} name={{ android: showPassword ? "visibility" : "visibility_off", ios: "eye", web: "visibility" }} size={22} tintColor="#6B6358" />
+                    <SymbolView fallback={null} name={{ android: showPassword ? "visibility" : "visibility_off", ios: "eye", web: "visibility" }} size={22} tintColor="#64748B" />
                   </Pressable>
                 }
                 textContentType="password"
@@ -338,10 +338,10 @@ const styles = StyleSheet.create({
   fact: { alignItems: "center", backgroundColor: "rgba(27,59,44,0.7)", borderColor: "rgba(16,185,129,0.2)", borderRadius: 12, borderWidth: 1, flex: 1, flexDirection: "row", gap: 10, padding: 10 },
   factIcon: { alignItems: "center", backgroundColor: "rgba(16,185,129,0.15)", borderRadius: 8, height: 32, justifyContent: "center", width: 32 },
   factCopy: { flex: 1, minWidth: 0 },
-  factLabel: { color: "#E0B07A", fontFamily: appFontFamily, fontWeight: "700", fontSize: 10, lineHeight: 14 },
+  factLabel: { color: "#FDE68A", fontFamily: appFontFamily, fontWeight: "700", fontSize: 10, lineHeight: 14 },
   factValue: { color: "#FFFFFF", fontFamily: appFontFamily, fontWeight: "700", fontSize: 13, lineHeight: 18 },
   cardTop: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
-  stationId: { backgroundColor: "#EFE9DD", borderRadius: 6, color: "#6B6358", fontFamily: "monospace", fontSize: 11, paddingHorizontal: 8, paddingVertical: 3 },
+  stationId: { backgroundColor: "#F1F5F9", borderRadius: 6, color: "#64748B", fontFamily: "monospace", fontSize: 11, paddingHorizontal: 8, paddingVertical: 3 },
   forgot: { color: accent.emerald.ink, fontFamily: appFontFamily, fontWeight: "700", fontSize: 13 },
   forgotHelp: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
   eye: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   brandName: {
-    color: "#E0B07A",
+    color: "#FDE68A",
     fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 15,
     lineHeight: 20,
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
   },
   brandTitleCompact: { fontSize: 26, lineHeight: 32, marginTop: 16 },
-  brandTitleAccent: { color: "#E0B07A" },
+  brandTitleAccent: { color: "#FDE68A" },
   brandDescription: {
     color: "#D1E4D9",
     fontFamily: appFontFamily,
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
   formCard: {
     width: 440,
     backgroundColor: color.surfaceRaised,
-    borderColor: "#E4DCCD",
+    borderColor: "#E2E8F0",
     borderRadius: 24,
     borderWidth: 1,
     paddingHorizontal: 32,
@@ -492,8 +492,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   operators: {
-    backgroundColor: "#FAF7F0",
-    borderColor: "#E4DCCD",
+    backgroundColor: "#F8FAFC",
+    borderColor: "#E2E8F0",
     borderRadius: radius.md,
     borderWidth: 1,
     gap: spacing.sm,
@@ -523,7 +523,7 @@ const styles = StyleSheet.create({
   operator: {
     alignItems: "center",
     backgroundColor: color.surfaceRaised,
-    borderColor: "#E4DCCD",
+    borderColor: "#E2E8F0",
     borderRadius: radius.sm,
     borderWidth: 1,
     flexBasis: "45%",
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
   operatorSelected: { backgroundColor: accent.emerald.tint, borderColor: color.successAccent },
   operatorAvatar: {
     alignItems: "center",
-    backgroundColor: "#E4DCCD",
+    backgroundColor: "#E2E8F0",
     borderRadius: 999,
     height: 32,
     justifyContent: "center",
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
   },
   operatorCopy: { flex: 1 },
   operatorName: {
-    color: "#2E2A24",
+    color: "#1E293B",
     fontFamily: appFontFamily, fontWeight: "700",
     fontSize: 15,
     lineHeight: 19,
@@ -568,7 +568,7 @@ const styles = StyleSheet.create({
   checkbox: {
     alignItems: "center",
     backgroundColor: color.surfaceRaised,
-    borderColor: "#9A9184",
+    borderColor: "#94A3B8",
     borderRadius: 4,
     borderWidth: 2,
     height: 20,
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     textAlign: "center",
   },
-  divider: { backgroundColor: "#EFE9DD", height: 1, marginTop: 12 },
+  divider: { backgroundColor: "#F1F5F9", height: 1, marginTop: 12 },
   helpMessage: {
     color: color.textSecondary,
     fontFamily: appFontFamily,

@@ -48,8 +48,8 @@ export function ReferenceLogisticsScreen(props: Props) {
       <AppHeader eyebrow="Compra" title="Carros" />
       <View style={styles.searchRow}>
         <View style={styles.searchBox}>
-          <TextInput accessibilityLabel="Buscar transportista o vehículo" autoCorrect={false} onChangeText={props.onSearchChange} placeholder="Buscar por placa, chofer o teléfono…" placeholderTextColor="#6B6358" style={styles.searchInput} value={props.search} />
-          <SymbolView fallback={null} name={{ android: 'search', ios: 'magnifyingglass', web: 'search' }} size={22} tintColor="#5B544A" />
+          <TextInput accessibilityLabel="Buscar transportista o vehículo" autoCorrect={false} onChangeText={props.onSearchChange} placeholder="Buscar por placa, chofer o teléfono…" placeholderTextColor="#64748B" style={styles.searchInput} value={props.search} />
+          <SymbolView fallback={null} name={{ android: 'search', ios: 'magnifyingglass', web: 'search' }} size={22} tintColor="#475569" />
         </View>
         {props.canEdit ? <Pressable accessibilityLabel="Nuevo transportista o vehículo" accessibilityRole="button" disabled={!canCreate} onPress={() => { setEditorOpen(true); props.onNew(); }} style={({ pressed }) => [styles.register, (!canCreate || pressed) && styles.dimmed]} testID="logistics-new">
           <Text style={styles.registerText}>+ Registrar carro</Text>
@@ -102,8 +102,8 @@ const styles = StyleSheet.create({
   screen: { gap: spacing.md },
   start: { alignSelf: 'flex-start' },
   searchRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  searchBox: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#D6CCBA', borderRadius: 8, borderWidth: 1, flex: 1, flexBasis: 240, flexDirection: 'row', gap: 8, maxWidth: 560, minHeight: 48, paddingHorizontal: 16 },
-  searchInput: { color: '#1C1A17', flex: 1, fontFamily: appFontFamily, fontSize: 15, fontWeight: '500', minHeight: 48 },
+  searchBox: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, flex: 1, flexBasis: 240, flexDirection: 'row', gap: 8, maxWidth: 560, minHeight: 48, paddingHorizontal: 16 },
+  searchInput: { color: '#0F172A', flex: 1, fontFamily: appFontFamily, fontSize: 15, fontWeight: '500', minHeight: 48 },
   register: { alignItems: 'center', backgroundColor: color.brand, borderRadius: 8, justifyContent: 'center', marginLeft: 'auto', minHeight: 48, paddingHorizontal: 20 },
   registerText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },

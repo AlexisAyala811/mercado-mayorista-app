@@ -16,7 +16,7 @@ export function OperationReferenceActions({ kinds, onManage, disabled, compact =
     <View style={styles.links}>
       {kinds.map((kind) => (
         <Pressable accessibilityLabel={`Registrar o editar ${names[kind]}`} accessibilityRole="button" disabled={disabled} key={kind} onPress={() => onManage(kind)} style={({ pressed }) => [styles.link, (pressed || disabled) && styles.dimmed]}>
-          <SymbolView fallback={null} name={{ android: 'edit', ios: 'pencil', web: 'edit' }} size={16} tintColor="#2F6B3F" />
+          <SymbolView fallback={null} name={{ android: 'edit', ios: 'pencil', web: 'edit' }} size={16} tintColor="#047857" />
           <Text style={styles.linkText}>Editar {names[kind]}</Text>
         </Pressable>
       ))}
@@ -29,6 +29,6 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   link: { alignItems: 'center', flexDirection: 'row', gap: 4, minHeight: 44 },
-  linkText: { color: '#2F6B3F', fontSize: 13, fontWeight: '600' },
+  linkText: { color: '#047857', fontSize: 13, fontWeight: '600' },
   dimmed: { opacity: 0.5 },
 });

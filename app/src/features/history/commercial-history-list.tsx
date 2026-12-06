@@ -166,7 +166,7 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
             </Pressable>
             {draft.from ? (
               <Pressable accessibilityLabel="Quitar fecha" accessibilityRole="button" disabled={disabled} hitSlop={6} onPress={() => pickDate(null)} style={styles.dateClear}>
-                <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={16} tintColor="#6B6358" />
+                <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={16} tintColor="#64748B" />
               </Pressable>
             ) : null}
           </View>
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
   partyCopy: { gap: 2 },
   name: { color: color.textPrimary, fontSize: 16, fontWeight: '700', lineHeight: 22 },
   meta: { ...figure, color: color.textSecondary, fontSize: 13, fontWeight: '500' },
-  reference: { color: '#8A8174', fontSize: 12 },
+  reference: { color: '#64748B', fontSize: 12 },
   state: { alignItems: 'center', flexDirection: 'row', gap: 6 },
   stateDot: { borderRadius: 4, height: 8, width: 8 },
   stateText: { flexShrink: 1, fontSize: 14, fontWeight: '700' },
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
   actions: { alignItems: 'center', flexDirection: 'row', gap: 2, justifyContent: 'flex-end' },
   pager: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'center' },
   searchRow: { flexBasis: 240, flexGrow: 1, flexShrink: 1 },
-  dateChip: { alignItems: 'center', backgroundColor: '#FFFDF8', borderColor: '#CFC6B5', borderRadius: 8, borderWidth: 1, flexDirection: 'row', flexShrink: 0, minHeight: 48, paddingHorizontal: 12 },
+  dateChip: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, flexDirection: 'row', flexShrink: 0, minHeight: 48, paddingHorizontal: 12 },
   dateButton: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 46 },
   dateLabel: { color: color.textSecondary, fontSize: 13, fontWeight: '600' },
   dateValue: { ...figure, color: color.textPrimary, fontSize: 15, fontWeight: '600' },
