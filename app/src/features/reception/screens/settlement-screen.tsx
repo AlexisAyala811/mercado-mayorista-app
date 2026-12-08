@@ -69,8 +69,8 @@ export function SettlementScreen(props: SettlementScreenProps) {
       <AppCard title="Flete y deducciones" description="Deja el flete en «Sin flete» cuando no corresponda.">
         <SettlementFreight values={values} preview={preview} disabled={isSubmitting} onChange={onChange} />
         <View style={styles.columns}>
-          <View style={styles.column}><FormField keyboardType="decimal-pad" label="Adelantos (S/)" onChangeText={(v) => onChange('advances', v)} placeholder="0.00" value={values.advances} /></View>
-          <View style={styles.column}><FormField keyboardType="decimal-pad" label="Otros descuentos (S/)" onChangeText={(v) => onChange('discounts', v)} placeholder="0.00" value={values.discounts} /></View>
+          <View style={styles.column}><FormField keyboardType="decimal-pad" label="Adelantos (S/)" onChangeText={(v) => onChange('advances', v)} placeholder="0" value={values.advances} /></View>
+          <View style={styles.column}><FormField keyboardType="decimal-pad" label="Otros descuentos (S/)" onChangeText={(v) => onChange('discounts', v)} placeholder="0" value={values.discounts} /></View>
         </View>
       </AppCard>
 

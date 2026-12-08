@@ -73,7 +73,7 @@ export function HomeScreen({ badges = {}, facts = {}, initialSide = 'purchase', 
           </View>
 
           {cards.length ? (
-            <View style={styles.grid}>
+            <View style={styles.grid} testID="home-grid">
               {cards.map((module, index) => (
                 <View key={`${module.section}:${module.id}`} style={[styles.slot, { flexBasis: slotBasis(columns) }]}>
                   <ModuleCard
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   logoutText: { color: color.textOnBrand, fontSize: 13, fontWeight: '700' },
   switch: {
     alignSelf: 'center',
-    backgroundColor: '#E2E8F0',
+    backgroundColor: color.tintStrong,
     borderRadius: 14,
     flexDirection: 'row',
     gap: spacing.xs,
@@ -153,7 +153,8 @@ const styles = StyleSheet.create({
   switchText: { color: color.textSecondary, fontSize: 18, fontWeight: '700' },
   switchTextSelected: { color: color.textOnBrand },
   // The columns split the spare width (space-between), so 2 × 48% never overflows a phone.
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.md },
+  // Spec 031 (CL-31-18): the rows grow to the free height, so no empty band stays under the menu.
+  grid: { alignContent: 'stretch', flexDirection: 'row', flexGrow: 1, flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.md },
   slot: { flexGrow: 0 },
   more: { gap: spacing.sm },
   moreTitle: { color: color.textSecondary, fontSize: 14, fontWeight: '700' },
@@ -166,6 +167,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     gap: spacing.sm,
+    flexGrow: 1,
+    justifyContent: 'center',
     minHeight: 48,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,

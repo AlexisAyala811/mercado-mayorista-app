@@ -31,5 +31,6 @@ import { WeighingService } from './weighing.service.js';
       inject: [DataSource, AuditService],
     },
   ],
+  exports: [ReceptionService],
 })
 export class ReceptionModule {}

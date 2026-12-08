@@ -6,7 +6,7 @@ import { Text } from '@/ui/components/text';
 import { formatMoney } from '@/domain/reception/reception';
 import type { SalePreview } from '@/domain/sales/sale-preview';
 import { saleLineGrams, validSackWeight, type SaleLineDraft } from '@/domain/sales/sale';
-import { BigTotal, gramsToKg, Line, ModeStrip, sheetLayout as p, sheetRowHeight, SheetInput, sheetStyles as s, SheetTable, useNarrowSheet, useSheetColumns } from '@/features/reception/screens/purchase-sheet';
+import { BigTotal, cellWeightWidth, gramsToKg, Line, ModeStrip, sheetLayout as p, sheetRowHeight, SheetInput, sheetStyles as s, SheetTable, useNarrowSheet, useSheetColumns } from '@/features/reception/screens/purchase-sheet';
 import type { InstallmentDraft } from '@/features/reception/screens/settlement-screen';
 import { AppScreen, ConfirmationDialog, FeedbackState, FormField, SelectionField } from '@/ui/components';
 import { DateDialog } from '@/features/sales/components/date-dialog';
@@ -24,6 +24,8 @@ const sackWord = (count: number) => (count === 1 ? 'saco' : 'sacos');
 
 export type SaleSheetProps = {
   errorMessage?: string;
+  // Spec 031 (CL-31-24): phrase of the band while correcting a saved sale.
+  modePhrase?: string;
   notice?: ReactNode;
   busy?: boolean;
   // Buyer and dispatch.
@@ -178,7 +180,7 @@ export function SaleSheet(props: SaleSheetProps) {
   return (
     <AppScreen contentContainerStyle={s.screen} scrollRef={screenRef} testID="sale-sheet">
       <AppHeader eyebrow="Módulo de venta" subtitle="Despacho y pesaje en cancha" title="Anote" />
-      <ModeStrip mode="sale" />
+      <ModeStrip mode="sale" phrase={props.modePhrase} />
       {props.notice}
       {props.errorMessage ? <FeedbackState title="Revisa la operación" message={props.errorMessage} tone="error" /> : null}
 
@@ -280,7 +282,7 @@ export function SaleSheet(props: SaleSheetProps) {
                     <View key={cell.index} style={[s.cell, slotStyles.cell, filled ? slotStyles.cellFilled : slotStyles.cellEmpty, invalid && slotStyles.cellInvalid]} testID={`sale-sack-${cell.index + 1}`}>
                       <View style={[slotStyles.number, filled && slotStyles.numberFilled]}><Text style={[slotStyles.numberText, filled && slotStyles.numberTextFilled]}>{number}</Text></View>
                       <View style={slotStyles.right}>
-                        <SheetInput accessibilityHint={invalid ? 'Escribe kilos enteros mayores que cero' : undefined} accessibilityLabel={`Peso del saco ${cell.index + 1} (kg)`} editable={!busy} importantForAutofill="no" keyboardType="number-pad" autoComplete="off" autoCorrect={false} onChangeText={(value) => typeSlot(cell.index, value)} onSubmitEditing={() => focusCell(cell.index + 1)} placeholder="0.0" ref={(node) => { if (node) cellRefs.current.set(cell.index, node); else cellRefs.current.delete(cell.index); }} returnKeyType={cell.index + 1 < slots.length ? 'next' : 'done'} style={slotStyles.input} submitBehavior={cell.index + 1 < slots.length ? 'submit' : 'blurAndSubmit'} value={cell.value} />
+                        <SheetInput accessibilityHint={invalid ? 'Escribe kilos enteros mayores que cero' : undefined} accessibilityLabel={`Peso del saco ${cell.index + 1} (kg)`} editable={!busy} importantForAutofill="no" keyboardType="number-pad" autoComplete="off" autoCorrect={false} onChangeText={(value) => typeSlot(cell.index, value)} onSubmitEditing={() => focusCell(cell.index + 1)} placeholder="0" ref={(node) => { if (node) cellRefs.current.set(cell.index, node); else cellRefs.current.delete(cell.index); }} returnKeyType={cell.index + 1 < slots.length ? 'next' : 'done'} style={slotStyles.input} submitBehavior={cell.index + 1 < slots.length ? 'submit' : 'blurAndSubmit'} value={cell.value} />
                         {narrow ? null : <Text style={slotStyles.unit}>kg</Text>}
                         <Pressable accessibilityLabel={`Limpiar saco ${cell.index + 1}`} accessibilityRole="button" disabled={busy} hitSlop={6} onPress={() => clearSlot(cell.index)} style={({ pressed }) => [slotStyles.clear, pressed && s.dimmed]}>
                           <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={14} tintColor="#727974" />
@@ -350,9 +352,9 @@ export function SaleSheet(props: SaleSheetProps) {
               <View style={s.colSacks}><View style={s.sacksPill}><Text style={s.sacksPillText}>{count} {sackWord(count)}</Text></View></View>
               <View style={s.colWeight}><View style={s.weightPill}><Text style={s.weightPillText}>{formatKilograms(gramsToKg(saleLineGrams(line)))}</Text></View></View>
               <View style={[s.colPrice, s.priceCell]}>
-                <SheetInput accessibilityLabel={`Precio ${line.priceBasis === 'kilogram' ? 'por kilogramo' : 'por saco'}, lote ${letter(index)} (S/)`} editable={!busy} keyboardType="decimal-pad" onChangeText={(value) => props.onChangeLine(line.id, 'unitPrice', value)} placeholder="0.00" style={[s.tableInput, s.priceInput]} value={line.unitPrice} />
+                <SheetInput accessibilityLabel={`Precio ${line.priceBasis === 'kilogram' ? 'por kilogramo' : 'por saco'}, lote ${letter(index)} (S/)`} editable={!busy} keyboardType="decimal-pad" onChangeText={(value) => props.onChangeLine(line.id, 'unitPrice', value)} placeholder="0" style={[s.tableInput, s.priceInput]} value={line.unitPrice} />
               </View>
-              <Text accessibilityLabel={`Importe del lote ${letter(index)}: ${amount === null ? (count ? 'Pendiente' : 'S/ 0.00') : formatMoney(amount.toString())}`} style={[s.amount, s.colAmount]}>{amount === null ? (count ? 'Pendiente' : 'S/ 0.00') : formatMoney(amount.toString())}</Text>
+              <Text accessibilityLabel={`Importe del lote ${letter(index)}: ${amount === null ? (count ? 'Pendiente' : 'S/ 0') : formatMoney(amount.toString())}`} style={[s.amount, s.colAmount]}>{amount === null ? (count ? 'Pendiente' : 'S/ 0') : formatMoney(amount.toString())}</Text>
             </View>
           );
         }) : <Text style={s.empty}>Los lotes de la venta aparecen aquí.</Text>}
@@ -384,7 +386,7 @@ export function SaleSheet(props: SaleSheetProps) {
               <Text style={s.freightQuantity}>{props.freightBasis === 'sack' ? `${totalSacks}` : formatKilograms(gramsToKg(totalGrams)).replace(' kg', '')}</Text>
               <Text style={p.freightUnit}>{props.freightBasis === 'sack' ? sackWord(totalSacks) : 'kg'}</Text>
               <Text style={s.freightTimes}>× S/</Text>
-              <SheetInput accessibilityLabel="Tarifa de flete (S/)" editable={!busy} keyboardType="decimal-pad" onChangeText={(value) => props.onChange('freightRate', value)} placeholder="0.00" style={s.freightInput} value={props.freightRate} />
+              <SheetInput accessibilityLabel="Tarifa de flete (S/)" editable={!busy} keyboardType="decimal-pad" onChangeText={(value) => props.onChange('freightRate', value)} placeholder="0" style={s.freightInput} value={props.freightRate} />
             </View>
             <Text style={[s.help, narrow ? s.fullLine : s.grow]}>{props.freightRate.trim() && Number(props.freightRate.replace(',', '.')) > 0 ? 'Tarifa por unidad seleccionada' : 'Tarifa 0: la venta va sin flete'}</Text>
             <Text style={p.freightLabel}>Subtotal flete:</Text>
@@ -421,11 +423,11 @@ export function SaleSheet(props: SaleSheetProps) {
         <View style={p.summary}>
           <View style={p.summaryLeft}>
             <Line label="Total cobro (producto):" value={money('grossCents')} />
-            <Line label={props.freightIncluded ? 'Flete / estiba (cobro):' : 'Flete / estiba (separado, no suma):'} value={props.freightBasis === 'none' ? 'S/ 0.00' : money('freightCents')} />
+            <Line label={props.freightIncluded ? 'Flete / estiba (cobro):' : 'Flete / estiba (separado, no suma):'} value={props.freightBasis === 'none' ? 'S/ 0' : money('freightCents')} />
             <View style={[p.line, narrow && p.lineWrap]}>
               <Text style={[p.lineLabel, narrow && p.lineLabelFull]}>Otros cargos / ajustes:</Text>
               <Text style={p.currency}>S/</Text>
-              <SheetInput accessibilityLabel="Descuentos (S/)" editable={!busy} keyboardType="decimal-pad" onChangeText={(value) => props.onChange('discounts', value)} placeholder="0.00" style={[p.lineInput, narrow && p.lineInputFill]} value={props.discounts} />
+              <SheetInput accessibilityLabel="Descuentos (S/)" editable={!busy} keyboardType="decimal-pad" onChangeText={(value) => props.onChange('discounts', value)} placeholder="0" style={[p.lineInput, narrow && p.lineInputFill]} value={props.discounts} />
             </View>
           </View>
           <View style={[p.summaryRight, narrow && p.summaryRightNarrow]}>
@@ -481,19 +483,21 @@ export function SaleSheet(props: SaleSheetProps) {
 // Spec 031 (RQ-31-02): one cell per sack on a rule: the number, the weight
 // typed in its field, «kg» and «×». A weighed sack shows a dark number; an
 // invalid weight turns the rule red.
+// Spec 031 (CL-31-12): the compact cell of the image of the user; the number
+// box turns blue, the colour of the sale, once the sack has a weight.
 const slotStyles = StyleSheet.create({
-  cell: { justifyContent: 'space-between' },
+  cell: {},
   cellFilled: {},
-  cellEmpty: {},
-  cellInvalid: { borderBottomColor: color.danger, borderColor: color.danger },
-  number: { alignItems: 'flex-start', justifyContent: 'center', width: 28 },
-  numberFilled: {},
-  numberText: { color: '#94A3B8', fontFamily: figureFontFamily, fontSize: 13, fontVariant: ['tabular-nums'], fontWeight: '600' },
-  numberTextFilled: { color: color.textPrimary },
-  right: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 4, minWidth: 0 },
-  input: { backgroundColor: 'transparent', borderWidth: 0, fontFamily: figureFontFamily, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '700', minHeight: 44, paddingHorizontal: 6, paddingVertical: 2, textAlign: 'right', flexBasis: 72, flexShrink: 1, minWidth: 0 },
-  unit: { color: color.textSecondary, fontSize: 12, fontWeight: '500' },
-  clear: { alignItems: 'center', height: 44, justifyContent: 'center', width: 36 },
+  cellEmpty: { backgroundColor: color.tint, borderColor: color.tintStrong },
+  cellInvalid: { borderColor: color.danger, borderWidth: 2 },
+  number: { alignItems: 'center', backgroundColor: '#CBD5E1', borderRadius: 6, height: 28, justifyContent: 'center', minWidth: 30, paddingHorizontal: 4 },
+  numberFilled: { backgroundColor: color.sale },
+  numberText: { color: '#FFFFFF', fontFamily: figureFontFamily, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
+  numberTextFilled: {},
+  right: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 6, justifyContent: 'flex-end', minWidth: 0 },
+  input: { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 8, borderWidth: 1, flexShrink: 1, width: cellWeightWidth, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '800', height: 36, minHeight: 36, minWidth: 0, paddingHorizontal: 8, paddingVertical: 0, textAlign: 'right' },
+  unit: { color: color.textSecondary, fontSize: 12, fontWeight: '600' },
+  clear: { alignItems: 'center', height: 36, justifyContent: 'center', width: 28 },
 });
 
 const buyerStyles = StyleSheet.create({

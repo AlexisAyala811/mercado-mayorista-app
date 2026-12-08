@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   registerText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
   tab: { borderBottomColor: 'transparent', borderBottomWidth: 3, justifyContent: 'center', minHeight: 48, paddingHorizontal: 4 },
-  tabOn: { borderBottomColor: color.brand },
+  tabOn: { borderBottomColor: color.vividLine },
   tabText: { color: color.textSecondary, fontSize: 15, fontWeight: '600' },
   tabTextOn: { color: color.textPrimary, fontWeight: '700' },
   head: { borderBottomColor: rule.strong, minHeight: 36 },

@@ -29,7 +29,9 @@ type Props = {
   loadPage: (query: HistoryQuery, chip: HistoryChip, offset: number) => Promise<{ items: HistoryCard[]; total: number }>;
   loadSummary: (query: HistoryQuery) => Promise<HistorySummaryView>;
   onOpen: (card: HistoryCard) => void;
-  onSettle: (card: HistoryCard) => void;
+  // «Cobrar» of Ver ventas. Spec 031 (CL-31-15): Ver compras passes none, so
+  // it has no «Abonar»; payments to producers are registered in Deudas.
+  onSettle?: (card: HistoryCard) => void;
   disabled?: boolean;
   // Search, chip and page to restore when the list is shown again.
   initial?: HistoryListState;
@@ -231,7 +233,7 @@ function HistoryHead({ purchase }: { purchase: boolean }) {
   );
 }
 
-function HistoryRow({ card, disabled, index, kind, onEdit, onOpen, onSettle, onTicket, onVoid, wide }: { card: HistoryCard; disabled: boolean; index: number; kind: HistoryKind; onEdit?: (card: HistoryCard) => void; onOpen: (card: HistoryCard) => void; onSettle: (card: HistoryCard) => void; onTicket?: (card: HistoryCard) => void; onVoid?: (card: HistoryCard) => void; wide: boolean }) {
+function HistoryRow({ card, disabled, index, kind, onEdit, onOpen, onSettle, onTicket, onVoid, wide }: { card: HistoryCard; disabled: boolean; index: number; kind: HistoryKind; onEdit?: (card: HistoryCard) => void; onOpen: (card: HistoryCard) => void; onSettle?: (card: HistoryCard) => void; onTicket?: (card: HistoryCard) => void; onVoid?: (card: HistoryCard) => void; wide: boolean }) {
   const state = historyStateLabel(kind, card.state);
   const purchase = kind === 'purchase';
   const debt = card.state === 'debt';
@@ -267,7 +269,7 @@ function HistoryRow({ card, disabled, index, kind, onEdit, onOpen, onSettle, onT
         ) : <Text style={[styles.figure, styles.none]}>—</Text>}
       </View>
       <View style={[styles.colActions, styles.actions]}>
-        {debt && card.sourceId ? <AppButton accessibilityLabel={`${purchase ? 'Abonar' : 'Cobrar'} a ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel={purchase ? 'Abonar' : 'Cobrar'} label={purchase ? 'Abonar' : 'Cobrar'} onPress={() => onSettle(card)} stitchTone="brand" /> : null}
+        {debt && card.sourceId && onSettle ? <AppButton accessibilityLabel={`${purchase ? 'Abonar' : 'Cobrar'} a ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel={purchase ? 'Abonar' : 'Cobrar'} label={purchase ? 'Abonar' : 'Cobrar'} onPress={() => onSettle(card)} stitchTone="brand" /> : null}
         {card.sourceId && onTicket && card.state !== 'voided' ? <AppButton accessibilityLabel={`Ver ticket de ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel="Ticket" label="Ver ticket" onPress={() => onTicket(card)} tone="secondary" /> : null}
         {!card.sourceId || card.state === 'voided' ? <AppButton accessibilityLabel={`Ver detalle de ${card.party}, ${card.date}, operación ${card.id}`} appearance="stitch-action" disabled={disabled} displayLabel="Detalle" label="Ver detalle" onPress={() => onOpen(card)} tone="secondary" /> : null}
         {onEdit && card.state !== 'voided' && card.sourceId ? <IconAction accessibilityLabel={`Editar ${purchase ? 'compra' : 'venta'} de ${card.party}`} disabled={disabled} icon="edit" onPress={() => onEdit(card)} /> : null}

@@ -45,7 +45,7 @@ export function CountChips<T extends string>({ chips, disabled = false, onSelect
 const styles = StyleSheet.create({
   tabs: { borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   tab: { borderBottomColor: 'transparent', borderBottomWidth: 3, justifyContent: 'center', marginBottom: -1, minHeight: 48, paddingHorizontal: 12 },
-  tabChecked: { borderBottomColor: color.brand },
+  tabChecked: { borderBottomColor: color.vividLine },
   pressed: { opacity: 0.7 },
   text: { color: color.textSecondary, fontSize: 15, fontWeight: '600' },
   textChecked: { color: color.textPrimary, fontWeight: '700' },

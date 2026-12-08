@@ -85,7 +85,7 @@ it('sums the weighed sacks into each line and sends the same sale as the form', 
   // A sack is corrected in its own cell.
   await act(async () => { type(root, 'Peso del saco 2 (kg)', '52'); });
   await act(async () => { type(root, 'Precio por kilogramo, lote A (S/)', '2.00'); });
-  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Importe del lote A: S/ 302.00')).not.toHaveLength(0);
+  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Importe del lote A: S/ 302')).not.toHaveLength(0);
   // The same variety cannot get a second lot without another quality or origin.
   await createLot(root, 'canchan');
   expect(root.root.findAll((node) => node.props.message === 'Esta variedad ya tiene un lote con esa calidad; cambia la calidad o la procedencia para añadir otro.')).not.toHaveLength(0);
@@ -97,6 +97,14 @@ it('sums the weighed sacks into each line and sends the same sale as the form', 
   expect(mockEnqueue.mock.calls[0]![0].body).toMatchObject({ buyerId: 'buyer', destinationDepartment: 'Lima', lines: [{ varietyId: 'canchan', priceBasis: 'kilogram', sacks: 3, unitPriceCents: 200, weightKg: '151' }] });
   expect(root.root.findAll((node) => node.props.testID === 'confirmation-card')).not.toHaveLength(0);
   await act(async () => root.unmount());
+});
+
+// Spec 031 (CL-31-20): what is being done, in the middle of the band.
+it('says in the middle of the band that we sell potatoes to the client', async () => {
+  let root!: ReactTestRenderer;
+  await act(async () => { root = create(withChrome(<SaleFlowScreen />)); });
+  expect(root.root.findAll((node) => typeof node.type === 'string' && node.props.testID === 'anote-mode-phrase').map((node) => node.props.children)).toEqual(['Vendemos papa al cliente']);
+  await act(async () => { root.unmount(); });
 });
 
 it('blocks saving while a lot has no sacks and lets the empty lot be removed', async () => {
@@ -237,7 +245,7 @@ it('edits variety and price of the active lot from ✎ (CL-ST23)', async () => {
   await act(async () => { lotDialog.props.onCreate({ varietyId: 'peruanita', qualityId: null, originId: null, unitPrice: '1.80', plannedSacks: 10 }); });
   await weigh(root, ['50']);
   expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Lote A: Peruanita, 1 saco')).not.toHaveLength(0);
-  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Importe del lote A: S/ 90.00')).not.toHaveLength(0);
+  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Importe del lote A: S/ 90')).not.toHaveLength(0);
   await act(async () => root.unmount());
 });
 
@@ -246,7 +254,7 @@ it('keeps sacks and weight equal to the weighed sacks and sums the card facts', 
   expect(line).toMatchObject({ sacks: '2', weightKg: '99' });
   expect(saleLineGrams(line)).toBe(99000n);
   const summary = saleConfirmationSummary({ totalAmountCents: '16000', paymentMode: 'credit', freightAmountCents: '500', discountsCents: '0', createdAt: '2026-11-10T15:00:00Z' }, [{ varietyId: 'v', sacks: 2, weightKg: '99.000', priceBasis: 'sack', unitPriceCents: '8000' }], () => 'Canchán');
-  expect(summary.facts).toEqual([{ label: 'Variedades', value: 'Canchán' }, { label: 'Total sacos / peso', value: '2 sacos · 99 kg' }, { label: 'Precio de venta', value: 'S/ 80.00 / saco' }]);
-  expect(summary.notes).toEqual([{ label: 'Flete / estiba', value: 'S/ 5.00' }, { label: 'Descuentos', value: 'S/ 0.00' }, { label: 'Pago', value: 'Crédito' }, { label: 'Emisión', value: '10/11/2026' }]);
-  expect(summary).toMatchObject({ total: 'S/ 160.00', totalLabel: 'Total neto a cobrar' });
+  expect(summary.facts).toEqual([{ label: 'Variedades', value: 'Canchán' }, { label: 'Total sacos / peso', value: '2 sacos · 99 kg' }, { label: 'Precio de venta', value: 'S/ 80 / saco' }]);
+  expect(summary.notes).toEqual([{ label: 'Flete / estiba', value: 'S/ 5' }, { label: 'Descuentos', value: 'S/ 0' }, { label: 'Pago', value: 'Crédito' }, { label: 'Emisión', value: '10/11/2026' }]);
+  expect(summary).toMatchObject({ total: 'S/ 160', totalLabel: 'Total neto a cobrar' });
 });

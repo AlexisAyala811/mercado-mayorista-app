@@ -5,7 +5,8 @@
 // pairs are checked against WCAG in tests/ui/contrast.test.ts.
 export const color = {
   brand: '#16302B',
-  brandMuted: '#E8F3EE',
+  // Spec 031 (CL-31-13): what is chosen or highlighted is mint, alive.
+  brandMuted: '#D1FAE5',
   surface: '#F8FAFC',
   surfaceRaised: '#FFFFFF',
   textPrimary: '#0F172A',
@@ -29,14 +30,30 @@ export const color = {
   brandDeep: '#0F2E22',
   sale: '#1E3A8A',
   saleMuted: '#EFF6FF',
+  // Spec 031 (CL-31-13): the two live colours of the image of the user. Mint
+  // for secondary actions and what is chosen (text mintInk on it); lavender
+  // for panels, alternate bands and the sack cells.
+  mint: '#D1FAE5',
+  mintStrong: '#A7F3D0',
+  mintLine: '#6EE7B7',
+  mintInk: '#065F46',
+  vividLine: '#059669',
+  tint: '#EEF2FF',
+  tintStrong: '#E0E7FF',
+  tintLine: '#C7D2FE',
+  // Spec 031 (CL-31-14): text on the dark green of the headers.
+  onDeepMuted: '#C7E6D8',
+  onDeepPending: '#FCD34D',
+  onDeepWarning: '#FDA4AF',
 } as const;
 
 // Families used by screens for states and highlights. Spec 030 (CL-30-01):
 // each colour means one thing. emerald is «paid», amber «pending», rose
 // «overdue or void», indigo and purple the jute accent, and sky, teal and
 // slate the neutral brand. ink on tint and pillInk on pill meet WCAG AA.
-const leaf = { tint: '#F1F5F9', line: '#CBD5E1', ink: '#16302B', pill: '#E8F3EE', pillInk: '#16302B' };
-const jute = { tint: '#F1F5F9', line: '#CBD5E1', ink: '#334155', pill: '#E2E8F0', pillInk: '#1E293B' };
+// Spec 031 (CL-31-13): the neutral families turn live: leaf is mint, jute indigo.
+const leaf = { tint: '#ECFDF5', line: '#6EE7B7', ink: '#065F46', pill: '#D1FAE5', pillInk: '#065F46' };
+const jute = { tint: '#EEF2FF', line: '#C7D2FE', ink: '#3730A3', pill: '#E0E7FF', pillInk: '#312E81' };
 export const accent = {
   emerald: { tint: '#ECFDF5', line: '#6EE7B7', ink: '#047857', pill: '#D1FAE5', pillInk: '#065F46' },
   amber: { tint: '#FFFBEB', line: '#FDE68A', ink: '#92400E', pill: '#FEF3C7', pillInk: '#78350F' },
@@ -51,7 +68,7 @@ export type AccentName = keyof typeof accent;
 
 // Spec 030 (CL-30-01), recoloured by CL-31-06: one thin border and a barely visible shadow.
 export const card = {
-  borderColor: '#E2E8F0',
+  borderColor: '#E0E7FF',
   borderWidth: 1,
   boxShadow: '0px 1px 2px rgba(15,23,42,0.06)',
 } as const;
@@ -60,7 +77,8 @@ export const card = {
 // bands and aligned columns, never with boxes. A border is kept only for what
 // is touched or typed (buttons, fields, sack cells, floating sheets).
 export const rule = { color: '#E2E8F0', width: 1, strong: '#0F172A' } as const;
-export const band = '#F1F5F9';
+// Spec 031 (CL-31-13): the alternate band is lavender.
+export const band = '#EEF2FF';
 // Spec 031 (CL-31-03): figures (soles, kilos, dates) use their own family with
 // a plain zero and fixed-width digits. The user chose IBM Plex Sans after
 // comparing it with Public Sans on the tablet on 3 December 2026.

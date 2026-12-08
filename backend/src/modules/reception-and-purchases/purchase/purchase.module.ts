@@ -14,6 +14,8 @@ import { ReceptionSackEntity } from '../reception/entities/reception-sack.entity
 import { PurchaseSettlementLotEntity } from './entities/purchase-settlement-lot.entity.js';
 import { PurchaseSettlementEntity } from './entities/purchase-settlement.entity.js';
 import { PurchaseController } from './purchase.controller.js';
+import { ReceptionModule } from '../reception/reception.module.js';
+import { PurchaseReplacementService } from './purchase-replacement.service.js';
 import { PurchaseService } from './purchase.service.js';
 
 @Module({
@@ -21,6 +23,7 @@ import { PurchaseService } from './purchase.service.js';
   imports: [
     AuditModule,
     IdentityModule,
+    ReceptionModule,
     TypeOrmModule.forFeature([
       PurchaseSettlementEntity,
       PurchaseSettlementLotEntity,
@@ -34,6 +37,6 @@ import { PurchaseService } from './purchase.service.js';
       CashMovementEntity,
     ]),
   ],
-  providers: [PurchaseService],
+  providers: [PurchaseService, PurchaseReplacementService],
 })
 export class PurchaseModule {}

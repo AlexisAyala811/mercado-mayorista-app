@@ -3,7 +3,7 @@ import {act,create,type ReactTestRenderer} from 'react-test-renderer';
 import {Modal} from 'react-native';
 import {RootNavigator} from '@/app/_layout';
 import { clearInitialPurchaseDraft, readInitialPurchaseDraft, rememberInitialPurchaseDraft } from '@/domain/reception/initial-purchase-draft';
-let mockMounts=0;let mockUnmounts=0;
+let mockPathname="/home";let mockMounts=0;let mockUnmounts=0;
 let mockContext={session:{accessToken:'fixture',user:{role:'wholesaler'}} as { accessToken:string; user:{ role:string } } | null,isBootstrapping:false,isRevalidating:false,bootstrapError:null as string|null,retryBootstrap:jest.fn()};
 jest.mock('@/features/auth/session/session-provider',()=>({SessionProvider:()=>null,useSession:()=>mockContext}));
 jest.mock('@/features/sync/sync-queue-provider',()=>({SyncQueueProvider:()=>null}));
@@ -24,9 +24,9 @@ jest.mock('expo-router',()=>{
   Stack.Protected = function Protected({ guard, children }: React.PropsWithChildren<{ guard: boolean }>) {
     return guard ? children : null;
   };
-  return {Stack,usePathname:()=>"/home",useRouter:()=>({back:jest.fn(),canGoBack:()=>false,replace:jest.fn()})};
+  return {Stack,usePathname:()=>mockPathname,useRouter:()=>({back:jest.fn(),canGoBack:()=>false,replace:jest.fn()})};
 });
-beforeEach(()=>{(globalThis as typeof globalThis&{IS_REACT_ACT_ENVIRONMENT:boolean}).IS_REACT_ACT_ENVIRONMENT=true;mockMounts=0;mockUnmounts=0;mockContext={session:{accessToken:'fixture',user:{role:'wholesaler'}},isBootstrapping:false,isRevalidating:false,bootstrapError:null,retryBootstrap:jest.fn()};});
+beforeEach(()=>{mockPathname="/home";(globalThis as typeof globalThis&{IS_REACT_ACT_ENVIRONMENT:boolean}).IS_REACT_ACT_ENVIRONMENT=true;mockMounts=0;mockUnmounts=0;mockContext={session:{accessToken:'fixture',user:{role:'wholesaler'}},isBootstrapping:false,isRevalidating:false,bootstrapError:null,retryBootstrap:jest.fn()};});
 it('preserves navigator state behind a blocking modal throughout session revalidation',async()=>{
   let root!:ReactTestRenderer;await act(async()=>{root=create(<RootNavigator/>)});
   await act(async()=>{root.root.find(node=>typeof node.props.onMove==='function').props.onMove()});
@@ -81,6 +81,18 @@ it('gives the Administrator only the merchants screen', async () => {
   const screens = root.root.findAll((node) => node.type === ('screen' as never)).map((node) => node.props.name);
   expect(screens).toEqual(['merchants']);
   expect(root.root.findAll((node) => node.type === ('bottom-nav' as never))).toHaveLength(0);
+  await act(async () => { root.unmount(); });
+});
+
+// Spec 031 (CL-31-17): no dock on the menu, the dock on every other screen.
+it('hides the bottom bar on the menu and shows it on the other screens', async () => {
+  let root!: ReactTestRenderer;
+  await act(async () => { root = create(<RootNavigator />); });
+  expect(root.root.findAll((node) => node.type === ('bottom-nav' as never))).toHaveLength(0);
+  await act(async () => { root.unmount(); });
+  mockPathname = '/purchase-history';
+  await act(async () => { root = create(<RootNavigator />); });
+  expect(root.root.findAll((node) => node.type === ('bottom-nav' as never))).toHaveLength(1);
   await act(async () => { root.unmount(); });
 });
 

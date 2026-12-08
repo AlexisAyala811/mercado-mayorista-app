@@ -27,12 +27,12 @@ export function recoverLocalReception(operations: readonly SyncOperation[], crea
   if (related.some((operation) => !['reception.create', 'reception.sack-add', 'reception.sack-correct', 'reception.close'].includes(operation.type))) return blocked();
   const body = record(create.body);
   const context = create.receptionContext;
-  if (!body || !context || typeof body.providerId !== 'string' || typeof body.driverName !== 'string' || typeof body.receivedOn !== 'string' || !Array.isArray(body.expectedVarietyIds) || !body.expectedVarietyIds.length) return blocked();
+  if (!body || !context || typeof body.providerId !== 'string' || (body.driverName !== undefined && typeof body.driverName !== 'string') || typeof body.receivedOn !== 'string' || !Array.isArray(body.expectedVarietyIds) || !body.expectedVarietyIds.length) return blocked();
   const expectedIds = body.expectedVarietyIds.filter((id): id is string => typeof id === 'string');
   if (expectedIds.length !== body.expectedVarietyIds.length || new Set(expectedIds).size !== expectedIds.length || related[0]?.id !== creationId) return blocked();
   const varieties = context.varieties.filter((variety) => expectedIds.includes(variety.id));
   if (varieties.length !== expectedIds.length) return blocked();
-  const reception: Reception = { id: `local:${creationId}`, providerId: body.providerId, providerPhone: typeof body.providerPhone === 'string' ? body.providerPhone : null, vehicleId: typeof body.vehicleId === 'string' ? body.vehicleId : null, driverName: body.driverName, receivedOn: body.receivedOn, expectedVarieties: varieties, state: 'draft', version: 0 };
+  const reception: Reception = { id: `local:${creationId}`, providerId: body.providerId, providerPhone: typeof body.providerPhone === 'string' ? body.providerPhone : null, vehicleId: typeof body.vehicleId === 'string' ? body.vehicleId : null, driverName: typeof body.driverName === 'string' ? body.driverName : null, receivedOn: body.receivedOn, expectedVarieties: varieties, state: 'draft', version: 0 };
   const sacks: ReceptionSack[] = [];
   const aliases = new Map<string, ReceptionSack>();
   for (const operation of related) {

@@ -18,14 +18,14 @@ it('computes the average price per kilogram with integers and rounds half up to 
 });
 
 it('turns the daily and variety rows into bars with the exact value as text', () => {
-  expect(dailyBars([{ amount: '42000', date: '2026-11-03', operations: '2', sacks: '8', weight: '400.000' }])).toEqual([{ display: 'S/ 420.00', key: '2026-11-03', label: '03/11', value: 42000 }]);
+  expect(dailyBars([{ amount: '42000', date: '2026-11-03', operations: '2', sacks: '8', weight: '400.000' }])).toEqual([{ display: 'S/ 420', key: '2026-11-03', label: '03/11', value: 42000 }]);
   expect(varietyBars([{ id: 'v', name: 'Canchán', sacks: '1', weight: '50.400' }])).toEqual([{ display: '50 kg · 1 saco', key: 'v', label: 'Canchán', value: 50400 }]);
 });
 
 it('draws each bar with its label and value for the screen reader, and says when there is nothing', async () => {
   let root!: ReactTestRenderer;
-  await act(async () => { root = create(<BarChart title="Compras por día" items={[{ display: 'S/ 420.00', key: 'a', label: '03/11', value: 42000 }, { display: 'S/ 210.00', key: 'b', label: '04/11', value: 21000 }]} />); });
-  expect(root.root.findAll((node) => node.props.accessibilityLabel === '03/11: S/ 420.00' && node.props.accessible)).not.toHaveLength(0);
+  await act(async () => { root = create(<BarChart title="Compras por día" items={[{ display: 'S/ 420', key: 'a', label: '03/11', value: 42000 }, { display: 'S/ 210', key: 'b', label: '04/11', value: 21000 }]} />); });
+  expect(root.root.findAll((node) => node.props.accessibilityLabel === '03/11: S/ 420' && node.props.accessible)).not.toHaveLength(0);
   const widths = root.root.findAll((node) => typeof node.type === 'string' && Array.isArray(node.props.style) && node.props.style.some((item: { width?: string }) => item?.width)).map((node) => node.props.style.find((item: { width?: string }) => item?.width).width);
   expect(widths).toEqual(['100%', '50%']);
   await act(async () => { root.update(<BarChart title="Vacío" items={[]} empty="Sin operaciones en el período." />); });
@@ -44,7 +44,7 @@ it('reads the daily and the variety reports of the consulted period and shows bo
   expect(listAllReportRows).toHaveBeenCalledWith('t', { from: '2026-11-01', operation: 'purchase', to: '2026-11-09' }, 'daily');
   // CL-ST18: the board of the Stitch reports.
   expect(listAllReportRows).toHaveBeenCalledWith('t', { from: '2026-11-01', operation: 'purchase', to: '2026-11-09' }, 'detail');
-  expect(texts(root)).toEqual(expect.arrayContaining(['Evolución de compras', '420.00', '03/11', 'Distribución por variedad', '400 kg', '(100.0%)', 'Consolidado por variedad de papa', 'S/ 1.05', 'S/ 420.00', 'Principales proveedores', 'Aurelio', 'Liquidado']));
+  expect(texts(root)).toEqual(expect.arrayContaining(['Evolución de compras', '420', '03/11', 'Distribución por variedad', '400 kg', '(100.0%)', 'Consolidado por variedad de papa', 'S/ 1.05', 'S/ 420', 'Principales proveedores', 'Aurelio', 'Liquidado']));
   await act(async () => root.unmount());
 });
 
@@ -64,8 +64,8 @@ it('isolates a variety, writes the badge of a touched day and opens the figures 
   expect(root.root.findAll((node) => node.props.testID === 'variety-row-v')).toHaveLength(0);
   await press('Ver todas las variedades');
   expect(texts(root)).toContain('TOTAL GENERAL');
-  await press('Día 03/11: S/ 420.00');
-  expect(texts(root)).toContain('03/11: 400 kg · S/ 420.00 · 8 sacos · 2 operaciones');
+  await press('Día 03/11: S/ 420');
+  expect(texts(root)).toContain('03/11: 400 kg · S/ 420 · 8 sacos · 2 operaciones');
   await press('Detalle de Canchán');
   expect(texts(root)).toEqual(expect.arrayContaining(['Total de sacos', 'Total liquidado:']));
   await act(async () => root.unmount());

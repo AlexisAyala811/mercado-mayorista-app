@@ -38,7 +38,6 @@ import { useSyncQueue } from "@/features/sync/sync-queue-provider";
 import { CommercialHistoryList, type HistoryListState, type HistoryQuery } from "@/features/history/commercial-history-list";
 import { purchaseCard, type HistoryCard, type HistoryChip } from "@/domain/shared/history-cards";
 import { listPurchaseHistory, purchaseHistorySummary } from "@/services/api/history-api";
-import { AccountPaymentDialog } from "@/features/history/account-payment-dialog";
 import { downloadReceipt, releaseReceiptUri, shareReceiptFile } from "@/services/receipts/receipt-sharing";
 import { ReceiptPreview } from "@/features/receipts/components/receipt-preview";
 import { formatCivilDate } from '@/domain/shared/date';
@@ -76,14 +75,12 @@ export function PurchaseHistoryScreen() {
     return { items: value.items.map(purchaseCard), total: value.total };
   }, [token]);
   const loadSummary = useCallback((query: HistoryQuery) => purchaseHistorySummary(token, query), [token]);
-  // CL-ST30: «Abonar / Liquidar» on this screen, «Ver ticket» shares the
-  // settlement, ✎ opens the detail and 🗑 opens it with the void reason.
-  const [paying, setPaying] = useState<HistoryCard | null>(null);
+  // CL-ST30: «Ver ticket» shares the settlement, ✎ opens the detail and 🗑
+  // opens it with the void reason. Spec 031 (CL-31-15): no «Abonar» here;
+  // payments to producers are registered in Deudas.
   // 🗑 opens the detail and goes straight to the reason of the void.
   const detailScroll = useRef<ScrollView>(null);
   const scrollToVoid = useRef(false);
-  const [reloadKey, setReloadKey] = useState(0);
-  const [notice, setNotice] = useState<string | null>(null);
   const [ticketBusy, setTicketBusy] = useState(false);
   // Spec 031 (RQ-31-09): «Ticket» opens the preview with a readable file name
   // and shares from there.
@@ -290,7 +287,6 @@ export function PurchaseHistoryScreen() {
           title="Ver compras"
         />
         {error ? <FeedbackState title="No se pudo abrir la compra" message={error} tone="error" /> : null}
-        {notice ? <FeedbackState title="Operación confirmada" message={notice} tone="success" /> : null}
         <CommercialHistoryList
           kind="purchase"
           initial={listState}
@@ -298,16 +294,14 @@ export function PurchaseHistoryScreen() {
           loadPage={loadPage}
           loadSummary={loadSummary}
           onOpen={(card) => void open(card.id)}
-          onSettle={(card) => { setNotice(null); setPaying(card); }}
           onNew={() => router.push('/purchase-flow' as Href)}
           onTicket={(card) => void ticket(card)}
-          onEdit={(card) => void open(card.id)}
+          // Spec 031 (CL-31-24): ✎ opens the purchase in Anote compra to correct it.
+          onEdit={session?.user?.role === 'wholesaler' ? (card) => router.push({ pathname: '/purchase-flow', params: { editar: card.id } } as Href) : undefined}
           onVoid={(card) => void open(card.id, 'void')}
-          reloadKey={reloadKey}
           disabled={ticketBusy}
         />
         <ReceiptPreview filename={preview?.filename} onClose={closePreview} onShare={() => void sharePreview()} title={preview?.title ?? 'Ticket'} uri={preview?.uri ?? null} />
-        {paying ? <AccountPaymentDialog card={paying} onClose={() => setPaying(null)} onPaid={(message) => { setPaying(null); setNotice(message); setReloadKey((value) => value + 1); }} onPending={() => { setPaying(null); router.push('/sync-queue' as Href); }} token={token} /> : null}
       </AppScreen>
     );
 
@@ -318,7 +312,7 @@ export function PurchaseHistoryScreen() {
         <ScreenHeader
           eyebrow="Compras"
           title={settlement ? "Detalle de compra" : "Detalle de recepción"}
-          description={`${reception.providerName ?? "Proveedor registrado"} · ${formatCivilDate(reception.receivedOn)} · ${reception.driverName}`}
+          description={`${reception.providerName ?? "Proveedor registrado"} · ${formatCivilDate(reception.receivedOn)} · ${reception.driverName ?? "Sin conductor"}`}
         />
         {error ? (
           <FeedbackState

@@ -51,8 +51,8 @@ export class ReceptionEntity {
   @Column({ name: 'vehicle_id', nullable: true, type: 'uuid' })
   vehicleId!: string | null;
 
-  @Column({ length: 160, name: 'driver_name', type: 'varchar' })
-  driverName!: string;
+  @Column({ length: 160, name: 'driver_name', nullable: true, type: 'varchar' })
+  driverName!: string | null;
 
   @Column({ name: 'received_on', type: 'date' })
   receivedOn!: string;

@@ -3,7 +3,7 @@ import { ActivityIndicator, Keyboard, Modal, Pressable, ScrollView, StyleSheet, 
 import { Text } from '@/ui/components/text';
 
 import { reviewAccountPayment } from '@/domain/accounts/payment-review';
-import { createOperationId, formatMoney } from '@/domain/reception/reception';
+import { centsToMoneyInput, createOperationId, formatMoney } from '@/domain/reception/reception';
 import type { HistoryCard } from '@/domain/shared/history-cards';
 import { SheetInput } from '@/features/reception/screens/purchase-sheet';
 import { useSyncQueue } from '@/features/sync/sync-queue-provider';
@@ -116,7 +116,7 @@ export function AccountPaymentDialog({ card, kind = 'purchase', onClose, onPaid,
                   <Text accessibilityLabel={`Saldo pendiente actual: ${formatMoney(account.balanceCents)}`} style={styles.balanceValue}>{formatMoney(account.balanceCents)}</Text>
                 </View>
                 <Text style={styles.label}>Monto a cancelar / abonar (S/):</Text>
-                <SheetInput accessibilityLabel="Monto a cancelar o abonar (S/)" autoComplete="off" autoCorrect={false} editable={!busy} importantForAutofill="no" keyboardType="decimal-pad" onChangeText={(value) => { setAmount(value); setError(null); }} placeholder="0.00" style={styles.amount} value={amount} />
+                <SheetInput accessibilityLabel="Monto a cancelar o abonar (S/)" autoComplete="off" autoCorrect={false} editable={!busy} importantForAutofill="no" keyboardType="decimal-pad" onChangeText={(value) => { setAmount(value); setError(null); }} placeholder="0" style={styles.amount} value={amount} />
               </>
             ) : null}
             {error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
@@ -135,9 +135,9 @@ export function AccountPaymentDialog({ card, kind = 'purchase', onClose, onPaid,
   );
 }
 
+// Spec 031 (CL-31-11): the proposed amount, exact («148.75», «200»).
 function centsInput(cents: string) {
-  const value = BigInt(cents);
-  return `${value / 100n}.${String(value % 100n).padStart(2, '0')}`;
+  return centsToMoneyInput(cents);
 }
 
 const figure = { fontFamily: figureFontFamily, fontVariant: ['tabular-nums' as const] };

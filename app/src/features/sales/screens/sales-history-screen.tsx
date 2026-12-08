@@ -482,7 +482,8 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
         onSettle={(card) => { setNotice(null); setCollecting(card); }}
         onNew={() => router.push('/sale-flow' as Href)}
         onTicket={(card) => void ticket(card)}
-        onEdit={(card) => open(card.id)}
+        // Spec 031 (CL-31-24): ✎ opens the sale in Anote venta to correct it (Mayorista).
+        onEdit={session?.user?.role === 'wholesaler' ? (card) => router.push({ pathname: '/sale-flow', params: { editar: card.id } } as Href) : undefined}
         onVoid={(card) => { scrollToReason.current = true; open(card.id); }}
         reloadKey={reloadKey}
       />

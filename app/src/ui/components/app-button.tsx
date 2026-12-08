@@ -60,7 +60,7 @@ export function AppButton({
         appearance === "report-operation" && reportOperationStyles.base,
         appearance === "report-operation" && accessibilityState?.selected && reportOperationStyles.selected,
         // Spec 031 (RQ-31-04): a chip is a text tab, underlined when chosen.
-        appearance === "stitch-chip" && [stitchStyles.chip, checked && { borderBottomColor: brandColor.brand }],
+        appearance === "stitch-chip" && [stitchStyles.chip, checked && { borderBottomColor: brandColor.vividLine }],
         // Spec 031 (RQ-31-07): a secondary action («Ver ticket», «Actualizar»)
         // is text in the brand colour, not a framed box; only the main action
         // of a row or screen is filled.
@@ -138,9 +138,10 @@ const createStyles = (color: VisualPalette) =>
       paddingHorizontal: 20,
     },
     primary: { backgroundColor: color.brand, boxShadow: '0px 2px 4px rgba(15,23,42,0.15)' },
+    // Spec 031 (CL-31-13): a secondary action is mint, as «Carga rápida».
     secondary: {
-      backgroundColor: color.surfaceRaised,
-      borderColor: '#CBD5E1',
+      backgroundColor: color.mint,
+      borderColor: color.mintLine,
       borderWidth: 1,
     },
     pressed: { opacity: 0.84 },
@@ -148,7 +149,7 @@ const createStyles = (color: VisualPalette) =>
     label: { fontSize: 15, fontWeight: "700", lineHeight: 21 },
     expandedLabel: { width: "100%", textAlign: "center" },
     primaryLabel: { color: color.textOnBrand },
-    secondaryLabel: { color: '#1E293B' },
+    secondaryLabel: { color: color.mintInk },
   });
 
 const loginStyles = StyleSheet.create({

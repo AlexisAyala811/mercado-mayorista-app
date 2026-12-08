@@ -49,6 +49,21 @@ describe('MAÑAY contrast', () => {
     ['report details', reportVisual.secondary, reportVisual.surface],
     ['secondary text on the alternate band', color.textSecondary, band],
     ['pending figure on the canvas', color.warning, color.surface],
+    // Spec 031 (CL-31-13): text on the live colours.
+    ['mint action text on mint', color.mintInk, color.mint],
+    ['mint text on the strong mint band', color.mintInk, color.mintStrong],
+    ['primary text on lavender', color.textPrimary, color.tint],
+    ['secondary text on the lavender cells', color.textSecondary, color.tintStrong],
+    ['white digits on the dark number box', '#FFFFFF', color.brandDeep],
+    // Spec 031 (CL-31-14): text on the dark green headers and login panel.
+    ['mint «En línea» on the dark header', color.live, color.brandDeep],
+    ['muted text on the dark header', color.onDeepMuted, color.brandDeep],
+    ['pending notice on the dark header', color.onDeepPending, color.brandDeep],
+    ['failed notice on the dark header', color.onDeepWarning, color.brandDeep],
+    ['forgot link on white', color.mintInk, color.surfaceRaised],
+    // Spec 031 (CL-31-20): the phrase in the middle of the Anote band.
+    ['phrase on the purchase band', color.onDeepMuted, color.brand],
+    ['phrase on the sale band', color.onDeepMuted, color.sale],
   ])('keeps %s at AA', (_pair, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
   });

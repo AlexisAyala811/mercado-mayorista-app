@@ -3,7 +3,7 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 
 import { calculatePurchasePreview, emptyLotDraft, groupPurchaseLots } from '@/domain/reception/purchase-preview';
 import type { ReceptionSack } from '@/domain/reception/reception';
-import { narrowSheetColumns, PurchaseSheet, sheetColumns, sheetRowHeight, type PurchaseSheetProps, type SheetSack } from '@/features/reception/screens/purchase-sheet';
+import { mediumSheetColumns, narrowSheetColumns, PurchaseSheet, sheetColumns, sheetRowHeight, type PurchaseSheetProps, type SheetSack } from '@/features/reception/screens/purchase-sheet';
 import type { SettlementDraft } from '@/features/reception/screens/settlement-screen';
 
 const mockBottomNav = jest.fn();
@@ -85,6 +85,7 @@ const nextAction = () => mockBottomNav.mock.calls.at(-1)![0].next as { label: st
 describe('grid of sacks', () => {
   it.each([
     ['tablet', 1280, sheetColumns],
+    ['narrow tablet', 900, mediumSheetColumns],
     ['phone', 412, narrowSheetColumns],
   ])('keeps 250 sacks fluid on a %s: its columns per row, fixed rows and only the visible ones drawn', async (_device, width, columns) => {
     mockWidth = width;
@@ -117,6 +118,20 @@ describe('grid of sacks', () => {
     await act(async () => { button(root, 'Ir al saco').props.onPress(); });
     expect(root.root.findAll((node) => node.props.children === 'No hay un saco 300 vigente.')).not.toHaveLength(0);
     expect(handlers.onSelectVariety).toHaveBeenCalledTimes(1);
+  });
+
+  // Spec 031 (CL-31-21): two lots of one variety, each with its quality and its sacks.
+  it('keeps the sacks of each quality of one variety in its own lot', async () => {
+    const varieties = [{ id: 'v1|q1', name: 'Canchán', lotKey: 'v1|q1', quality: 'Primera' }, { id: 'v1', name: 'Canchán' }];
+    const sacks = [...cells(2), ...cells(3, 'v1', 3).map((sack) => ({ ...sack, lotKey: 'v1|q1' }))];
+    const root = await render({ activeVarietyId: 'v1|q1', sacks, varieties });
+    expect(labelled(root, 'Lote A: Canchán · Primera, 3 sacos')).toHaveLength(1);
+    expect(labelled(root, 'Lote B: Canchán, 2 sacos')).toHaveLength(1);
+    expect(drawnSacks(root)).toEqual(expect.arrayContaining([3, 4, 5]));
+    expect(drawnSacks(root)).not.toContain(1);
+    await act(async () => { input(root, 'Número del saco').props.onChangeText('1'); });
+    await act(async () => { button(root, 'Ir al saco').props.onPress(); });
+    expect(handlers.onSelectVariety).toHaveBeenCalledWith('v1');
   });
 
   it('shows the gross weight in the cell and corrects it in place with the tare of the capture bar', async () => {
@@ -158,10 +173,12 @@ describe('lots, freight and settlement on the same screen', () => {
     // Spec 031 (CL-31-09): the summary and the step carry the mode.
     expect(nextAction()).toMatchObject({ summary: 'COMPRA · 1 saco · 50 kg · Pendiente', tone: 'purchase' });
     expect(root.root.findAll((node) => typeof node.type === 'string' && node.props.testID === 'anote-mode' && node.props.accessibilityLabel === 'Modo compra')).toHaveLength(1);
+    // Spec 031 (CL-31-20): what is being done, in the middle of the band.
+    expect(root.root.findAll((node) => typeof node.type === 'string' && node.props.testID === 'anote-mode-phrase').map((node) => node.props.children)).toEqual(['Compramos papa al productor']);
     await act(async () => { input(root, 'Precio por kilogramo, lote A (S/)').props.onChangeText('2.50'); });
-    expect(labelled(root, 'Importe del lote A: S/ 125.00')).not.toHaveLength(0);
-    expect(labelled(root, 'Total neto a liquidar: S/ 125.00')).not.toHaveLength(0);
-    expect(nextAction()).toMatchObject({ summary: 'COMPRA · 1 saco · 50 kg · S/ 125.00' });
+    expect(labelled(root, 'Importe del lote A: S/ 125')).not.toHaveLength(0);
+    expect(labelled(root, 'Total neto a liquidar: S/ 125')).not.toHaveLength(0);
+    expect(nextAction()).toMatchObject({ summary: 'COMPRA · 1 saco · 50 kg · S/ 125' });
     // CL-ST28: as in the sale, the price is per kilogram only.
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Lote A: por saco')).toHaveLength(0);
     expect(handlers.onSave).not.toHaveBeenCalled();
@@ -174,7 +191,7 @@ describe('lots, freight and settlement on the same screen', () => {
     const root = await render();
     await act(async () => { input(root, 'Precio por kilogramo, lote A (S/)').props.onChangeText('2.50'); });
     await act(async () => { input(root, 'Otros descuentos (S/)').props.onChangeText('126'); });
-    expect(labelled(root, 'Total neto a liquidar: S/ 125.00')).toHaveLength(0);
+    expect(labelled(root, 'Total neto a liquidar: S/ 125')).toHaveLength(0);
     expect(labelled(root, 'Total neto a liquidar: Pendiente')).not.toHaveLength(0);
     expect(nextAction().disabled).toBe(true);
   });
@@ -197,11 +214,11 @@ describe('lots, freight and settlement on the same screen', () => {
     await act(async () => { input(root, 'Precio por kilogramo, lote A (S/)').props.onChangeText('2.50'); });
     await act(async () => { button(root, 'Flete: por sacos').props.onPress(); });
     await act(async () => { input(root, 'Tarifa de flete (S/)').props.onChangeText('5'); });
-    expect(labelled(root, 'Subtotal de flete: S/ 5.00')).not.toHaveLength(0);
-    expect(labelled(root, 'Total neto a liquidar: S/ 120.00')).not.toHaveLength(0);
+    expect(labelled(root, 'Subtotal de flete: S/ 5')).not.toHaveLength(0);
+    expect(labelled(root, 'Total neto a liquidar: S/ 120')).not.toHaveLength(0);
     await act(async () => { button(root, 'Lo paga el Mayorista').props.onPress(); });
-    expect(labelled(root, 'Flete a cargo del Mayorista (no se descuenta): S/ 5.00')).not.toHaveLength(0);
-    expect(labelled(root, 'Total neto a liquidar: S/ 125.00')).not.toHaveLength(0);
+    expect(labelled(root, 'Flete a cargo del Mayorista (no se descuenta): S/ 5')).not.toHaveLength(0);
+    expect(labelled(root, 'Total neto a liquidar: S/ 125')).not.toHaveLength(0);
   });
 
   it('locks the provider data once the reception exists and offers Limpiar registro only before', async () => {
@@ -223,8 +240,8 @@ describe('lots, freight and settlement on the same screen', () => {
     const add = root.root.findAll((node) => node.props.accessibilityLabel === 'Añadir lote o variedad' && typeof node.props.disabled === 'boolean')[0]!;
     expect(add.props.disabled).toBe(true);
     expect(add.props.accessibilityHint).toBe('Las variedades se eligen antes del primer saco.');
-    expect(labelled(root, 'Peruanita: sin sacos, S/ 0.00')).not.toHaveLength(0);
-    expect(labelled(root, 'Canchán: sin sacos, S/ 0.00')).toHaveLength(0);
+    expect(labelled(root, 'Peruanita: sin sacos, S/ 0')).not.toHaveLength(0);
+    expect(labelled(root, 'Canchán: sin sacos, S/ 0')).toHaveLength(0);
   });
 
   it('never draws a scale, an automatic load or the removal of a sack', async () => {
@@ -271,6 +288,21 @@ describe('improvements brought from the sale (CL-ST27)', () => {
     // Once the reception exists the date is fixed.
     const locked = await render({ onQuickLoad });
     expect(button(locked, 'Fecha de acopio: 09/11/2026').props.disabled).toBe(true);
+  });
+
+  // Spec 031 (CL-31-12): the ten sacks of «Carga rápida» show at once.
+  it('draws at once the sacks the quick load is still saving', async () => {
+    const pendingIds = (root: ReactTestRenderer) => root.root.findAll((node) => typeof node.props.testID === 'string' && node.props.testID.startsWith('sack-pending-') && node.props.accessibilityLabel).map((node) => node.props.testID as string).filter((id, index, all) => all.indexOf(id) === index);
+    const started = await render({ sacks: cells(3), quickLoadUntil: 13 });
+    expect(pendingIds(started)).toEqual(Array.from({ length: 10 }, (_, index) => `sack-pending-${index + 4}`));
+    expect(started.root.findAll((node) => node.props.accessibilityLabel === 'Saco 4: guardando 100 kilos')).not.toHaveLength(0);
+    expect(started.root.findAll((node) => node.props.testID === 'sack-draft')).toHaveLength(0);
+    // Each saved sack takes the place of a pending one; the total stays at 13.
+    const halfway = await render({ sacks: cells(8), quickLoadUntil: 13 });
+    expect(pendingIds(halfway)).toEqual(['sack-pending-9', 'sack-pending-10', 'sack-pending-11', 'sack-pending-12', 'sack-pending-13']);
+    const done = await render({ sacks: cells(13), quickLoadUntil: null });
+    expect(pendingIds(done)).toHaveLength(0);
+    expect(done.root.findAll((node) => node.props.testID === 'sack-draft')).not.toHaveLength(0);
   });
 });
 

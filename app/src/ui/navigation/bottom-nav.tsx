@@ -6,8 +6,12 @@ import { Text } from '@/ui/components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { backOrHome } from '@/navigation/back-or-home';
-import { color, figureFontFamily, rule } from '@/ui/tokens';
+import { color, figureFontFamily } from '@/ui/tokens';
 import { useAppChrome } from './app-chrome';
+
+// Spec 031 (CL-31-16): the height a screen leaves at its end so its last
+// content can scroll above the floating capsule (60 px capsule + 12 px gap).
+export const floatingBarClearance = 84;
 
 // Spec 011 (RQ-ST02, CL-ST07): the dock fixed at the bottom of every screen
 // after sign-in. Spec 031 (CL-31-07, 5 December 2026) draws it as the user's
@@ -31,8 +35,10 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
   const next = onMenu ? undefined : slots.next;
   const narrow = width < 600;
   return (
-    <View accessibilityRole="toolbar" style={[styles.bar, narrow && styles.barNarrow, { paddingBottom: 8 + insets.bottom }]} testID="bottom-nav">
-      {narrow ? null : <View style={styles.side} />}
+    // Spec 031 (CL-31-16): no white band; the capsule floats over the content,
+    // which still takes the touches around it.
+    <View accessibilityRole="toolbar" pointerEvents="box-none" style={[styles.bar, narrow && styles.barNarrow, { paddingBottom: 12 + insets.bottom }]} testID="bottom-nav">
+      {narrow ? null : <View pointerEvents="none" style={styles.side} />}
       <View style={styles.capsule}>
         <DockButton
           accessibilityLabel={slots.back?.accessibilityLabel ?? 'Atrás'}
@@ -63,7 +69,7 @@ export function BottomNav({ onMenu = false }: { onMenu?: boolean }) {
           <DockButton accessibilityLabel="Sin paso siguiente" disabled icon="arrow_forward" onPress={() => undefined} />
         )}
       </View>
-      {narrow && !next?.summary ? null : <View style={[styles.side, styles.sideEnd]}>
+      {narrow && !next?.summary ? null : <View pointerEvents="box-none" style={[styles.side, styles.sideEnd]}>
         {next?.summary ? <Text accessibilityLabel={`Resumen: ${next.summary}`} numberOfLines={1} style={[styles.summary, narrow && styles.summaryNarrow]} testID="bottom-nav-summary">{next.summary}</Text> : null}
       </View>}
     </View>
@@ -93,26 +99,26 @@ function DockButton({ accessibilityLabel, disabled, icon, label, onPress, primar
 const styles = StyleSheet.create({
   bar: {
     alignItems: 'center',
-    backgroundColor: color.surfaceRaised,
-    borderColor: rule.color,
-    borderTopWidth: rule.width,
+    bottom: 0,
     flexDirection: 'row',
     gap: 12,
+    left: 0,
     paddingHorizontal: 24,
-    paddingTop: 8,
+    position: 'absolute',
+    right: 0,
   },
   barNarrow: { justifyContent: 'center', paddingHorizontal: 12 },
   side: { flex: 1, minWidth: 0 },
   sideEnd: { alignItems: 'flex-end' },
   // The capsule of the image: a light tray with three buttons.
-  capsule: { alignItems: 'center', backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, flexDirection: 'row', flexShrink: 0, gap: 12, padding: 6 },
+  capsule: { alignItems: 'center', backgroundColor: '#EEF2FF', borderColor: '#C7D2FE', borderRadius: 18, borderWidth: 1, boxShadow: '0px 8px 24px rgba(15,23,42,0.18)', flexDirection: 'row', flexShrink: 0, gap: 12, padding: 6 },
   button: { alignItems: 'center', borderRadius: 12, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 48, minWidth: 64, paddingHorizontal: 16 },
   secondary: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)' },
   primary: { backgroundColor: color.brand, paddingHorizontal: 24 },
   step: { backgroundColor: color.brand, paddingHorizontal: 18 },
   stepSale: { backgroundColor: color.sale },
   label: { fontSize: 15, fontWeight: '700', letterSpacing: 0.3 },
-  summary: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '700', textAlign: 'right' },
+  summary: { backgroundColor: color.surfaceRaised, borderColor: '#C7D2FE', borderRadius: 14, borderWidth: 1, boxShadow: '0px 6px 18px rgba(15,23,42,0.14)', color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 18, overflow: 'hidden', paddingHorizontal: 14, paddingVertical: 10, fontVariant: ['tabular-nums'], fontWeight: '700', textAlign: 'right' },
   summaryNarrow: { fontSize: 14 },
   pressed: { opacity: 0.6 },
   disabled: { opacity: 0.4 },

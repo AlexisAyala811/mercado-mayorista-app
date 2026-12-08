@@ -14,7 +14,8 @@ export type Reception = {
   providerName?: string | null;
   providerPhone: string | null;
   vehicleId: string | null;
-  driverName: string;
+  // Spec 031 (CL-31-19): the driver is optional.
+  driverName: string | null;
   receivedOn: string;
   state: ReceptionState;
   version: number;
@@ -77,6 +78,18 @@ export function formatMoney(cents: string | number) {
   const value = BigInt(cents);
   const absolute = value < 0n ? -value : value;
   // Thousands grouped with commas as in the Stitch mockups (S/ 11,273.48).
+  // Spec 031 (CL-31-11): exact numbers, a whole amount without «.00».
   const whole = (absolute / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `S/ ${value < 0n ? '-' : ''}${whole}.${(absolute % 100n).toString().padStart(2, '0')}`;
+  const fraction = absolute % 100n;
+  return `S/ ${value < 0n ? '-' : ''}${whole}${fraction ? `.${fraction.toString().padStart(2, '0')}` : ''}`;
+}
+
+// Spec 031 (CL-31-11): an amount in cents as the text of a money field, exact:
+// «148.75», «200» (never «200.00»).
+export function centsToMoneyInput(cents: bigint | string) {
+  const value = BigInt(cents);
+  const negative = value < 0n;
+  const absolute = negative ? -value : value;
+  const fraction = absolute % 100n;
+  return `${negative ? '-' : ''}${absolute / 100n}${fraction ? `.${fraction.toString().padStart(2, '0')}` : ''}`;
 }

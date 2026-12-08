@@ -65,5 +65,6 @@ export function boardPrice(price: string) {
   const [whole, fraction = ''] = price.replace('-', '').split('.');
   const tenThousandths = BigInt(whole || '0') * 10000n + BigInt((fraction + '0000').slice(0, 4));
   const cents = (tenThousandths + 50n) / 100n;
-  return `${negative ? '-' : ''}${cents / 100n}.${(cents % 100n).toString().padStart(2, '0')}`;
+  // Spec 031 (CL-31-11): exact, a whole price without «.00».
+  return `${negative ? '-' : ''}${cents / 100n}${cents % 100n ? `.${(cents % 100n).toString().padStart(2, '0')}` : ''}`;
 }

@@ -17,7 +17,7 @@ const texts = (root: ReactTestRenderer) => root.root.findAll((node) => node.type
 
 // Spec 011 (RQ-ST08, CL-ST06, CL-FM20).
 it('rounds the shown price half up to the cent with integers', () => {
-  expect([boardPrice('1.9500'), boardPrice('2.4375'), boardPrice('1.955'), boardPrice('0.0049')]).toEqual(['1.95', '2.44', '1.96', '0.00']);
+  expect([boardPrice('1.9500'), boardPrice('2.4375'), boardPrice('1.955'), boardPrice('0.0049')]).toEqual(['1.95', '2.44', '1.96', '0']);
 });
 
 it('covers 8 weeks ending today', () => {

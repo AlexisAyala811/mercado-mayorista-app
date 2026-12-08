@@ -116,6 +116,33 @@ export function LoginScreen({
               <Text style={styles.brandDescription}>
                 Registra el pesaje por saco, las compras, las ventas y los comprobantes del mercado desde un solo lugar.
               </Text>
+              {/* Spec 031 (CL-31-14): translucent facts with a mint label, as the
+                  user's image; they only say what the app really does. */}
+              <View style={styles.facts}>
+                <View style={styles.fact}>
+                  <SymbolView fallback={null} name={{ android: "scale", ios: "scalemass", web: "scale" }} size={20} tintColor={color.live} />
+                  <View style={styles.factCopy}>
+                    <Text style={styles.factLabel}>PESAJE</Text>
+                    <Text style={styles.factValue}>Por saco, con tara</Text>
+                  </View>
+                </View>
+                <View style={styles.fact}>
+                  <SymbolView fallback={null} name={{ android: "cloud_off", ios: "icloud.slash", web: "cloud_off" }} size={20} tintColor={color.live} />
+                  <View style={styles.factCopy}>
+                    <Text style={styles.factLabel}>SIN CONEXIÓN</Text>
+                    <Text style={styles.factValue}>Sigue anotando</Text>
+                  </View>
+                </View>
+              </View>
+              <View style={styles.access}>
+                <View style={styles.accessIcon}>
+                  <SymbolView fallback={null} name={{ android: "badge", ios: "person.badge.key", web: "badge" }} size={18} tintColor={color.live} />
+                </View>
+                <View style={styles.factCopy}>
+                  <Text style={styles.accessTitle}>Acceso por perfil asignado</Text>
+                  <Text style={styles.accessText}>Mayorista y Encargado ven solo lo que su perfil permite.</Text>
+                </View>
+              </View>
             </View>
           </View>
         ) : null}
@@ -123,7 +150,7 @@ export function LoginScreen({
         <View style={[styles.formPanel, isWide ? styles.formPanelWide : styles.formPanelCompact]}>
           <View style={styles.form}>
             {isWide ? null : brand}
-            <Text accessibilityRole="header" style={styles.formTitle}>Iniciar sesión</Text>
+            <Text accessibilityRole="header" style={[styles.formTitle, isWide && styles.formTitleFirst]}>Iniciar sesión</Text>
             <Text style={styles.formDescription}>Entra con el usuario que te dio el Mayorista.</Text>
 
             {operators.length ? (
@@ -279,16 +306,27 @@ const styles = StyleSheet.create({
   brandKind: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
   brandKindOnPanel: { color: color.textSecondary },
   brandTitle: { color: color.textOnBrand, fontFamily: appFontFamily, fontSize: 34, fontWeight: "700", lineHeight: 40, marginTop: 24 },
-  brandTitleAccent: { color: '#C7E6D8' },
+  brandTitleAccent: { color: color.live },
+  facts: { flexDirection: "row", gap: 12, marginTop: 28 },
+  fact: { alignItems: "center", backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(52,211,153,0.28)", borderRadius: 12, borderWidth: 1, flex: 1, flexDirection: "row", gap: 10, paddingHorizontal: 12, paddingVertical: 12 },
+  factCopy: { flexShrink: 1, gap: 2 },
+  factLabel: { color: color.live, fontFamily: appFontFamily, fontSize: 11, fontWeight: "800", letterSpacing: 0.8 },
+  factValue: { color: color.textOnBrand, fontFamily: appFontFamily, fontSize: 14, fontWeight: "700" },
+  access: { alignItems: "center", backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(52,211,153,0.28)", borderRadius: 12, borderWidth: 1, flexDirection: "row", gap: 12, marginTop: 12, padding: 14 },
+  accessIcon: { alignItems: "center", backgroundColor: "rgba(52,211,153,0.16)", borderRadius: 8, height: 36, justifyContent: "center", width: 36 },
+  accessTitle: { color: color.textOnBrand, fontFamily: appFontFamily, fontSize: 15, fontWeight: "700" },
+  accessText: { color: color.onDeepMuted, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
   brandDescription: { color: "#D1E4D9", fontFamily: appFontFamily, fontSize: 15, lineHeight: 23, marginTop: 16, maxWidth: 380 },
   formPanel: { alignItems: "center", justifyContent: "center" },
   formPanelWide: { flex: 1, paddingHorizontal: 40, paddingVertical: 16 },
   formPanelCompact: { flexGrow: 1, paddingHorizontal: 24, paddingVertical: 32 },
   // Spec 031 (RQ-31-01): the fields sit on the background, no card around them.
-  form: { gap: 4, maxWidth: 440, width: "100%" },
+  // Spec 031 (CL-31-14): the form on a white card, as the user's image.
+  form: { backgroundColor: color.surfaceRaised, borderColor: color.tintStrong, borderRadius: 20, borderWidth: 1, boxShadow: "0px 8px 24px rgba(15,23,42,0.08)", gap: 4, maxWidth: 480, padding: 28, width: "100%" },
+  formTitleFirst: { marginTop: 0 },
   formTitle: { color: color.textPrimary, fontFamily: appFontFamily, fontSize: 28, fontWeight: "700", lineHeight: 34, marginTop: spacing.lg },
   formDescription: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 15, lineHeight: 21 },
-  operators: { gap: spacing.sm, marginTop: spacing.md },
+  operators: { backgroundColor: "#F5F7FF", borderColor: color.tintStrong, borderRadius: 14, borderWidth: 1, gap: spacing.sm, marginTop: spacing.md, padding: 12 },
   operatorsTitle: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, fontWeight: "700", lineHeight: 18 },
   operatorsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   operator: {
@@ -307,7 +345,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   operatorSelected: { backgroundColor: color.brandMuted, borderColor: color.brand },
-  operatorAvatar: { alignItems: "center", backgroundColor: "#E2E8F0", borderRadius: 999, height: 32, justifyContent: "center", width: 32 },
+  operatorAvatar: { alignItems: "center", backgroundColor: color.tintStrong, borderRadius: 999, height: 32, justifyContent: "center", width: 32 },
   operatorAvatarOwner: { backgroundColor: accent.emerald.pill },
   operatorInitials: { color: accent.emerald.pillInk, fontFamily: appFontFamily, fontSize: 13, fontWeight: "700" },
   operatorCopy: { flex: 1 },
@@ -315,12 +353,12 @@ const styles = StyleSheet.create({
   operatorRole: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 17 },
   fields: { gap: 10, marginTop: spacing.md },
   loginErrorText: { color: color.danger, ...typography.bodySmall, fontWeight: "600" },
-  forgot: { color: color.brand, fontFamily: appFontFamily, fontSize: 13, fontWeight: "700" },
+  forgot: { color: color.mintInk, fontFamily: appFontFamily, fontSize: 13, fontWeight: "700" },
   forgotHelp: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
   eye: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
   keep: { alignItems: "center", flexDirection: "row", gap: 10, minHeight: 48 },
   checkbox: { alignItems: "center", backgroundColor: color.surfaceRaised, borderColor: "#94A3B8", borderRadius: 4, borderWidth: 2, height: 22, justifyContent: "center", width: 22 },
-  checkboxChecked: { backgroundColor: color.brand, borderColor: color.brand },
+  checkboxChecked: { backgroundColor: color.vividLine, borderColor: color.vividLine },
   checkboxMark: { color: color.textOnBrand, fontSize: 14, fontWeight: "800", lineHeight: 17 },
   keepText: { color: color.textPrimary, flexShrink: 1, fontFamily: appFontFamily, fontSize: 15, fontWeight: "600", lineHeight: 20 },
   formActions: { gap: spacing.md, marginTop: spacing.sm },

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { BrandMark } from '@/ui/components/brand-mark';
 import { SymbolView } from '@/ui/components/symbol';
 import { Text } from '@/ui/components/text';
-import { color, layout, rule, spacing } from '@/ui/tokens';
+import { color, layout, spacing } from '@/ui/tokens';
 import { useAppChrome, type ChromeConnection } from './app-chrome';
 
 type AppHeaderProps = {
@@ -19,6 +19,8 @@ type AppHeaderProps = {
   trailing?: ReactNode;
 };
 
+// Spec 031 (CL-31-14): on the dark green of the user's image, edge to edge,
+// with «En línea» in mint.
 // Spec 031 (RQ-31-04): one frame for every screen. The title on the left, no
 // avatar or slogan; on the right, in small text, who is signed in and the
 // state of the queue, which opens «Pendientes de envío». A thin rule closes it.
@@ -34,6 +36,8 @@ export function AppHeader({ title, trailing, variant = 'screen' }: AppHeaderProp
   if (variant === 'brand') return <MenuHeader connection={connection} edge={edge} narrow={narrow} role={chrome?.role ?? null} title={title} trailing={trailing} username={username} />;
   return (
     <View style={[styles.header, { marginHorizontal: -edge, paddingHorizontal: edge }, narrow && styles.narrow]} testID="app-header">
+      {/* Spec 031 (CL-31-14): the dark band also covers the screen's padding above it. */}
+      <View pointerEvents="none" style={styles.bleed} />
       <View style={styles.lead}>
         <Text accessibilityRole="header" numberOfLines={2} style={styles.title}>{title}</Text>
       </View>
@@ -139,8 +143,8 @@ const pill = {
 // Spec 030 (H03): the connection is shown once. Spec 031: as text with a dot,
 // not as a chip; it only takes colour when something is pending or failed.
 function SyncState({ connection }: { connection: ChromeConnection }) {
-  const ink = connection.tone === 'warning' ? color.danger : connection.tone === 'pending' ? color.warning : color.textSecondary;
-  const dot = connection.tone === 'warning' ? color.danger : connection.tone === 'pending' ? '#C98A1B' : color.successAccent;
+  const ink = connection.tone === 'warning' ? color.onDeepWarning : connection.tone === 'pending' ? color.onDeepPending : color.live;
+  const dot = ink;
   return (
     <Pressable
       accessibilityHint="Abre los pendientes de envío"
@@ -160,25 +164,25 @@ function SyncState({ connection }: { connection: ChromeConnection }) {
 const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
-    borderBottomColor: rule.color,
-    borderBottomWidth: rule.width,
+    backgroundColor: color.brandDeep,
     flexDirection: 'row',
     gap: spacing.md,
     justifyContent: 'space-between',
-    paddingBottom: 12,
+    paddingVertical: 16,
   },
+  bleed: { backgroundColor: color.brandDeep, bottom: 0, left: 0, position: 'absolute', right: 0, top: -240 },
   narrow: { alignItems: 'flex-start', flexWrap: 'wrap' },
   lead: { flexShrink: 1, minWidth: 0 },
-  title: { color: color.textPrimary, fontSize: 26, fontWeight: '700', lineHeight: 32 },
+  title: { color: color.textOnBrand, fontSize: 26, fontWeight: '700', lineHeight: 32 },
   brandName: { color: color.brand, fontSize: 20, fontWeight: '700', lineHeight: 24 },
   brandTagline: { color: color.textSecondary, fontSize: 12, lineHeight: 16 },
   trail: { alignItems: 'center', flexDirection: 'row', flexShrink: 0, gap: spacing.md },
   trailNarrow: { flexBasis: '100%', justifyContent: 'space-between' },
   status: { alignItems: 'flex-end', gap: 2 },
   statusNarrow: { alignItems: 'flex-start' },
-  who: { color: color.textSecondary, fontSize: 13, lineHeight: 18 },
-  username: { color: color.textPrimary, fontSize: 13, fontWeight: '700' },
-  role: { color: color.textSecondary, fontSize: 13 },
+  who: { color: color.onDeepMuted, fontSize: 13, lineHeight: 18 },
+  username: { color: color.textOnBrand, fontSize: 13, fontWeight: '700' },
+  role: { color: color.onDeepMuted, fontSize: 13 },
   // 40 px plus the 8 px hitSlop on each side keeps the 48 px touch area (CL-FM07).
   sync: { alignItems: 'center', flexDirection: 'row', gap: 6, minHeight: 40 },
   dot: { borderRadius: 999, height: 8, width: 8 },

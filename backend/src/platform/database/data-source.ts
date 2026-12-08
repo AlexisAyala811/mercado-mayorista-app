@@ -5,6 +5,7 @@ import { ReceiptDocumentsPng1793318400028 } from './migrations/202610300028-rece
 import { PurchaseSettlementLots1793750400029 } from './migrations/202611040029-purchase-settlement-lots.js';
 import { PurchaseSettlementsTimeIndex1794873600030 } from './migrations/202611170030-purchase-settlements-time-index.js';
 import { MerchantAdministration1795651200031 } from './migrations/202611260031-merchant-administration.js';
+import { OptionalReceptionDriver1796601600032 } from './migrations/202612070032-optional-reception-driver.js';
 import { ShareAttemptEntity } from '../../modules/messaging/share-attempt.entity.js';
 
 import { DataSource } from 'typeorm';
@@ -158,6 +159,7 @@ export default new DataSource({
     PurchaseSettlementLots1793750400029,
     PurchaseSettlementsTimeIndex1794873600030,
     MerchantAdministration1795651200031,
+    OptionalReceptionDriver1796601600032,
   ],
 });
 

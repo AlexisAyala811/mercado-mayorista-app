@@ -5,7 +5,7 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, type Repository } from 'typeorm';
+import { DataSource, In, type EntityManager, type Repository } from 'typeorm';
 
 import { AuditService } from '../../../shared/audit/audit.service.js';
 import { PotatoVarietyEntity } from '../../../shared/catalog/entities/potato-variety.entity.js';
@@ -96,6 +96,7 @@ export class ReceptionService {
   }
 
   async create(identity: SessionIdentity, input: CreateReceptionDto) {
+    // A retry is answered before opening a transaction.
     const existing = await this.receptions.findOne({
       relations: { expectedVarieties: true },
       where: {
@@ -107,8 +108,30 @@ export class ReceptionService {
       requireSameOperation(matchesReception(existing, input));
       return existing;
     }
+    return this.dataSource.transaction((manager) =>
+      this.createWith(manager, identity, input),
+    );
+  }
 
-    return this.dataSource.transaction(async (manager) => {
+  // Spec 031 (CL-31-24): also used inside the replacement of a purchase.
+  async createWith(
+    manager: EntityManager,
+    identity: SessionIdentity,
+    input: CreateReceptionDto,
+  ) {
+    const existing = await manager.getRepository(ReceptionEntity).findOne({
+      relations: { expectedVarieties: true },
+      where: {
+        businessId: identity.businessId,
+        clientOperationId: input.clientOperationId,
+      },
+    });
+    if (existing) {
+      requireSameOperation(matchesReception(existing, input));
+      return existing;
+    }
+
+    {
       await manager.query(
         'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
         [identity.businessId, input.clientOperationId],
@@ -172,7 +195,7 @@ export class ReceptionService {
           businessId: identity.businessId,
           clientOperationId: input.clientOperationId,
           createdByUserId: identity.userId,
-          driverName: input.driverName.trim(),
+          driverName: normalizeOptional(input.driverName),
           expectedVarieties: varieties,
           providerId: input.providerId,
           providerPhone: normalizeOptional(input.providerPhone),
@@ -195,7 +218,7 @@ export class ReceptionService {
       });
 
       return reception;
-    });
+    }
   }
 
   async void(identity: SessionIdentity, id: string, input: VoidReceptionDto) {
@@ -252,7 +275,7 @@ function matchesReception(
   return (
     reception.providerId === input.providerId &&
     reception.receivedOn === input.receivedOn &&
-    reception.driverName === input.driverName.trim() &&
+    reception.driverName === normalizeOptional(input.driverName) &&
     reception.vehicleId === (input.vehicleId ?? null) &&
     sameMembers(
       reception.expectedVarieties.map((variety) => variety.id),

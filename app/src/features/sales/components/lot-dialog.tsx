@@ -111,7 +111,7 @@ export function LotDialog({ askPlanned = true, initial, lockVariety = false, onC
               </View>
               <View style={styles.half}>
                 <Text style={styles.label}>Precio x kg (S/)</Text>
-                <SheetInput accessibilityLabel="Precio por kilogramo del lote (S/)" autoComplete="off" autoCorrect={false} importantForAutofill="no" keyboardType="decimal-pad" onChangeText={setUnitPrice} onFocus={() => reveal(priceY.current)} placeholder="0.00" style={styles.input} value={unitPrice} />
+                <SheetInput accessibilityLabel="Precio por kilogramo del lote (S/)" autoComplete="off" autoCorrect={false} importantForAutofill="no" keyboardType="decimal-pad" onChangeText={setUnitPrice} onFocus={() => reveal(priceY.current)} placeholder="0" style={styles.input} value={unitPrice} />
               </View>
             </View>
             {origins.length || onCreateChoice ? (
@@ -212,11 +212,11 @@ const styles = StyleSheet.create({
   half: { flexBasis: 200, flexGrow: 1, gap: 6 },
   field: { gap: 6 },
   label: { color: '#475569', fontSize: 11, fontWeight: '700' },
-  select: { alignItems: 'center', backgroundColor: '#F1F5F9', borderRadius: 10, flexDirection: 'row', justifyContent: 'space-between', minHeight: 46, paddingHorizontal: 12 },
-  selectLocked: { backgroundColor: '#F1F5F9' },
+  select: { alignItems: 'center', backgroundColor: '#EEF2FF', borderRadius: 10, flexDirection: 'row', justifyContent: 'space-between', minHeight: 46, paddingHorizontal: 12 },
+  selectLocked: { backgroundColor: '#EEF2FF' },
   selectText: { color: '#0F172A', flex: 1, fontSize: 15, fontWeight: '600' },
   placeholder: { color: '#64748B', fontWeight: '500' },
-  input: { backgroundColor: '#F1F5F9', borderColor: 'transparent', fontSize: 15, fontWeight: '600', minHeight: 46 },
+  input: { backgroundColor: '#EEF2FF', borderColor: 'transparent', fontSize: 15, fontWeight: '600', minHeight: 46 },
   options: { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   option: { justifyContent: 'center', minHeight: 44, paddingHorizontal: 12 },
   optionSelected: { backgroundColor: '#F0FDF4' },

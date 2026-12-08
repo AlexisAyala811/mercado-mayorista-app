@@ -37,7 +37,7 @@ it('lists the sales newest first, filters by state, searches by client and opens
 
   await act(async () => { root.root.findAll((node) => String(node.props.accessibilityLabel).startsWith('Ver venta de Restaurantes') && typeof node.props.onPress === 'function')[0]!.props.onPress(); });
   const text = root.root.findAll((node) => typeof node.type === 'string' && typeof node.props.children === 'string').map((node) => node.props.children as string);
-  expect(text).toEqual(expect.arrayContaining(['Restaurantes del Centro', 'S/ 3,390.00', 'Crédito']));
+  expect(text).toEqual(expect.arrayContaining(['Restaurantes del Centro', 'S/ 3,390', 'Crédito']));
   await act(async () => root.unmount());
 });
 

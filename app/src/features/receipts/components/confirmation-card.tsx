@@ -108,7 +108,7 @@ function Action({ disabled, icon, label, onPress, primary = false }: { disabled?
 }
 
 const styles = StyleSheet.create({
-  card: { alignItems: 'center', alignSelf: 'center', backgroundColor: color.surfaceRaised, borderColor: '#F1F5F9', borderRadius: 24, borderWidth: 1, boxShadow: '0px 10px 30px rgba(15,23,42,0.08)', gap: 8, maxWidth: 840, paddingHorizontal: 40, paddingVertical: 20, width: '100%' },
+  card: { alignItems: 'center', alignSelf: 'center', backgroundColor: color.surfaceRaised, borderColor: '#EEF2FF', borderRadius: 24, borderWidth: 1, boxShadow: '0px 10px 30px rgba(15,23,42,0.08)', gap: 8, maxWidth: 840, paddingHorizontal: 40, paddingVertical: 20, width: '100%' },
   check: { alignItems: 'center', backgroundColor: accent.emerald.tint, borderRadius: 999, height: 56, justifyContent: 'center', width: 56 },
   title: { color: '#0F172A', fontSize: 28, fontWeight: '800', letterSpacing: -0.4, textAlign: 'center' },
   lead: { color: '#475569', fontSize: 15, lineHeight: 22, maxWidth: 460, textAlign: 'center' },
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   document: { color: '#334155', flexShrink: 1, fontSize: 14, fontWeight: '700' },
   reference: { color: '#64748B', flexShrink: 1, fontSize: 12 },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  fact: { backgroundColor: color.surfaceRaised, borderColor: '#F1F5F9', borderRadius: 12, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexBasis: 150, flexGrow: 1, gap: 6, padding: 12 },
+  fact: { backgroundColor: color.surfaceRaised, borderColor: '#EEF2FF', borderRadius: 12, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexBasis: 150, flexGrow: 1, gap: 6, padding: 12 },
   label: { color: '#64748B', fontSize: 12, fontWeight: '500' },
   value: { color: '#0F172A', fontSize: 15, fontWeight: '700', lineHeight: 20 },
   total: { backgroundColor: accent.emerald.tint, borderColor: accent.emerald.line },

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/text';
 
 import type { ModuleId } from '@/features/auth/authorization/permissions';
-import { accent, band, card, color, figureFontFamily, spacing, type AccentName } from '@/ui/tokens';
+import { accent, card, color, figureFontFamily, spacing, type AccentName } from '@/ui/tokens';
 
 export type HomeModule = {
   accent: AccentName;
@@ -121,7 +121,8 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   top: { alignItems: 'center', alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', minHeight: 24 },
   pill: { borderRadius: 999, fontSize: 12, fontWeight: '700', overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 3 },
-  tile: { alignItems: 'center', backgroundColor: band, borderRadius: 12, height: 64, justifyContent: 'center', width: 64 },
+  // Spec 031 (CL-31-18): a taller card keeps the icon and the text in the middle.
+  tile: { alignItems: 'center', backgroundColor: color.mint, borderRadius: 12, height: 64, justifyContent: 'center', marginTop: 'auto', width: 64 },
   tileSmall: { height: 48, width: 48 },
   tileMain: { backgroundColor: color.brand },
   iconText: { color: color.textPrimary, fontSize: 14, fontWeight: '700' },

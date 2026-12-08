@@ -29,9 +29,10 @@ jest.mock('@/ui/components',()=>{
   return {AppButton:control,AppCard:control,AppScreen:control,ConfirmationDialog:control,EmptyState:control,FeedbackState:control,FormField:control,LoadingState:control,MetricTile:control,ScreenHeader:control};
 });
 
-// CL-ST32: a card opens its detail with ✎ (Editar venta), no longer with «Ver detalle».
+// CL-ST32 and spec 031 (CL-31-24): ✎ now opens Anote venta, so the detail of
+// a sale is reached from the trash can.
 // One entry per card (a Pressable shows up as several nested nodes with the same label).
-const editButtons=(root:ReactTestRenderer)=>{const seen=new Set<unknown>();return root.root.findAll(node=>String(node.props.accessibilityLabel??'').startsWith('Editar venta de')&&typeof node.props.onPress==='function').filter(node=>{if(seen.has(node.props.onPress))return false;seen.add(node.props.onPress);return true;});};
+const editButtons=(root:ReactTestRenderer)=>{const seen=new Set<unknown>();return root.root.findAll(node=>String(node.props.accessibilityLabel??'').startsWith('Anular venta de')&&typeof node.props.onPress==='function').filter(node=>{if(seen.has(node.props.onPress))return false;seen.add(node.props.onPress);return true;});};
 
 beforeEach(()=>{
   (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT:boolean}).IS_REACT_ACT_ENVIRONMENT=true;

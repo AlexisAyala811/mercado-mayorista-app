@@ -11,7 +11,7 @@ it('shares the kilograms of each variety and averages the price with integers', 
     { id: 'a', name: 'Canchán', weight: '300 kg', share: '75.0%', fraction: 0.75 },
     { id: 'b', name: 'Yungay', weight: '100 kg', share: '25.0%', fraction: 0.25 },
   ] });
-  expect(varietyTableRow(rows[0]!)).toEqual({ id: 'a', name: 'Canchán', sacks: '6', weight: '300 kg', average: 'S/ 1.95', total: 'S/ 585.00' });
+  expect(varietyTableRow(rows[0]!)).toEqual({ id: 'a', name: 'Canchán', sacks: '6', weight: '300 kg', average: 'S/ 1.95', total: 'S/ 585' });
   expect(varietyTableRow(rows[1]!)).toMatchObject({ average: '—', total: 'Sin liquidar' });
   expect(varietyShares([])).toEqual({ total: '0 kg', items: [] });
 });
@@ -21,7 +21,7 @@ it('ranks providers by kilograms and marks the ones with a pending balance', () 
   const ranking = topParties([row('p1', 'Aurelio', '200.000'), row('p2', 'Comunidad', '150.000', '42000'), row('p1', 'Aurelio', '100.000'), row('p3', 'Rosa', '50.000'), row('p4', 'Teodoro', '10.000'), row('p5', 'Zenón', '5.000')]);
   expect(ranking.map((item) => [item.position, item.name, item.weight, item.state])).toEqual([
     [1, 'Aurelio', '300 kg', 'Liquidado'],
-    [2, 'Comunidad', '150 kg', 'Pendiente S/ 420.00'],
+    [2, 'Comunidad', '150 kg', 'Pendiente S/ 420'],
     [3, 'Rosa', '50 kg', 'Liquidado'],
     [4, 'Teodoro', '10 kg', 'Liquidado'],
   ]);

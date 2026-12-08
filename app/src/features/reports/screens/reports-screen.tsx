@@ -578,7 +578,7 @@ const styles = StyleSheet.create({
   heroTitles: { flexBasis: 380, flexGrow: 1, gap: 8 },
   heroTitleLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   heroTitle: { color: '#0F172A', fontSize: 26, fontWeight: '700', letterSpacing: -0.4 },
-  heroBadge: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 6, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
+  heroBadge: { backgroundColor: '#EEF2FF', borderColor: '#E2E8F0', borderRadius: 6, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
   heroBadgeText: { color: '#334155', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
   heroSubtitle: { color: color.textSecondary, fontSize: 14 },
   heroSide: { alignItems: 'flex-end', gap: 12 },
