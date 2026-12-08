@@ -94,7 +94,7 @@ export function FormField({
           appearance === 'report' && reportStyles.input,
           appearance === 'report' && reportFontsLoaded && {fontFamily:'ReportInterRegular'},
           appearance === 'stitch' && [stitchStyles.control, stitchStyles.value],
-          appearance === 'stitch' && props.editable === false && { color: '#5B544A' },
+          appearance === 'stitch' && props.editable === false && { color: '#475569' },
           appearance === 'search' && loginStyles.search,
           leadingIcon && { paddingLeft: 42 },
           trailing ? { paddingRight: 52 } : null,
@@ -117,9 +117,11 @@ const leadingStyles = StyleSheet.create({
   icon: { bottom: 0, justifyContent: 'center', left: 13, position: 'absolute', top: 0 },
 });
 const stitchStyles = StyleSheet.create({
-  label: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
-  control: { backgroundColor: '#F3EEE3', borderRadius: 12, borderWidth: 0, minHeight: 44, paddingHorizontal: 14 },
-  value: { color: '#1C1A17', fontSize: 14, fontWeight: '500', lineHeight: 20 },
+  label: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  // Spec 031 (CL-31-01): a field is something you type in, so it keeps a thin
+  // border, on a light ground instead of a beige fill inside a white card.
+  control: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
+  value: { color: '#0F172A', fontSize: 14, fontWeight: '500', lineHeight: 20 },
 });
 const reportStyles = StyleSheet.create({
   label: {color:reportVisual.secondary,fontSize:12,lineHeight:18,fontWeight:'600'},
@@ -129,11 +131,11 @@ const reportStyles = StyleSheet.create({
 const createStyles = (color: VisualPalette) =>
   StyleSheet.create({
     container: { gap: spacing.sm },
-    label: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+    label: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
     input: {
-      backgroundColor: '#F3EEE3',
-      borderColor: 'transparent',
-      borderRadius: 12,
+      backgroundColor: '#FFFFFF',
+      borderColor: '#CBD5E1',
+      borderRadius: 8,
       borderWidth: 1,
       color: color.textPrimary,
       fontSize: 15,
@@ -152,7 +154,7 @@ const loginStyles = StyleSheet.create({
   container: { gap: 8 },
   labelRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   label: {
-    color: '#2E2A24',
+    color: '#1E293B',
     fontFamily: "LoginInterSemiBold",
     fontSize: 14,
     fontWeight: "600",
@@ -162,15 +164,15 @@ const loginStyles = StyleSheet.create({
   },
   input: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E4DCCD',
+    borderColor: '#E2E8F0',
     borderRadius: 12,
     borderWidth: 1,
-    color: '#1C1A17',
+    color: '#0F172A',
     fontFamily: "LoginInterSemiBold",
     fontSize: 16,
     lineHeight: 20,
     minHeight: 52,
   },
-  search: { backgroundColor: '#FFFFFF', borderColor: '#D6CCBA', borderRadius: 12, borderWidth: 1, fontSize: 15, minHeight: 50 },
+  search: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 12, borderWidth: 1, fontSize: 15, minHeight: 50 },
   trailing: { bottom: 0, justifyContent: 'center', position: 'absolute', right: 4, top: 0 },
 });

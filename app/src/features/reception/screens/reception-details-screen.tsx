@@ -123,7 +123,7 @@ export function ReceptionDetailsScreen({
               label="Conductor"
               editable={!locked}
               onChangeText={(value) => onChange('driverName', value)}
-              placeholder="Nombre del conductor"
+              placeholder="Opcional"
               value={values.driverName}
             />
           </View>

@@ -20,7 +20,7 @@ export type CreateReceptionInput = {
   providerId: string;
   providerPhone?: string;
   vehicleId?: string;
-  driverName: string;
+  driverName?: string;
   receivedOn: string;
   expectedVarietyIds: string[];
 };

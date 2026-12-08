@@ -35,10 +35,11 @@ type LoginScreenProps = {
   operators?: RecentOperator[];
 };
 
-// Login of the Stitch mockup (spec 011, RQ-ST12): brand panel on the left and
-// a floating card with the quick operator selection, the two fields and
-// «Mantener estación activa». The scale and the terminal id of the mockup are
-// left out (CL-ST12); the password is always typed.
+// Login (spec 011, RQ-ST12), redrawn by spec 031 (T3116, RQ-31-01, RQ-31-08):
+// the logo, the title and the two fields straight on the background, with no
+// card and no filler lines. On a wide tablet the green brand panel stays on
+// the left; on a phone and a narrow tablet there is no green strip. The quick
+// selection of operators is a row of buttons. The password is always typed.
 export function LoginScreen({
   errorMessage,
   isSubmitting = false,
@@ -79,94 +80,82 @@ export function LoginScreen({
     onSubmit(credentials, { keepStation });
   }
 
+  const brand = (
+    <View style={styles.brandRow}>
+      <BrandMark size={isWide ? 64 : 48} />
+      <View style={styles.brandCopy}>
+        <Text style={[styles.brandName, isWide && styles.brandNameOnPanel]}>MAÑAY</Text>
+        <Text style={[styles.brandKind, isWide && styles.brandKindOnPanel]}>Gestión comercial de papa</Text>
+      </View>
+    </View>
+  );
+
   return (
-    <AppScreen
-      edgeToEdge
-      contentContainerStyle={styles.screen}
-      testID="login-screen"
-    >
-      <View
-        style={[
-          styles.shell,
-          isWide ? styles.shellWide : styles.shellCompact,
-          isWide ? { minHeight: height } : null,
-        ]}
-      >
-        <View
-          style={[
-            styles.brandPanel,
-            isWide ? styles.brandPanelWide : styles.brandPanelCompact,
-          ]}
-        >
-          <Image
-            source={require("../../../../assets/figma/original/login/decoracion-superior.svg")}
-            contentFit="contain"
-            accessibilityElementsHidden
-            style={styles.decorationTop}
-          />
-          <Image
-            source={require("../../../../assets/figma/original/login/decoracion-inferior.svg")}
-            contentFit="contain"
-            accessibilityElementsHidden
-            style={styles.decorationBottom}
-          />
-          <View style={styles.brandContent}>
-            <View style={styles.brandRow}>
-              <View style={styles.brandBadge}>
-                <BrandMark size={isWide ? 64 : 48} />
+    <AppScreen edgeToEdge contentContainerStyle={styles.screen} testID="login-screen">
+      <View style={[styles.shell, isWide ? styles.shellWide : styles.shellCompact, isWide ? { minHeight: height } : null]}>
+        {isWide ? (
+          <View style={styles.brandPanel}>
+            <Image
+              source={require("../../../../assets/figma/original/login/decoracion-superior.svg")}
+              contentFit="contain"
+              accessibilityElementsHidden
+              style={styles.decorationTop}
+            />
+            <Image
+              source={require("../../../../assets/figma/original/login/decoracion-inferior.svg")}
+              contentFit="contain"
+              accessibilityElementsHidden
+              style={styles.decorationBottom}
+            />
+            <View style={styles.brandContent}>
+              <View style={styles.brandBadge}>{brand}</View>
+              <Text accessibilityLabel="MAÑAY. Gestión comercial de papa y tubérculos" accessibilityRole="header" style={styles.brandTitle}>
+                Gestión comercial{"\n"}
+                <Text style={styles.brandTitleAccent}>de papa y tubérculos</Text>
+              </Text>
+              <Text style={styles.brandDescription}>
+                Registra el pesaje por saco, las compras, las ventas y los comprobantes del mercado desde un solo lugar.
+              </Text>
+              {/* Spec 031 (CL-31-14): translucent facts with a mint label, as the
+                  user's image; they only say what the app really does. */}
+              <View style={styles.facts}>
+                <View style={styles.fact}>
+                  <SymbolView fallback={null} name={{ android: "scale", ios: "scalemass", web: "scale" }} size={20} tintColor={color.live} />
+                  <View style={styles.factCopy}>
+                    <Text style={styles.factLabel}>PESAJE</Text>
+                    <Text style={styles.factValue}>Por saco, con tara</Text>
+                  </View>
+                </View>
+                <View style={styles.fact}>
+                  <SymbolView fallback={null} name={{ android: "cloud_off", ios: "icloud.slash", web: "cloud_off" }} size={20} tintColor={color.live} />
+                  <View style={styles.factCopy}>
+                    <Text style={styles.factLabel}>SIN CONEXIÓN</Text>
+                    <Text style={styles.factValue}>Sigue anotando</Text>
+                  </View>
+                </View>
               </View>
-              <View>
-                <Text style={styles.brandName}>MAÑAY</Text>
-                <Text style={styles.brandKind}>Centro de acopio</Text>
+              <View style={styles.access}>
+                <View style={styles.accessIcon}>
+                  <SymbolView fallback={null} name={{ android: "badge", ios: "person.badge.key", web: "badge" }} size={18} tintColor={color.live} />
+                </View>
+                <View style={styles.factCopy}>
+                  <Text style={styles.accessTitle}>Acceso por perfil asignado</Text>
+                  <Text style={styles.accessText}>Mayorista y Encargado ven solo lo que su perfil permite.</Text>
+                </View>
               </View>
             </View>
-            {isWide ? (
-            <>
-            <Text
-              accessibilityLabel="MAÑAY. Gestión comercial de papa y tubérculos"
-              accessibilityRole="header"
-              style={[styles.brandTitle, !isWide && styles.brandTitleCompact]}
-            >
-              Gestión comercial{"\n"}
-              <Text style={styles.brandTitleAccent}>de papa y tubérculos</Text>
-            </Text>
-            <Text
-              style={[
-                styles.brandDescription,
-                !isWide && styles.brandDescriptionCompact,
-              ]}
-            >
-              Registra el pesaje por saco, las compras, las ventas y los
-              comprobantes del mercado desde un solo lugar.
-            </Text>
-            </>
-            ) : null}
           </View>
+        ) : null}
 
-        </View>
-
-        <View
-          style={[
-            styles.formPanel,
-            isWide ? styles.formPanelWide : styles.formPanelCompact,
-          ]}
-        >
-          <View style={[styles.formCard, !isWide && styles.formCardCompact]}>
-            <Text accessibilityRole="header" style={styles.formTitle}>
-              Iniciar sesión
-            </Text>
-            <Text style={styles.formDescription}>
-              Ingresa con tu usuario asignado para registrar compras y ventas.
-            </Text>
+        <View style={[styles.formPanel, isWide ? styles.formPanelWide : styles.formPanelCompact]}>
+          <View style={styles.form}>
+            {isWide ? null : brand}
+            <Text accessibilityRole="header" style={[styles.formTitle, isWide && styles.formTitleFirst]}>Iniciar sesión</Text>
+            <Text style={styles.formDescription}>Entra con el usuario que te dio el Mayorista.</Text>
 
             {operators.length ? (
               <View style={styles.operators}>
-                <View style={styles.operatorsHeader}>
-                  <Text accessibilityRole="header" style={styles.operatorsTitle}>
-                    Selección rápida de operador:
-                  </Text>
-                  <Text style={styles.operatorsHint}>Tocar para autollenar</Text>
-                </View>
+                <Text accessibilityRole="header" style={styles.operatorsTitle}>Usuarios de esta tablet</Text>
                 <View style={styles.operatorsGrid}>
                   {operators.map((operator) => {
                     const selected = operator.username === username;
@@ -200,12 +189,7 @@ export function LoginScreen({
 
             <View style={styles.fields}>
               {errorMessage ? (
-                <View
-                  accessibilityLiveRegion="assertive"
-                  style={styles.loginError}
-                >
-                  <Text style={styles.loginErrorText}>{errorMessage}</Text>
-                </View>
+                <Text accessibilityLiveRegion="assertive" style={styles.loginErrorText}>{errorMessage}</Text>
               ) : null}
               <FormField
                 appearance="login"
@@ -213,23 +197,16 @@ export function LoginScreen({
                 autoComplete="username"
                 autoCorrect={false}
                 error={errors.username}
-                label="Usuario de terminal"
+                label="Usuario"
                 leadingIcon="badge"
                 onBlur={() => {
-                  setErrors((current) => ({
-                    ...current,
-                    username: validateUsername(username),
-                  }));
+                  setErrors((current) => ({ ...current, username: validateUsername(username) }));
                 }}
                 onChangeText={(value) => {
                   setUsername(value);
-                  if (errors.username)
-                    setErrors((current) => ({
-                      ...current,
-                      username: undefined,
-                    }));
+                  if (errors.username) setErrors((current) => ({ ...current, username: undefined }));
                 }}
-                placeholder="Tu usuario asignado"
+                placeholder="Tu usuario"
                 returnKeyType="next"
                 textContentType="username"
                 value={username}
@@ -239,26 +216,19 @@ export function LoginScreen({
                 autoCapitalize="none"
                 autoComplete="current-password"
                 error={errors.password}
-                label="Contraseña de acceso"
+                label="Contraseña"
                 labelAction={
                   <Pressable accessibilityRole="button" accessibilityState={{ expanded: forgotOpen }} hitSlop={8} onPress={() => setForgotOpen((current) => !current)}>
-                    <Text style={styles.forgot}>¿Olvidó su clave?</Text>
+                    <Text style={styles.forgot}>¿Olvidaste tu contraseña?</Text>
                   </Pressable>
                 }
                 leadingIcon="key"
                 onBlur={() => {
-                  setErrors((current) => ({
-                    ...current,
-                    password: validatePassword(password),
-                  }));
+                  setErrors((current) => ({ ...current, password: validatePassword(password) }));
                 }}
                 onChangeText={(value) => {
                   setPassword(value);
-                  if (errors.password)
-                    setErrors((current) => ({
-                      ...current,
-                      password: undefined,
-                    }));
+                  if (errors.password) setErrors((current) => ({ ...current, password: undefined }));
                 }}
                 onSubmitEditing={handleSubmit}
                 placeholder="Tu contraseña"
@@ -266,7 +236,7 @@ export function LoginScreen({
                 secureTextEntry={!showPassword}
                 trailing={
                   <Pressable accessibilityLabel={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} accessibilityRole="button" onPress={() => setShowPassword((current) => !current)} style={styles.eye}>
-                    <SymbolView fallback={null} name={{ android: showPassword ? "visibility" : "visibility_off", ios: "eye", web: "visibility" }} size={22} tintColor="#6B6358" />
+                    <SymbolView fallback={null} name={{ android: showPassword ? "visibility" : "visibility_off", ios: "eye", web: "visibility" }} size={22} tintColor={color.textSecondary} />
                   </Pressable>
                 }
                 textContentType="password"
@@ -278,8 +248,8 @@ export function LoginScreen({
                 </Text>
               ) : null}
               <Pressable
-                accessibilityHint="Recuerda tu usuario en la selección rápida de esta tablet."
-                accessibilityLabel="Mantener estación activa"
+                accessibilityHint="Tu usuario aparecerá en «Usuarios de esta tablet» la próxima vez."
+                accessibilityLabel="Recordar mi usuario en esta tablet"
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: keepStation }}
                 onPress={() => setKeepStation((current) => !current)}
@@ -289,7 +259,7 @@ export function LoginScreen({
                 <View style={[styles.checkbox, keepStation && styles.checkboxChecked]}>
                   {keepStation ? <Text style={styles.checkboxMark}>✓</Text> : null}
                 </View>
-                <Text style={styles.keepText}>Mantener estación activa</Text>
+                <Text style={styles.keepText}>Recordar mi usuario en esta tablet</Text>
               </Pressable>
             </View>
             <View style={styles.formActions}>
@@ -297,11 +267,7 @@ export function LoginScreen({
                 <AppButton
                   appearance="login"
                   disabled={isClearingLocalSession || !onRetrySessionRemoval}
-                  label={
-                    isClearingLocalSession
-                      ? "Retirando sesión…"
-                      : "Reintentar cierre"
-                  }
+                  label={isClearingLocalSession ? "Retirando sesión…" : "Reintentar cierre"}
                   onPress={onRetrySessionRemoval}
                   tone="secondary"
                 />
@@ -309,21 +275,11 @@ export function LoginScreen({
               <AppButton
                 appearance="login"
                 disabled={!canSubmit}
-                displayLabel={isSubmitting ? "Ingresando…" : "Iniciar sesión en MAÑAY"}
                 label={isSubmitting ? "Ingresando…" : "Iniciar sesión"}
                 onPress={handleSubmit}
                 trailingVisual={<SymbolView fallback={null} name={{ android: "login", ios: "arrow.right.square", web: "login" }} size={20} tintColor="#FFFFFF" />}
               />
-              <View style={styles.securityRow}>
-                <SymbolView fallback={null} name={{ android: "verified_user", ios: "checkmark.shield", web: "verified_user" }} size={15} tintColor={accent.emerald.ink} />
-                <Text style={styles.securityMessage}>
-                  Conexión segura • Sincronización con el servidor
-                </Text>
-              </View>
-              <View style={styles.divider} />
-              <Text style={styles.helpMessage}>
-                ¿No puedes ingresar? Comunícate con el Mayorista.
-              </Text>
+              <Text style={styles.helpMessage}>¿No puedes entrar? Pide ayuda al Mayorista.</Text>
             </View>
           </View>
         </View>
@@ -334,280 +290,77 @@ export function LoginScreen({
 
 const styles = StyleSheet.create({
   screen: { flexGrow: 1 },
-  facts: { flexDirection: "row", gap: 10, marginTop: 24 },
-  fact: { alignItems: "center", backgroundColor: "rgba(27,59,44,0.7)", borderColor: "rgba(16,185,129,0.2)", borderRadius: 12, borderWidth: 1, flex: 1, flexDirection: "row", gap: 10, padding: 10 },
-  factIcon: { alignItems: "center", backgroundColor: "rgba(16,185,129,0.15)", borderRadius: 8, height: 32, justifyContent: "center", width: 32 },
-  factCopy: { flex: 1, minWidth: 0 },
-  factLabel: { color: "#E0B07A", fontFamily: appFontFamily, fontWeight: "700", fontSize: 10, lineHeight: 14 },
-  factValue: { color: "#FFFFFF", fontFamily: appFontFamily, fontWeight: "700", fontSize: 13, lineHeight: 18 },
-  cardTop: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
-  stationId: { backgroundColor: "#EFE9DD", borderRadius: 6, color: "#6B6358", fontFamily: "monospace", fontSize: 11, paddingHorizontal: 8, paddingVertical: 3 },
-  forgot: { color: accent.emerald.ink, fontFamily: appFontFamily, fontWeight: "700", fontSize: 13 },
-  forgotHelp: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
-  eye: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
-  securityRow: { alignItems: "center", flexDirection: "row", gap: 6, justifyContent: "center", marginTop: 10 },
-  shell: { width: "100%", backgroundColor: color.surface },
+  shell: { backgroundColor: color.surface, width: "100%" },
   shellWide: { flexDirection: "row" },
-  shellCompact: { flexDirection: "column" },
-  brandPanel: {
-    backgroundColor: color.brand,
-    overflow: "hidden",
-    position: "relative",
-  },
-  brandPanelWide: {
-    width: "39%",
-    paddingHorizontal: 52,
-    paddingTop: 96,
-    paddingBottom: 56,
-  },
-  brandPanelCompact: { padding: 24 },
-  decorationTop: {
-    position: "absolute",
-    left: 255,
-    top: -148,
-    width: 450,
-    height: 450,
-  },
-  decorationBottom: {
-    position: "absolute",
-    left: -185,
-    bottom: -91,
-    width: 350,
-    height: 350,
-  },
+  shellCompact: { flexDirection: "column", flexGrow: 1 },
+  brandPanel: { backgroundColor: color.brandDeep, overflow: "hidden", paddingBottom: 56, paddingHorizontal: 52, paddingTop: 96, position: "relative", width: "39%" },
+  decorationTop: { height: 450, left: 255, position: "absolute", top: -148, width: 450 },
+  decorationBottom: { bottom: -91, height: 350, left: -185, position: "absolute", width: 350 },
   brandContent: { maxWidth: 400 },
-  brandRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
   // White tile so the greens of the MAÑAY logo read on the brand panel.
-  brandBadge: {
-    backgroundColor: color.surfaceRaised,
-    borderRadius: radius.lg,
-    padding: spacing.sm,
-  },
-  brandName: {
-    color: "#E0B07A",
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 15,
-    lineHeight: 20,
-  },
-  brandKind: {
-    color: "#C4DBCD",
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  brandTitle: {
-    color: color.textOnBrand,
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 34,
-    lineHeight: 40,
-    marginTop: 24,
-  },
-  brandTitleCompact: { fontSize: 26, lineHeight: 32, marginTop: 16 },
-  brandTitleAccent: { color: "#E0B07A" },
-  brandDescription: {
-    color: "#D1E4D9",
-    fontFamily: appFontFamily,
-    fontSize: 15,
-    lineHeight: 23,
-    maxWidth: 380,
-    marginTop: 16,
-  },
-  brandDescriptionCompact: { fontSize: 16, lineHeight: 24, marginTop: 12 },
-  roleNotice: {
-    backgroundColor: "rgba(27,59,44,0.7)",
-    borderColor: "rgba(16,185,129,0.2)",
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: spacing.md,
-    marginTop: 24,
-    maxWidth: 400,
-    padding: spacing.md,
-  },
-  roleNoticeCompact: { marginTop: 20 },
-  roleIcon: {
-    alignItems: "center",
-    backgroundColor: "rgba(16,185,129,0.15)",
-    borderRadius: radius.sm,
-    height: 36,
-    justifyContent: "center",
-    width: 36,
-  },
-  roleCopy: { flex: 1, gap: 4 },
-  roleTitle: {
-    color: color.textOnBrand,
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 16,
-    lineHeight: 20,
-  },
-  roleDescription: {
-    color: "#C4DBCD",
-    fontFamily: appFontFamily,
-    fontSize: 14,
-    lineHeight: 21,
-  },
+  brandBadge: { alignSelf: "flex-start", backgroundColor: color.surfaceRaised, borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  brandRow: { alignItems: "center", flexDirection: "row", gap: spacing.md },
+  brandCopy: { flexShrink: 1 },
+  brandName: { color: color.brand, fontFamily: appFontFamily, fontSize: 20, fontWeight: "700", lineHeight: 24 },
+  brandNameOnPanel: { fontSize: 18 },
+  brandKind: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
+  brandKindOnPanel: { color: color.textSecondary },
+  brandTitle: { color: color.textOnBrand, fontFamily: appFontFamily, fontSize: 34, fontWeight: "700", lineHeight: 40, marginTop: 24 },
+  brandTitleAccent: { color: color.live },
+  facts: { flexDirection: "row", gap: 12, marginTop: 28 },
+  fact: { alignItems: "center", backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(52,211,153,0.28)", borderRadius: 12, borderWidth: 1, flex: 1, flexDirection: "row", gap: 10, paddingHorizontal: 12, paddingVertical: 12 },
+  factCopy: { flexShrink: 1, gap: 2 },
+  factLabel: { color: color.live, fontFamily: appFontFamily, fontSize: 11, fontWeight: "800", letterSpacing: 0.8 },
+  factValue: { color: color.textOnBrand, fontFamily: appFontFamily, fontSize: 14, fontWeight: "700" },
+  access: { alignItems: "center", backgroundColor: "rgba(255,255,255,0.06)", borderColor: "rgba(52,211,153,0.28)", borderRadius: 12, borderWidth: 1, flexDirection: "row", gap: 12, marginTop: 12, padding: 14 },
+  accessIcon: { alignItems: "center", backgroundColor: "rgba(52,211,153,0.16)", borderRadius: 8, height: 36, justifyContent: "center", width: 36 },
+  accessTitle: { color: color.textOnBrand, fontFamily: appFontFamily, fontSize: 15, fontWeight: "700" },
+  accessText: { color: color.onDeepMuted, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
+  brandDescription: { color: "#D1E4D9", fontFamily: appFontFamily, fontSize: 15, lineHeight: 23, marginTop: 16, maxWidth: 380 },
   formPanel: { alignItems: "center", justifyContent: "center" },
   formPanelWide: { flex: 1, paddingHorizontal: 40, paddingVertical: 16 },
-  formPanelCompact: { padding: 24 },
-  formCard: {
-    width: 440,
-    backgroundColor: color.surfaceRaised,
-    borderColor: "#E4DCCD",
-    borderRadius: 24,
-    borderWidth: 1,
-    paddingHorizontal: 32,
-    paddingVertical: 24,
-    boxShadow: "0px 16px 50px rgba(10,35,24,0.12)",
-  },
-  formCardCompact: { width: "100%", maxWidth: 440, padding: 24 },
-  securePill: {
-    alignItems: "center",
-    alignSelf: "flex-start",
-    backgroundColor: accent.emerald.tint,
-    borderColor: accent.emerald.line,
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: "row",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
-  securePillText: {
-    color: accent.emerald.pillInk,
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  formTitle: {
-    color: "#0C2317",
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 26,
-    lineHeight: 32,
-  },
-  formDescription: {
-    color: color.textSecondary,
-    fontFamily: appFontFamily,
-    fontSize: 14,
-    lineHeight: 20,
-    marginTop: 4,
-  },
-  operators: {
-    backgroundColor: "#FAF7F0",
-    borderColor: "#E4DCCD",
-    borderRadius: radius.md,
-    borderWidth: 1,
-    gap: spacing.sm,
-    marginTop: 12,
-    padding: 10,
-  },
-  operatorsHeader: {
-    alignItems: "center",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.xs,
-    justifyContent: "space-between",
-  },
-  operatorsTitle: {
-    color: color.textSecondary,
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  operatorsHint: {
-    color: color.textSecondary,
-    fontFamily: appFontFamily,
-    fontSize: 12,
-    lineHeight: 16,
-  },
+  formPanelCompact: { flexGrow: 1, paddingHorizontal: 24, paddingVertical: 32 },
+  // Spec 031 (RQ-31-01): the fields sit on the background, no card around them.
+  // Spec 031 (CL-31-14): the form on a white card, as the user's image.
+  form: { backgroundColor: color.surfaceRaised, borderColor: color.tintStrong, borderRadius: 20, borderWidth: 1, boxShadow: "0px 8px 24px rgba(15,23,42,0.08)", gap: 4, maxWidth: 480, padding: 28, width: "100%" },
+  formTitleFirst: { marginTop: 0 },
+  formTitle: { color: color.textPrimary, fontFamily: appFontFamily, fontSize: 28, fontWeight: "700", lineHeight: 34, marginTop: spacing.lg },
+  formDescription: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 15, lineHeight: 21 },
+  operators: { backgroundColor: "#F5F7FF", borderColor: color.tintStrong, borderRadius: 14, borderWidth: 1, gap: spacing.sm, marginTop: spacing.md, padding: 12 },
+  operatorsTitle: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, fontWeight: "700", lineHeight: 18 },
   operatorsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   operator: {
     alignItems: "center",
     backgroundColor: color.surfaceRaised,
-    borderColor: "#E4DCCD",
+    borderColor: color.border,
     borderRadius: radius.sm,
     borderWidth: 1,
     flexBasis: "45%",
     flexDirection: "row",
     flexGrow: 1,
-    maxWidth: "49%",
     gap: 10,
+    maxWidth: "49%",
     minHeight: 52,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  operatorSelected: { backgroundColor: accent.emerald.tint, borderColor: color.successAccent },
-  operatorAvatar: {
-    alignItems: "center",
-    backgroundColor: "#E4DCCD",
-    borderRadius: 999,
-    height: 32,
-    justifyContent: "center",
-    width: 32,
-  },
+  operatorSelected: { backgroundColor: color.brandMuted, borderColor: color.brand },
+  operatorAvatar: { alignItems: "center", backgroundColor: color.tintStrong, borderRadius: 999, height: 32, justifyContent: "center", width: 32 },
   operatorAvatarOwner: { backgroundColor: accent.emerald.pill },
-  operatorInitials: {
-    color: accent.emerald.pillInk,
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 13,
-  },
+  operatorInitials: { color: accent.emerald.pillInk, fontFamily: appFontFamily, fontSize: 13, fontWeight: "700" },
   operatorCopy: { flex: 1 },
-  operatorName: {
-    color: "#2E2A24",
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 15,
-    lineHeight: 19,
-  },
-  operatorRole: {
-    color: color.textSecondary,
-    fontFamily: appFontFamily,
-    fontSize: 13,
-    lineHeight: 17,
-  },
-  fields: { marginTop: 12, gap: 10 },
-  keep: { alignItems: "center", flexDirection: "row", gap: 10, minHeight: 40 },
-  checkbox: {
-    alignItems: "center",
-    backgroundColor: color.surfaceRaised,
-    borderColor: "#9A9184",
-    borderRadius: 4,
-    borderWidth: 2,
-    height: 20,
-    justifyContent: "center",
-    width: 20,
-  },
-  checkboxChecked: { backgroundColor: accent.emerald.ink, borderColor: accent.emerald.ink },
-  checkboxMark: { color: color.textOnBrand, fontSize: 13, fontWeight: "800", lineHeight: 16 },
-  keepText: {
-    color: color.textSecondary,
-    fontFamily: appFontFamily, fontWeight: "700",
-    fontSize: 15,
-    lineHeight: 20,
-  },
-  formActions: { marginTop: 6 },
-  loginError: {
-    backgroundColor: color.dangerMuted,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  loginErrorText: {
-    color: color.danger,
-    ...typography.bodySmall,
-    fontWeight: "600",
-  },
-  securityMessage: {
-    color: color.textSecondary,
-    fontFamily: appFontFamily,
-    fontSize: 13,
-    lineHeight: 17,
-    textAlign: "center",
-  },
-  divider: { backgroundColor: "#EFE9DD", height: 1, marginTop: 12 },
-  helpMessage: {
-    color: color.textSecondary,
-    fontFamily: appFontFamily,
-    fontSize: 13,
-    lineHeight: 18,
-    textAlign: "center",
-    marginTop: 10,
-  },
+  operatorName: { color: color.textPrimary, fontFamily: appFontFamily, fontSize: 15, fontWeight: "700", lineHeight: 19 },
+  operatorRole: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 17 },
+  fields: { gap: 10, marginTop: spacing.md },
+  loginErrorText: { color: color.danger, ...typography.bodySmall, fontWeight: "600" },
+  forgot: { color: color.mintInk, fontFamily: appFontFamily, fontSize: 13, fontWeight: "700" },
+  forgotHelp: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
+  eye: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+  keep: { alignItems: "center", flexDirection: "row", gap: 10, minHeight: 48 },
+  checkbox: { alignItems: "center", backgroundColor: color.surfaceRaised, borderColor: "#94A3B8", borderRadius: 4, borderWidth: 2, height: 22, justifyContent: "center", width: 22 },
+  checkboxChecked: { backgroundColor: color.vividLine, borderColor: color.vividLine },
+  checkboxMark: { color: color.textOnBrand, fontSize: 14, fontWeight: "800", lineHeight: 17 },
+  keepText: { color: color.textPrimary, flexShrink: 1, fontFamily: appFontFamily, fontSize: 15, fontWeight: "600", lineHeight: 20 },
+  formActions: { gap: spacing.md, marginTop: spacing.sm },
+  helpMessage: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18, textAlign: "center" },
 });

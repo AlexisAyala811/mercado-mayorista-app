@@ -44,9 +44,9 @@ it('sums up the purchase in the Stitch card, shares its PDF receipt and starts a
 it('tells freight assumed by the wholesaler apart from deducted freight, and the payment', async () => {
   let root!: ReactTestRenderer;
   await act(async () => { root = create(<PurchaseConfirmationScreen settlement={settlement} providerName="Aurelio Mamani" onNew={jest.fn()} />); });
-  expect(notes(root)).toEqual(['Flete a cargo del Mayorista (no se descontó): S/ 15.00', 'Adelanto: S/ 0.00', 'Descuentos: S/ 0.00', 'Pago: Contado']);
+  expect(notes(root)).toEqual(['Flete a cargo del Mayorista (no se descontó): S/ 15', 'Adelanto: S/ 0', 'Descuentos: S/ 0', 'Pago: Contado']);
   await act(async () => { root.update(<PurchaseConfirmationScreen settlement={{ ...settlement, lots: [settlement.lots![0]!], freightChargedTo: undefined }} providerName="Aurelio Mamani" onNew={jest.fn()} />); });
-  expect(notes(root)[0]).toBe('Flete descontado: S/ 15.00');
+  expect(notes(root)[0]).toBe('Flete descontado: S/ 15');
   expect(texts(root)).toContain('S/ 2.50 / kg');
   await act(async () => { root.update(<PurchaseConfirmationScreen settlement={{ ...settlement, lots: undefined }} providerName="Aurelio Mamani" onNew={jest.fn()} />); });
   expect(texts(root)).toContain('Sin variedad');

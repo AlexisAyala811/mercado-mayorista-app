@@ -113,6 +113,22 @@ describe('Sack weighing (PostgreSQL)', () => {
     if (dataSource?.isInitialized) await dataSource.destroy();
   });
 
+  // Spec 031 (CL-31-19): the driver is optional; blank is saved as none and a blank driver is still refused in the table.
+  it('records a reception without a driver and keeps refusing a blank one in the table', async () => {
+    const providerId = (
+      await post('/api/v1/catalog/providers', { name: `Proveedor ${randomUUID().slice(0, 8)}` }).expect(201)
+    ).body.id;
+    const receivedOn = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+    const body = { clientOperationId: randomUUID(), driverName: '  ', expectedVarietyIds: [varietyId], providerId, receivedOn };
+    const created = (await post('/api/v1/receptions', body).expect(201)).body as { id: string; driverName: string | null };
+    expect(created.driverName).toBeNull();
+    const retried = (await post('/api/v1/receptions', { ...body, driverName: undefined }).expect(201)).body as { id: string };
+    expect(retried.id).toBe(created.id);
+    await expect(
+      dataSource.query('UPDATE "receptions" SET "driver_name" = $1 WHERE "id" = $2', [' ', created.id]),
+    ).rejects.toThrow(/ck_receptions_driver_name_nonblank/);
+  });
+
   it('answers five simultaneous resends of one order with one sack and one audit event', async () => {
     const reception = await newReception();
     const order = sack(reception.version);

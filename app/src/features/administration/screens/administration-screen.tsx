@@ -15,7 +15,7 @@ import {
   type Delegation,
 } from '@/services/api/administration-api';
 import { AppButton, AppCard, AppScreen, ConfirmationDialog, EmptyState, FeedbackState, FormField, LoadingState, ScreenHeader } from '@/ui/components';
-import { color, spacing, typography } from '@/ui/tokens';
+import { band, color, rule, spacing, typography } from '@/ui/tokens';
 import { formatReplacementTime, replacementDurations, replacementWindow, replacementWindowFromNow, type ReplacementDuration } from '@/domain/administration/replacement-window';
 import { formatInstantDateTime } from '@/domain/shared/date';
 
@@ -114,43 +114,47 @@ export function AdministrationScreen() {
   return (
     <>
       <AppScreen contentContainerStyle={styles.screen}>
-        <ScreenHeader eyebrow="Administración" title="Encargados y reemplazos" description="Gestiona credenciales individuales y autorizaciones temporales de hasta 24 horas." />
-        <View style={styles.top}><AppButton label="Actualizar" onPress={() => void load()} tone="secondary" /></View>
+        <ScreenHeader eyebrow="Administración" title="Encargados y reemplazos" description="Crea la cuenta de cada Encargado y autoriza reemplazos de hasta 24 horas." />
+        <View style={styles.top}><AppButton appearance="stitch-action" label="Actualizar" onPress={() => void load()} tone="secondary" /></View>
         {error ? <FeedbackState title="Revisa la operación" message={error} tone="error" /> : null}
         {success ? <FeedbackState title="Operación confirmada" message={success} tone="success" /> : null}
+        {/* Spec 031 (RQ-31-01, RQ-31-03, RQ-31-06, RQ-31-07): fields in one
+            row, lists as rows over rules, row actions as text and the
+            duration as text tabs. */}
         <AppCard title="Crear Encargado">
-          <FormField autoCapitalize="none" label="Usuario" onChangeText={setUsername} value={username} />
-          <FormField label="Contraseña inicial" onChangeText={setPassword} secureTextEntry supportingText="Mínimo 12 caracteres." value={password} />
+          <View style={styles.fields}>
+            <View style={styles.field}><FormField autoCapitalize="none" label="Usuario" onChangeText={setUsername} value={username} /></View>
+            <View style={styles.field}><FormField label="Contraseña" onChangeText={setPassword} secureTextEntry supportingText="Mínimo 12 caracteres." value={password} /></View>
+          </View>
           <View style={styles.actions}><AppButton disabled={busy} label="Crear Encargado" onPress={() => void addAssistant()} /></View>
         </AppCard>
         <AppCard title="Encargados">
-          {assistants.length ? assistants.map((assistant) => (
-            <View key={assistant.id} style={styles.row}>
-              <View style={styles.copy}><Text style={styles.title}>{assistant.username}</Text><Text style={styles.meta}>{assistant.isActive ? 'Activo' : 'Desactivado'}</Text></View>
+          {assistants.length ? assistants.map((assistant, index) => (
+            <View key={assistant.id} style={[styles.row, index % 2 === 1 && styles.rowBand]}>
+              <View style={styles.copy}><Text style={styles.title}>{assistant.username}</Text><Text style={[styles.meta, assistant.isActive && styles.ok]}>{assistant.isActive ? 'Activo' : 'Desactivado'}</Text></View>
               <View style={styles.actions}>
-                {assistant.isActive ? <AppButton label={selected?.id === assistant.id ? 'Seleccionado' : 'Autorizar reemplazo'} onPress={() => setSelected(assistant)} tone="secondary" /> : null}
-                {assistant.isActive ? <AppButton disabled={password.length < 12 || busy} label="Usar contraseña escrita" onPress={() => void changePassword(assistant)} tone="secondary" /> : null}
-                {assistant.isActive ? <AppButton label="Desactivar" onPress={() => setConfirmation({ kind: 'deactivate', assistant })} tone="secondary" /> : null}
+                {assistant.isActive ? <AppButton appearance="stitch-action" accessibilityState={{ selected: selected?.id === assistant.id }} label={selected?.id === assistant.id ? 'Seleccionado' : 'Autorizar reemplazo'} displayLabel={selected?.id === assistant.id ? 'Elegido para reemplazo ✓' : 'Autorizar reemplazo'} onPress={() => setSelected(assistant)} tone="secondary" /> : null}
+                {assistant.isActive ? <AppButton appearance="stitch-action" disabled={password.length < 12 || busy} label="Usar contraseña escrita" displayLabel="Cambiar a la contraseña escrita" onPress={() => void changePassword(assistant)} tone="secondary" /> : null}
+                {assistant.isActive ? <AppButton appearance="stitch-action" stitchTone="danger" label="Desactivar" onPress={() => setConfirmation({ kind: 'deactivate', assistant })} tone="secondary" /> : null}
               </View>
             </View>
           )) : <EmptyState title="Sin Encargados" message="Crea una cuenta individual para autorizar reemplazos." />}
         </AppCard>
         <AppCard title="Nuevo reemplazo" description={selected ? `Encargado: ${selected.username}` : 'Selecciona un Encargado activo en la lista anterior.'}>
-          <Text style={styles.label}>Duración desde ahora</Text>
-          <View style={styles.actions}>{replacementDurations.map((hours) => <AppButton key={hours} label={`${hours} h`} accessibilityLabel={`Reemplazo de ${hours} horas`} accessibilityRole="radio" accessibilityState={{ checked: duration === hours }} tone={duration === hours ? 'primary' : 'secondary'} disabled={busy} onPress={() => setDuration(hours)} />)}</View>
-          <Text style={styles.label}>{`Vigente desde ahora hasta ${formatReplacementTime(replacementWindow(renderTime, duration).expiresAt)} aproximadamente (hora de Lima). Máximo 24 horas.`}</Text>
-          <FormField label="Motivo" onChangeText={setReason} value={reason} />
+          <View style={styles.tabs}><Text style={styles.label}>Duración desde ahora:</Text>{replacementDurations.map((hours) => <AppButton key={hours} appearance="stitch-chip" label={`${hours} h`} accessibilityLabel={`Reemplazo de ${hours} horas`} accessibilityRole="radio" accessibilityState={{ checked: duration === hours }} tone="secondary" disabled={busy} onPress={() => setDuration(hours)} />)}</View>
+          <Text style={styles.meta}>{`Vigente desde ahora hasta ${formatReplacementTime(replacementWindow(renderTime, duration).expiresAt)} aproximadamente (hora de Lima). Máximo 24 horas.`}</Text>
+          <View style={styles.narrow}><FormField label="Motivo" onChangeText={setReason} value={reason} /></View>
           <View style={styles.actions}><AppButton disabled={!selected || busy} label="Autorizar reemplazo" onPress={() => void addDelegation()} /></View>
         </AppCard>
         <AppCard title="Historial de reemplazos">
-          {delegations.length ? delegations.map((delegation) => {
+          {delegations.length ? delegations.map((delegation, index) => {
             const assistant = assistants.find((item) => item.id === delegation.assistantUserId);
             const active = !delegation.revokedAt && Date.parse(delegation.expiresAt) > renderTime;
-            return <View key={delegation.id} style={styles.row}><View style={styles.copy}><Text style={styles.title}>{assistant?.username ?? 'Encargado'}</Text><Text style={styles.meta}>{formatInstantDateTime(delegation.startsAt)} – {formatInstantDateTime(delegation.expiresAt)} · {delegation.revokedAt ? 'Revocado' : active ? 'Vigente' : 'Finalizado'}</Text>{delegation.reason ? <Text style={styles.meta}>{delegation.reason}</Text> : null}</View>{active ? <AppButton label="Revocar" onPress={() => setConfirmation({ kind: 'revoke', delegation })} tone="secondary" /> : null}</View>;
+            return <View key={delegation.id} style={[styles.row, index % 2 === 1 && styles.rowBand]}><View style={styles.copy}><Text style={styles.title}>{assistant?.username ?? 'Encargado'}</Text><Text style={styles.meta}>{formatInstantDateTime(delegation.startsAt)} – {formatInstantDateTime(delegation.expiresAt)}{delegation.reason ? ` · ${delegation.reason}` : ''}</Text></View><Text style={[styles.state, active && styles.ok]}>{delegation.revokedAt ? 'Revocado' : active ? 'Vigente' : 'Finalizado'}</Text>{active ? <AppButton appearance="stitch-action" stitchTone="danger" label="Revocar" onPress={() => setConfirmation({ kind: 'revoke', delegation })} tone="secondary" /> : null}</View>;
           }) : <EmptyState title="Sin reemplazos" message="Aún no existen autorizaciones registradas." />}
         </AppCard>
       </AppScreen>
-      <ConfirmationDialog confirmLabel={confirmation?.kind === 'deactivate' ? 'Desactivar' : 'Revocar'} message="La acción revocará las sesiones vigentes del Encargado y quedará auditada." onCancel={() => setConfirmation(null)} onConfirm={() => void confirmAction()} title="¿Confirmar acción?" visible={Boolean(confirmation)} />
+      <ConfirmationDialog confirmLabel={confirmation?.kind === 'deactivate' ? 'Desactivar' : 'Revocar'} message="El Encargado saldrá de la app en todos sus equipos. Queda registrado en Auditoría." onCancel={() => setConfirmation(null)} onConfirm={() => void confirmAction()} title="¿Confirmar acción?" visible={Boolean(confirmation)} />
     </>
   );
 }
@@ -158,8 +162,12 @@ export function AdministrationScreen() {
 
 
 const styles = StyleSheet.create({
-  screen: { gap: spacing.xl }, center: { justifyContent: 'center' }, top: { flexDirection: 'row', justifyContent: 'space-between' },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
-  row: { alignItems: 'center', borderBottomColor: color.border, borderBottomWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'space-between', paddingVertical: spacing.md },
-  copy: { flexBasis: 260, flexGrow: 1, gap: spacing.xs }, title: { color: color.textPrimary, ...typography.body, fontWeight: '700' }, meta: { color: color.textSecondary, ...typography.bodySmall }, label: { color: color.textPrimary, ...typography.bodySmall, fontWeight: '700' },
+  screen: { gap: spacing.xl }, center: { justifyContent: 'center' }, top: { alignItems: 'flex-start' }, narrow: { maxWidth: 560 },
+  fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }, field: { flexBasis: 260, flexGrow: 1, minWidth: 0 },
+  actions: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'flex-end' },
+  tabs: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  row: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'space-between', minHeight: 56, paddingHorizontal: 8, paddingVertical: 6 },
+  rowBand: { backgroundColor: band },
+  copy: { flexBasis: 260, flexGrow: 1, gap: 2 }, title: { color: color.textPrimary, fontSize: 16, fontWeight: '700' }, meta: { color: color.textSecondary, ...typography.bodySmall }, label: { color: color.textSecondary, fontSize: 14, fontWeight: '700' },
+  state: { color: color.textSecondary, fontSize: 14, fontWeight: '700' }, ok: { color: color.success },
 });

@@ -43,8 +43,10 @@ describe('bottom bar', () => {
     expect(mockReplace).toHaveBeenLastCalledWith('/home');
     await act(async () => barButton(root, 'Menú principal').props.onPress());
     expect(mockReplace).toHaveBeenCalledTimes(2);
-    // Spec 030 (H02): without a step there is no «Siguiente» at all.
+    // Spec 030 (H02): without a step there is no «Siguiente» at all. Spec 031
+    // (CL-31-07): the capsule keeps «→» in its place, dimmed and disabled.
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Siguiente')).toHaveLength(0);
+    expect(barButton(root, 'Sin paso siguiente').props.disabled).toBe(true);
   });
 
   it('uses the step back and the step action a screen declares, with their disabled state', async () => {
@@ -71,6 +73,25 @@ describe('bottom bar', () => {
     expect(review).toHaveBeenCalledTimes(1);
     expect(stepBack).toHaveBeenCalledTimes(1);
     expect(mockBack).not.toHaveBeenCalled();
+  });
+
+  // Spec 031 (CL-31-02, CL-31-07): in Anote the summary of what is saved sits
+  // beside the capsule.
+  it('shows the summary of the step beside its action and updates it', async () => {
+    function Sheet({ summary }: { summary?: string }) {
+      useBottomNav({ next: { label: 'Guardar compra', onPress: jest.fn(), summary } });
+      return null;
+    }
+    let root!: ReactTestRenderer;
+    await act(async () => {
+      root = create(withChrome(<Sheet />));
+    });
+    expect(root.root.findAll((node) => node.props.testID === 'bottom-nav-summary')).toHaveLength(0);
+    await act(async () => {
+      root.update(withChrome(<Sheet summary="3 sacos · 316 kg · S/ 1,565.00" />));
+    });
+    const summary = root.root.findAll((node) => typeof node.type === 'string' && node.props.testID === 'bottom-nav-summary');
+    expect(summary.map((node) => node.props.accessibilityLabel)).toEqual(['Resumen: 3 sacos · 316 kg · S/ 1,565.00']);
   });
 
   it('keeps the bar of the surrounding screen when a nested part declares nothing, and restores the default on unmount', async () => {
@@ -101,7 +122,9 @@ describe('header', () => {
   it('shows the user with the role, the title without a module pill and, on the menu, the brand', async () => {
     const root = await render(<AppHeader eyebrow="VENTA · COBRANZAS" subtitle="Saldos por cobrar" title="Cobranzas" />);
     expect(root.root.findAll((node) => node.props.testID === 'brand-mark')).toHaveLength(0);
-    expect(texts(root)).toEqual(expect.arrayContaining(['Cobranzas', 'Saldos por cobrar', 'mayorista']));
+    expect(texts(root)).toEqual(expect.arrayContaining(['Cobranzas', 'mayorista']));
+    // Spec 031 (RQ-31-04): no slogan under the title.
+    expect(texts(root)).not.toContain('Saldos por cobrar');
     expect(texts(root)).not.toContain('VENTA · COBRANZAS');
     expect(root.root.findAll((node) => node.type === Text && node.props.accessibilityRole === 'header')[0]!.props.children).toBe('Cobranzas');
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Usuario: mayorista').length).toBeGreaterThan(0);

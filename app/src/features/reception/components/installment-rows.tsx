@@ -36,7 +36,7 @@ export function InstallmentRows({ busy = false, installments, onAdd, onChange, o
             </Pressable>
           </View>
           <View style={styles.field}>
-            <FormField accessibilityLabel={`Importe cuota ${index + 1} (S/)`} appearance="stitch" autoComplete="off" autoCorrect={false} editable={!busy} importantForAutofill="no" keyboardType="decimal-pad" label="Importe (S/)" onChangeText={(value) => onChange(item.id, 'amount', value)} placeholder="0.00" value={item.amount} />
+            <FormField accessibilityLabel={`Importe cuota ${index + 1} (S/)`} appearance="stitch" autoComplete="off" autoCorrect={false} editable={!busy} importantForAutofill="no" keyboardType="decimal-pad" label="Importe (S/)" onChangeText={(value) => onChange(item.id, 'amount', value)} placeholder="0" value={item.amount} />
           </View>
           <View style={styles.remove}><AppButton accessibilityLabel={`Quitar cuota ${index + 1}`} disabled={busy} label="Quitar" onPress={() => onRemove(item.id)} tone="secondary" /></View>
         </View>
@@ -53,9 +53,9 @@ const styles = StyleSheet.create({
   row: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flexBasis: 220, flexGrow: 1, gap: 6 },
   remove: { flexBasis: 120 },
-  label: { color: '#6B6358', fontSize: 12, fontWeight: '600', lineHeight: 16 },
-  control: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
-  value: { color: '#1C1A17', fontSize: 14, fontWeight: '500' },
-  placeholder: { color: '#6B6358' },
+  label: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  control: { alignItems: 'center', backgroundColor: '#EEF2FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 13 },
+  value: { color: '#0F172A', fontSize: 14, fontWeight: '500' },
+  placeholder: { color: '#64748B' },
   pressed: { opacity: 0.6 },
 });

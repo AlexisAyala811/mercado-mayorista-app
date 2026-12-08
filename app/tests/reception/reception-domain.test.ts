@@ -1,4 +1,4 @@
-import { createOperationId, formatMoney, moneyInputToCents, summarizeSacks } from '@/domain/reception/reception';
+import { centsToMoneyInput, createOperationId, formatMoney, moneyInputToCents, summarizeSacks } from '@/domain/reception/reception';
 
 describe('reception presentation domain', () => {
   it('summarizes confirmed net weights without using gross weight', () => {
@@ -25,5 +25,22 @@ describe('reception presentation domain', () => {
     expect(formatMoney('-9007199254740993')).toBe('S/ -90,071,992,547,409.93');
     expect(formatMoney(-1)).toBe('S/ -0.01');
     expect(() => formatMoney(Number.MAX_SAFE_INTEGER + 1)).toThrow();
+  });
+
+  // Spec 031 (CL-31-11): exact numbers, a whole amount without «.00».
+  it('shows a whole amount without «.00» and keeps real cents', () => {
+    expect(formatMoney('156500')).toBe('S/ 1,565');
+    expect(formatMoney(0)).toBe('S/ 0');
+    expect(formatMoney('-20000')).toBe('S/ -200');
+    expect(formatMoney('14875')).toBe('S/ 148.75');
+    expect(formatMoney('14870')).toBe('S/ 148.70');
+  });
+
+  it('writes a proposed amount for a money field exactly', () => {
+    expect(centsToMoneyInput('14875')).toBe('148.75');
+    expect(centsToMoneyInput('20000')).toBe('200');
+    expect(centsToMoneyInput(5n)).toBe('0.05');
+    expect(centsToMoneyInput('-150')).toBe('-1.50');
+    expect(moneyInputToCents(centsToMoneyInput('146400'))).toBe(146400);
   });
 });

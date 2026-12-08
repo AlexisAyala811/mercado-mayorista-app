@@ -75,7 +75,7 @@ async function fillDetails(root: ReactTestRenderer) {
   await act(async () => { sheet(root).props.onSelectProvider(); });
   await act(async () => { dialog(root, 'Seleccionar proveedor').props.onSelect({ id: 'provider-id', label: 'Proveedor' }); });
   await act(async () => { sheet(root).props.onChangeDetail('driverName', 'Conductor'); });
-  await act(async () => { sheet(root).props.onAddVariety(); });
+  await act(async () => { sheet(root).props.onEditLot(); });
   await act(async () => { lot(root).props.onCreate({ varietyId: 'variety-id', qualityId: null, originId: null, unitPrice: '', plannedSacks: 10 }); });
 }
 async function addSack(root: ReactTestRenderer, gross = '100') {
@@ -105,7 +105,9 @@ it('creates the reception with the data typed above when the first sack is added
   ]);
   expect(mockEnqueue.mock.calls[0]![0].body).toMatchObject({ driverName: 'Conductor', expectedVarietyIds: ['variety-id'], providerId: 'provider-id' });
   expect(mockEnqueue.mock.calls[1]![0].body).toMatchObject({ expectedReceptionVersion: 0, grossWeightKg: '100', tareKg: '0', varietyId: 'variety-id' });
-  expect(sheet(root).props).toMatchObject({ detailsLocked: true, gross: '', onAddVariety: undefined, onClear: undefined });
+  // Spec 031 (CL-31-21): «Añadir lote» stays, for another quality of the variety.
+  expect(sheet(root).props).toMatchObject({ detailsLocked: true, gross: '', onClear: undefined });
+  expect(sheet(root).props.onAddVariety).toEqual(expect.any(Function));
   expect(sheet(root).props.sacks).toEqual([expect.objectContaining({ id: 'sack-id', netDisplay: '100', sequence: 1 })]);
   await act(async () => { root.unmount(); });
 });
@@ -116,10 +118,12 @@ it('rejects a bad weight or missing data before creating the reception', async (
   await addSack(root, '50.5');
   expect(sheet(root).props.errorMessage).toBe('Ingresa el bruto y la tara en kilos enteros, sin decimales.');
   expect(mockEnqueue).not.toHaveBeenCalled();
-  await act(async () => { sheet(root).props.onChangeDetail('driverName', ''); });
+  // Spec 031 (CL-31-19): without a driver the reception is still created, with no driver sent.
+  await act(async () => { sheet(root).props.onChangeDetail('driverName', '  '); });
   await addSack(root, '50');
-  expect(sheet(root).props.errorMessage).toBe('Completa fecha, proveedor, conductor y al menos una variedad.');
-  expect(mockEnqueue).not.toHaveBeenCalled();
+  expect(sheet(root).props.errorMessage).not.toBe('Completa fecha, proveedor y al menos una variedad.');
+  expect(mockEnqueue.mock.calls[0]![0].body).toMatchObject({ providerId: 'provider-id' });
+  expect(mockEnqueue.mock.calls[0]![0].body.driverName).toBeUndefined();
   await act(async () => { root.unmount(); });
 });
 
@@ -210,6 +214,47 @@ it('clears the form before the reception exists', async () => {
   await act(async () => { root.unmount(); });
 });
 
+// Spec 031 (CL-31-21): a lot is a variety and a quality.
+it('adds the same variety with another quality as its own lot and refuses a repeated one (CL-31-21)', async () => {
+  const root = await open();
+  await act(async () => { sheet(root).props.onEditLot(); });
+  await act(async () => { lot(root).props.onCreate({ varietyId: 'variety-id', qualityId: 'q-second', originId: null, unitPrice: '', plannedSacks: 10 }); });
+  await act(async () => { sheet(root).props.onAddVariety(); });
+  await act(async () => { lot(root).props.onCreate({ varietyId: 'variety-id', qualityId: 'q-first', originId: null, unitPrice: '2.00', plannedSacks: 10 }); });
+  expect(sheet(root).props.varieties.map((tab: { id: string }) => tab.id)).toEqual(['variety-id|q-first', 'variety-id|q-second']);
+  expect(sheet(root).props.activeVarietyId).toBe('variety-id|q-first');
+  expect(sheet(root).props.values.lots['variety-id|q-first']).toMatchObject({ unitPrice: '2.00' });
+  await act(async () => { sheet(root).props.onAddVariety(); });
+  await act(async () => { lot(root).props.onCreate({ varietyId: 'variety-id', qualityId: 'q-second', originId: null, unitPrice: '', plannedSacks: 10 }); });
+  expect(sheet(root).props.errorMessage).toBe('Ya hay un lote con esa variedad y calidad; elige otra calidad para añadir otro lote.');
+  expect(sheet(root).props.varieties).toHaveLength(2);
+  await act(async () => { lot(root).props.onCancel(); });
+  // Choosing a tab sets the variety and the quality of the next sacks.
+  await act(async () => { sheet(root).props.onSelectVariety('variety-id|q-second'); });
+  expect(sheet(root).props.activeVarietyId).toBe('variety-id|q-second');
+  // A lot without sacks is removed; its variety stays with the other lot.
+  await act(async () => { sheet(root).props.onRemoveVariety('variety-id|q-second'); });
+  expect(sheet(root).props.varieties.map((tab: { id: string }) => tab.id)).toEqual(['variety-id|q-first']);
+  expect(mockEnqueue).not.toHaveBeenCalled();
+  await act(async () => { root.unmount(); });
+});
+
+it('adds another quality of the purchase variety after the first sack, but no new variety (CL-31-21)', async () => {
+  const root = await open();
+  await fillDetails(root);
+  await addSack(root);
+  await act(async () => { sheet(root).props.onAddVariety(); });
+  expect(lot(root).props.varieties).toEqual([{ id: 'variety-id', label: 'Papa' }]);
+  await act(async () => { lot(root).props.onCreate({ varietyId: 'other', qualityId: null, originId: null, unitPrice: '', plannedSacks: 10 }); });
+  expect(sheet(root).props.errorMessage).toBe('Después del primer saco solo se añaden lotes de las variedades de esta compra, con otra calidad.');
+  await act(async () => { lot(root).props.onCreate({ varietyId: 'variety-id', qualityId: 'q-first', originId: null, unitPrice: '', plannedSacks: 10 }); });
+  expect(sheet(root).props.varieties.map((tab: { id: string }) => tab.id)).toEqual(['variety-id|q-first', 'variety-id']);
+  expect(sheet(root).props.activeVarietyId).toBe('variety-id|q-first');
+  // The new lot starts empty; the sack weighed before stays in its own lot.
+  expect(sheet(root).props.sacks).toEqual([expect.objectContaining({ id: 'sack-id', lotKey: 'variety-id|' })]);
+  await act(async () => { root.unmount(); });
+});
+
 it('adds the lot from the lot window with its price and writes a new variety (CL-ST27)', async () => {
   const { createCatalogItem } = jest.requireMock('@/services/api/catalog-api');
   createCatalogItem.mockReset().mockResolvedValue({ id: 'huayro', name: 'Huayro' });
@@ -228,14 +273,14 @@ it('adds the lot from the lot window with its price and writes a new variety (CL
   await act(async () => { root.unmount(); });
 });
 
-it('quick load registers ten sacks of 50 kg one after another (CL-ST27)', async () => {
+it('quick load registers ten sacks of 100 kg one after another (CL-ST27, CL-31-08)', async () => {
   const root = await open();
   await fillDetails(root);
   jest.mocked(getReception).mockReset().mockImplementation(async () => ({ ...reception, state: 'weighing', version: jest.mocked(getReception).mock.calls.length }));
   await act(async () => { await sheet(root).props.onQuickLoad(); await new Promise((resolve) => setTimeout(resolve, 0)); });
   const adds = mockEnqueue.mock.calls.filter((call) => call[0].type === 'reception.sack-add');
   expect(adds).toHaveLength(10);
-  expect(adds.every((call) => call[0].body.grossWeightKg === adds[0]![0].body.grossWeightKg && Number(call[0].body.grossWeightKg) === 50)).toBe(true);
+  expect(adds.every((call) => call[0].body.grossWeightKg === adds[0]![0].body.grossWeightKg && Number(call[0].body.grossWeightKg) === 100)).toBe(true);
   expect(adds.map((call) => call[0].body.expectedReceptionVersion)).toEqual([...adds.keys()].map((index) => index + 1));
   await act(async () => { root.unmount(); });
 });
@@ -254,6 +299,26 @@ describe('purchase equal to the sale (CL-ST28)', () => {
     await addSack(root);
     expect(createCatalogItem).toHaveBeenCalledWith('test-token', 'providers', { name: 'Comunidad Nueva', phone: '988' });
     expect(mockEnqueue.mock.calls[0]![0].body).toMatchObject({ providerId: 'provider-new', expectedVarietyIds: ['variety-id'] });
+    await act(async () => { root.unmount(); });
+  });
+
+  it('voids the last sacks of the lot with «Eliminar rápido» after asking (CL-31-08)', async () => {
+    const root = await open();
+    await fillDetails(root);
+    await addSack(root);
+    jest.mocked(getReception).mockResolvedValue({ ...reception, state: 'weighing', version: 2 });
+    jest.mocked(getSacks).mockResolvedValue([{ ...sack, voidedAt: '2026-11-12T10:00:00Z' }] as never);
+    expect(sheet(root).props.quickVoidCount).toBe(1);
+    await act(async () => { sheet(root).props.onQuickVoid(); });
+    const confirm = dialog(root, '¿Anular el último saco?');
+    expect(confirm.props.visible).toBe(true);
+    expect(mockEnqueue.mock.calls.some((call) => call[0].type === 'reception.sack-void')).toBe(false);
+    await act(async () => { confirm.props.onConfirm(); await new Promise((resolve) => setTimeout(resolve, 0)); });
+    const voids = mockEnqueue.mock.calls.filter((call) => call[0].type === 'reception.sack-void');
+    expect(voids).toHaveLength(1);
+    expect(voids[0]![0]).toMatchObject({ path: '/receptions/reception-id/sacks/sack-id/void', body: { reason: 'Saco retirado al pesar la compra' } });
+    expect(sheet(root).props.sacks).toEqual([]);
+    expect(sheet(root).props.onQuickVoid).toBeUndefined();
     await act(async () => { root.unmount(); });
   });
 

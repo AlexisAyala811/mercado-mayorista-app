@@ -23,7 +23,9 @@ import {
   type SaleDetail,
 } from "@/services/api/sales-api";
 
-import { shareReceipt } from "@/services/receipts/receipt-sharing";
+import { downloadReceipt, releaseReceiptUri, shareReceipt, shareReceiptFile } from "@/services/receipts/receipt-sharing";
+import { ReceiptPreview } from "@/features/receipts/components/receipt-preview";
+import { formatKilograms } from "@/domain/reception/whole-kilograms";
 import { AccountPaymentDialog } from "@/features/history/account-payment-dialog";
 import {
   AppButton,
@@ -36,7 +38,7 @@ import {
   MetricTile,
   ScreenHeader,
 } from "@/ui/components";
-import {color,spacing,typography} from "@/ui/tokens";
+import {color,figureFontFamily,rule,spacing,typography} from "@/ui/tokens";
 type LineDraft = { sacks: string; weight: string; gross: string };
 // CL-FM14 (spec 011): the business does not use commercial returns, so the
 // app hides them; voiding a sale stays available to the Mayorista.
@@ -113,10 +115,15 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
   const [notice, setNotice] = useState<string | null>(null);
   const detailScroll = useRef<ScrollView>(null);
   const scrollToReason = useRef(false);
+  // Spec 031 (RQ-31-09): «Ticket» opens the preview with a readable file name
+  // and shares from there.
+  const [preview, setPreview] = useState<{ filename: string; title: string; uri: string } | null>(null);
+  function closePreview() { if (preview) releaseReceiptUri(preview.uri); setPreview(null); }
+  async function sharePreview() { if (!preview) return; try { await shareReceiptFile(preview.uri); } catch (cause) { if (active.current) setError(cause instanceof Error ? cause.message : 'No se pudo compartir el ticket.'); } }
   async function ticket(card: HistoryCard) {
     if (sharing.current || submitting.current) return;
     sharing.current = true; setSharingBusy(true); setError(null);
-    try { await shareReceipt('sales', card.id, token, () => active.current); }
+    try { const file = await downloadReceipt('sales', card.id, token, `${card.party} ${card.date}`); if (active.current) setPreview({ ...file, title: `Ticket de venta · ${card.party} · ${card.date}` }); else releaseReceiptUri(file.uri); }
     catch (cause) { if (active.current) setError(cause instanceof Error ? cause.message : 'No se pudo abrir el ticket.'); }
     finally { sharing.current = false; if (active.current) setSharingBusy(false); }
   }
@@ -366,13 +373,12 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
                 detail.sale.state === "confirmed" ? "Confirmada" : "Anulada"
               }
             />
-            <MetricTile label="Versión" value={String(detail.sale.version)} />
           </View>
           <View onLayout={(event) => { if (scrollToReason.current) { scrollToReason.current = false; detailScroll.current?.scrollTo({ animated: true, y: Math.max(0, event.nativeEvent.layout.y - 12) }); } }}>
           {detail.sale.state === "voided" ? (
             <Text style={styles.voidReason}>Motivo de la anulación: {detail.sale.voidReason ?? "No registrado"}</Text>
           ) : (
-          <FormField editable={!busy&&!sharingBusy&&!action&&!exitAction&&!detailStale} label="Motivo" onChangeText={value=>{if(!submitting.current&&!sharing.current&&!action&&!exitAction&&!detailStale)setReason(value);}} value={reason} />
+          <FormField editable={!busy&&!sharingBusy&&!action&&!exitAction&&!detailStale} label="Motivo para anular la venta" onChangeText={value=>{if(!submitting.current&&!sharing.current&&!action&&!exitAction&&!detailStale)setReason(value);}} value={reason} />
           )}
           </View>
           {allowReturns?<FormField
@@ -382,13 +388,15 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
             onChangeText={value=>{if(!submitting.current&&!sharing.current&&!action&&!exitAction&&!detailStale)setFreight(value);}}
             value={freight}
           />:null}
-          {detail.lines.map((line, index) => (
-            <AppCard
-              key={line.id}
-              title={`Línea ${index + 1}`}
-              description={`${line.sacks} sacos · ${line.weightKg} kg · ${formatMoney(line.subtotalCents)}`}
-            >
-              <Text style={styles.characteristics}>{commercialDescription(line)}</Text>
+          {/* Spec 031 (RQ-31-03, RQ-31-09): the lines as rows of a table with
+              kilos in the common format, not one card per line. */}
+          {detail.lines.map((line) => (
+            <View key={line.id} style={styles.line}>
+              <View style={styles.lineRow}>
+                <Text style={styles.lineName}>{commercialDescription(line)}</Text>
+                <Text accessibilityLabel={`${line.sacks} sacos, ${formatKilograms(line.weightKg)}`} style={styles.lineFigure}>{`${line.sacks} ${line.sacks === 1 ? 'saco' : 'sacos'} · ${formatKilograms(line.weightKg)}`}</Text>
+                <Text style={styles.lineMoney}>{formatMoney(line.subtotalCents)}</Text>
+              </View>
               {allowReturns?<View style={styles.columns}>
                 <View style={styles.field}>
                   <FormField
@@ -418,7 +426,7 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
                   />
                 </View>
               </View>:null}
-            </AppCard>
+            </View>
           ))}
           <View style={styles.actions}>
             {allowReturns?<AppButton
@@ -474,16 +482,22 @@ function SalesHistoryWorkspace({allowReturns}:{allowReturns:boolean}) {
         onSettle={(card) => { setNotice(null); setCollecting(card); }}
         onNew={() => router.push('/sale-flow' as Href)}
         onTicket={(card) => void ticket(card)}
-        onEdit={(card) => open(card.id)}
+        // Spec 031 (CL-31-24): ✎ opens the sale in Anote venta to correct it (Mayorista).
+        onEdit={session?.user?.role === 'wholesaler' ? (card) => router.push({ pathname: '/sale-flow', params: { editar: card.id } } as Href) : undefined}
         onVoid={(card) => { scrollToReason.current = true; open(card.id); }}
         reloadKey={reloadKey}
       />
+      <ReceiptPreview filename={preview?.filename} onClose={closePreview} onShare={() => void sharePreview()} title={preview?.title ?? 'Ticket'} uri={preview?.uri ?? null} />
       {collecting ? <AccountPaymentDialog card={collecting} kind="sale" onClose={() => setCollecting(null)} onPaid={(message) => { setCollecting(null); setNotice(message); setReloadKey((value) => value + 1); }} onPending={() => { setCollecting(null); router.push('/sync-queue' as Href); }} token={token} /> : null}
     </AppScreen>
   );
 }
 const styles = StyleSheet.create({
-  characteristics:{color:color.textSecondary,...typography.bodySmall},
+  line: { borderBottomColor: rule.color, borderBottomWidth: rule.width, gap: spacing.sm, paddingVertical: spacing.sm },
+  lineRow: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  lineName: { color: color.textPrimary, flexBasis: 200, flexGrow: 1, fontSize: 16, fontWeight: '700' },
+  lineFigure: { color: color.textSecondary, fontFamily: figureFontFamily, fontSize: 15, fontVariant: ['tabular-nums'], fontWeight: '600' },
+  lineMoney: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 17, fontVariant: ['tabular-nums'], fontWeight: '700', minWidth: 116, textAlign: 'right' },
   voidReason:{color:color.textPrimary,...typography.body},
   screen: { gap: spacing.xl },
   top: { flexDirection: "row", justifyContent: "space-between" },

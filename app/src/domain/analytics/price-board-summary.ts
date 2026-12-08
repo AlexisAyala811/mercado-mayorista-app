@@ -29,10 +29,10 @@ export function priceDifference(card: Pick<BoardCard, 'purchase' | 'sale'>) {
 
 // Trend of the latest week against the previous one, from priceChange.
 export function priceTrend(change: string | null) {
-  if (!change) return { label: 'SIN COMPARACIÓN', tone: 'neutral' as const };
-  if (change.startsWith('+')) return { label: `ALZA (${change.replace(' %', '%')})`, tone: 'up' as const };
-  if (change.startsWith('−')) return { label: `BAJA (${change.replace(' %', '%')})`, tone: 'down' as const };
-  return { label: 'ESTABLE (0,0%)', tone: 'neutral' as const };
+  if (!change) return { label: 'Sin comparación', tone: 'neutral' as const };
+  if (change.startsWith('+')) return { label: `Sube ${change.replace(' %', '%')}`, tone: 'up' as const };
+  if (change.startsWith('−')) return { label: `Baja ${change.replace(' %', '%')}`, tone: 'down' as const };
+  return { label: 'Estable', tone: 'neutral' as const };
 }
 
 // Kilograms of each variety in its latest week with data, both operations.

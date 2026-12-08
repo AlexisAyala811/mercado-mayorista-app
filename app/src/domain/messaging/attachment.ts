@@ -8,6 +8,6 @@ export function attachmentMetadata(name: string, reportedMime: string | undefine
   const mimeType = mimeByExtension[extension];
   if (!Object.hasOwn(mimeByExtension, extension) || !mimeType || (reportedMime && reportedMime !== 'application/octet-stream' && reportedMime !== mimeType)) throw new Error('Selecciona un PDF, DOC/DOCX, JPEG, PNG, WEBP, GIF o HEIC/HEIF compatible.');
   if (!Number.isSafeInteger(size) || !size || size < 1) throw new Error('No se pudo verificar el tamaño del archivo. Selecciona otro archivo.');
-  if (size > MAX_ATTACHMENT_BYTES) throw new Error('El archivo supera el límite de 20 MiB.');
+  if (size > MAX_ATTACHMENT_BYTES) throw new Error('El archivo supera el límite de 20 MB.');
   return { filename: name, mimeType, sizeBytes: size };
 }

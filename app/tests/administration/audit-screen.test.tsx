@@ -10,15 +10,17 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
 jest.mock('@/services/api/administration-api', () => ({ listAuditEvents: jest.fn() }));
 jest.mock('@/ui/components', () => {
   const control = (props: object) => jest.requireActual('react').createElement('test-control', props);
-  return { AppButton: control, AppCard: control, AppScreen: control, EmptyState: control, FeedbackState: control, FormField: control, LoadingState: control, ScreenHeader: control };
+  return { AppButton: control, AppCard: control, AppScreen: control, ChoiceDialog: control, EmptyState: control, FeedbackState: control, FormField: control, LoadingState: control, ScreenHeader: control, SelectionField: control };
 });
 
 function event(id: string): AuditEvent {
-  return { id, action: 'sale.created', actorUserId: 'actor', resourceId: id, resourceType: 'sale', details: {}, occurredAt: '2026-10-27T03:00:00Z', retentionUntil: '2031-10-27T03:00:00Z' };
+  return { id, action: 'sale.created', actorUserId: 'actor', resourceId: id, resourceType: 'sale', details: { reason: id }, occurredAt: '2026-10-27T03:00:00Z', retentionUntil: '2031-10-27T03:00:00Z' };
 }
 function page(id: string, offset = 0, total = 1): Page<AuditEvent> { return { items: [event(id)], offset, total, limit: 20 }; }
 const control = (root: ReactTestRenderer, label: string) => root.root.findAll(node => node.props.label === label)[0]!;
 const rendered = (root: ReactTestRenderer) => JSON.stringify(root.toJSON());
+// Spec 031: «Qué se registró» is a list; choosing sends the stored key.
+const choose = (root: ReactTestRenderer, id: string) => root.root.findAll(node => node.props.title === 'Qué se registró' && node.props.onSelect)[0]!.props.onSelect({ id, label: id });
 beforeEach(() => {
   (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   jest.resetAllMocks(); mockSession = { accessToken: 'session-a', user: { role: 'wholesaler' } };
@@ -49,7 +51,7 @@ it('ignores an older response after edited filters have produced a newer result'
   jest.mocked(listAuditEvents).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; })).mockResolvedValueOnce(page('newer-event'));
   const root = await open();
   try {
-    await act(async () => control(root, 'Acción exacta').props.onChangeText('sale.created'));
+    await act(async () => choose(root, 'sale'));
     await act(async () => control(root, 'Consultar').props.onPress());
     await act(async () => finish(page('older-event')));
     expect(rendered(root)).toContain('newer-event'); expect(rendered(root)).not.toContain('older-event');
@@ -88,9 +90,22 @@ it('does not restore results when a request finishes after the filters were edit
   jest.mocked(listAuditEvents).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   const root = await open();
   try {
-    await act(async () => control(root, 'Tipo de recurso').props.onChangeText('sale'));
+    await act(async () => choose(root, 'sale'));
     await act(async () => finish(page('obsolete-event')));
-    expect(rendered(root)).not.toContain('obsolete-event'); expect(rendered(root)).toContain('Consulta los filtros');
+    expect(rendered(root)).not.toContain('obsolete-event'); expect(rendered(root)).toContain('Pulsa «Consultar»');
+  } finally { await act(async () => root.unmount()); }
+});
+
+it('shows each event in words, without the stored key, ids or JSON', async () => {
+  jest.mocked(listAuditEvents).mockResolvedValueOnce({ items: [{ ...event('11111111-2222-4333-8444-555555555555'), action: 'sale.voided', details: { reason: 'Cliente desistió', clientOperationId: '11111111-2222-4333-8444-555555555555' } }], offset: 0, total: 1, limit: 20 });
+  const root = await open();
+  try {
+    const text = rendered(root);
+    expect(text).toContain('Venta: anulada'); expect(text).toContain('Motivo: Cliente desistió');
+    expect(text).not.toContain('11111111'); expect(text).not.toContain('reason');
+    await act(async () => choose(root, 'sale'));
+    await act(async () => control(root, 'Consultar').props.onPress());
+    expect(listAuditEvents).toHaveBeenLastCalledWith('session-a', expect.objectContaining({ resourceType: 'sale' }), 0);
   } finally { await act(async () => root.unmount()); }
 });
 

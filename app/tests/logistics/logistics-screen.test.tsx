@@ -89,12 +89,12 @@ it("distinguishes no matches from empty catalogs and preserves edits while searc
   });
   expect(
     root.root.findAll(
-      (node) => node.props.title === "Sin coincidencias de logística",
+      (node) => node.props.title === "Sin coincidencias",
     ),
   ).not.toHaveLength(0);
   expect(
     root.root.findAll(
-      (node) => node.props.title === "Sin coincidencias de logística",
+      (node) => node.props.title === "Sin coincidencias",
     ),
   ).not.toHaveLength(0);
   expect(
@@ -111,7 +111,7 @@ it("distinguishes no matches from empty catalogs and preserves edits while searc
   });
   expect(
     root.root.findAll(
-      (node) => node.props.title === "Sin coincidencias de logística",
+      (node) => node.props.title === "Sin coincidencias",
     ),
   ).toHaveLength(0);
   expect(
@@ -127,9 +127,9 @@ it('distinguishes a failed initial load from empty collections and retries witho
   jest.mocked(listCarriers).mockRejectedValueOnce(new Error('network')).mockResolvedValue({items:[],total:0,offset:0,limit:100});
   jest.mocked(listVehicles).mockResolvedValue({items:[],total:0,offset:0,limit:100});
   let root!:ReactTestRenderer;await act(async()=>{root=create(withChrome(<LogisticsScreen/>));});await act(async()=>{root.root.findAll(node=>node.props.testID==='logistics-new'&&typeof node.props.onPress==='function')[0]?.props.onPress();});
-  expect(JSON.stringify(root.toJSON())).toContain('Logística no disponible');expect(JSON.stringify(root.toJSON())).not.toContain('Sin registros de logística');
+  expect(JSON.stringify(root.toJSON())).toContain('Logística no disponible');expect(JSON.stringify(root.toJSON())).not.toContain('Sin carros registrados');
   await act(async()=>{root.root.findAll(node=>node.props.actionLabel==='Reintentar logística')[0]!.props.onAction();});
-  expect(JSON.stringify(root.toJSON())).toContain('Sin registros de logística');expect(JSON.stringify(root.toJSON())).not.toContain('Logística no disponible');
+  expect(JSON.stringify(root.toJSON())).toContain('Sin carros registrados');expect(JSON.stringify(root.toJSON())).not.toContain('Logística no disponible');
   await act(async()=>root.unmount());
 });
 it('drops a previous session response after remounting the workspace',async()=>{
@@ -140,7 +140,7 @@ it('drops a previous session response after remounting the workspace',async()=>{
   let root!:ReactTestRenderer;await act(async()=>{root=create(withChrome(<LogisticsScreen/>));});await act(async()=>{root.root.findAll(node=>node.props.testID==='logistics-new'&&typeof node.props.onPress==='function')[0]?.props.onPress();});
   mockSession.accessToken='new-session';await act(async()=>root.update(<LogisticsScreen/>));
   await act(async()=>resolveOld({items:[{id:'old',name:'Previous session carrier',phone:null}],total:1,offset:0,limit:100}));
-  expect(JSON.stringify(root.toJSON())).not.toContain('Previous session carrier');expect(JSON.stringify(root.toJSON())).toContain('Sin registros de logística');
+  expect(JSON.stringify(root.toJSON())).not.toContain('Previous session carrier');expect(JSON.stringify(root.toJSON())).toContain('Sin carros registrados');
   mockSession.accessToken='test-token';await act(async()=>root.unmount());
 });
 
@@ -149,7 +149,7 @@ it('invalidates an expired session without presenting failed catalogs as empty',
   mockInvalidate.mockClear();jest.mocked(listCarriers).mockRejectedValueOnce(new ApiError('expired',401));
   jest.mocked(listVehicles).mockResolvedValue({items:[],total:0,offset:0,limit:100});
   let root!:ReactTestRenderer;await act(async()=>{root=create(withChrome(<LogisticsScreen/>));});await act(async()=>{root.root.findAll(node=>node.props.testID==='logistics-new'&&typeof node.props.onPress==='function')[0]?.props.onPress();});
-  expect(mockInvalidate).toHaveBeenCalledTimes(1);expect(JSON.stringify(root.toJSON())).not.toContain('Sin registros de logística');
+  expect(mockInvalidate).toHaveBeenCalledTimes(1);expect(JSON.stringify(root.toJSON())).not.toContain('Sin carros registrados');
   await act(async()=>root.unmount());
 });
 

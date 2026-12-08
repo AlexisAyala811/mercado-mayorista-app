@@ -32,6 +32,16 @@ it('opens on Compra with its six cards and switches to the six of Venta', async 
   await act(async () => root.unmount());
 });
 
+// Spec 031 (CL-31-18): the cards grow to the free height and the options to the width.
+it("fills the screen with the cards and spreads Más opciones across the width", async () => {
+  const { StyleSheet } = jest.requireActual("react-native");
+  let root!: ReactTestRenderer; await act(async () => { root = create(screen(modulesFor("wholesaler"))); });
+  const grid = StyleSheet.flatten(root.root.find(node => node.props.testID === "home-grid" && typeof node.type === "string").props.style);
+  expect(grid).toMatchObject({ alignContent: "stretch", flexGrow: 1 });
+  for (const item of more(root)) expect(StyleSheet.flatten(item.props.style({ pressed: false }))).toMatchObject({ flexGrow: 1 });
+  await act(async () => root.unmount());
+});
+
 // CL-ST15: what Stitch does not draw stays reachable.
 it('keeps the options Stitch does not draw under Más opciones on both sides', async () => {
   let root!: ReactTestRenderer; await act(async () => { root = create(screen(modulesFor('wholesaler'))); });

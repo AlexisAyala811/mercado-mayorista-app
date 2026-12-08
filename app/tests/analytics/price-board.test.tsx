@@ -17,7 +17,7 @@ const texts = (root: ReactTestRenderer) => root.root.findAll((node) => node.type
 
 // Spec 011 (RQ-ST08, CL-ST06, CL-FM20).
 it('rounds the shown price half up to the cent with integers', () => {
-  expect([boardPrice('1.9500'), boardPrice('2.4375'), boardPrice('1.955'), boardPrice('0.0049')]).toEqual(['1.95', '2.44', '1.96', '0.00']);
+  expect([boardPrice('1.9500'), boardPrice('2.4375'), boardPrice('1.955'), boardPrice('0.0049')]).toEqual(['1.95', '2.44', '1.96', '0']);
 });
 
 it('covers 8 weeks ending today', () => {
@@ -42,7 +42,9 @@ it('reads the series once on opening and says when there are no prices, never in
   await act(async () => { root = create(<PriceBoard token="t" />); });
   expect(analyticsSeries).toHaveBeenCalledTimes(1);
   // CL-ST18: indicators, quote cards and the weekly evolution of the Stitch board.
-  expect(texts(root)).toEqual(expect.arrayContaining(['Pizarra de precios', 'Precio de venta · Canchán', 'Cotizaciones por variedad', 'Canchán', 'Compra pactada', 'Venta pactada', 'Diferencia venta − compra', 'Evolución de precio (1 semana)', '1.95']));
+  expect(texts(root)).toEqual(expect.arrayContaining(['Pizarra de precios', 'Precio de venta · Canchán', 'Cotizaciones por variedad', 'Canchán', 'Compra pactada', 'Venta pactada', 'Diferencia venta − compra', 'Evolución de precio (1 semana)', 'El gráfico aparece con 3 semanas de precios; hay 1.']));
+  // Spec 031: with fewer than 3 weeks there is no chart of lone bars.
+  expect(root.root.findAll((node) => node.props.testID === 'price-evolution')).toHaveLength(0);
   expect(texts(root).some((text) => /margen|sugerida/i.test(text))).toBe(false);
   expect(texts(root).some((text) => /sugerido: S\//.test(text))).toBe(false);
   await act(async () => root.unmount());
@@ -58,7 +60,7 @@ it('computes the difference of agreed prices, the trend and the weekly volume wi
   expect(priceDifference(canchan)).toEqual({ display: '+S/ 0.51', value: 5050n });
   expect(priceDifference({ purchase: canchan!.purchase, sale: null })).toBeNull();
   expect(largestDifference([canchan, yungay]).card.varietyName).toBe('Canchán');
-  expect([priceTrend('+2,6 %').label, priceTrend('−1,0 %').label, priceTrend(null).label]).toEqual(['ALZA (+2,6%)', 'BAJA (−1,0%)', 'SIN COMPARACIÓN']);
+  expect([priceTrend('+2,6 %').label, priceTrend('−1,0 %').label, priceTrend(null).label]).toEqual(['Sube +2,6%', 'Baja −1,0%', 'Sin comparación']);
   const volume = latestWeekVolume([point('sale', 'Canchán', '2026-10-26', '1.80'), point('sale', 'Canchán', '2026-11-02', '1.95'), point('purchase', 'Yungay', '2026-11-02', '1.10')]);
   expect(volume).toMatchObject({ sacks: 2, total: '100 kg', weekStart: '2026-11-02' });
   expect(volume.byVariety('canchán')).toBe('50 kg');

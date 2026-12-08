@@ -12,7 +12,7 @@ import type { ReportSelection } from '@/services/reports/report-sharing';
 import { FeedbackState } from '@/ui/components/feedback-state';
 import { LoadingState } from '@/ui/components/loading-state';
 import { SalesByClient } from './sales-by-client';
-import { accent, color, seriesColors } from '@/ui/tokens';
+import { color, figureFontFamily, rule, seriesColors } from '@/ui/tokens';
 
 type Rows = { daily: DailyReportRow[]; varieties: VarietyReportRow[]; detail: OperationReportRow[] };
 
@@ -60,7 +60,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
     <View style={styles.board}>
       {purchase && rows.varieties.length ? (
         <View accessibilityRole="radiogroup" style={styles.filter} testID="variety-filter">
-          <View style={styles.filterTitle}><SymbolView fallback={null} name={{ android: 'filter_alt', ios: 'line.3.horizontal.decrease', web: 'filter_alt' }} size={20} tintColor={color.brand} /><Text style={styles.filterLabel}>Filtrar variedad de papa:</Text></View>
+          <View style={styles.filterTitle}><Text style={styles.filterLabel}>Variedad:</Text></View>
           <View style={styles.filterChips}>
             {[{ id: 'all', name: `Todas (${rows.varieties.length})` }, ...rows.varieties].map((item, index) => {
               const checked = variety === item.id;
@@ -76,7 +76,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
       ) : null}
       <View style={styles.columns}>
         <Panel icon="monitoring" subtitle={purchase ? 'Toca una barra para ver el detalle del día' : 'Importe confirmado por día, en hora de Lima'} title={purchase ? 'Evolución de compras' : 'Evolución de ventas'} wide>
-          {purchase ? <View accessibilityLiveRegion="polite" style={styles.badge} testID="day-badge"><SymbolView fallback={null} name={{ android: 'touch_app', ios: 'hand.tap', web: 'touch_app' }} size={14} tintColor={color.brand} /><Text style={styles.badgeText}>{dayInfo ?? 'Selecciona una barra'}</Text></View> : null}
+          {purchase ? <View accessibilityLiveRegion="polite" style={styles.badge} testID="day-badge"><Text style={styles.badgeText}>{dayInfo ?? 'Selecciona una barra'}</Text></View> : null}
           {days.length ? (
             <View accessibilityLabel={days.map((day) => `${day.label}: ${day.display}`).join('. ')} accessible style={styles.chart} testID="daily-columns">
               {days.map((day, index) => (
@@ -187,7 +187,7 @@ function FiguresWindow({ lines, onClose, subtitle, title, total }: { lines: [str
         <View accessibilityViewIsModal style={styles.window}>
           <View style={styles.windowHead}>
             <View style={styles.windowTitles}><Text accessibilityRole="header" style={styles.windowTitle}>{title}</Text><Text style={styles.windowSub}>{subtitle}</Text></View>
-            <Pressable accessibilityLabel="Cerrar" accessibilityRole="button" hitSlop={8} onPress={onClose} style={styles.windowClose}><SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={20} tintColor="#1C1A17" /></Pressable>
+            <Pressable accessibilityLabel="Cerrar" accessibilityRole="button" hitSlop={8} onPress={onClose} style={styles.windowClose}><SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={20} tintColor={color.textSecondary} /></Pressable>
           </View>
           <View style={styles.windowBody}>
             {lines.map(([label, value]) => <View key={label} style={styles.windowLine}><Text style={styles.windowLabel}>{label}</Text><Text style={styles.windowValue}>{value}</Text></View>)}
@@ -200,11 +200,12 @@ function FiguresWindow({ lines, onClose, subtitle, title, total }: { lines: [str
   );
 }
 
-function Panel({ children, icon, subtitle, title, wide = false }: { children: ReactNode; icon: AndroidSymbol; subtitle: string; title: string; wide?: boolean }) {
+// Spec 031 (RQ-31-01, C03): a section with its title over a rule, no card
+// and no icon square; `icon` stays in the props of the callers.
+function Panel({ children, subtitle, title, wide = false }: { children: ReactNode; icon: AndroidSymbol; subtitle: string; title: string; wide?: boolean }) {
   return (
     <View style={[styles.panel, wide && styles.panelWide]}>
       <View style={styles.panelHead}>
-        <View style={styles.panelIcon}><SymbolView fallback={null} name={{ android: icon, ios: 'chart.bar', web: icon }} size={20} tintColor={color.brand} /></View>
         <View style={styles.panelTitles}>
           <Text accessibilityRole="header" style={styles.panelTitle}>{title}</Text>
           <Text style={styles.panelSubtitle}>{subtitle}</Text>
@@ -217,91 +218,90 @@ function Panel({ children, icon, subtitle, title, wide = false }: { children: Re
 
 const styles = StyleSheet.create({
   board: { gap: 16 },
-  filter: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', padding: 14 },
+  filter: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
   filterTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
-  filterLabel: { color: '#08241A', fontSize: 12, fontWeight: '700' },
-  filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: 40, paddingHorizontal: 14 },
-  chipOn: { backgroundColor: '#08241A' },
-  chipText: { color: '#1C1A17', fontSize: 13, fontWeight: '600' },
-  chipTextOn: { color: '#FFFFFF', fontWeight: '700' },
-  badge: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#ECE5D8', borderRadius: 8, flexDirection: 'row', gap: 6, paddingHorizontal: 10, paddingVertical: 6 },
-  badgeText: { color: '#08241A', flexShrink: 1, fontSize: 12, fontWeight: '700' },
-  seeAll: { alignSelf: 'flex-start', backgroundColor: '#ECE5D8', borderRadius: 8, minHeight: 36, justifyContent: 'center', paddingHorizontal: 12 },
-  seeAllText: { color: '#2F6B3F', fontSize: 12, fontWeight: '700' },
-  legendOn: { backgroundColor: '#ECE5D8', borderRadius: 8, paddingHorizontal: 6 },
-  best: { backgroundColor: '#F3EEE3', borderRadius: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', padding: 10 },
-  bestLabel: { color: '#08241A', fontSize: 12, fontWeight: '700' },
-  bestValue: { color: '#2F6B3F', fontSize: 12, fontWeight: '700' },
+  filterLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
+  filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  chip: { alignItems: 'center', borderBottomColor: 'transparent', borderBottomWidth: 3, flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: 4 },
+  chipOn: { borderBottomColor: color.vividLine },
+  chipText: { color: color.textSecondary, fontSize: 15, fontWeight: '600' },
+  chipTextOn: { color: color.textPrimary, fontWeight: '700' },
+  badge: { alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', gap: 6 },
+  badgeText: { color: color.textSecondary, flexShrink: 1, fontSize: 14, fontWeight: '600' },
+  seeAll: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 48 },
+  seeAllText: { color: color.brand, fontSize: 15, fontWeight: '700' },
+  legendOn: { borderBottomColor: color.vividLine, borderBottomWidth: 2 },
+  best: { borderTopColor: rule.color, borderTopWidth: rule.width, flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', paddingTop: 10 },
+  bestLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
+  bestValue: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 14, fontWeight: '700' },
   cAction: { alignItems: 'center', flex: 1 },
-  detailButton: { alignItems: 'center', backgroundColor: '#F3EEE3', borderRadius: 8, justifyContent: 'center', minHeight: 40, paddingHorizontal: 12 },
-  detailText: { color: '#08241A', fontSize: 13, fontWeight: '700' },
+  detailButton: { alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: 8 },
+  detailText: { color: color.brand, fontSize: 15, fontWeight: '700' },
   pressed: { opacity: 0.6 },
-  tableFooter: { alignItems: 'center', backgroundColor: '#ECE5D8', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 12 },
-  footerText: { color: '#08241A', fontSize: 13, fontWeight: '800' },
-  footerTotal: { color: '#08241A', fontSize: 16, fontWeight: '800', textAlign: 'right' },
-  backdrop: { alignItems: 'center', backgroundColor: 'rgba(8,36,26,0.4)', flex: 1, justifyContent: 'center', padding: 16 },
-  window: { backgroundColor: '#FFFFFF', borderRadius: 16, maxWidth: 520, overflow: 'hidden', width: '100%' },
-  windowHead: { alignItems: 'center', backgroundColor: '#F3EEE3', flexDirection: 'row', justifyContent: 'space-between', padding: 16 },
+  tableFooter: { alignItems: 'center', borderTopColor: rule.strong, borderTopWidth: 2, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 8 },
+  footerText: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 14, fontWeight: '700' },
+  footerTotal: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 17, fontWeight: '700', textAlign: 'right' },
+  backdrop: { alignItems: 'center', backgroundColor: 'rgba(15,23,42,0.5)', flex: 1, justifyContent: 'center', padding: 16 },
+  window: { backgroundColor: color.surfaceRaised, borderRadius: 8, maxWidth: 520, overflow: 'hidden', width: '100%' },
+  windowHead: { alignItems: 'center', borderBottomColor: rule.strong, borderBottomWidth: rule.width, flexDirection: 'row', justifyContent: 'space-between', marginHorizontal: 20, paddingBottom: 12, paddingTop: 18 },
   windowTitles: { flexShrink: 1 },
-  windowTitle: { color: '#08241A', fontSize: 18, fontWeight: '700' },
-  windowSub: { color: '#2F6B3F', fontSize: 12, fontWeight: '700' },
-  windowClose: { alignItems: 'center', backgroundColor: '#ECE5D8', borderRadius: 999, height: 40, justifyContent: 'center', width: 40 },
+  windowTitle: { color: color.textPrimary, fontSize: 20, fontWeight: '700' },
+  windowSub: { color: color.textSecondary, fontSize: 14 },
+  windowClose: { alignItems: 'center', height: 48, justifyContent: 'center', marginRight: -12, width: 48 },
   windowBody: { gap: 10, padding: 20 },
-  windowLine: { borderBottomColor: '#ECE5D8', borderBottomWidth: 1, flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
-  windowLabel: { color: '#1C1A17', fontSize: 14 },
-  windowValue: { color: '#08241A', fontSize: 14, fontWeight: '700' },
-  windowTotal: { alignItems: 'center', backgroundColor: 'rgba(203,234,217,0.5)', borderRadius: 12, flexDirection: 'row', justifyContent: 'space-between', padding: 12 },
-  windowTotalLabel: { color: '#042016', fontSize: 15, fontWeight: '700' },
-  windowTotalValue: { color: '#08241A', fontSize: 18, fontWeight: '800' },
-  windowOk: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: '#08241A', borderRadius: 12, justifyContent: 'center', minHeight: 44, paddingHorizontal: 24 },
-  windowOkText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  windowLine: { borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
+  windowLabel: { color: color.textSecondary, fontSize: 15 },
+  windowValue: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 15, fontWeight: '700' },
+  windowTotal: { alignItems: 'baseline', borderTopColor: rule.strong, borderTopWidth: 2, flexDirection: 'row', justifyContent: 'space-between', paddingTop: 10 },
+  windowTotalLabel: { color: color.textPrimary, fontSize: 16, fontWeight: '700' },
+  windowTotalValue: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 22, fontWeight: '700' },
+  windowOk: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: color.brand, borderRadius: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 24 },
+  windowOkText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   columns: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  panel: { backgroundColor: color.surfaceRaised, borderColor: '#E4DCCD', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(28,26,23,0.05)', flexBasis: 300, minWidth: 0, flexGrow: 1, gap: 14, padding: 20 },
+  panel: { borderTopColor: rule.color, borderTopWidth: rule.width, flexBasis: 300, minWidth: 0, flexGrow: 1, gap: 14, paddingTop: 16 },
   panelWide: { flexBasis: 340, flexGrow: 1.4 },
-  panelHead: { alignItems: 'center', flexDirection: 'row', gap: 12 },
-  panelIcon: { alignItems: 'center', backgroundColor: '#EFE9DD', borderRadius: 10, height: 36, justifyContent: 'center', width: 36 },
+  panelHead: { gap: 2 },
   panelTitles: { flexShrink: 1 },
-  panelTitle: { color: '#1C1A17', fontSize: 16, fontWeight: '700' },
-  panelSubtitle: { color: '#6B6358', fontSize: 12 },
-  empty: { color: '#6B6358', fontSize: 14, paddingVertical: 12 },
-  chart: { alignItems: 'flex-end', borderBottomColor: '#E4DCCD', borderBottomWidth: 1, flexDirection: 'row', gap: 10, height: 180, paddingBottom: 4 },
+  panelTitle: { color: color.textPrimary, fontSize: 18, fontWeight: '700' },
+  panelSubtitle: { color: color.textSecondary, fontSize: 14 },
+  empty: { color: color.textSecondary, fontSize: 15, paddingVertical: 12 },
+  chart: { alignItems: 'flex-end', borderBottomColor: rule.strong, borderBottomWidth: rule.width, flexDirection: 'row', gap: 10, height: 180, paddingBottom: 4 },
   dayColumn: { alignItems: 'center', flex: 1, gap: 4, height: '100%', maxWidth: 56 },
-  dayValue: { color: '#5B544A', fontSize: 10, fontWeight: '600' },
+  dayValue: { color: color.textSecondary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 11, fontWeight: '600' },
   dayTrack: { flex: 1, justifyContent: 'flex-end', width: '70%' },
-  dayBar: { borderTopLeftRadius: 4, borderTopRightRadius: 4, width: '100%' },
-  dayLabel: { color: '#5B544A', fontSize: 11, fontWeight: '600' },
+  dayBar: { width: '100%' },
+  dayLabel: { color: color.textSecondary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 12, fontWeight: '600' },
   distribution: { gap: 10 },
-  stack: { borderRadius: 999, flexDirection: 'row', height: 18, overflow: 'hidden' },
+  stack: { flexDirection: 'row', height: 14 },
   totalBox: { alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', gap: 8 },
-  totalLabel: { color: '#6B6358', fontSize: 11, fontWeight: '700' },
-  totalValue: { color: '#1C1A17', fontSize: 18, fontWeight: '800' },
-  legend: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  totalLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
+  totalValue: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 20, fontWeight: '700' },
+  legend: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 40 },
   dot: { borderRadius: 999, height: 10, width: 10 },
-  legendName: { color: '#1C1A17', flex: 1, fontSize: 14, fontWeight: '600' },
-  legendValue: { color: '#1C1A17', fontSize: 13, fontWeight: '700' },
-  legendShare: { color: '#6B6358', fontSize: 12, width: 56 },
-  tableHead: { backgroundColor: '#FAF7F0', borderRadius: 8, flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
-  th: { color: '#5B544A', fontSize: 10, fontWeight: '700' },
-  tableRow: { alignItems: 'center', borderBottomColor: '#EFE9DD', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 12 },
+  legendName: { color: '#0F172A', flex: 1, fontSize: 14, fontWeight: '600' },
+  legendValue: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 14, fontWeight: '700' },
+  legendShare: { color: color.textSecondary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 13, width: 60 },
+  tableHead: { borderBottomColor: rule.strong, borderBottomWidth: rule.width, flexDirection: 'row', gap: 8, paddingHorizontal: 8, paddingVertical: 8 },
+  th: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  tableRow: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 8 },
   cName: { flex: 1.6 },
   nameCell: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   cNum: { flex: 1, textAlign: 'right' },
   cTotal: { flex: 1.3, textAlign: 'right' },
-  td: { color: '#1C1A17', flexShrink: 1, fontSize: 14 },
-  tdStrong: { color: '#1C1A17', fontSize: 15, fontWeight: '800' },
-  party: { alignItems: 'center', backgroundColor: '#FAF7F0', borderRadius: 12, flexDirection: 'row', gap: 12, padding: 12 },
-  position: { alignItems: 'center', backgroundColor: '#0B2A1F', borderRadius: 999, height: 28, justifyContent: 'center', width: 28 },
-  positionLight: { backgroundColor: '#E4DCCD' },
-  positionText: { color: color.textOnBrand, fontSize: 12, fontWeight: '800' },
-  positionTextLight: { color: '#3D372F' },
+  td: { color: color.textPrimary, flexShrink: 1, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 15 },
+  tdStrong: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 16, fontWeight: '700' },
+  party: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: 12, minHeight: 56, paddingVertical: 8 },
+  position: { alignItems: 'center', justifyContent: 'center', width: 24 },
+  positionLight: {},
+  positionText: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 16, fontWeight: '700' },
+  positionTextLight: { color: color.textSecondary },
   partyCopy: { flex: 1, minWidth: 0 },
-  partyName: { color: '#1C1A17', fontSize: 15, fontWeight: '700' },
-  partyDetail: { color: '#6B6358', fontSize: 12 },
+  partyName: { color: color.textPrimary, fontSize: 16, fontWeight: '700' },
+  partyDetail: { color: color.textSecondary, fontSize: 13 },
   partyEnd: { alignItems: 'flex-end', gap: 4 },
-  partyWeight: { color: '#1C1A17', fontSize: 16, fontWeight: '800' },
-  state: { backgroundColor: accent.emerald.pill, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  statePending: { backgroundColor: '#F6DAD5' },
-  stateText: { color: accent.emerald.pillInk, fontSize: 11, fontWeight: '700' },
-  stateTextPending: { color: '#A1261B' },
+  partyWeight: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 16, fontWeight: '700' },
+  state: {},
+  statePending: {},
+  stateText: { color: color.success, fontSize: 13, fontWeight: '700' },
+  stateTextPending: { color: color.danger },
 });

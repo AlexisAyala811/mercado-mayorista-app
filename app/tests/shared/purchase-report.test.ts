@@ -12,7 +12,7 @@ const rows = [
 it('totals the varieties and the average weighted by kilograms of the settled ones', () => {
   const all = purchaseVarietyView(rows, 'all');
   expect(all.visible).toHaveLength(4);
-  expect(all.footer).toMatchObject({ title: 'TOTAL GENERAL', sacks: '1490', total: 'S/ 116,190.00', pending: true });
+  expect(all.footer).toMatchObject({ title: 'TOTAL GENERAL', sacks: '1490', total: 'S/ 116,190', pending: true });
   expect(all.footer.weight).toBe('74500 kg');
   expect(all.footer.average).toBe('S/ 1.57');
 });
@@ -20,8 +20,8 @@ it('totals the varieties and the average weighted by kilograms of the settled on
 it('isolates one variety and labels its footer as a subtotal', () => {
   const one = purchaseVarietyView(rows, 'amarilla');
   expect(one.visible.map((item) => item.id)).toEqual(['amarilla']);
-  expect(one.footer).toMatchObject({ title: 'SUBTOTAL', sacks: '380', total: 'S/ 41,040.00', average: 'S/ 2.16', pending: false });
-  expect(purchaseVarietyView(rows, 'nueva').footer).toMatchObject({ total: 'S/ 0.00', average: '—', pending: true });
+  expect(one.footer).toMatchObject({ title: 'SUBTOTAL', sacks: '380', total: 'S/ 41,040', average: 'S/ 2.16', pending: false });
+  expect(purchaseVarietyView(rows, 'nueva').footer).toMatchObject({ total: 'S/ 0', average: '—', pending: true });
 });
 
 it('finds the variety paid at the highest price among the settled ones', () => {
@@ -30,5 +30,5 @@ it('finds the variety paid at the highest price among the settled ones', () => {
 });
 
 it('writes the badge of a touched day', () => {
-  expect(dayBadge({ amount: '2323800', date: '2026-11-11', operations: '2', sacks: '32', weight: '1612.000' })).toBe('11/11: 1612 kg · S/ 23,238.00 · 32 sacos · 2 operaciones');
+  expect(dayBadge({ amount: '2323800', date: '2026-11-11', operations: '2', sacks: '32', weight: '1612.000' })).toBe('11/11: 1612 kg · S/ 23,238 · 32 sacos · 2 operaciones');
 });

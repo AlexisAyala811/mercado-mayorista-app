@@ -37,11 +37,11 @@ it('prefills the whole balance and registers the payment as the account payment 
   const { onPaid, root } = await open();
   expect(findAccountBySource).toHaveBeenCalledWith('test-token', 'purchase-settlement', card.sourceId);
   const input = root.root.findAll((node) => node.props.accessibilityLabel === 'Monto a cancelar o abonar (S/)')[0]!;
-  expect(input.props.value).toBe('1464.00');
+  expect(input.props.value).toBe('1464');
   await act(async () => { input.props.onChangeText('1000'); });
   await act(async () => { press(root, 'Registrar pago'); });
   expect(mockEnqueue).toHaveBeenCalledWith({ body: { amountCents: 100000, clientOperationId: 'payment-operation', expectedAccountVersion: 3 }, id: 'payment-operation', method: 'POST', path: '/accounts/account-1/payments', type: 'account.payment' });
-  expect(onPaid).toHaveBeenCalledWith(expect.stringContaining('S/ 1,000.00'));
+  expect(onPaid).toHaveBeenCalledWith(expect.stringContaining('S/ 1,000'));
   await act(async () => root.unmount());
 });
 
@@ -75,7 +75,7 @@ it('looks up the receivable by sale ID and prefills its balance', async () => {
   });
   const { root } = await open({ card: saleCard, kind: 'sale' });
   expect(findAccountBySource).toHaveBeenCalledWith('test-token', 'sale', 'sale-1');
-  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Monto a cancelar o abonar (S/)')[0]?.props.value).toBe('1464.00');
+  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Monto a cancelar o abonar (S/)')[0]?.props.value).toBe('1464');
   await act(async () => root.unmount());
 });
 
@@ -85,9 +85,9 @@ it('collects a sale on its receivable account with the same account payment', as
   const { onPaid, root } = await open({ card: { ...card, sourceId: 'sale-1', party: 'Comercial Los Andes' }, kind: 'sale' });
   expect(findAccountBySource).toHaveBeenLastCalledWith('test-token', 'sale', 'sale-1');
   expect(root.root.findAll((node) => node.props.children === 'Cobrar / Liquidar venta')).not.toHaveLength(0);
-  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Monto a cancelar o abonar (S/)')[0]!.props.value).toBe('500.00');
+  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Monto a cancelar o abonar (S/)')[0]!.props.value).toBe('500');
   await act(async () => { press(root, 'Registrar pago'); });
   expect(mockEnqueue).toHaveBeenCalledWith(expect.objectContaining({ path: '/accounts/account-sale/payments', type: 'account.payment', body: { amountCents: 50000, clientOperationId: 'payment-operation', expectedAccountVersion: 5 } }));
-  expect(onPaid).toHaveBeenCalledWith('Cobro de S/ 500.00 registrado a Comercial Los Andes.');
+  expect(onPaid).toHaveBeenCalledWith('Cobro de S/ 500 registrado a Comercial Los Andes.');
   await act(async () => root.unmount());
 });

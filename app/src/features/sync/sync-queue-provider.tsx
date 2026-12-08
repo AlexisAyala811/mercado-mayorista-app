@@ -48,7 +48,7 @@ function IdentitySyncQueueProvider({ children }: PropsWithChildren) {
     const id=input.id??createOperationId();
     const existing=currentOperations.current.find(item=>item.id===id);
     if(existing){
-      if(existing.type!==input.type||existing.path!==input.path||existing.method!==input.method||JSON.stringify(existing.body)!==JSON.stringify(input.body))throw new Error('El identificador ya corresponde a una operación guardada con otros datos. Conserva la operación original.');
+      if(existing.type!==input.type||existing.path!==input.path||existing.method!==input.method||JSON.stringify(existing.body)!==JSON.stringify(input.body))throw new Error('Esta tablet ya guardó esa operación con otros datos. Se conserva la original.');
       return existing;
     }
     const now=new Date().toISOString();
@@ -142,7 +142,7 @@ function IdentitySyncQueueProvider({ children }: PropsWithChildren) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export const autoSyncIntervalMs = 60_000;
-export const idConflictMessage = 'El servidor ya tiene otra operación registrada con este identificador. No se reenviará sola: revisa el historial y, si esta operación no está registrada, reenvíala como nueva; si ya lo está, descártala.';
+export const idConflictMessage = 'El servidor ya tiene otra operación con el mismo código. No se reenviará sola: revisa el historial y, si esta operación no está registrada, reenvíala como nueva; si ya lo está, descártala.';
 export function useSyncQueue() { const value = useContext(Context); if (!value) throw new Error('useSyncQueue requiere SyncQueueProvider.'); return value; }
 function centralReferenceFromResponse(type: string, result: Record<string, unknown>) {
   const resource = type === 'sale.return' ? result?.saleReturn : result;
@@ -150,4 +150,4 @@ function centralReferenceFromResponse(type: string, result: Record<string, unkno
   return undefined;
 }
 function resolveReferences(path: string, operations: SyncOperation[]) { let unresolved = false; const resolved = path.replace(/@([0-9a-f-]{36})/gi, (_, id: string) => { const parent = operations.find((item) => item.id === id); const reference = parent?.status === 'confirmed' ? parent.centralReference : undefined; if (!reference) { unresolved = true; return ''; } return reference; }); return unresolved ? null : resolved; }
-function operationQueryType(type: string) { const map: Record<string, string> = { 'account.payment': 'account-payment', 'account.payment-reversal': 'account-payment', 'freight.settle': 'freight-settlement', 'inventory.adjustment': 'inventory-movement', 'purchase.settle': 'purchase-settlement', 'purchase.void': 'purchase-void', 'reception.void': 'reception-void', 'reception.sack-void': 'reception-sack-void', 'reception.create': 'reception', 'reception.sack-add': 'reception-sack', 'reception.sack-correct': 'reception-sack', 'reception.close': 'reception-weighing-close', 'sale.create': 'sale', 'sale.return': 'sale-return', 'sale.void': 'sale-void', 'stowage.entry': 'stowage-entry', 'stowage.settle': 'stowage-settlement' }; return map[type]; }
+function operationQueryType(type: string) { const map: Record<string, string> = { 'account.payment': 'account-payment', 'account.payment-reversal': 'account-payment', 'freight.settle': 'freight-settlement', 'inventory.adjustment': 'inventory-movement', 'purchase.settle': 'purchase-settlement', 'purchase.replace': 'purchase-settlement', 'purchase.void': 'purchase-void', 'reception.void': 'reception-void', 'reception.sack-void': 'reception-sack-void', 'reception.create': 'reception', 'reception.sack-add': 'reception-sack', 'reception.sack-correct': 'reception-sack', 'reception.close': 'reception-weighing-close', 'sale.create': 'sale', 'sale.replace': 'sale', 'sale.return': 'sale-return', 'sale.void': 'sale-void', 'stowage.entry': 'stowage-entry', 'stowage.settle': 'stowage-settlement' }; return map[type]; }

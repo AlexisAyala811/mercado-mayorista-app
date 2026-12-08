@@ -5,7 +5,7 @@ it('retains allowed attachment metadata while rejecting disguised, empty and ove
   expect(attachmentMetadata('foto.jpg', 'image/jpeg', MAX_ATTACHMENT_BYTES).sizeBytes).toBe(MAX_ATTACHMENT_BYTES);
   expect(() => attachmentMetadata('factura.exe', 'application/pdf', 100)).toThrow();
   expect(() => attachmentMetadata('nota.pdf', 'image/png', 100)).toThrow();
-  expect(() => attachmentMetadata('doc.docx', undefined, MAX_ATTACHMENT_BYTES + 1)).toThrow('20 MiB');
+  expect(() => attachmentMetadata('doc.docx', undefined, MAX_ATTACHMENT_BYTES + 1)).toThrow('20 MB');
   expect(() => attachmentMetadata('doc.pdf', undefined, undefined)).toThrow('tamaño');
   expect(() => attachmentMetadata('doc.pdf', undefined, 0)).toThrow();
 });

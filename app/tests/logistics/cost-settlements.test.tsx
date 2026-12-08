@@ -252,10 +252,10 @@ it('returns to home when a directly opened cost route has no previous screen', a
 it.each(['freight', 'stowage'] as const)('reviews the %s amount/date and locks selection until cancellation', async kind => {
   const root = await prepare(kind);
   const dialog = root.root.findAll(node => node.props.visible && node.props.confirmLabel === 'Liquidar')[0];
-  expect(dialog.props.message).toContain(kind === 'freight' ? 'S/ 5.00' : 'S/ 10.00');
+  expect(dialog.props.message).toContain(kind === 'freight' ? 'S/ 5' : 'S/ 10');
   expect(dialog.props.message).toContain('1 registro seleccionado');
   expect(root.root.findAll(node => node.props.label === 'Fecha de operación')[0].props.editable).toBe(false);
-  expect(root.root.findAll(node => node.props.accessibilityRole === 'checkbox').every(node => node.props.disabled)).toBe(true);
+  expect(root.root.findAll(node => node.props.accessibilityRole === 'checkbox').every(node => node.props.disabled || node.props.accessibilityState?.disabled)).toBe(true);
   expect(mockEnqueue).not.toHaveBeenCalled();
   await act(async () => { dialog.props.onCancel(); });
   expect(root.root.findAll(node => node.props.label === 'Fecha de operación')[0].props.editable).toBe(true);

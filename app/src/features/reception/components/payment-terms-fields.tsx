@@ -18,7 +18,7 @@ export function PaymentTermsFields({ values, onChange, onAddInstallment, onChang
         <Text style={styles.installmentTitle}>Cuota {index + 1}</Text>
         <View style={styles.columns}>
           <View style={styles.column}><FormField editable={!isSubmitting} label="Vence el" onChangeText={(value) => onChangeInstallment(installment.id, 'dueOn', parseDateInput(value) ?? value)} placeholder="dd/mm/aaaa" value={formatCivilDate(installment.dueOn)} /></View>
-          <View style={styles.column}><FormField editable={!isSubmitting} keyboardType="decimal-pad" label="Importe (S/)" onChangeText={(value) => onChangeInstallment(installment.id, 'amount', value)} placeholder="0.00" value={installment.amount} /></View>
+          <View style={styles.column}><FormField editable={!isSubmitting} keyboardType="decimal-pad" label="Importe (S/)" onChangeText={(value) => onChangeInstallment(installment.id, 'amount', value)} placeholder="0" value={installment.amount} /></View>
         </View>
         <AppButton disabled={isSubmitting} label="Quitar cuota" onPress={() => onRemoveInstallment(installment.id)} tone="secondary" />
       </View>)}

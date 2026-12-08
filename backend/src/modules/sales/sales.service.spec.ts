@@ -388,3 +388,32 @@ describe('Sale confirmation', () => {
     expect(f.sales.save).not.toHaveBeenCalled();
   });
 });
+
+// Spec 031 (CL-31-24): a sale edited in Anote replaces the original one.
+describe('Sale replacement', () => {
+  it('needs different codes for the void and the corrected sale', async () => {
+    const f = fixture();
+    await expect(
+      f.service.replace(f.identity, 'sale', Object.assign({}, f.input, {
+        expectedSaleVersion: 0,
+        reason: 'Corrección',
+        voidOperationId: f.input.clientOperationId,
+      })),
+    ).rejects.toThrow(UnprocessableEntityException);
+    expect(f.sales.save).not.toHaveBeenCalled();
+  });
+
+  it('answers not found before voiding a sale of another business', async () => {
+    const f = fixture();
+    f.sales.findOne.mockResolvedValue(null);
+    await expect(
+      f.service.replace(f.identity, 'sale', Object.assign({}, f.input, {
+        expectedSaleVersion: 0,
+        reason: 'Corrección',
+        voidOperationId: 'void-operation',
+      })),
+    ).rejects.toThrow(NotFoundException);
+    expect(f.sales.save).not.toHaveBeenCalled();
+    expect(f.audit.record).not.toHaveBeenCalled();
+  });
+});

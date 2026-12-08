@@ -1,56 +1,93 @@
 // MAÑAY: light theme only, chosen for high contrast under direct sunlight.
-// Spec 030 (CL-30-01): the «Chacra» palette of the potato trade (leaf green,
-// jute of the sack, paper cream) replaces the Tailwind colours of the Stitch
-// mockups. Text pairs are checked against WCAG in tests/ui/contrast.test.ts.
+// Spec 031 (CL-31-06, 5 December 2026): the colours come from the user's menu
+// image (cool grey-blue canvas, white surfaces, slate text, dark leaf green and
+// rose for what is owed), replacing the «Chacra» palette of spec 030. Text
+// pairs are checked against WCAG in tests/ui/contrast.test.ts.
 export const color = {
-  brand: '#1F3A2F',
-  brandMuted: '#E7EDE2',
-  surface: '#F6F2E9',
-  surfaceRaised: '#FFFDF8',
-  textPrimary: '#1C1A17',
-  textSecondary: '#5B544A',
+  brand: '#16302B',
+  // Spec 031 (CL-31-13): what is chosen or highlighted is mint, alive.
+  brandMuted: '#D1FAE5',
+  surface: '#F8FAFC',
+  surfaceRaised: '#FFFFFF',
+  textPrimary: '#0F172A',
+  textSecondary: '#475569',
   textOnBrand: '#FFFFFF',
-  border: '#D6CCBA',
-  danger: '#8E2117',
-  dangerMuted: '#FBEDEA',
-  dangerAccent: '#C0392B',
-  success: '#24553A',
-  successMuted: '#EEF4EC',
-  successAccent: '#3F8A52',
-  warning: '#7A4F00',
-  warningMuted: '#FBF3E2',
-  jute: '#8A5426',
+  border: '#CBD5E1',
+  danger: '#9F1239',
+  dangerMuted: '#FFF1F2',
+  dangerAccent: '#E11D48',
+  success: '#065F46',
+  successMuted: '#F0FDF4',
+  successAccent: '#10B981',
+  warning: '#92400E',
+  warningMuted: '#FFFBEB',
+  jute: '#334155',
+  // Spec 031 (CL-31-09): bright green means a live state only («En línea»),
+  // never decoration. brandDeep is the dark green of the menu header and the
+  // login panel. sale is the colour of the Venta mode in Anote, so a sale is
+  // never mistaken for a purchase; saleMuted is its light band.
+  live: '#34D399',
+  brandDeep: '#0F2E22',
+  sale: '#1E3A8A',
+  saleMuted: '#EFF6FF',
+  // Spec 031 (CL-31-13): the two live colours of the image of the user. Mint
+  // for secondary actions and what is chosen (text mintInk on it); lavender
+  // for panels, alternate bands and the sack cells.
+  mint: '#D1FAE5',
+  mintStrong: '#A7F3D0',
+  mintLine: '#6EE7B7',
+  mintInk: '#065F46',
+  vividLine: '#059669',
+  tint: '#EEF2FF',
+  tintStrong: '#E0E7FF',
+  tintLine: '#C7D2FE',
+  // Spec 031 (CL-31-14): text on the dark green of the headers.
+  onDeepMuted: '#C7E6D8',
+  onDeepPending: '#FCD34D',
+  onDeepWarning: '#FDA4AF',
 } as const;
 
 // Families used by screens for states and highlights. Spec 030 (CL-30-01):
 // each colour means one thing. emerald is «paid», amber «pending», rose
 // «overdue or void», indigo and purple the jute accent, and sky, teal and
 // slate the neutral brand. ink on tint and pillInk on pill meet WCAG AA.
-const leaf = { tint: '#F1F0EA', line: '#D6CCBA', ink: '#1F3A2F', pill: '#E7EDE2', pillInk: '#1F3A2F' };
-const jute = { tint: '#F7EEE4', line: '#E3C9A8', ink: '#8A5426', pill: '#F0E0CC', pillInk: '#6E421C' };
+// Spec 031 (CL-31-13): the neutral families turn live: leaf is mint, jute indigo.
+const leaf = { tint: '#ECFDF5', line: '#6EE7B7', ink: '#065F46', pill: '#D1FAE5', pillInk: '#065F46' };
+const jute = { tint: '#EEF2FF', line: '#C7D2FE', ink: '#3730A3', pill: '#E0E7FF', pillInk: '#312E81' };
 export const accent = {
-  emerald: { tint: '#EEF4EC', line: '#C9DCC8', ink: '#2F6B3F', pill: '#DDEBDB', pillInk: '#24553A' },
-  amber: { tint: '#FBF3E2', line: '#EBD3A6', ink: '#7A4F00', pill: '#F4E4C1', pillInk: '#6E4700' },
+  emerald: { tint: '#ECFDF5', line: '#6EE7B7', ink: '#047857', pill: '#D1FAE5', pillInk: '#065F46' },
+  amber: { tint: '#FFFBEB', line: '#FDE68A', ink: '#92400E', pill: '#FEF3C7', pillInk: '#78350F' },
   sky: leaf,
   indigo: jute,
-  rose: { tint: '#FBEDEA', line: '#EFC4BD', ink: '#A1261B', pill: '#F6DAD5', pillInk: '#86200F' },
+  rose: { tint: '#FFF1F2', line: '#FECDD3', ink: '#BE123C', pill: '#FFE4E6', pillInk: '#9F1239' },
   teal: leaf,
   purple: jute,
-  slate: { tint: '#FAF7F0', line: '#E4DCCD', ink: '#3D372F', pill: '#ECE5D8', pillInk: '#2E2A24' },
+  slate: { tint: '#F8FAFC', line: '#E2E8F0', ink: '#334155', pill: '#E2E8F0', pillInk: '#1E293B' },
 } as const;
 export type AccentName = keyof typeof accent;
 
-// Spec 030 (CL-30-01): one thin warm border and a barely visible shadow.
+// Spec 030 (CL-30-01), recoloured by CL-31-06: one thin border and a barely visible shadow.
 export const card = {
-  borderColor: '#E4DCCD',
+  borderColor: '#E0E7FF',
   borderWidth: 1,
-  boxShadow: '0px 1px 2px rgba(28,26,23,0.06)',
+  boxShadow: '0px 1px 2px rgba(15,23,42,0.06)',
 } as const;
+
+// Spec 031 (CL-31-01): information is grouped with thin rules, alternate
+// bands and aligned columns, never with boxes. A border is kept only for what
+// is touched or typed (buttons, fields, sack cells, floating sheets).
+export const rule = { color: '#E2E8F0', width: 1, strong: '#0F172A' } as const;
+// Spec 031 (CL-31-13): the alternate band is lavender.
+export const band = '#EEF2FF';
+// Spec 031 (CL-31-03): figures (soles, kilos, dates) use their own family with
+// a plain zero and fixed-width digits. The user chose IBM Plex Sans after
+// comparing it with Public Sans on the tablet on 3 December 2026.
+export const figureFontFamily = 'IBM Plex Sans';
 
 // Spec 030 (H01): colours of chart series (varieties, providers). Each one
 // reaches 3:1 against white as a graphic and stays apart from the others, so
 // two varieties never share a shade. Checked in tests/ui/contrast.test.ts.
-export const seriesColors = ['#1F3A2F', '#C2410C', '#0E7490', '#9A7B00', '#8B3A62', '#5B7F1A'] as const;
+export const seriesColors = ['#16302B', '#C2410C', '#0E7490', '#9A7B00', '#8B3A62', '#5B7F1A'] as const;
 
 export const spacing = {
   xs: 4,
@@ -63,8 +100,8 @@ export const spacing = {
 
 export const radius = {
   sm: 8,
-  md: 12,
-  lg: 16,
+  md: 8,
+  lg: 8,
   xl: 24,
 } as const;
 
