@@ -12,7 +12,8 @@ function grams(weightKg: string) {
 const percent = (part: bigint, whole: bigint) => (whole > 0n ? `${(Number((part * 1000n) / whole) / 10).toFixed(1)}%` : '0.0%');
 
 export type BoardVariety = { id: string; name: string; sacks: string; weight: string; subtotal: string | null };
-export type BoardParty = { counterpartyId: string; counterparty: string; sacks: string; weight: string; amount: string; balance: string };
+// A provider or buyer summed by the server (spec 036).
+export type BoardParty = { id: string; name: string; operations: string; sacks: string; weight: string; balance: string };
 
 // Share of each variety by kilograms, for the distribution legend.
 export function varietyShares(rows: readonly BoardVariety[]) {
@@ -31,27 +32,21 @@ export function varietyTableRow(row: BoardVariety) {
   return { id: row.id, name: row.name, sacks: row.sacks, weight: formatKilograms(row.weight), average, total: row.subtotal === null ? 'Sin liquidar' : formatMoney(row.subtotal) };
 }
 
-// Main providers or buyers of the period by kilograms, from the detail rows.
-export function topParties(rows: readonly BoardParty[], limit = 4) {
-  const groups = new Map<string, { id: string; name: string; sacks: bigint; grams: bigint; balance: bigint; operations: number }>();
-  for (const row of rows) {
-    const group = groups.get(row.counterpartyId) ?? { id: row.counterpartyId, name: row.counterparty, sacks: 0n, grams: 0n, balance: 0n, operations: 0 };
-    group.sacks += BigInt(row.sacks || '0');
-    group.grams += grams(row.weight);
-    group.balance += BigInt(row.balance || '0');
-    group.operations += 1;
-    groups.set(row.counterpartyId, group);
-  }
-  return [...groups.values()]
-    .sort((a, b) => (b.grams > a.grams ? 1 : b.grams < a.grams ? -1 : a.name.localeCompare(b.name, 'es')))
-    .slice(0, limit)
-    .map((group, index) => ({
+// Main providers or buyers of the period, already summed and ordered by
+// kilograms by the server: this only writes their figures.
+export function partyRanking(rows: readonly BoardParty[]) {
+  return rows.map((row, index) => {
+    const weight = grams(row.weight);
+    const balance = BigInt(row.balance || '0');
+    const operations = Number(row.operations);
+    return {
       position: index + 1,
-      id: group.id,
-      name: group.name,
-      detail: `${group.operations} ${group.operations === 1 ? 'operación' : 'operaciones'} · ${group.sacks} ${group.sacks === 1n ? 'saco' : 'sacos'}`,
-      weight: formatKilograms(`${group.grams / 1000n}.${(group.grams % 1000n).toString().padStart(3, '0')}`),
-      state: group.balance > 0n ? `Pendiente ${formatMoney(group.balance.toString())}` : 'Liquidado',
-      pending: group.balance > 0n,
-    }));
+      id: row.id,
+      name: row.name,
+      detail: `${operations} ${operations === 1 ? 'operación' : 'operaciones'} · ${row.sacks} ${row.sacks === '1' ? 'saco' : 'sacos'}`,
+      weight: formatKilograms(`${weight / 1000n}.${(weight % 1000n).toString().padStart(3, '0')}`),
+      state: balance > 0n ? `Pendiente ${formatMoney(balance.toString())}` : 'Liquidado',
+      pending: balance > 0n,
+    };
+  });
 }

@@ -1,6 +1,6 @@
 # Especificación 009: Estado de cuenta del comprador
 
-**Estado:** en implementación · backend completo y verificado (30 de octubre de 2026); Android y Figma pendientes
+**Estado:** backend y app implementados (T940–T943, backend verificado el 30 de octubre de 2026); pendientes la verificación en Android (T944), Figma (T950) y la convergencia (T951)
 **Fecha:** 30 de octubre de 2026 · **Decisión de origen:** [módulos y estado de cuenta](../../docs/sdd/decision-modulos-y-estado-de-cuenta-2026-10-29.md)
 
 ## Objetivo

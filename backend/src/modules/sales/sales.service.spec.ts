@@ -328,6 +328,7 @@ describe('Sale confirmation', () => {
       buyerId: 'buyer',
       destinationDepartment: 'Lima',
       discountsCents: '0',
+      driverName: null,
       freightBasis: null,
       freightIncludedInTotal: false,
       freightRateCents: null,
@@ -350,6 +351,17 @@ describe('Sale confirmation', () => {
     });
     return { ...f, confirmed };
   }
+
+  it.each([
+    ['other driver', { driverName: 'Otro conductor' }],
+    ['a schedule on a cash sale', { installments: [{ dueOn: '2026-12-31', amountCents: 3019 }] }],
+  ])('rejects a retried identifier with %s', async (_name, change) => {
+    const f = confirmedRetryFixture();
+    await expect(f.service.create(f.identity, { ...f.input, ...change })).rejects.toMatchObject({
+      response: { code: 'operation-id-conflict' },
+    });
+    expect(f.cash.save).not.toHaveBeenCalled();
+  });
 
   it('returns a confirmed retry without repeating financial effects', async () => {
     const f = confirmedRetryFixture();

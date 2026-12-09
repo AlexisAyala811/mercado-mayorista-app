@@ -18,6 +18,12 @@ describe('offline synchronization state machine', () => {
     expect(transitionOperation(syncing, 'network-failure').status).toBe('pending');
   });
 
+  it('keeps an operation the server turned away pending, without spending a send', () => {
+    const held = transitionOperation(transitionOperation({ ...pending, attempts: 4 }, 'start'), 'hold', { message: 'Más tarde.' });
+    expect(held).toMatchObject({ attempts: 4, message: 'Más tarde.', status: 'pending' });
+    expect(() => transitionOperation(pending, 'hold')).toThrow('no está sincronizando');
+  });
+
   it('preserves the central reference after confirmation', () => {
     const confirmed = transitionOperation(transitionOperation(pending, 'start'), 'confirm', { centralReference: 'central-id' });
     expect(confirmed).toMatchObject({ centralReference: 'central-id', status: 'confirmed' });

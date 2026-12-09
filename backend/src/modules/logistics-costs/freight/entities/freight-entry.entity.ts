@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-import { CalculationBasis } from '../../../reception-and-purchases/purchase/entities/purchase-settlement.entity.js';
+import { CalculationBasis } from '../../../../platform/common/domain/calculation-basis.js';
 
 export enum FreightOperationType {
   Purchase = 'purchase',

@@ -2,7 +2,7 @@
 
 Documentación de la aplicación móvil de gestión comercial para mayoristas de papa: análisis del sistema, arquitectura, diseño interno y modelo C4.
 
-**Versión 2.1 · 29 de octubre de 2026** · Cambios en el [CHANGELOG](CHANGELOG.md).
+**Versión 2.14 · 8 de diciembre de 2026** · Cambios en el [CHANGELOG](CHANGELOG.md).
 
 [![Backend · CD](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/backend-cd.yml/badge.svg)](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/backend-cd.yml)
 [![Backend · CI](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/backend-ci.yml)
@@ -59,14 +59,18 @@ Detalle y correspondencia con el código: [componentes arquitectónicos](docs/02
 
 ### 1. Análisis del sistema
 
+- [Problema, objetivos y alcance](docs/01-analisis-de-sistema/00-problema-objetivos-alcance.md)
 - [Actores y permisos](docs/01-analisis-de-sistema/01-actores.md)
-- [Historias de usuario](docs/01-analisis-de-sistema/02-historias-del-usuario.md) (HU01–HU16)
-- [Requisitos funcionales](docs/01-analisis-de-sistema/03-requisitos-funcionales.md) (RF01–RF27)
+- [Historias de usuario](docs/01-analisis-de-sistema/02-historias-del-usuario.md) (HU01–HU17)
+- [Requisitos funcionales](docs/01-analisis-de-sistema/03-requisitos-funcionales.md) (RF01–RF28)
 - [Atributos de calidad](docs/01-analisis-de-sistema/04-atributos-de-calidad.md)
 - [Restricciones](docs/01-analisis-de-sistema/05-restricciones.md)
 - [Drivers arquitectónicos](docs/01-analisis-de-sistema/06-driver-arquitectonicos.md)
 - [Decisiones arquitectónicas](docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md)
 - [Escenarios de calidad](docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md)
+- [Matriz de trazabilidad](docs/01-analisis-de-sistema/09-matriz-de-trazabilidad.md)
+- [Procesos, casos de uso y flujos (UML)](docs/01-analisis-de-sistema/10-procesos-y-casos-de-uso.md)
+- [Reglas de negocio](docs/01-analisis-de-sistema/11-reglas-de-negocio.md)
 
 ### 2. Arquitectura de software
 

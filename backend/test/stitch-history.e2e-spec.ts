@@ -470,5 +470,32 @@ describe('Stitch convergence history (PostgreSQL)', () => {
       actor3,
       '/reports/rows?operation=purchase&from=2026-11-01&to=2026-11-07&report=semanal',
     ).expect(400);
+
+    // Spec 036 (RQ-36-08): the ranking of providers and buyers is summed in the server.
+    // It reuses this actor: the login limit is 5 per minute and address.
+    await settled(actor3, 'credit');
+    await settled(actor3, 'cash');
+    await settled(actor3, 'cash');
+    const period = `from=${today()}&to=${today()}`;
+
+    const purchases = (await get(actor3, `/reports/rows?operation=purchase&${period}&report=party`).expect(200)).body as { total: string; items: Record<string, string>[] };
+    // One provider per reception: three rows of one operation each.
+    expect(purchases.total).toBe('3');
+    expect(new Set(purchases.items.map((item) => item.id)).size).toBe(3);
+    expect(purchases.items.map((item) => [item.operations, item.sacks, item.weight, item.balance]).sort((a, b) => a.join().localeCompare(b.join()))).toEqual([
+      ['1', '2', '100.000', '0'],
+      ['1', '2', '100.000', '0'],
+      ['1', '2', '100.000', '20000'],
+    ]);
+    const firstPage = (await get(actor3, `/reports/rows?operation=purchase&${period}&report=party&limit=2`).expect(200)).body as { total: string; items: object[] };
+    expect(firstPage.total).toBe('3');
+    expect(firstPage.items).toHaveLength(2);
+
+    // Two sales to the same buyer are one row that adds both.
+    await sale(actor3, 'credit');
+    await sale(actor3, 'credit');
+    const sales = (await get(actor3, `/reports/rows?operation=sale&${period}&report=party`).expect(200)).body as { total: string; items: Record<string, string>[] };
+    expect(sales.total).toBe('1');
+    expect(sales.items[0]).toMatchObject({ balance: '100000', operations: '2', sacks: '10', weight: '500.000' });
   }, 180_000);
 });

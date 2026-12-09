@@ -166,3 +166,28 @@ Cada fase: tipos, lint, pruebas y comparación en el emulador de cada pantalla j
 | La pantalla única de compra rompe la recuperación sin conexión | Reusa los mismos pasos y la misma cola; pruebas actuales de recuperación y cola en verde |
 | 250 sacos en cuadrícula | `FlatList` virtualizada con alto de fila fijo; prueba con 250 sacos como en la fase 3 |
 | Lista de operadores expone usuarios | Solo los que ya entraron en esa tablet, guardados en el dispositivo (CL-ST16) |
+
+## Objetivos táctiles de 48 px — 27 de noviembre de 2026
+
+**Estado:** aprobado por el usuario el 27 de noviembre de 2026 («Sí, corrígelos») · **Especificación:** [RQ-ST15–RQ-ST18](spec.md#objetivos-táctiles-de-48-px--27-de-noviembre-de-2026)
+
+### Diseño
+
+| Pieza | Cambio |
+| --- | --- |
+| Token | `touchTarget = 48` en `ui/tokens.ts` y `touchSlop(ancho, alto)` en `ui/touch.ts`, que devuelve el `hitSlop` que falta para llegar a 48 × 48 |
+| Controles con texto | `minHeight` de 36–46 pasa a `touchTarget` en los componentes compartidos (`AppButton`, `FormField`, `SelectionField`, `CountChips`, cabecera y barra inferior) y en los estilos propios de cada pantalla |
+| Botones de solo ícono | `height` y `width` de 40–44 pasan a `touchTarget`; el radio de los círculos crece en proporción |
+| Íconos dentro de un campo o celda | Conservan su tamaño (no deforman la cuadrícula de sacos de Stitch) y usan `hitSlop={touchSlop(…)}`, que según la documentación de React Native amplía la zona táctil sin cambiar la disposición |
+| Elementos decorativos | Puntos y círculos de posición dentro de una fila tocable más grande no cambian |
+
+### Pruebas
+
+`tests/ui/touch-targets.test.ts` recorre `src/` y falla si un estilo aplicado a un `Pressable` o `TextInput` mide menos de 48 de alto o de ancho sin `hitSlop`; `tests/ui/touch.test.ts` prueba `touchSlop`. Se corren `typecheck`, `lint` y la suite completa, y se comparan en el emulador 1280 × 800 la hoja de compra, la venta, el acceso y Reportes.
+
+### Riesgos
+
+| Riesgo | Mitigación |
+| --- | --- |
+| Filas más altas desplazan contenido en 1280 × 800 | Capturas antes y después en el emulador de las pantallas con más controles |
+| Una prueba de pantalla depende de un alto fijo | La suite completa en verde antes del PR |

@@ -164,8 +164,8 @@ export function AdministrationScreen() {
 const styles = StyleSheet.create({
   screen: { gap: spacing.xl }, center: { justifyContent: 'center' }, top: { alignItems: 'flex-start' }, narrow: { maxWidth: 560 },
   fields: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }, field: { flexBasis: 260, flexGrow: 1, minWidth: 0 },
-  actions: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'flex-end' },
-  tabs: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  actions: { flexShrink: 1, maxWidth: '100%', alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'flex-end' },
+  tabs: { flexShrink: 1, maxWidth: '100%', alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   row: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'space-between', minHeight: 56, paddingHorizontal: 8, paddingVertical: 6 },
   rowBand: { backgroundColor: band },
   copy: { flexBasis: 260, flexGrow: 1, gap: 2 }, title: { color: color.textPrimary, fontSize: 16, fontWeight: '700' }, meta: { color: color.textSecondary, ...typography.bodySmall }, label: { color: color.textSecondary, fontSize: 14, fontWeight: '700' },

@@ -56,5 +56,5 @@ const createStyles = (color: VisualPalette) => StyleSheet.create({
   eyebrow: { color: color.brand, ...typography.eyebrow },
   title: { color: color.textPrimary, ...typography.title },
   description: { color: color.textSecondary, ...typography.body },
-  actions: { alignItems: 'flex-start', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  actions: { flexShrink: 1, maxWidth: '100%', alignItems: 'flex-start', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

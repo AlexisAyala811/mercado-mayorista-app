@@ -1,3 +1,4 @@
+import { CostEntryQueryDto } from '../../../platform/common/http/cost-entry-query.dto.js';
 import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
@@ -22,9 +23,9 @@ export class FreightController {
   @Get('entries')
   entries(
     @CurrentIdentity() identity: SessionIdentity,
-    @Query() page: PageQueryDto,
+    @Query() query: CostEntryQueryDto,
   ) {
-    return this.freight.listEntries(identity.businessId, page);
+    return this.freight.listEntries(identity.businessId, query);
   }
 
   @Get('settlements')

@@ -1,0 +1,57 @@
+{
+ "volumen": {
+  "receptions": 2010,
+  "sales": 2010,
+  "accounts": 4020,
+  "audit": 150,
+  "bytes": "17979059"
+ },
+ "filas": [
+  {
+   "vus": 100,
+   "instancias": 2,
+   "solicitudes": 9069,
+   "rps": 96.3,
+   "promedioMs": 11,
+   "medianaMs": 8,
+   "p95Ms": 20,
+   "p99Ms": 126,
+   "maxMs": 169,
+   "erroresPct": 0,
+   "rechazosPorLimite": 0,
+   "fugas": 0,
+   "comprobacionesPct": 100,
+   "cpuMediaPct": 61,
+   "cpuMaxPct": 111,
+   "memoriaMaxMb": 642,
+   "conexionesMax": 8,
+   "activasMax": 2,
+   "bloqueadasMax": 0,
+   "consultasLentas": 0,
+   "k6": 0
+  },
+  {
+   "vus": 200,
+   "instancias": 2,
+   "solicitudes": 18247,
+   "rps": 169,
+   "promedioMs": 10,
+   "medianaMs": 7,
+   "p95Ms": 20,
+   "p99Ms": 113,
+   "maxMs": 193,
+   "erroresPct": 0,
+   "rechazosPorLimite": 0,
+   "fugas": 0,
+   "comprobacionesPct": 100,
+   "cpuMediaPct": 91,
+   "cpuMaxPct": 126,
+   "memoriaMaxMb": 624,
+   "conexionesMax": 13,
+   "activasMax": 3,
+   "bloqueadasMax": 0,
+   "consultasLentas": 0,
+   "k6": 0
+  }
+ ]
+}

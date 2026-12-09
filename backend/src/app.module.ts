@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { rateLimitTrackers } from './platform/common/http/rate-limit.js';
 import { environmentSchema } from './platform/config/environment.schema.js';
 import { AuditModule } from './shared/audit/audit.module.js';
 import { CatalogModule } from './shared/catalog/catalog.module.js';
@@ -57,12 +58,23 @@ import { MessagingModule } from './modules/messaging/messaging.module.js';
     }),
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => [
-        {
-          limit: config.getOrThrow<number>('THROTTLE_LIMIT'),
-          ttl: seconds(60),
-        },
-      ],
+      useFactory: (config: ConfigService) => {
+        const trackers = rateLimitTrackers(config.get<string>('CLIENT_ADDRESS_HEADER'));
+        return [
+          {
+            name: 'default',
+            limit: config.getOrThrow<number>('THROTTLE_LIMIT'),
+            ttl: seconds(60),
+            getTracker: trackers.sessionTracker,
+          },
+          {
+            name: 'address',
+            limit: config.getOrThrow<number>('THROTTLE_ADDRESS_LIMIT'),
+            ttl: seconds(60),
+            getTracker: trackers.addressTracker,
+          },
+        ];
+      },
     }),
     HealthModule,
     IdentityModule,

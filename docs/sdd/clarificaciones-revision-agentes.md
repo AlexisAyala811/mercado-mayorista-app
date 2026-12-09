@@ -1,7 +1,9 @@
 # Registro de aclaraciones de la revisión de cuatro agentes
 
 Fecha: 2026-09-23.
-Estado: hallazgos y propuestas pendientes de resolución; no constituye una nueva especificación ni una aprobación de cambios.
+Estado al 23 de septiembre de 2026: hallazgos y propuestas pendientes de resolución; no constituye una nueva especificación ni una aprobación de cambios.
+
+**Actualización del 1 de diciembre de 2026.** CL-03 a CL-10 se resolvieron y están en el [registro de decisiones](../01-analisis-de-sistema/07-decisiones-arquitectonicas.md#registro-de-decisiones). **CL-01 y CL-02 no tienen resolución registrada**; se vuelven a preguntar en [aclaraciones de la convergencia SDD](aclaraciones-convergencia-sdd-2026-12-01.md) (CL-SD03 y CL-SD04).
 
 ## Alcance y coordinación
 

@@ -34,6 +34,7 @@ import {
 import {
   requireSameOperation,
   sameMembers,
+  sameSchedule,
 } from '../../platform/common/domain/operation-replay.js';
 import { toPage } from '../../platform/common/http/page-query.dto.js';
 import type {
@@ -53,10 +54,8 @@ import {
   FreightOperationType,
 } from '../logistics-costs/freight/entities/freight-entry.entity.js';
 import { VehicleEntity } from '../logistics-costs/logistics/entities/vehicle.entity.js';
-import {
-  CalculationBasis,
-  PaymentMode,
-} from '../reception-and-purchases/purchase/entities/purchase-settlement.entity.js';
+import { CalculationBasis } from '../../platform/common/domain/calculation-basis.js';
+import { PaymentMode } from '../../platform/common/domain/payment-mode.js';
 import { SaleEntity, SaleState } from './entities/sale.entity.js';
 import { SaleLineEntity } from './entities/sale-line.entity.js';
 import { SaleReturnEntity } from './entities/sale-return.entity.js';
@@ -363,6 +362,7 @@ export class SalesService {
           vehicleId: input.vehicleId ?? null,
           version: 0,
           voidOperationId: null,
+          voidReason: null,
           voidedAt: null,
         }),
       );
@@ -447,7 +447,17 @@ export class SalesService {
         where: { businessId: identity.businessId, id },
       });
       if (!sale) throw new NotFoundException('Venta no encontrada.');
-      if (sale.voidOperationId === input.clientOperationId) return sale;
+      if (sale.voidOperationId === input.clientOperationId) {
+        // Sales voided before spec 037 may not carry their reason.
+        requireSameOperation(sale.voidReason === null || sale.voidReason === input.reason);
+        return sale;
+      }
+      // Under the operation lock: the identifier is not another sale's void.
+      requireSameOperation(
+        !(await saleRepository.exists({
+          where: { businessId: identity.businessId, voidOperationId: input.clientOperationId },
+        })),
+      );
       if (sale.version !== input.expectedSaleVersion) {
         throw new ConflictException({
           code: 'sale-version-conflict',
@@ -551,6 +561,7 @@ export class SalesService {
       sale.version += 1;
       sale.voidedAt = new Date();
       sale.voidOperationId = input.clientOperationId;
+      sale.voidReason = input.reason;
       const saved = await saleRepository.save(sale);
       await this.audit.record(manager, {
         action: 'sale.voided',
@@ -576,6 +587,7 @@ async function matchesSale(
     sale.discountsCents !== String(input.discountsCents) ||
     sale.destinationDepartment !== input.destinationDepartment ||
     sale.vehicleId !== (input.vehicleId ?? null) ||
+    sale.driverName !== normalizeOptional(input.driverName) ||
     sale.freightIncludedInTotal !== input.freightIncludedInTotal ||
     sale.freightBasis !== (input.freightBasis ?? null) ||
     sale.freightRateCents !==
@@ -614,7 +626,14 @@ async function matchesSale(
       weightKg: formatFixedDecimal(parseWeight(line.weightKg), 3),
     }),
   );
-  return sameMembers(stored.map(lineKey), requested);
+  if (!sameMembers(stored.map(lineKey), requested)) return false;
+  const account = await manager.getRepository(AccountEntity).findOne({
+    where: { businessId: sale.businessId, sourceId: sale.id, sourceType: 'sale' },
+  });
+  const schedule = account
+    ? await manager.getRepository(AccountInstallmentEntity).find({ where: { accountId: account.id } })
+    : [];
+  return sameSchedule(schedule, input.installments);
 }
 
 async function validateCredit(

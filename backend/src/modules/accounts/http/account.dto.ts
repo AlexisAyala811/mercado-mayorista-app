@@ -1,6 +1,7 @@
 import {
   IsIn,
   IsInt,
+  IsOptional,
   IsString,
   IsUUID,
   Max,
@@ -9,7 +10,30 @@ import {
   MinLength,
 } from 'class-validator';
 
+import { PageQueryDto } from '../../../platform/common/http/page-query.dto.js';
 import { Trim } from '../../../platform/common/validation/trim.decorator.js';
+
+export class AccountListQueryDto extends PageQueryDto {
+  @IsOptional()
+  @IsIn(['payable', 'receivable'])
+  kind?: 'payable' | 'receivable';
+
+  @IsOptional()
+  @IsIn(['open', 'paid', 'voided'])
+  state?: 'open' | 'paid' | 'voided';
+
+  // Part of the counterparty's name or of a reference, ignoring accents.
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(160)
+  search?: string;
+}
+
+export class AccountOverviewQueryDto {
+  @IsIn(['payable', 'receivable'])
+  kind!: 'payable' | 'receivable';
+}
 
 export class AccountSourceQueryDto {
   @IsIn(['purchase-settlement', 'sale'])

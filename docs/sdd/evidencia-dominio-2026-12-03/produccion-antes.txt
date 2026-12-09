@@ -1,0 +1,20 @@
+DATO   CNAME: gcp-us-west1-1.origin.onrender.com
+OK     resuelve por IPv4: 216.24.57.18, 216.24.57.16
+DATO   IPv6 (AAAA): sin registros
+OK     API y base disponibles: 200 en 243 ms (incluye el arranque si estaba dormida)
+OK     certificado: Google Trust Services, vence en 75 días
+OK     versión de TLS: TLSv1.3
+OK     HSTS: max-age=31536000; includeSubDomains
+OK     TLSv1 rechazado: rechazado
+OK     TLSv1.1 rechazado: rechazado
+OK     HTTP redirige a HTTPS: 301 → https://manay-api.onrender.com/
+FALLA  la API no se guarde (/api/v1/health/live): sin Cache-Control
+OK     la CDN no sirve la API (/api/v1/health/live): DYNAMIC
+FALLA  la API no se guarde (/api/v1/catalog/varieties): sin Cache-Control
+OK     la CDN no sirve la API (/api/v1/catalog/varieties): DYNAMIC
+OK     página de inicio: 200, 20061 bytes br
+FALLA  la CDN sirve la foto desde caché: DYNAMIC, DYNAMIC, DYNAMIC; public, max-age=86400
+OK     el límite sigue a un mismo cliente: 49, 48, 47, 46, 45, 44, 43, 42
+OK     no se puede inventar la dirección: la CDN rechaza con 403 a quien envía CF-Connecting-IP
+
+3 comprobaciones fallan.

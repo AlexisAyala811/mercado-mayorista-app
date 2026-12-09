@@ -20,7 +20,8 @@ services:
     # y sigue la versión anterior. Así las dos instancias no migran a la vez.
     preDeployCommand: node node_modules/typeorm/cli.js migration:run -d dist/platform/database/data-source.js
     healthCheckPath: /api/v1/health/ready
-    autoDeployTrigger: commit
+    # Solo despliega si pasan las comprobaciones del commit (spec 018).
+    autoDeployTrigger: checksPass
     buildFilter:
       paths:
         - backend/**
@@ -38,6 +39,10 @@ services:
         value: 480
       - key: TRUST_PROXY
         value: 1
+      # Render atiende detrás de Cloudflare, que escribe aquí la dirección del
+      # cliente; sin esto todos comparten los límites por dirección (spec 038).
+      - key: CLIENT_ADDRESS_HEADER
+        value: cf-connecting-ip
       - key: OPENAPI_ENABLED
         value: false
       - key: CORS_ORIGINS

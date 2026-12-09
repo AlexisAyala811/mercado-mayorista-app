@@ -4,8 +4,7 @@ import {
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, type EntityManager, type Repository } from 'typeorm';
+import { DataSource, In, type EntityManager } from 'typeorm';
 
 import { AuditService } from '../../shared/audit/audit.service.js';
 import { requireSameOperation } from '../../platform/common/domain/operation-replay.js';
@@ -27,40 +26,133 @@ import {
   CashMovementEntity,
 } from './entities/cash-movement.entity.js';
 import type {
+  AccountListQueryDto,
   AccountSourceQueryDto,
   RegisterPaymentDto,
   ReversePaymentDto,
 } from './http/account.dto.js';
+
+const counterpartyJoins = `LEFT JOIN providers p ON a.counterparty_type = 'provider' AND p.id = a.counterparty_id AND p.business_id = a.business_id
+  LEFT JOIN buyers b ON a.counterparty_type = 'buyer' AND b.id = a.counterparty_id AND b.business_id = a.business_id`;
+// Both cases of each accented letter: lower() leaves them capital when the
+// database has no locale.
+const accountSearchText = `translate(lower(COALESCE(p.name, b.name, '') || ' ' || a.id::text || ' ' || COALESCE(a.counterparty_id::text, '')), 'áàäâãéèëêíìïîóòöôõúùüûñçÁÀÄÂÃÉÈËÊÍÌÏÎÓÒÖÔÕÚÙÜÛÑÇ', 'aaaaaeeeeiiiiooooouuuuncaaaaaeeeeiiiiooooouuuunc')`;
+/** The same folding the app used when it searched its own copy. */
+export const foldAccents = (text: string) =>
+  text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('es-PE');
 
 @Injectable()
 export class AccountsService {
   constructor(
     private readonly dataSource: DataSource,
     private readonly audit: AuditService,
-    @InjectRepository(AccountEntity)
-    private readonly accounts: Repository<AccountEntity>,
-    @InjectRepository(AccountInstallmentEntity)
-    private readonly installments: Repository<AccountInstallmentEntity>,
-    @InjectRepository(AccountPaymentEntity)
-    private readonly payments: Repository<AccountPaymentEntity>,
   ) {}
 
-  async list(businessId: string, page: PageQueryDto) {
-    const [items, total] = await this.accounts.findAndCount({
-      where: { businessId },
-      order: { createdAt: 'DESC' },
-      skip: page.offset,
-      take: page.limit,
-    });
-    return toPage(await this.presentAccounts(businessId, items), total, page);
+  /**
+   * Spec 037 (RQ-37-03): every statement of one read sees the same instant, so a
+   * payment confirmed halfway can neither mix balances nor fail the request.
+   */
+  private snapshot<T>(read: (manager: EntityManager) => Promise<T>) {
+    return this.dataSource.transaction('REPEATABLE READ', read);
   }
 
-  async findBySource(businessId: string, source: AccountSourceQueryDto) {
-    const account = await this.accounts.findOne({
-      where: { businessId, sourceType: source.sourceType, sourceId: source.sourceId },
+  list(businessId: string, query: AccountListQueryDto) {
+    return this.snapshot((manager) => this.listIn(manager, businessId, query));
+  }
+
+  private async listIn(manager: EntityManager, businessId: string, query: AccountListQueryDto) {
+    const accounts = manager.getRepository(AccountEntity);
+    const where = ['a.business_id = $1'];
+    const values: unknown[] = [businessId];
+    const add = (condition: (position: string) => string, value: unknown) => {
+      values.push(value);
+      where.push(condition(`$${values.length}`));
+    };
+    if (query.kind) add((p) => `a.kind = ${p}::account_kind`, query.kind);
+    if (query.state) add((p) => `a.state = ${p}::account_state`, query.state);
+    const search = query.search ? foldAccents(query.search) : '';
+    if (search) add((p) => `strpos(${accountSearchText}, ${p}) > 0`, search);
+    if (!query.kind && !query.state && !search) {
+      const [items, total] = await accounts.findAndCount({
+        where: { businessId },
+        order: { createdAt: 'DESC', id: 'DESC' },
+        skip: query.offset,
+        take: query.limit,
+      });
+      return toPage(await this.presentAccounts(manager, businessId, items), total, query);
+    }
+    const from = `FROM accounts a ${counterpartyJoins} WHERE ${where.join(' AND ')}`;
+    const [{ total }] = await manager.query<[{ total: number }]>(`SELECT COUNT(*)::int AS total ${from}`, values);
+    const ids = await manager.query<{ id: string }[]>(
+      `SELECT a.id ${from} ORDER BY a.created_at DESC, a.id DESC LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
+      [...values, query.limit, query.offset],
+    );
+    const found = ids.length
+      ? await accounts.find({ where: { businessId, id: In(ids.map((row) => row.id)) } })
+      : [];
+    const byId = new Map(found.map((account) => [account.id, account]));
+    const ordered = ids.map((row) => byId.get(row.id)).filter((account) => account !== undefined);
+    return toPage(await this.presentAccounts(manager, businessId, ordered), total, query);
+  }
+
+  /**
+   * Spec 036 (RQ-36-03): the counts and the three totals of Deudas or Cobranzas
+   * (spec 011, RQ-ST06), added up in PostgreSQL over every account of the
+   * business instead of over a copy of all of them on the tablet.
+   */
+  async overview(businessId: string, kind: 'payable' | 'receivable') {
+    // A payment to a provider leaves the cash box and a collection enters it;
+    // the reversal of each moves the other way and is subtracted.
+    const paid = kind === 'payable' ? 'out' : 'in';
+    const [row] = await this.dataSource.query<Record<string, string>[]>(
+      `WITH today AS (SELECT (now() AT TIME ZONE 'America/Lima')::date AS day),
+       listed AS (
+         SELECT a.state, a.balance_cents,
+           (SELECT MIN(i.due_on) FROM account_installments i
+             WHERE i.account_id = a.id AND i.state = 'open' AND i.balance_cents > 0) AS next_due
+         FROM accounts a WHERE a.business_id = $1 AND a.kind = $2::account_kind
+       )
+       SELECT COUNT(*)::text AS "all",
+         COUNT(*) FILTER (WHERE state = 'open')::text AS open,
+         COUNT(*) FILTER (WHERE state = 'paid')::text AS paid,
+         COUNT(*) FILTER (WHERE state = 'voided')::text AS voided,
+         COALESCE(SUM(balance_cents) FILTER (WHERE state = 'open'), 0)::text AS pending,
+         COALESCE(SUM(balance_cents) FILTER (WHERE state = 'open' AND next_due < (SELECT day FROM today)), 0)::text AS overdue,
+         (SELECT COALESCE(SUM(CASE WHEN m.category = 'account-payment' THEN m.amount_cents ELSE -m.amount_cents END), 0)::text
+            FROM cash_movements m, today
+           WHERE m.business_id = $1
+             AND ((m.category = 'account-payment' AND m.direction::text = $3)
+               OR (m.category = 'account-payment-reversal' AND m.direction::text <> $3))
+             AND m.created_at >= (date_trunc('month', today.day)::timestamp AT TIME ZONE 'America/Lima')
+             AND m.created_at < ((today.day + 1)::timestamp AT TIME ZONE 'America/Lima')) AS month
+       FROM listed`,
+      [businessId, kind, paid],
+    );
+    return {
+      counts: { all: Number(row!.all), open: Number(row!.open), paid: Number(row!.paid), voided: Number(row!.voided) },
+      totals: { pendingCents: row!.pending, monthCents: row!.month, overdueCents: row!.overdue },
+    };
+  }
+
+  async cashSummary(businessId: string) {
+    const [row] = await this.dataSource.query<Record<string, string>[]>(
+      `SELECT COUNT(*)::text AS count,
+         COALESCE(SUM(amount_cents) FILTER (WHERE direction = 'in'), 0)::text AS incoming,
+         COALESCE(SUM(amount_cents) FILTER (WHERE direction = 'out'), 0)::text AS outgoing
+       FROM cash_movements WHERE business_id = $1`,
+      [businessId],
+    );
+    return { count: Number(row!.count), incomingCents: row!.incoming, outgoingCents: row!.outgoing };
+  }
+
+  findBySource(businessId: string, source: AccountSourceQueryDto) {
+    return this.snapshot(async (manager) => {
+      const account = await manager.getRepository(AccountEntity).findOne({
+        where: { businessId, sourceType: source.sourceType, sourceId: source.sourceId },
+      });
+      const [presented] = await this.presentAccounts(manager, businessId, account ? [account] : []);
+      return { account: presented ?? null };
     });
-    const [presented] = await this.presentAccounts(businessId, account ? [account] : []);
-    return { account: presented ?? null };
   }
 
   async listCashMovements(businessId: string, page: PageQueryDto) {
@@ -68,36 +160,37 @@ export class AccountsService {
       .getRepository(CashMovementEntity)
       .findAndCount({
         where: { businessId },
-        order: { createdAt: 'DESC' },
+        order: { createdAt: 'DESC', id: 'DESC' },
         skip: page.offset,
         take: page.limit,
       });
     return toPage(items, total, page);
   }
 
-  async get(businessId: string, id: string) {
-    const account = await this.accounts.findOne({ where: { businessId, id } });
-    if (!account) throw new NotFoundException('Cuenta no encontrada.');
-    const [installments, payments] = await Promise.all([
-      this.installments.find({
+  get(businessId: string, id: string) {
+    return this.snapshot(async (manager) => {
+      const account = await manager.getRepository(AccountEntity).findOne({ where: { businessId, id } });
+      if (!account) throw new NotFoundException('Cuenta no encontrada.');
+      // One connection per transaction: the statements run one after another.
+      const installments = await manager.getRepository(AccountInstallmentEntity).find({
         where: { accountId: id },
         order: { dueOn: 'ASC' },
-      }),
-      this.payments.find({
+      });
+      const payments = await manager.getRepository(AccountPaymentEntity).find({
         where: { accountId: id, businessId },
         order: { createdAt: 'DESC' },
-      }),
-    ]);
-    const [presented] = await this.presentAccounts(businessId, [account]);
-    return { account: presented!, installments, payments };
+      });
+      const [presented] = await this.presentAccounts(manager, businessId, [account]);
+      return { account: presented!, installments, payments };
+    });
   }
 
-  private async presentAccounts(businessId: string, accounts: AccountEntity[]) {
+  private async presentAccounts(manager: EntityManager, businessId: string, accounts: AccountEntity[]) {
     if (!accounts.length) return [];
-    const names = await this.dataSource.query<
-      { id: string; counterpartyName: string | null; projectionVersion: number; nextDueOn: string | null }[]
+    const names = await manager.query<
+      { id: string; counterpartyName: string | null; nextDueOn: string | null }[]
     >(
-      `SELECT a.id, a.version AS "projectionVersion", COALESCE(p.name, b.name) AS "counterpartyName",
+      `SELECT a.id, COALESCE(p.name, b.name) AS "counterpartyName",
          (SELECT MIN(i.due_on)::text FROM account_installments i
           WHERE i.account_id = a.id AND i.state = 'open' AND i.balance_cents > 0
             AND a.state = 'open') AS "nextDueOn"
@@ -108,9 +201,6 @@ export class AccountsService {
       [businessId, accounts.map((account) => account.id)],
     );
     const byId = new Map(names.map((row) => [row.id, row]));
-    if (accounts.some((account) => byId.get(account.id)?.projectionVersion !== account.version)) {
-      throw new ConflictException('Las cuentas cambiaron durante la consulta. Actualiza para consultar saldos y vencimientos coherentes.');
-    }
     return accounts.map((account) => ({
       id: account.id,
       businessId: account.businessId,
@@ -268,7 +358,8 @@ export class AccountsService {
         requireSameOperation(
           existing.accountId === accountId &&
             existing.isReversal &&
-            existing.reversedPaymentId === paymentId,
+            existing.reversedPaymentId === paymentId &&
+            existing.reason === input.reason,
         );
         return existing;
       }

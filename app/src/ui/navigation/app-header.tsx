@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { BrandMark } from '@/ui/components/brand-mark';
 import { SymbolView } from '@/ui/components/symbol';
 import { Text } from '@/ui/components/text';
-import { color, layout, spacing } from '@/ui/tokens';
+import { color, layout, spacing, touchTarget } from '@/ui/tokens';
 import { useAppChrome, type ChromeConnection } from './app-chrome';
 
 type AppHeaderProps = {
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   username: { color: color.textOnBrand, fontSize: 13, fontWeight: '700' },
   role: { color: color.onDeepMuted, fontSize: 13 },
   // 40 px plus the 8 px hitSlop on each side keeps the 48 px touch area (CL-FM07).
-  sync: { alignItems: 'center', flexDirection: 'row', gap: 6, minHeight: 40 },
+  sync: { alignItems: 'center', flexDirection: 'row', gap: 6, minHeight: touchTarget },
   dot: { borderRadius: 999, height: 8, width: 8 },
   syncText: { fontSize: 13, fontWeight: '600' },
   pressed: { opacity: 0.6 },
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   markTile: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderRadius: 12, height: 44, justifyContent: 'center', width: 44 },
   menuBrandName: { color: color.textOnBrand },
   menuBrandTagline: { color: '#C7E6D8' },
-  pill: { alignItems: 'center', borderRadius: 999, flexDirection: 'row', gap: 5, minHeight: 24, paddingHorizontal: 10 },
+  pill: { alignItems: 'center', borderRadius: 999, flexDirection: 'row', gap: 5, minHeight: touchTarget, paddingHorizontal: 10 },
   pillText: { fontSize: 12, fontWeight: '700' },
   menuBrand: { alignItems: 'center', flexDirection: 'row', flexShrink: 0, gap: 10 },
   brandCaps: { fontSize: 11, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase' },

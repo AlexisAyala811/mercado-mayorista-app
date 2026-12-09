@@ -37,7 +37,9 @@ export class VoidSack<S extends StoredSack, R> {
       );
       if (repeated) {
         requireSameOperation(
-          repeated.id === sackId && repeated.receptionId === receptionId,
+          repeated.id === sackId &&
+            repeated.receptionId === receptionId &&
+            repeated.correctionReason === order.reason,
         );
         return repeated;
       }

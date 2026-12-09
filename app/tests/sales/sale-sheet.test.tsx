@@ -9,7 +9,7 @@ import { DateDialog } from '@/features/sales/components/date-dialog';
 import { formatCivilDate, formatLocalDateInput } from '@/domain/shared/date';
 import { Keyboard } from 'react-native';
 import { getSale, loadSaleCatalogs } from '@/services/api/sales-api';
-import { createCatalogItem } from '@/services/api/catalog-api';
+import { createCatalogItem, updateCatalogItem } from '@/services/api/catalog-api';
 import { withChrome } from '../shared/with-chrome';
 
 // Spec 011 (RQ-ST14, CL-ST19): on the tablet the sale is one screen and each
@@ -173,6 +173,59 @@ it('registers a new buyer typed in the sheet before sending the sale, and keeps 
   expect(createCatalogItem).toHaveBeenCalledWith('test-token', 'buyers', { name: 'Mercado Nuevo', phone: '988', destinationDepartment: 'Junín' });
   expect(mockEnqueue.mock.calls[0]![0].body).toMatchObject({ buyerId: 'new-buyer', destinationDepartment: 'Junín' });
   expect(JSON.stringify(mockEnqueue.mock.calls[0]![0].body)).not.toContain('20608945123');
+  await act(async () => root.unmount());
+});
+
+// Spec 033: clearing the phone of a known buyer sends it empty, so the server
+// clears it; leaving the field out would send an empty change.
+it('clears the phone of a known buyer when the Mayorista erases it', async () => {
+  jest.mocked(updateCatalogItem).mockResolvedValue({ id: 'buyer', name: 'Comprador', phone: null, destinationDepartment: 'Lima', creditLimitCents: null });
+  let root!: ReactTestRenderer;
+  await act(async () => { root = create(withChrome(<SaleFlowScreen />)); });
+  await pickBuyer(root);
+  const phone = () => root.root.findAll((node) => node.props.label === 'N.° celular' && typeof node.props.onChangeText === 'function')[0]!;
+  expect(phone().props.value).toBe('999');
+  await act(async () => { phone().props.onChangeText(''); });
+  await weigh(root, ['50']);
+  await act(async () => { type(root, 'Precio por kilogramo, lote A (S/)', '2.00'); });
+  await act(async () => { press(root, 'Guardar venta'); });
+  await act(async () => { dialog(root, '¿Confirmar la venta?').props.onConfirm(); await Promise.resolve(); });
+  expect(updateCatalogItem).toHaveBeenCalledWith('test-token', 'buyers', 'buyer', { phone: '' });
+  expect(mockEnqueue.mock.calls[0]![0].body).toMatchObject({ buyerId: 'buyer' });
+  await act(async () => root.unmount());
+});
+
+// Spec 034: writing the whole name of a known buyer, without touching the
+// suggestion, must not be read as erasing their phone.
+it('keeps the phone of a known buyer whose name is typed in full', async () => {
+  let root!: ReactTestRenderer;
+  await act(async () => { root = create(withChrome(<SaleFlowScreen />)); });
+  const field = (label: string) => root.root.findAll((node) => node.props.label === label && typeof node.props.onChangeText === 'function')[0]!;
+  await act(async () => { field('Nombre del cliente / comprador').props.onChangeText('Comprador'); });
+  expect(field('N.° celular').props.value).toBe('999');
+  await act(async () => { field('Destino').props.onChangeText('Lima'); });
+  await weigh(root, ['50']);
+  await act(async () => { type(root, 'Precio por kilogramo, lote A (S/)', '2.00'); });
+  await act(async () => { press(root, 'Guardar venta'); });
+  await act(async () => { dialog(root, '¿Confirmar la venta?').props.onConfirm(); await Promise.resolve(); });
+  expect(updateCatalogItem).not.toHaveBeenCalled();
+  expect(createCatalogItem).not.toHaveBeenCalled();
+  expect(mockEnqueue.mock.calls[0]![0].body).toMatchObject({ buyerId: 'buyer' });
+  await act(async () => root.unmount());
+});
+
+// A phone filled by a match does not travel to a different, new buyer.
+it('drops the filled phone when the typed name stops matching, and clears the buyer with the record', async () => {
+  let root!: ReactTestRenderer;
+  await act(async () => { root = create(withChrome(<SaleFlowScreen />)); });
+  const field = (label: string) => root.root.findAll((node) => node.props.label === label && typeof node.props.onChangeText === 'function')[0]!;
+  await act(async () => { field('Nombre del cliente / comprador').props.onChangeText('Comprador'); });
+  await act(async () => { field('Nombre del cliente / comprador').props.onChangeText('Comprador Dos'); });
+  expect(field('N.° celular').props.value).toBe('');
+  await act(async () => { field('N.° celular').props.onChangeText('955'); });
+  await act(async () => { press(root, 'Limpiar registro'); });
+  expect(field('Nombre del cliente / comprador').props.value).toBe('');
+  expect(field('N.° celular').props.value).toBe('');
   await act(async () => root.unmount());
 });
 

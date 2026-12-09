@@ -1,0 +1,34 @@
+{
+ "volumen": {
+  "receptions": 210,
+  "sales": 210,
+  "accounts": 420,
+  "audit": 150,
+  "bytes": "11957939"
+ },
+ "filas": [
+  {
+   "vus": 50,
+   "instancias": 1,
+   "solicitudes": 4175,
+   "rps": 49.5,
+   "promedioMs": 6,
+   "medianaMs": 2,
+   "p95Ms": 18,
+   "p99Ms": 123,
+   "maxMs": 231,
+   "erroresPct": 65.27,
+   "rechazosPorLimite": 2659,
+   "fugas": 0,
+   "comprobacionesPct": 34.57,
+   "cpuMediaPct": 20,
+   "cpuMaxPct": 51,
+   "memoriaMaxMb": 229,
+   "conexionesMax": 7,
+   "activasMax": 1,
+   "bloqueadasMax": 0,
+   "consultasLentas": 0,
+   "k6": 99
+  }
+ ]
+}

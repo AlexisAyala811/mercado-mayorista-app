@@ -2,13 +2,13 @@
 
 - [x] Contrastar HU14, RF16 y RF23 con fuente documental y evidencia de alertas existentes.
 - [x] Registrar incorporación del módulo y aclaraciones de canal, destinatarios y alcance de código.
-- [ ] Actualizar todos los documentos del entregable y especificaciones relacionadas.
-- [ ] Actualizar diagramas afectados y sus fuentes, distinguiendo nivel general y C4.
+- [x] Actualizar todos los documentos del entregable y especificaciones relacionadas. *Evidencia (1 de diciembre de 2026):* [componentes arquitectónicos](../../docs/02-arquitectura-software/componentes-arquitectonicos.md); [requisitos funcionales](../../docs/01-analisis-de-sistema/03-requisitos-funcionales.md); [procesos y casos de uso](../../docs/01-analisis-de-sistema/10-procesos-y-casos-de-uso.md); el verificador de enlaces revisó 323 documentos sin errores.
+- [x] Actualizar diagramas afectados y sus fuentes, distinguiendo nivel general y C4. *Evidencia (1 de diciembre de 2026):* [nivel3-componentes.svg](../../img/fuentes-svg/nivel3-componentes.svg) (Mensajería usa Reportes para los avisos); [nivel2-contenedores.svg](../../img/fuentes-svg/nivel2-contenedores.svg); PNG renderizados con Chrome sin interfaz y revisados a ojo.
 - [ ] Actualizar propuesta Word y presentación de diez diapositivas.
-- [ ] Verificar trazabilidad, imágenes, enlaces y artefactos renderizados.
+- [x] Verificar trazabilidad, imágenes, enlaces y artefactos renderizados. *Evidencia (1 de diciembre de 2026):* [matriz de trazabilidad](../../docs/01-analisis-de-sistema/09-matriz-de-trazabilidad.md); verificador de enlaces y analizador de Mermaid sin errores; [verificación de arquitectura](../../docs/sdd/verificacion-arquitectura-2026-12-01.md).
 - [x] Resolver CL-MN01, CL-MN02 y CL-MN03 con el usuario.
 - [x] Fijar contratos y diseño de datos suficientes antes de implementar.
-- [ ] Implementar corte autorizado y pruebas pertinentes.
+- [x] Implementar corte autorizado y pruebas pertinentes. *Evidencia (1 de diciembre de 2026):* [messaging.spec.ts](../../backend/src/modules/messaging/messaging.spec.ts); [messaging-screen.test.tsx](../../app/tests/messaging/messaging-screen.test.tsx); [attachment.test.ts](../../app/tests/messaging/attachment.test.ts); la verificación en dispositivo sigue pendiente en las dos tareas finales.
 - [ ] Converger diseño, documentación, código y recorridos en dispositivo.
 
 ## Verificación y convergencia

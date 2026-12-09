@@ -233,8 +233,16 @@ export class ReceptionService {
         where: { businessId: identity.businessId, id },
       });
       if (!reception) throw new NotFoundException('Recepción no encontrada.');
-      if (reception.voidOperationId === input.clientOperationId)
+      if (reception.voidOperationId === input.clientOperationId) {
+        requireSameOperation(reception.voidReason === input.reason);
         return reception;
+      }
+      // Under the operation lock: the identifier is not another reception's void.
+      requireSameOperation(
+        !(await repository.exists({
+          where: { businessId: identity.businessId, voidOperationId: input.clientOperationId },
+        })),
+      );
       if (reception.version !== input.expectedReceptionVersion) {
         throw new ConflictException({
           code: 'reception-version-conflict',

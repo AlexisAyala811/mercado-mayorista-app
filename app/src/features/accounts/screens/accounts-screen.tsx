@@ -10,12 +10,18 @@ import { useSession } from "@/features/auth/session/session-provider";
 import { useSyncQueue } from "@/features/sync/sync-queue-provider";
 import { ApiError } from "@/services/api/api-client";
 import {
+  findAccountBySource,
   getAccount,
-  listAccounts,
-  listCashMovements,
+  getAccountOverview,
+  getCashSummary,
+  listAccountPage,
+  listCashPage,
   type Account,
   type AccountDetail,
+  type AccountOverview,
+  type AccountState,
   type CashMovement,
+  type CashSummary,
   type Payment,
 } from "@/services/api/operations-api";
 import {
@@ -36,11 +42,9 @@ import { reviewAccountPayment } from "@/domain/accounts/payment-review";
 import { paymentWasReversed, reviewPaymentReversal } from "@/domain/accounts/reversal-review";
 import {
   accountCounterpartyName,
-  filterAccounts,
   type AccountFilters,
 } from "@/domain/accounts/account-filters";
-import { accountTotals } from "@/domain/accounts/account-totals";
-import { formatCivilDate, formatInstantDateTime, formatLimaDateInput } from "@/domain/shared/date";
+import { formatCivilDate, formatInstantDateTime } from "@/domain/shared/date";
 
 // Spec 011 (CL-FM18): one screen per kind, Deudas or Cobranzas.
 // openSourceId (spec 011, RQ-ST05): «Abonar» / «Cobrar» from Ver compras or Ver
@@ -62,13 +66,20 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
     mounted.current = true;
     return () => { mounted.current = false; collectionRequest.current += 1; };
   }, []);
-  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [page, setPage] = useState<{ items: Account[]; total: number }>({ items: [], total: 0 });
+  const [overview, setOverview] = useState<AccountOverview | null>(null);
+  const [cashSummary, setCashSummary] = useState<CashSummary | null>(null);
+  const [movements, setMovements] = useState<{ items: CashMovement[]; total: number } | null>(null);
+  const [paging, setPaging] = useState(false);
+  const [sourceMissing, setSourceMissing] = useState(false);
+  const pageRequest = useRef(0);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (searchTimer.current) clearTimeout(searchTimer.current); }, []);
   const [accountFilters, setAccountFilters] = useState<AccountFilters>({
     search: "",
     kind,
     state: "all",
   });
-  const [cash, setCash] = useState<CashMovement[]>([]);
   const [showCash, setShowCash] = useState(false);
   const [collectionError, setCollectionError] = useState<string | null>(null);
   const [collectionsReady, setCollectionsReady] = useState(false);
@@ -115,28 +126,37 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
     setError(null);
     setConfirm(true);
   }
+  const failureOf = (cause: unknown) => (cause instanceof Error ? cause.message : "No se pudieron cargar las cuentas.");
+  const readCollections = (state: AccountState | "all", search: string) =>
+    Promise.all([
+      getAccountOverview(token, kind),
+      listAccountPage(token, { kind, state, search, offset: 0 }),
+      getCashSummary(token),
+    ]);
+  function publish([totals, first, box]: Awaited<ReturnType<typeof readCollections>>) {
+    setOverview(totals);
+    setPage({ items: first.items, total: first.total });
+    setCashSummary(box);
+    setMovements(null);
+    setShowCash(false);
+    setCollectionsReady(true);
+    setCollectionError(null);
+  }
   async function load() {
     const requestId = ++collectionRequest.current;
+    pageRequest.current += 1;
     setLoading(true);
     setError(null);
     setCollectionError(null);
     try {
-      const [page, movements] = await Promise.all([
-        listAccounts(token),
-        listCashMovements(token),
-      ]);
+      const value = await readCollections(accountFilters.state, accountFilters.search);
       if (!mounted.current || requestId !== collectionRequest.current) return;
-      setAccounts(page.items);
-      setCash(movements.items);
-      setCollectionsReady(true);
+      publish(value);
     } catch (e) {
       if (!mounted.current || requestId !== collectionRequest.current) return;
       setCollectionsReady(false);
       if (e instanceof ApiError && e.status === 401) await invalidateSession();
-      else
-        setCollectionError(
-          e instanceof Error ? e.message : "No se pudieron cargar las cuentas.",
-        );
+      else setCollectionError(failureOf(e));
     } finally {
       if (mounted.current && requestId === collectionRequest.current) setLoading(false);
     }
@@ -144,23 +164,14 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
   useEffect(() => {
     let active = true;
     const requestId = ++collectionRequest.current;
-    Promise.all([listAccounts(token), listCashMovements(token)])
-      .then(([p, m]) => {
-        if (active && requestId === collectionRequest.current) {
-          setAccounts(p.items);
-          setCash(m.items);
-          setCollectionsReady(true);
-          setCollectionError(null);
-        }
+    readCollections("all", "")
+      .then((value) => {
+        if (active && requestId === collectionRequest.current) publish(value);
       })
       .catch((e) => {
         if (!active || requestId !== collectionRequest.current) return;
         if (e instanceof ApiError && e.status === 401) void invalidateSession();
-        else setCollectionError(
-            e instanceof Error
-              ? e.message
-              : "No se pudieron cargar las cuentas.",
-          );
+        else setCollectionError(failureOf(e));
       })
       .finally(() => {
         if (active && requestId === collectionRequest.current) setLoading(false);
@@ -168,7 +179,53 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
     return () => {
       active = false;
     };
-  }, [token, invalidateSession]);
+    // The token and the kind identify the screen (its key); reading once is intended.
+  }, [token, kind, invalidateSession]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function readPage(filters: AccountFilters, offset: number) {
+    const requestId = ++pageRequest.current;
+    setPaging(true);
+    try {
+      const next = await listAccountPage(token, { kind, state: filters.state, search: filters.search, offset });
+      if (!mounted.current || requestId !== pageRequest.current) return;
+      setPage((current) => {
+        if (!offset) return { items: next.items, total: next.total };
+        const known = new Set(current.items.map((item) => item.id));
+        return { items: [...current.items, ...next.items.filter((item) => !known.has(item.id))], total: next.total };
+      });
+    } catch (e) {
+      if (!mounted.current || requestId !== pageRequest.current) return;
+      if (e instanceof ApiError && e.status === 401) await invalidateSession();
+      else {
+        // No partial financial list: the screen asks to read everything again.
+        setCollectionsReady(false);
+        setCollectionError(failureOf(e));
+      }
+    } finally {
+      if (mounted.current && requestId === pageRequest.current) setPaging(false);
+    }
+  }
+  function changeFilters(next: AccountFilters, wait: number) {
+    setAccountFilters(next);
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    pageRequest.current += 1;
+    if (!wait) { void readPage(next, 0); return; }
+    searchTimer.current = setTimeout(() => { void readPage(next, 0); }, wait);
+  }
+  async function readMovements(offset: number) {
+    try {
+      const next = await listCashPage(token, offset);
+      if (!mounted.current) return;
+      setMovements((current) => ({ items: offset && current ? [...current.items, ...next.items] : next.items, total: next.total }));
+    } catch (e) {
+      if (!mounted.current) return;
+      setShowCash(false);
+      setError(failureOf(e));
+    }
+  }
+  function toggleCash() {
+    if (!showCash && !movements) void readMovements(0);
+    setShowCash(!showCash);
+  }
   async function open(account: Account, payNow = false) {
     setLoading(true);
     setError(null);
@@ -188,12 +245,18 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
   }
   useEffect(() => {
     if (!openSourceId || openedSource.current || !collectionsReady) return;
-    const account = accounts.find((item) => item.kind === kind && item.sourceId === openSourceId);
-    if (!account) return;
     openedSource.current = true;
-    void Promise.resolve().then(() => open(account, account.state === "open"));
+    // The account may be far down the list: it is asked for by its origin.
+    findAccountBySource(token, kind === "payable" ? "purchase-settlement" : "sale", openSourceId).then(
+      ({ account }) => {
+        if (!mounted.current) return;
+        if (!account || account.kind !== kind) { setSourceMissing(true); return; }
+        void open(account, account.state === "open");
+      },
+      (cause: unknown) => { if (mounted.current) setError(failureOf(cause)); },
+    );
     // open only reads the account; running once per request is intended.
-  }, [accounts, collectionsReady, kind, openSourceId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [collectionsReady, kind, openSourceId]); // eslint-disable-line react-hooks/exhaustive-deps
   async function refreshDetail(accountId: string) {
     const value = await getAccount(token, accountId);
     if (!mounted.current) return false;
@@ -472,35 +535,20 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
         />
       </>
     );
-  const incoming = cash
-    .filter((x) => x.direction === "in")
-    .reduce((sum, x) => sum + BigInt(x.amountCents), 0n);
-  const outgoing = cash
-    .filter((x) => x.direction === "out")
-    .reduce((sum, x) => sum + BigInt(x.amountCents), 0n);
-  const kindAccounts = accounts.filter((account) => account.kind === kind);
-  const visibleAccounts = filterAccounts(kindAccounts, accountFilters);
-  const stateCounts = {
-    all: kindAccounts.length,
-    open: kindAccounts.filter((account) => account.state === "open").length,
-    paid: kindAccounts.filter((account) => account.state === "paid").length,
-    voided: kindAccounts.filter((account) => account.state === "voided").length,
-  };
-  const sourceMissing = Boolean(openSourceId) && collectionsReady && !kindAccounts.some((account) => account.sourceId === openSourceId);
-  const totals = collectionsReady
-    ? accountTotals(kind, accounts, cash, formatLimaDateInput(), (iso) => formatLimaDateInput(new Date(iso)))
-    : null;
+  const incoming = BigInt(cashSummary?.incomingCents ?? "0");
+  const outgoing = BigInt(cashSummary?.outgoingCents ?? "0");
   return (
     <AccountsOverview
       copy={copy}
-      accounts={visibleAccounts} total={kindAccounts.length} ready={collectionsReady}
+      accounts={page.items} total={overview?.counts.all ?? 0} ready={collectionsReady}
+      more={page.items.length < page.total ? { remaining: page.total - page.items.length, busy: paging, onMore: () => void readPage(accountFilters, page.items.length) } : undefined}
       search={accountFilters.search}
-      onSearch={(search) => setAccountFilters(current => ({ ...current, search }))}
+      onSearch={(search) => changeFilters({ ...accountFilters, search }, 300)}
       onOpen={(account) => void open(account)} onRefresh={() => void load()}
       onSettle={(account) => void open(account, true)}
-      totals={totals} counts={stateCounts} stateFilter={accountFilters.state}
-      onStateFilter={(state) => setAccountFilters((current) => ({ ...current, state }))}
-      onClearFilters={() => setAccountFilters({ search: "", kind, state: "all" })}
+      totals={collectionsReady ? overview?.totals ?? null : null} counts={overview?.counts ?? { all: 0, open: 0, paid: 0, voided: 0 }} stateFilter={accountFilters.state}
+      onStateFilter={(state) => changeFilters({ ...accountFilters, state }, 0)}
+      onClearFilters={() => changeFilters({ search: "", kind, state: "all" }, 0)}
       onNewSource={() => router.push((copy.originSource === "purchase" ? "/purchase-flow" : "/sale-flow") as Href)}
       onSwitchKind={() => router.replace((copy.originSource === "purchase" ? "/collections" : "/debts") as Href)}
       feedback={error || !collectionsReady || sourceMissing ? <>
@@ -510,16 +558,17 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
       </> : null}
     >
       {collectionsReady ? <>
-      <AppCard title="Movimientos de caja" description={`${cash.length} movimientos de toda la caja del negocio. Los totales incluyen la colección completa.`}>
+      <AppCard title="Movimientos de caja" description={`${cashSummary?.count ?? 0} movimientos de toda la caja del negocio. Los totales incluyen la colección completa.`}>
         <View style={styles.metrics}>
           <MetricTile label="Entradas" value={formatMoney(incoming.toString())} />
           <MetricTile label="Salidas" value={formatMoney(outgoing.toString())} />
           <MetricTile label="Neto" value={formatMoney((incoming - outgoing).toString())} />
         </View>
-        {cash.length ? (
+        {cashSummary?.count ? (
           <>
-          <AppButton label={showCash ? "Ocultar movimientos de caja" : "Ver movimientos de caja"} tone="secondary" accessibilityState={{ expanded: showCash }} onPress={() => setShowCash(current => !current)} />
-          {showCash ? cash.map((x) => (
+          <AppButton label={showCash ? "Ocultar movimientos de caja" : "Ver movimientos de caja"} tone="secondary" accessibilityState={{ expanded: showCash }} onPress={toggleCash} />
+          {showCash && !movements ? <LoadingState label="Consultando movimientos de caja" /> : null}
+          {showCash ? movements?.items.map((x) => (
             <View key={x.id} style={styles.row}>
               <View>
                 <Text style={styles.text}>
@@ -536,6 +585,7 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
               </Text>
             </View>
           )) : null}
+          {showCash && movements && movements.items.length < movements.total ? <AppButton label={`Ver más movimientos (${movements.total - movements.items.length})`} tone="secondary" onPress={() => void readMovements(movements.items.length)} /> : null}
           </>
         ) : (
           <EmptyState

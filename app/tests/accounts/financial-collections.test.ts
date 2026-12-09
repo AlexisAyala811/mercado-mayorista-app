@@ -1,10 +1,6 @@
 import { ApiUnavailableError, apiRequest } from "@/services/api/api-client";
 import { loadCollectionPages } from "@/services/api/collection-pages";
-import { listAllReceptions } from "@/services/api/reception-api";
-import { listAllSales } from "@/services/api/sales-api";
 import {
-  listAccounts,
-  listCashMovements,
   listCarriers,
   listVehicles,
   listFreightEntries,
@@ -19,15 +15,11 @@ jest.mock("@/services/api/api-client", () => ({
 beforeEach(() => jest.resetAllMocks());
 
 it.each([
-  ["/accounts", listAccounts],
-  ["/accounts/cash/movements", listCashMovements],
   ["/logistics/carriers", listCarriers],
   ["/logistics/vehicles", listVehicles],
-  ["/freight/entries", listFreightEntries],
+  ["/freight/entries?state=pending", listFreightEntries],
   ["/stowage/groups", listWorkGroups],
-  ["/stowage/entries", listStowageEntries],
-  ["/receptions", listAllReceptions],
-  ["/sales", listAllSales],
+  ["/stowage/entries?state=pending", listStowageEntries],
 ] as const)(
   "loads the record beyond 100 for %s without omitting authorization",
   async (path, load) => {
@@ -44,7 +36,7 @@ it.each([
     expect(page.items[100].id).toBe("item-100");
     expect(apiRequest).toHaveBeenNthCalledWith(
       2,
-      `${path}?limit=100&offset=100`,
+      `${path}${path.includes("?") ? "&" : "?"}limit=100&offset=100`,
       { token: "verified-token" },
     );
   },

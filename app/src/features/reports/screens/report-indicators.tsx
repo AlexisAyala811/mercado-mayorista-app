@@ -24,7 +24,7 @@ export function ReportIndicators({ overview: o }: { overview: OperationOverview 
         <MetricTile appearance="stitch" icon="inventory_2" label="Volumen total acopiado" tone="success" value={formatKilograms(o.weightKg)} description={`${o.sacks} sacos${perSack ? ` · prom. ${perSack} kg/saco` : ''}`} />
         <MetricTile appearance="stitch" icon="price_change" label="Precio prom. ponderado" value={averagePricePerKilogram(o.totalAmountCents, o.weightKg) ?? 'Sin peso'} description="Importe entre kilos del período" />
         {o.counterpartyCount !== undefined ? <MetricTile appearance="stitch" icon="groups" label="Productores atendidos" value={o.counterpartyCount} description={`${o.varietyCount ?? '—'} variedades`} /> : null}
-        <MetricTile appearance="stitch" icon="pending_actions" label="Saldo pendiente del período" tone="danger" value={formatMoney(o.currentBalanceCents)} description={`${o.openAccountCount} cuentas abiertas`} />
+        <MetricTile appearance="stitch" icon="pending_actions" label="Saldo pendiente del período" tone="danger" value={formatMoney(o.currentBalanceCents)} description={`${o.openAccountCount} ${String(o.openAccountCount) === '1' ? 'cuenta abierta' : 'cuentas abiertas'}`} />
       </View>
     ) : (
       <>

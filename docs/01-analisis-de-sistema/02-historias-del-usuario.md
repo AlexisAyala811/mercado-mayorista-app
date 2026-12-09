@@ -1,6 +1,6 @@
 # Historias de usuario
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Entregable:** 1 · **Versión:** 2.0 · **Actualización:** 29 de octubre de 2026
+> **Proyecto:** Gestión comercial mayorista de papa · **Entregable:** 1 · **Versión:** 2.1 · **Actualización:** 1 de diciembre de 2026
 
 | ID | Historia de usuario | Módulo |
 | --- | --- | --- |
@@ -21,11 +21,14 @@
 | HU15 | Como mayorista, quiero compartir archivos PDF, documentos Word e imágenes con un comprador o proveedor por WhatsApp o correo mediante confirmación manual, para comunicar documentos relacionados con el negocio. | Mensajería |
 | HU16 | Como mayorista, quiero generar el estado de cuenta de un comprador con lo que debe, sus abonos y vencimientos, y enviárselo por WhatsApp, para que conozca su saldo pendiente. | Documentos y Mensajería |
 
+| HU17 | Como Administrador de la plataforma, quiero dar de alta a cada comerciante y atender su cuenta (suspender, reactivar, restablecer la contraseña del Mayorista y cerrar sesiones) sin ver sus operaciones, para ofrecer el sistema a varios comerciantes con soporte. | Identidad y acceso |
+
 ## Notas de alcance
 
 - HU01 y HU03 incorporan calidad y procedencia por saco y por línea de venta (decisión CL-13). Se admite la opción «No informada».
 - HU09 agrupa flete y estiba en el módulo de Costos logísticos; ambos se liquidan con una salida de caja.
 - HU10 genera los documentos; HU15 y HU16 los envían. El envío es manual: la aplicación abre WhatsApp o correo con el archivo listo y el Mayorista confirma el contacto. No se envían mensajes automáticos.
 - HU16 se incorpora el 29 de octubre de 2026 y continúa la numeración sin renumerar historias anteriores.
+- HU17 se incorpora el 1 de diciembre de 2026 para dar historia al requisito RF28, que nació en la [spec 023](../../specs/023-administrador-comerciantes/spec.md) a petición del usuario y no tenía historia. Su actor es el Administrador, no un comerciante.
 
 Los requisitos y criterios de aceptación de cada historia están en [requisitos funcionales](03-requisitos-funcionales.md).

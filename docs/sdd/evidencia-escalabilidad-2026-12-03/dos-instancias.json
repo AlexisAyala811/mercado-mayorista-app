@@ -1,0 +1,18 @@
+[
+ {
+  "check": "Sesión creada en una instancia y usada en la otra",
+  "observed": "válida"
+ },
+ {
+  "check": "La misma venta enviada a la vez a las dos instancias",
+  "observed": "un solo registro"
+ },
+ {
+  "check": "Variedad creada en una instancia, vista desde la otra",
+  "observed": "no al instante (copia en memoria); sí pasado el plazo de 3 s"
+ },
+ {
+  "check": "Límite de 5 por minuto repartiendo entre dos instancias",
+  "observed": "aceptó 10: cada instancia cuenta por su lado"
+ }
+]

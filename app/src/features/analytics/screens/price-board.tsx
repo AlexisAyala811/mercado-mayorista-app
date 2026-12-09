@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/ui/components/text';
 
 import type { AnalyticsPoint } from '@/domain/analytics/analytics';
@@ -22,6 +22,8 @@ export function PriceBoard({ token, refreshKey = 0 }: { token: string; refreshKe
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // On a phone the columns do not fit: each figure carries its own name.
+  const narrow = useWindowDimensions().width < 600;
   useEffect(() => {
     let active = true;
     const to = formatLimaDateInput();
@@ -76,7 +78,7 @@ export function PriceBoard({ token, refreshKey = 0 }: { token: string; refreshKe
               <Text accessibilityRole="header" style={styles.section}>Cotizaciones por variedad</Text>
               <Text style={styles.note}>{cards.length} {cards.length === 1 ? 'variedad' : 'variedades'}</Text>
             </View>
-            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.row, styles.head]}>
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.row, styles.head, narrow && styles.hidden]}>
               <Text style={[styles.th, styles.cName]}>Variedad</Text>
               <Text style={[styles.th, styles.cPrice]}>Compra pactada</Text>
               <Text style={[styles.th, styles.cPrice]}>Venta pactada</Text>
@@ -89,16 +91,17 @@ export function PriceBoard({ token, refreshKey = 0 }: { token: string; refreshKe
               const active = selected?.varietyId === card.varietyId;
               return (
                 <View key={card.varietyId} style={[styles.row, index % 2 === 1 && styles.rowBand]}>
-                  <View style={[styles.cName, styles.nameCell]}>
+                  <View style={[styles.cName, styles.nameCell, narrow && styles.nameNarrow]}>
                     <Text style={[styles.variety, active && styles.varietyActive]}>{card.varietyName}</Text>
                     <Text style={styles.quoteMeta}>{weekLine(card.sale ?? card.purchase)}{trend.tone === 'neutral' ? '' : <Text style={trend.tone === 'up' ? styles.trendUp : styles.trendDown}>{` · ${trend.label}`}</Text>}</Text>
                   </View>
-                  <Price label="Compra pactada" value={card.purchase} />
-                  <Price label="Venta pactada" value={card.sale} />
-                  <View accessible accessibilityLabel={difference ? `Diferencia venta menos compra: ${difference.display} por kilo` : 'Diferencia: falta compra o venta'} style={styles.cPrice}>
+                  <Price caption={narrow ? 'Compra' : undefined} label="Compra pactada" value={card.purchase} />
+                  <Price caption={narrow ? 'Venta' : undefined} label="Venta pactada" value={card.sale} />
+                  <View accessible accessibilityLabel={difference ? `Diferencia venta menos compra: ${difference.display} por kilo` : 'Diferencia: falta compra o venta'} style={[styles.cPrice, narrow && styles.priceNarrow]}>
+                    {narrow ? <Text style={styles.quoteMeta}>Diferencia</Text> : null}
                     <Text style={[styles.priceValue, difference && (difference.value < 0n ? styles.differenceNegative : styles.differenceValue)]}>{difference ? difference.display : '—'}</Text>
                   </View>
-                  <View style={styles.cAction}>
+                  <View style={[styles.cAction, narrow && styles.actionNarrow]}>
                     <Pressable accessibilityLabel={`Ver evolución de ${card.varietyName}`} accessibilityRole="button" accessibilityState={{ selected: active }} onPress={() => setSelectedId(card.varietyId)} style={styles.history}>
                       <Text style={[styles.historyText, active && styles.historyTextActive]}>{active ? 'Evolución ‹' : 'Evolución ›'}</Text>
                     </Pressable>
@@ -149,9 +152,10 @@ function weekLine(price: BoardPrice | null) {
   return price ? `Semana del ${formatCivilDate(price.weekStart)}${price.complete ? '' : ' (en curso)'}` : 'Sin operaciones';
 }
 
-function Price({ label, value }: { label: string; value: BoardPrice | null }) {
+function Price({ caption, label, value }: { caption?: string; label: string; value: BoardPrice | null }) {
   return (
-    <View style={styles.cPrice} accessible accessibilityLabel={value ? `${label}: S/ ${boardPrice(value.price)} por kilo, semana del ${formatCivilDate(value.weekStart)}` : `${label}: sin operaciones`}>
+    <View style={[styles.cPrice, caption !== undefined && styles.priceNarrow]} accessible accessibilityLabel={value ? `${label}: S/ ${boardPrice(value.price)} por kilo, semana del ${formatCivilDate(value.weekStart)}` : `${label}: sin operaciones`}>
+      {caption ? <Text style={styles.quoteMeta}>{caption}</Text> : null}
       <Text style={styles.priceValue}>{value ? `S/ ${boardPrice(value.price)}` : '—'}</Text>
     </View>
   );
@@ -176,18 +180,22 @@ const styles = StyleSheet.create({
   trendUp: { color: color.success, fontWeight: '700' },
   trendDown: { color: color.danger, fontWeight: '700' },
   columns: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
-  left: { flexBasis: 520, flexGrow: 1.6, minWidth: 0 },
-  right: { flexBasis: 300, flexGrow: 1, gap: 20, minWidth: 0 },
+  left: { flexBasis: 520, flexGrow: 1.6, flexShrink: 1, maxWidth: '100%', minWidth: 0 },
+  right: { flexBasis: 300, flexGrow: 1, flexShrink: 1, gap: 20, maxWidth: '100%', minWidth: 0 },
   sectionHead: { alignItems: 'baseline', flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 8 },
   section: { color: color.textPrimary, fontSize: 18, fontWeight: '700' },
   head: { borderBottomColor: rule.strong, minHeight: 36, paddingVertical: 6 },
   th: { color: color.textSecondary, fontSize: 13, fontWeight: '700', textAlign: 'right' },
-  row: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: 12, minHeight: 60, paddingHorizontal: 8, paddingVertical: 8 },
+  row: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', flexWrap: 'wrap', gap: 12, minHeight: 60, paddingHorizontal: 8, paddingVertical: 8 },
   rowBand: { backgroundColor: band },
   cName: { flexBasis: 160, flexGrow: 1.4, flexShrink: 1, minWidth: 0, textAlign: 'left' },
-  cPrice: { alignItems: 'flex-end', flexBasis: 90, flexGrow: 1, minWidth: 0 },
+  cPrice: { alignItems: 'flex-end', flexBasis: 90, flexGrow: 1, flexShrink: 1, minWidth: 0 },
   cAction: { alignItems: 'flex-end', width: 112 },
   nameCell: { gap: 2 },
+  hidden: { display: 'none' },
+  nameNarrow: { flexBasis: '100%' },
+  priceNarrow: { alignItems: 'flex-start', flexBasis: 70 },
+  actionNarrow: { alignItems: 'flex-start', width: '100%' },
   variety: { color: color.textPrimary, fontSize: 16, fontWeight: '700' },
   varietyActive: { textDecorationLine: 'underline' },
   quoteMeta: { color: color.textSecondary, fontSize: 13 },

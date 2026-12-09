@@ -107,5 +107,5 @@ const createStyles = () => StyleSheet.create({
   screen: { gap: spacing.xl },
   columns: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   column: { flexBasis: 260, flexGrow: 1 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
+  actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
 });

@@ -1,6 +1,6 @@
 # Requisitos funcionales
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Entregable:** 1 · **Versión:** 2.1 · **Actualización:** 26 de noviembre de 2026
+> **Proyecto:** Gestión comercial mayorista de papa · **Entregable:** 1 · **Versión:** 2.2 · **Actualización:** 1 de diciembre de 2026
 
 | Módulo | Código | Requisito |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ RF08 y RF09 (control de existencias) se retiraron del alcance el 7 de octubre de
 
 | Historia | Requisitos | Criterio de aceptación |
 | --- | --- | --- |
-| HU01 | RF04–RF06B | Cada saco conserva variedad, calidad, procedencia, bruto, tara y neto; los totales por variedad y cargamento coinciden con el detalle; cerrar el pesaje no crea existencias. |
+| HU01 | RF03–RF06B | Cada saco conserva variedad, calidad, procedencia, bruto, tara y neto; los totales por variedad y cargamento coinciden con el detalle; cerrar el pesaje no crea existencias. |
 | HU02 | RF07, RF14 | Bruto, flete, adelantos, descuentos y líquido se calculan en céntimos; el pago al contado genera una salida de caja y el crédito, una cuenta por pagar con cuotas que suman el líquido. |
 | HU03 | RF10, RF11, RF13 | La venta conserva comprador, destino, líneas, pesos, sacos y flete; al contado genera ingreso de caja y a crédito una cuenta por cobrar; no descuenta mercadería. |
 | HU04 | RF13, RF14 | Cada cuenta muestra origen, contraparte, vencimientos, abonos y saldo, solo del negocio del Mayorista. |
@@ -55,6 +55,18 @@ RF08 y RF09 (control de existencias) se retiraron del alcance el 7 de octubre de
 | HU14 | RF16, RF23 | Se avisa de cuentas vencidas o por vencer; el Mayorista puede enviar un recordatorio manual desde el aviso. |
 | HU15 | RF25, RF26 | Solo se aceptan formatos permitidos de hasta 20 MiB; cada intento queda registrado; el sistema no afirma entrega ni lectura. |
 | HU16 | RF27, RF25, RF26 | El estado de cuenta coincide con los saldos de Cuentas y caja a la fecha de corte; un comprador sin deuda obtiene saldo cero; el documento enviado se conserva. |
+| HU17 | RF28 | Un comerciante nuevo recibe negocio y Mayorista con contraseña temporal; suspenderlo cierra sus sesiones y bloquea su ingreso; el Administrador recibe `403` en toda ruta de operaciones. |
+
+### Criterios de aceptación de requisitos sin historia propia
+
+RF17 no nace de una historia y RF03 y RF11 solo tenían un criterio indirecto. Se escriben en formato Dado / Cuando / Entonces y se comprueban con las pruebas que indica la [matriz de trazabilidad](09-matriz-de-trazabilidad.md). Son criterios sobre lo que el sistema ya hace; no añaden alcance.
+
+| Requisito | Criterio | Cómo se comprueba |
+| --- | --- | --- |
+| RF03 | **Dado** un proveedor o comprador registrado por el Mayorista, **cuando** lo desactiva, **entonces** deja de ofrecerse para nuevas operaciones y las anteriores conservan sus datos | `shared/catalog/catalog.service.spec.ts`; `app/tests/catalogs/` |
+| RF11 | **Dado** un comprador con límite de crédito, **cuando** una venta a crédito lo supera, **entonces** el servidor la rechaza, salvo que el Mayorista autorice expresamente excederlo (queda auditado; si lo pide el Encargado, `403`). **Dado** un descuento mayor al importe, **cuando** se confirma la venta, **entonces** se rechaza | `modules/sales/sales.service.spec.ts`. El límite de descuento configurable no existe (ver brechas) |
+| RF17 | **Dado** un periodo y un filtro, **cuando** el Mayorista consulta el reporte, **entonces** ve solo operaciones de su negocio, con los mismos importes que las consultas de origen, y puede exportarlo | `reports-and-analytics/reports/report-page.spec.ts`, `report-export.spec.ts`, `reports-scope.spec.ts` |
+| RF28 | Ver HU17 | `test/merchant-administration.e2e-spec.ts`; [verificación](../sdd/verificacion-administrador-comerciantes-2026-11-26.md) |
 
 ## Relación con las especificaciones de implementación
 
@@ -68,6 +80,8 @@ RF08 y RF09 (control de existencias) se retiraron del alcance el 7 de octubre de
 | 006 Reportes y comprobantes | Documentos; Reportes y analítica | RF12, RF16–RF18, RF24, RF27 |
 | 007 Analítica progresiva | Reportes y analítica | RF19, RF20 |
 | 008 Mensajería y notificaciones | Mensajería | RF16, RF23, RF25, RF26 |
+| 009 Estado de cuenta del comprador | Documentos | RF27 |
+| 010 Lotes con precio propio y flete elegible | Recepción y compras | RF07 |
 | 023 Administrador de comerciantes | Identidad y acceso | RF01, RF28 |
 
 ## Alcance: registro comercial sin control de existencias
@@ -90,6 +104,7 @@ Desde el 7 de octubre de 2026 el sistema conserva compras, pesajes, ventas y des
 
 | Requisito | Situación |
 | --- | --- |
-| RF11 | El backend valida que los descuentos no superen el importe y aplica un límite de crédito por comprador; no existe un límite de descuento configurable. |
-| RF27 | Requisito nuevo, pendiente de especificar e implementar. |
+| RF11 | El backend valida que los descuentos no superen el importe y aplica un límite de crédito por comprador, que solo el Mayorista puede autorizar exceder ([RN11](11-reglas-de-negocio.md)); no existe un límite de descuento configurable. |
+| RF27 | Implementado en API y app (spec 009). Faltan la verificación en dispositivo (T944) y el diseño en Figma (T950). |
+| RF19, RF20 | Motor, evaluación y guardas implementados; la spec 007 mantiene abiertas las tareas T707–T710 y la estimación solo se habilita al cumplir CL-08. |
 | RF16 | Las operaciones pendientes de sincronizar se muestran en la aplicación Android; los avisos de vencimiento los entrega la API. |

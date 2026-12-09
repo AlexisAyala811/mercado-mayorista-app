@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-09T17:21:40.749Z",
+  "url": "https://manay-api.onrender.com/api/v1",
+  "negocio": "uno de prueba",
+  "niveles": [
+    {
+      "vus": 10,
+      "solicitudes": 784,
+      "rps": 9.5,
+      "medianaMs": 159,
+      "p95Ms": 223,
+      "p99Ms": 288,
+      "maxMs": 440,
+      "erroresPct": 0,
+      "rechazosPorLimite": 0,
+      "comprobacionesPct": 100,
+      "k6": 0
+    },
+    {
+      "vus": 25,
+      "solicitudes": 1876,
+      "rps": 22.7,
+      "medianaMs": 165,
+      "p95Ms": 241,
+      "p99Ms": 305,
+      "maxMs": 489,
+      "erroresPct": 0,
+      "rechazosPorLimite": 0,
+      "comprobacionesPct": 100,
+      "k6": 0
+    },
+    {
+      "vus": 50,
+      "solicitudes": 3695,
+      "rps": 43.9,
+      "medianaMs": 159,
+      "p95Ms": 210,
+      "p99Ms": 287,
+      "maxMs": 499,
+      "erroresPct": 0,
+      "rechazosPorLimite": 0,
+      "comprobacionesPct": 100,
+      "k6": 0
+    }
+  ]
+}

@@ -51,3 +51,7 @@ Que compra y venta muestren la **misma hoja de Stitch** en tablet y en celular, 
 | CL-19-01 | ¿El asistente de cuatro pasos desaparece del todo o queda como opción? | Desaparece; la hoja Stitch es la única forma de registrar |
 | CL-19-02 | En el celular, ¿la cuadrícula de sacos en 2 o 3 columnas? | Se aprobó 3; el 20 de noviembre de 2026, al ver que la caja del peso quedaba de 16 px, el usuario eligió **2 columnas** en todo ancho menor a 760 px |
 | CL-19-03 | ¿Se prueba en tu celular o basta el emulador con tamaño de celular? | Ambos: emulador para las pruebas y tu celular para la evidencia final |
+
+## Cambio del 2 de diciembre de 2026
+
+La [spec 035](../035-interfaz-responsive-accesible/spec.md) (RQ-35-04) aplica las 5 columnas de sacos desde 1100 px. Entre 760 y 1099 px son 3 y la tabla de resumen usa columnas más angostas; bajo 760 px no cambia.

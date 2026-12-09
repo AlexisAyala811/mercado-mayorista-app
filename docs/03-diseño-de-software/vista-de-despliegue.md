@@ -1,6 +1,6 @@
 # Vista de despliegue
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 3.0 · **Actualización:** 20 de noviembre de 2026 · **Fuente:** `Dockerfile` y `compose.yaml` de `backend/`, `render.yaml`
+> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 3.1 · **Actualización:** 1 de diciembre de 2026 · **Fuente:** `Dockerfile` y `compose.yaml` de `backend/`, `render.yaml`
 
 ## Entorno en internet (spec 018)
 
@@ -70,7 +70,18 @@ Variables principales (ver `.env.example`): conexión a PostgreSQL (`DATABASE_*`
 | Crear el primer Mayorista | `npm run bootstrap:wholesaler` con variables `BOOTSTRAP_*`, una sola vez |
 | Respaldo | `scripts/backup-postgres.ps1` (volcado de PostgreSQL con manifiesto) |
 | Restauración | `scripts/restore-postgres.ps1` |
-| Escalado | Varias instancias de `api` detrás de un balanceador; el estado vive en PostgreSQL |
+| Escalado | Varias instancias de `api` detrás de un balanceador; el estado oficial vive en PostgreSQL. La caché de catálogos y el límite de solicitudes viven en la memoria de cada instancia (ver abajo) |
+
+## Estado por instancia
+
+La API no guarda datos oficiales en su memoria, pero dos mecanismos sí viven en la de cada proceso (ADR-10):
+
+| Mecanismo | Efecto con más de una instancia |
+| --- | --- |
+| Caché de catálogos (60 segundos) | Un cambio de catálogo puede tardar hasta 60 segundos en verse en otra instancia. Ningún saldo pasa por la caché |
+| Límite de solicitudes (`ThrottlerGuard`) | Se cuenta por instancia: con N instancias, el límite de 5 inicios de sesión por minuto pasa a ser 5 por N |
+
+Hoy producción corre una instancia, así que ninguno de los dos efectos se produce. Al pasar a más de una, la decisión de compartir ese estado se revisa (ADR-10).
 
 ## Producción
 

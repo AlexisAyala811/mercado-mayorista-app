@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -23,6 +22,7 @@ import type {
   UpdateCarrierDto,
   UpdateVehicleDto,
 } from './http/logistics.dto.js';
+import { requireAnyChange } from '../../../platform/common/validation/require-any-change.js';
 
 @Injectable()
 export class LogisticsService {
@@ -38,7 +38,7 @@ export class LogisticsService {
   async listCarriers(businessId: string, page: PageQueryDto) {
     const [items, total] = await this.carriers.findAndCount({
       where: { businessId, isActive: true },
-      order: { name: 'ASC' },
+      order: { name: 'ASC', id: 'ASC' },
       skip: page.offset,
       take: page.limit,
     });
@@ -83,6 +83,7 @@ export class LogisticsService {
         this.dataSource.transaction(async (manager) => {
           const repository = manager.getRepository(CarrierEntity);
           const carrier = await repository.findOne({
+            lock: { mode: 'pessimistic_write' },
             where: { businessId: identity.businessId, id, isActive: true },
           });
           if (!carrier)
@@ -127,7 +128,7 @@ export class LogisticsService {
     const [items, total] = await this.vehicles.findAndCount({
       relations: { carrier: true },
       where: { businessId, isActive: true },
-      order: { plate: 'ASC' },
+      order: { plate: 'ASC', id: 'ASC' },
       skip: page.offset,
       take: page.limit,
     });
@@ -185,6 +186,7 @@ export class LogisticsService {
             );
           const repository = manager.getRepository(VehicleEntity);
           const vehicle = await repository.findOne({
+            lock: { mode: 'pessimistic_write' },
             where: { businessId: identity.businessId, id, isActive: true },
           });
           if (!vehicle) throw new NotFoundException('Vehículo no encontrado.');
@@ -280,11 +282,4 @@ function normalizeOptional(value?: string) {
 
 function normalizePlate(value: string) {
   return value.trim().toLocaleUpperCase().replaceAll(/\s+/g, '');
-}
-
-function requireAnyChange(input: object) {
-  if (Object.keys(input).length === 0)
-    throw new BadRequestException(
-      'Debe indicar al menos un campo para actualizar.',
-    );
 }

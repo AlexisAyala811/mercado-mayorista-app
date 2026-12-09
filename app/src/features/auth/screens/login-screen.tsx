@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Image } from "expo-image";
 import { SymbolView } from "@/ui/components/symbol";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View, type TextInput } from "react-native";
 import { appFontFamily, Text } from "@/ui/components/text";
 
 import {
@@ -17,7 +17,7 @@ import {
   type LoginValidationErrors,
 } from "@/features/auth/validation/login-validation";
 import { AppButton, AppScreen, BrandMark, FormField } from "@/ui/components";
-import { accent, color, radius, spacing, typography } from "@/ui/tokens";
+import { accent, color, radius, spacing, typography, touchTarget } from "@/ui/tokens";
 
 type LoginCredentials = {
   password: string;
@@ -50,6 +50,7 @@ export function LoginScreen({
   operators = [],
 }: LoginScreenProps) {
   const { height, width } = useWindowDimensions();
+  const passwordRef = useRef<TextInput>(null);
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [keepStation, setKeepStation] = useState(true);
@@ -208,6 +209,9 @@ export function LoginScreen({
                 }}
                 placeholder="Tu usuario"
                 returnKeyType="next"
+                // Spec 035: «Siguiente» of the keyboard goes to the password.
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                submitBehavior="submit"
                 textContentType="username"
                 value={username}
               />
@@ -218,11 +222,12 @@ export function LoginScreen({
                 error={errors.password}
                 label="Contraseña"
                 labelAction={
-                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: forgotOpen }} hitSlop={8} onPress={() => setForgotOpen((current) => !current)}>
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: forgotOpen }} onPress={() => setForgotOpen((current) => !current)} style={styles.forgotLink}>
                     <Text style={styles.forgot}>¿Olvidaste tu contraseña?</Text>
                   </Pressable>
                 }
                 leadingIcon="key"
+                ref={passwordRef}
                 onBlur={() => {
                   setErrors((current) => ({ ...current, password: validatePassword(password) }));
                 }}
@@ -354,8 +359,9 @@ const styles = StyleSheet.create({
   fields: { gap: 10, marginTop: spacing.md },
   loginErrorText: { color: color.danger, ...typography.bodySmall, fontWeight: "600" },
   forgot: { color: color.mintInk, fontFamily: appFontFamily, fontSize: 13, fontWeight: "700" },
+  forgotLink: { justifyContent: "center", minHeight: touchTarget },
   forgotHelp: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
-  eye: { alignItems: "center", height: 44, justifyContent: "center", width: 44 },
+  eye: { alignItems: "center", height: touchTarget, justifyContent: "center", width: touchTarget },
   keep: { alignItems: "center", flexDirection: "row", gap: 10, minHeight: 48 },
   checkbox: { alignItems: "center", backgroundColor: color.surfaceRaised, borderColor: "#94A3B8", borderRadius: 4, borderWidth: 2, height: 22, justifyContent: "center", width: 22 },
   checkboxChecked: { backgroundColor: color.vividLine, borderColor: color.vividLine },

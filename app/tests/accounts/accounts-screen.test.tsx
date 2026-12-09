@@ -2,10 +2,15 @@ import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { AccountsScreen } from "@/features/accounts/screens/accounts-screen";
 import {
+  findAccountBySource,
   getAccount,
-  listAccounts,
-  listCashMovements,
+  getAccountOverview,
+  getCashSummary,
+  listAccountPage,
+  listCashPage,
+  type Account,
   type AccountDetail,
+  type CashMovement,
 } from "@/services/api/operations-api";
 import { ApiError } from "@/services/api/api-client";
 import { barButton, withChrome } from '../shared/with-chrome';
@@ -32,8 +37,11 @@ jest.mock("expo-router", () => ({
 }));
 jest.mock("@/services/api/operations-api", () => ({
   getAccount: jest.fn(),
-  listAccounts: jest.fn(),
-  listCashMovements: jest.fn(),
+  findAccountBySource: jest.fn(),
+  getAccountOverview: jest.fn(),
+  getCashSummary: jest.fn(),
+  listAccountPage: jest.fn(),
+  listCashPage: jest.fn(),
 }));
 jest.mock("@/domain/reception/reception", () => ({
   ...jest.requireActual("@/domain/reception/reception"),
@@ -79,6 +87,39 @@ const detail: AccountDetail = {
     },
   ],
 };
+const server: { accounts: Account[]; movements: CashMovement[] } = { accounts: [], movements: [] };
+const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const ofKind = (kind: string) => server.accounts.filter((item) => item.kind === kind);
+const sum = (values: string[]) => values.reduce((total, value) => total + BigInt(value), 0n).toString();
+function serve() {
+  jest.mocked(listAccountPage).mockImplementation(async (_token, filters) => {
+    const found = ofKind(filters.kind).filter((item) =>
+      (filters.state === "all" || item.state === filters.state) &&
+      fold(`${item.counterpartyName ?? ""} ${item.id} ${item.counterpartyId ?? ""}`).includes(fold(filters.search.trim())));
+    return { items: found.slice(filters.offset, filters.offset + 50), total: found.length, limit: 50, offset: filters.offset };
+  });
+  jest.mocked(getAccountOverview).mockImplementation(async (_token, kind) => {
+    const all = ofKind(kind);
+    const open = all.filter((item) => item.state === "open");
+    return {
+      counts: { all: all.length, open: open.length, paid: all.filter((item) => item.state === "paid").length, voided: all.filter((item) => item.state === "voided").length },
+      totals: { pendingCents: sum(open.map((item) => item.balanceCents)), monthCents: "0", overdueCents: sum(open.filter((item) => item.nextDueOn && item.nextDueOn < "2026-01-01").map((item) => item.balanceCents)) },
+    };
+  });
+  jest.mocked(getCashSummary).mockImplementation(async () => ({
+    count: server.movements.length,
+    incomingCents: sum(server.movements.filter((item) => item.direction === "in").map((item) => item.amountCents)),
+    outgoingCents: sum(server.movements.filter((item) => item.direction === "out").map((item) => item.amountCents)),
+  }));
+  jest.mocked(listCashPage).mockImplementation(async (_token, offset) => ({ items: server.movements.slice(offset, offset + 20), total: server.movements.length, limit: 20, offset }));
+  jest.mocked(findAccountBySource).mockImplementation(async (_token, _type, sourceId) => ({ account: server.accounts.find((item) => item.sourceId === sourceId) ?? null }));
+}
+async function typeSearch(root: ReactTestRenderer, value: string) {
+  jest.useFakeTimers();
+  await act(async () => { root.root.findAll((node) => node.props.label === "Proveedor o referencia")[0]!.props.onChangeText(value); });
+  await act(async () => { jest.advanceTimersByTime(400); await Promise.resolve(); });
+  jest.useRealTimers();
+}
 beforeEach(() => {
   (
     globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -92,15 +133,9 @@ beforeEach(() => {
     centralReference: "central-payment",
   });
   jest.mocked(getAccount).mockResolvedValue(detail);
-  jest.mocked(listAccounts).mockResolvedValue({
-    items: [detail.account],
-    total: 1,
-    limit: 100,
-    offset: 0,
-  });
-  jest
-    .mocked(listCashMovements)
-    .mockResolvedValue({ items: [], total: 0, limit: 100, offset: 0 });
+  server.accounts = [detail.account];
+  server.movements = [];
+  serve();
 });
 async function prepare(kind: "payment" | "reversal" = "payment") {
   let root!: ReactTestRenderer;
@@ -158,12 +193,12 @@ async function confirm(root: ReactTestRenderer) {
 
 it('lists every account of its kind and narrows them by search without writing', async () => {
   const accounts = Array.from({ length: 9 }, (_, index) => ({ ...detail.account, id: `account-${index}`, counterpartyName: `Persona ${index}` }));
-  jest.mocked(listAccounts).mockResolvedValue({ items: accounts, total: 9, limit: 100, offset: 0 });
+  server.accounts = accounts;
   let root!: ReactTestRenderer;
   await act(async () => { root = create(withChrome(<AccountsScreen kind="payable" />)); });
   const identities = () => [...new Set(root.root.findAll(node => node.props.label === 'Ver detalle').map(node => node.props.accessibilityLabel))];
   expect(identities()).toEqual(accounts.map(a => `Ver detalle de ${a.counterpartyName}, referencia ${a.id}`));
-  await act(async () => { root.root.findAll(node => node.props.label === 'Proveedor o referencia')[0].props.onChangeText('Persona 0'); });
+  await typeSearch(root, 'Persona 0');
   expect(identities()).toEqual(['Ver detalle de Persona 0, referencia account-0']);
   await act(async () => { root.root.findAll(node => node.props.label === 'Ver detalle')[0].props.onPress(); });
   expect(getAccount).toHaveBeenLastCalledWith('test-token', 'account-0');
@@ -176,10 +211,10 @@ it.each([
   ['payable', 'Deudas', 'Registrar compra', '/purchase-flow', 'provider-account'],
   ['receivable', 'Cobranzas', 'Registrar venta', '/sale-flow', 'buyer-account'],
 ] as const)('shows %s accounts only in %s and starts their commercial source without a movement', async (kind, title, origin, route, expected) => {
-  jest.mocked(listAccounts).mockResolvedValue({ items: [
+  server.accounts = [
     { ...detail.account, id: 'provider-account', kind: 'payable', counterpartyName: 'Proveedor' },
     { ...detail.account, id: 'buyer-account', kind: 'receivable', counterpartyName: 'Comprador' },
-  ], total: 2, limit: 100, offset: 0 });
+  ];
   let root!: ReactTestRenderer;
   await act(async () => { root = create(withChrome(<AccountsScreen kind={kind} />)); });
   expect(root.root.findAll(node => typeof node.type === 'string' && node.props.accessibilityRole === 'header' && node.props.children === title)).toHaveLength(1);
@@ -193,8 +228,8 @@ it.each([
 });
 
 it.each(["accounts", "cash"])("does not present zero balances or empty results when %s fails and retries both reads", async (source) => {
-  if (source === "accounts") jest.mocked(listAccounts).mockRejectedValueOnce(new Error("Accounts offline"));
-  else jest.mocked(listCashMovements).mockRejectedValueOnce(new Error("Cash offline"));
+  if (source === "accounts") jest.mocked(listAccountPage).mockRejectedValueOnce(new Error("Accounts offline"));
+  else jest.mocked(getCashSummary).mockRejectedValueOnce(new Error("Cash offline"));
   let root!: ReactTestRenderer;
   await act(async () => { root = create(withChrome(<AccountsScreen kind="payable" />)); });
   expect(root.root.findAll(node => node.props.title === "Datos financieros no disponibles")).not.toHaveLength(0);
@@ -202,8 +237,8 @@ it.each(["accounts", "cash"])("does not present zero balances or empty results w
   expect(root.root.findAll(node => node.props.title === "Sin cuentas" || node.props.title === "Sin movimientos")).toHaveLength(0);
   expect(root.root.findAll(node => node.props.label === "Ver detalle")).toHaveLength(0);
   await act(async () => { root.root.findAll(node => node.props.actionLabel === "Reintentar cuentas y caja")[0].props.onAction(); });
-  expect(listAccounts).toHaveBeenCalledTimes(2);
-  expect(listCashMovements).toHaveBeenCalledTimes(2);
+  expect(listAccountPage).toHaveBeenCalledTimes(2);
+  expect(getCashSummary).toHaveBeenCalledTimes(2);
   expect(root.root.findAll(node => node.props.title === "Datos financieros no disponibles")).toHaveLength(0);
   expect(root.root.findAll(node => node.props.label === "Neto")[0].props.value).toBe("S/ 0");
   expect(root.root.findAll(node => node.props.label === "Ver detalle")).not.toHaveLength(0);
@@ -212,7 +247,7 @@ it.each(["accounts", "cash"])("does not present zero balances or empty results w
 });
 
 it("invalidates an unauthorized initial read without treating it as an empty account list", async () => {
-  jest.mocked(listAccounts).mockRejectedValueOnce(new ApiError("Sesión vencida", 401));
+  jest.mocked(listAccountPage).mockRejectedValueOnce(new ApiError("Sesión vencida", 401));
   let root!: ReactTestRenderer;
   await act(async () => { root = create(withChrome(<AccountsScreen kind="payable" />)); });
   expect(mockInvalidate).toHaveBeenCalledTimes(1);
@@ -223,7 +258,7 @@ it("invalidates an unauthorized initial read without treating it as an empty acc
 
 it("keeps a confirmed movement and refreshed detail when the following collection read fails", async () => {
   const root = await prepare();
-  jest.mocked(listCashMovements).mockRejectedValueOnce(new Error("Cash refresh failed"));
+  jest.mocked(getCashSummary).mockRejectedValueOnce(new Error("Cash refresh failed"));
   await confirm(root);
   expect(root.root.findAll(node => ["Pago guardado", "Reverso guardado"].includes(node.props.title))).not.toHaveLength(0);
   expect(root.root.findAll(node => node.props.title === "Lista de cuentas y caja pendiente")).not.toHaveLength(0);
@@ -243,7 +278,7 @@ it("does not present an old account detail after the authenticated token changes
   mockAccessToken = "new-session-token";
   await act(async () => { root.update(<AccountsScreen kind="payable" />); });
   await act(async () => { resolve({ ...detail, account: { ...detail.account, counterpartyName: "Old session private counterparty" } }); });
-  expect(listAccounts).toHaveBeenLastCalledWith("new-session-token");
+  expect(listAccountPage).toHaveBeenLastCalledWith("new-session-token", expect.objectContaining({ offset: 0 }));
   expect(JSON.stringify(root.toJSON())).not.toContain("Old session private counterparty");
   expect(root.root.findAll(node => node.props.label === "Volver a deudas")).toHaveLength(0);
   await act(async () => { root.unmount(); });
@@ -279,12 +314,7 @@ it("renders exact cash totals beyond the safe integer limit while every movement
     { ...base, id: "extra-cent", direction: "in" as const, amountCents: "1" },
     { ...base, id: "outgoing", direction: "out" as const, amountCents: "2" },
   ];
-  jest.mocked(listCashMovements).mockResolvedValueOnce({
-    items,
-    total: items.length,
-    offset: 0,
-    limit: items.length,
-  });
+  server.movements = items;
   let root!: ReactTestRenderer;
   await act(async () => {
     root = create(withChrome(<AccountsScreen kind="payable" />));
@@ -302,9 +332,9 @@ it("renders exact cash totals beyond the safe integer limit while every movement
 });
 
 it("keeps account search accessible before expanding cash and preserves totals when folding it", async () => {
-  jest.mocked(listCashMovements).mockResolvedValueOnce({ total: 1, offset: 0, limit: 100, items: [{
+  server.movements = [{
     id: "cash-entry", direction: "in", amountCents: "1234", category: "sale-collection", sourceType: "sale", sourceId: "sale-id", createdByUserId: "test-user", createdAt: "2026-10-11T12:00:00Z",
-  }] });
+  }];
   let root!: ReactTestRenderer;
   await act(async () => { root = create(withChrome(<AccountsScreen kind="payable" />)); });
   const control = (label: string) => root.root.findAll(node => node.props.label === label)[0];
@@ -317,8 +347,9 @@ it("keeps account search accessible before expanding cash and preserves totals w
   expect(JSON.stringify(root.toJSON())).toContain("Cobro de venta");
   await act(async () => { control("Ocultar movimientos de caja").props.onPress(); });
   expect(control("Neto").props.value).toBe("S/ 12.34");
-  expect(listAccounts).toHaveBeenCalledTimes(1);
-  expect(listCashMovements).toHaveBeenCalledTimes(1);
+  expect(listAccountPage).toHaveBeenCalledTimes(1);
+  expect(getCashSummary).toHaveBeenCalledTimes(1);
+  expect(listCashPage).toHaveBeenCalledTimes(1);
   expect(mockEnqueue).not.toHaveBeenCalled();
   await act(async () => { root.unmount(); });
 });
@@ -430,29 +461,13 @@ it("searches counterparties and preserves filters after opening and leaving deta
     counterpartyId: "provider-id",
     counterpartyName: "José Álvarez",
   };
-  jest
-    .mocked(listAccounts)
-    .mockResolvedValueOnce({
-      items: [
-        named,
-        { ...named, id: "other-account", counterpartyName: "Rosa" },
-      ],
-      total: 2,
-      limit: 2,
-      offset: 0,
-    });
+  server.accounts = [named, { ...named, id: "other-account", counterpartyName: "Rosa" }];
   jest.mocked(getAccount).mockResolvedValueOnce({ ...detail, account: named });
   let root!: ReactTestRenderer;
   await act(async () => {
     root = create(withChrome(<AccountsScreen kind="payable" />));
   });
-  await act(async () => {
-    root.root
-      .findAll(
-        (node) => node.props.label === "Proveedor o referencia",
-      )[0]
-      .props.onChangeText("JOSE");
-  });
+  await typeSearch(root, "JOSE");
   expect(
     root.root.findAll((node) => typeof node.type === "string" && node.props.label === "Ver detalle"),
   ).toHaveLength(1);
@@ -570,7 +585,7 @@ it("blocks an excessive amount before opening confirmation and also before durab
 });
 
 it("identifies collections and their provisional remaining balance separately from payments", async () => {
-  jest.mocked(listAccounts).mockResolvedValue({ items: [{ ...detail.account, kind: "receivable" }], total: 1, limit: 100, offset: 0 });
+  server.accounts = [{ ...detail.account, kind: "receivable" }];
   jest.mocked(getAccount).mockResolvedValueOnce({
     ...detail,
     account: { ...detail.account, kind: "receivable" },
@@ -663,7 +678,7 @@ it.each([
   ['payable', 'provider', 0],
 ] as const)('offers the buyer statement only in Cobranzas (%s account of a %s)', async (kind, counterpartyType, expected) => {
   const account = { ...detail.account, kind, counterpartyType, counterpartyId: 'party-id', counterpartyName: 'Mercado Central' };
-  jest.mocked(listAccounts).mockResolvedValue({ items: [account], total: 1, limit: 100, offset: 0 });
+  server.accounts = [account];
   jest.mocked(getAccount).mockResolvedValueOnce({ ...detail, account });
   let root!: ReactTestRenderer;
   await act(async () => { root = create(withChrome(<AccountsScreen kind={kind} />)); });
@@ -680,7 +695,7 @@ it.each([
 
 it("shows the installments of a voided credit sale as «Anulada» in Cobranzas", async () => {
   const account = { ...detail.account, kind: "receivable" as const, state: "voided" as const, balanceCents: "0" };
-  jest.mocked(listAccounts).mockResolvedValue({ items: [account], total: 1, limit: 100, offset: 0 });
+  server.accounts = [account];
   jest.mocked(getAccount).mockResolvedValueOnce({ ...detail, account, installments: [
     { id: "i1", dueOn: "2026-11-20", initialAmountCents: "5000", balanceCents: "0", state: "voided" },
     { id: "i2", dueOn: "2026-12-20", initialAmountCents: "5000", balanceCents: "0", state: "voided" },
@@ -702,10 +717,7 @@ describe("Stitch convergence of Deudas", () => {
     root.root.findAll((node) => node.props.label === label && typeof node.props.value === "string")[0]?.props.value;
 
   it("shows the open balance, the payments of the month and the overdue balance on top", async () => {
-    jest.mocked(listAccounts).mockResolvedValue({
-      items: [{ ...detail.account, nextDueOn: "2000-01-01" }, { ...detail.account, id: "paid", state: "paid", balanceCents: "0" }],
-      total: 2, limit: 100, offset: 0,
-    });
+    server.accounts = [{ ...detail.account, nextDueOn: "2000-01-01" }, { ...detail.account, id: "paid", state: "paid", balanceCents: "0" }];
     let root!: ReactTestRenderer;
     await act(async () => { root = create(withChrome(<AccountsScreen kind="payable" />)); });
     expect(metric(root, "Total deuda acumulada")).toBe("S/ 80");
@@ -738,4 +750,27 @@ describe("Stitch convergence of Deudas", () => {
     expect(root.root.findAll((node) => (node.type as unknown) === "test-control" && node.props.title === "Cuenta no encontrada")).toHaveLength(1);
     await act(async () => root.unmount());
   });
+});
+
+// Spec 036: the list and the cash box arrive page by page.
+it("asks for the accounts one page at a time and appends the next on request", async () => {
+  server.accounts = Array.from({ length: 120 }, (_, index) => ({ ...detail.account, id: `account-${index}`, counterpartyName: `Persona ${index}` }));
+  server.movements = Array.from({ length: 45 }, (_, index) => ({ id: `cash-${index}`, direction: "out" as const, amountCents: "100", category: "account-payment", sourceType: "account-payment", sourceId: "s", createdByUserId: "u", createdAt: "2026-10-04T12:00:00Z" }));
+  let root!: ReactTestRenderer;
+  await act(async () => { root = create(withChrome(<AccountsScreen kind="payable" />)); });
+  const shown = () => root.root.findAll((node) => (node.type as unknown) === "test-control" && node.props.label === "Ver detalle").length;
+  const control = (label: string) => root.root.findAll((node) => node.props.label === label)[0]!;
+  expect(shown()).toBe(50);
+  expect(control("Total deuda acumulada").props.value).toBe("S/ 9,600");
+  await act(async () => { control("Cargar más cuentas (70)").props.onPress(); });
+  await act(async () => { control("Cargar más cuentas (20)").props.onPress(); });
+  expect(shown()).toBe(120);
+  expect(root.root.findAll((node) => String(node.props.label).startsWith("Cargar más cuentas"))).toHaveLength(0);
+  expect(listCashPage).not.toHaveBeenCalled();
+  expect(control("Salidas").props.value).toBe("S/ 45");
+  await act(async () => { control("Ver movimientos de caja").props.onPress(); });
+  await act(async () => { control("Ver más movimientos (25)").props.onPress(); });
+  expect(listCashPage).toHaveBeenLastCalledWith("test-token", 20);
+  expect(control("Ver más movimientos (5)")).toBeDefined();
+  await act(async () => root.unmount());
 });

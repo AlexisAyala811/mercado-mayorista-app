@@ -1,4 +1,4 @@
-import { topParties, varietyShares, varietyTableRow } from '@/domain/shared/report-board';
+import { partyRanking, varietyShares, varietyTableRow } from '@/domain/shared/report-board';
 import { reportPeriod } from '@/domain/shared/report-period';
 
 // Spec 011 (RQ-ST07, CL-ST18): figures of the Stitch reports board.
@@ -16,9 +16,10 @@ it('shares the kilograms of each variety and averages the price with integers', 
   expect(varietyShares([])).toEqual({ total: '0 kg', items: [] });
 });
 
-it('ranks providers by kilograms and marks the ones with a pending balance', () => {
-  const row = (id: string, name: string, weight: string, balance = '0') => ({ counterpartyId: id, counterparty: name, sacks: '4', weight, amount: '10000', balance });
-  const ranking = topParties([row('p1', 'Aurelio', '200.000'), row('p2', 'Comunidad', '150.000', '42000'), row('p1', 'Aurelio', '100.000'), row('p3', 'Rosa', '50.000'), row('p4', 'Teodoro', '10.000'), row('p5', 'Zenón', '5.000')]);
+// Spec 036: the server sums and orders; this writes the figures of each row.
+it('writes the ranking of providers and marks the ones with a pending balance', () => {
+  const row = (id: string, name: string, weight: string, balance = '0', operations = '1', sacks = '4') => ({ id, name, operations, sacks, weight, balance });
+  const ranking = partyRanking([row('p1', 'Aurelio', '300.000', '0', '2', '8'), row('p2', 'Comunidad', '150.000', '42000'), row('p3', 'Rosa', '50.000'), row('p4', 'Teodoro', '10.000')]);
   expect(ranking.map((item) => [item.position, item.name, item.weight, item.state])).toEqual([
     [1, 'Aurelio', '300 kg', 'Liquidado'],
     [2, 'Comunidad', '150 kg', 'Pendiente S/ 420'],

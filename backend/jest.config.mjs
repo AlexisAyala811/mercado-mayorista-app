@@ -40,4 +40,10 @@ export default {
   coverageProvider: 'v8',
   coverageReporters: ['text-summary', 'json-summary', 'html'],
   coverageDirectory: './coverage',
+  // Spec 033: a floor under the unit coverage, set below the measured values
+  // so it catches a drop without failing on small changes. The e2e suite covers
+  // what these figures leave out.
+  coverageThreshold: {
+    global: { branches: 75, functions: 45, lines: 60, statements: 60 },
+  },
 };

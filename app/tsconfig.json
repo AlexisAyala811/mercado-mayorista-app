@@ -19,5 +19,11 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
+  ],
+  // The end-to-end tests run in Node and have their own configuration.
+  "exclude": [
+    "node_modules",
+    "e2e",
+    "playwright.config.ts"
   ]
 }

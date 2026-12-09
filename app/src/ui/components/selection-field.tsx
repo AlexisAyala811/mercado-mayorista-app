@@ -65,7 +65,7 @@ export function SelectionField({
 }
 
 const stitchStyles = StyleSheet.create({
-  label: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  label: { color: '#556275', fontSize: 12, fontWeight: '600', lineHeight: 16 },
   control: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
   value: { color: '#0F172A', fontSize: 14, fontWeight: '500', lineHeight: 20 },
 });
@@ -76,7 +76,7 @@ const reportStyles = StyleSheet.create({
 });
 const createStyles = (color: VisualPalette) => StyleSheet.create({
   container: { gap: spacing.sm },
-  label: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  label: { color: '#556275', fontSize: 12, fontWeight: '600', lineHeight: 16 },
   control: {
     alignItems: 'center',
     backgroundColor: '#FFFFFF',

@@ -93,7 +93,7 @@ it('tells an error from an empty result, retries the same criteria and says when
   const { root } = await render({ loadPage, loadSummary });
   const failure = controls(root, (props) => props.title === 'No se pudo consultar')[0]!;
   expect(failure.props.message).toBe('Sin conexión');
-  expect(texts(root)).toContain('Totales no disponibles sin conexión.');
+  expect(texts(root)).toContain('Totales no disponibles por ahora.');
   expect(controls(root, (props) => props.title === 'Sin resultados')).toHaveLength(0);
   await act(async () => failure.props.onAction());
   expect(loadPage).toHaveBeenLastCalledWith({}, 'all', 0);

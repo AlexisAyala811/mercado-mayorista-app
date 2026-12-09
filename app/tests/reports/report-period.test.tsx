@@ -11,7 +11,7 @@ const mockSession = { accessToken: 'test-token' };
 jest.mock('@/features/auth/session/session-provider', () => ({ useSession: () => ({ session: mockSession }) }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
 jest.mock('@/services/api/analytics-api', () => ({ loadHistoricalCommercialFilters: jest.fn() }));
-jest.mock('@/services/api/operations-api', () => ({ commercialSummary: jest.fn(), operationOverview: jest.fn(), commercialMargin: jest.fn(), reportAlerts: jest.fn(), priceHistory: jest.fn() }));
+jest.mock('@/services/api/operations-api', () => ({ commercialSummary: jest.fn(), operationOverview: jest.fn(), reportAlerts: jest.fn(), priceHistory: jest.fn() }));
 jest.mock('@/ui/components', () => {
   const react = jest.requireActual('react');
   const control = (props: object) => react.createElement('test-control', props);

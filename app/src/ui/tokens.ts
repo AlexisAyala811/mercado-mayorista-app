@@ -98,6 +98,10 @@ export const spacing = {
   xxl: 48,
 } as const;
 
+// Spec 011 (CL-FM07, CL-ST37): every control the operator touches has a
+// touch area of at least 48 × 48 px, for use under direct sunlight.
+export const touchTarget = 48;
+
 export const radius = {
   sm: 8,
   md: 8,

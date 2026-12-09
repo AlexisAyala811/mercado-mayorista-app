@@ -5,7 +5,7 @@
 | Patrón o mecanismo | Aplicación en el proyecto | Límite |
 | --- | --- | --- |
 | Inyección de dependencias | Los servicios NestJS reciben `DataSource`, `AuditService` y repositorios | No implica arquitectura hexagonal completa |
-| DTO y validación en la frontera | `purchase/http/settle-purchase.dto.ts` y los DTO de cada controlador | El servicio revalida las invariantes de negocio |
+| DTO y validación en la frontera | `reception-and-purchases/purchase/http/settle-purchase.dto.ts` y los DTO de cada controlador | El servicio revalida las invariantes de negocio |
 | Repositorio | Acceso a datos mediante repositorios TypeORM | Algunos servicios usan repositorios de otros módulos |
 | Unidad de trabajo | `DataSource.transaction` agrupa operación, cuenta o caja, flete y auditoría | Todas las escrituras críticas comparten transacción |
 | Operación idempotente | `clientOperationId` + bloqueo por negocio y UUID; se compara el reintento con lo guardado (`requireSameOperation`) | El UUID no sustituye autorización ni versión |

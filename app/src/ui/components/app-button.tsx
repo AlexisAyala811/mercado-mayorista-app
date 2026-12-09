@@ -116,7 +116,7 @@ const stitchPalette = {
 } as const;
 
 const stitchStyles = StyleSheet.create({
-  chip: { backgroundColor: 'transparent', borderBottomColor: 'transparent', borderBottomWidth: 3, borderRadius: 0, borderWidth: 0, boxShadow: 'none', minHeight: 48, paddingHorizontal: 6 },
+  chip: { backgroundColor: 'transparent', borderBottomColor: 'transparent', borderBottomWidth: 3, borderRadius: 0, borderWidth: 0, boxShadow: 'none', minHeight: 48, minWidth: 48, paddingHorizontal: 6 },
   action: { borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 16 },
   link: { backgroundColor: 'transparent', borderWidth: 0, boxShadow: 'none', minHeight: 48, paddingHorizontal: 8 },
   label: { flexShrink: 0, fontSize: 13, fontWeight: '700', lineHeight: 18 },

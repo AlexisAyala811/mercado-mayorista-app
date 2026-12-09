@@ -19,10 +19,8 @@ import {
 } from 'class-validator';
 
 import { Trim } from '../../../platform/common/validation/trim.decorator.js';
-import {
-  CalculationBasis,
-  PaymentMode,
-} from '../../reception-and-purchases/purchase/entities/purchase-settlement.entity.js';
+import { CalculationBasis } from '../../../platform/common/domain/calculation-basis.js';
+import { PaymentMode } from '../../../platform/common/domain/payment-mode.js';
 
 const kilogramPattern = /^(?:0|[1-9]\d{0,10})(?:\.\d{1,3})?$/;
 

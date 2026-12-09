@@ -1,6 +1,6 @@
 # Nivel 2 · Diagrama de contenedores
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Modelo:** C4 · **Nivel:** 2 · **Versión:** 2.1 · **Actualización:** 25 de noviembre de 2026
+> **Proyecto:** Gestión comercial mayorista de papa · **Modelo:** C4 · **Nivel:** 2 · **Versión:** 2.2 · **Actualización:** 1 de diciembre de 2026
 
 ## Objetivo
 
@@ -16,7 +16,7 @@ Fuente editable: [nivel2-contenedores.svg](../../img/fuentes-svg/nivel2-contened
 
 | Contenedor | Tecnología | Responsabilidad | Datos |
 | --- | --- | --- | --- |
-| Aplicación Android | Expo, React Native, TypeScript | Interacción táctil, sesión, captura, consultas, descarga de documentos y envío por WhatsApp o correo | Estado de pantalla |
+| Aplicación Android | Expo, React Native, TypeScript | Interacción táctil, sesión, captura, consultas, descarga de documentos y envío por WhatsApp o correo; administración de comerciantes para el Administrador | Estado de pantalla |
 | Almacén local | Almacenamiento seguro y cola cifrada | Conservar sesión y operaciones pendientes durante la pérdida de red, aisladas por usuario y negocio | Sesión, claves y pendientes; no es fuente oficial |
 | API Mercado | NestJS, TypeScript; contenedor Docker en Render | Autorización y reglas de los ocho módulos de negocio | Sin estado propio |
 | PostgreSQL | PostgreSQL 17 gestionado en Supabase, TypeORM, migraciones | Confirmar operaciones y efectos financieros en transacciones | Operaciones, cuentas, caja, costos, auditoría, documentos PDF e intentos de envío |
@@ -25,7 +25,7 @@ Fuente editable: [nivel2-contenedores.svg](../../img/fuentes-svg/nivel2-contened
 
 | Origen | Destino | Relación | Mecanismo |
 | --- | --- | --- | --- |
-| Mayorista / Encargado | Aplicación Android | Usan las funciones de su rol | Interacción táctil |
+| Mayorista / Encargado / Administrador | Aplicación Android | Usan las funciones de su rol; el Administrador solo ve la gestión de comerciantes | Interacción táctil |
 | Aplicación Android | Almacén local | Guarda y recupera sesión y pendientes | Acceso local cifrado |
 | Aplicación Android | API Mercado | Envía operaciones, consulta datos y descarga PDF | REST `/api/v1`, HTTPS/JSON, token de sesión |
 | API Mercado | PostgreSQL | Lee y escribe operaciones, finanzas, auditoría y documentos | SQL en transacciones |

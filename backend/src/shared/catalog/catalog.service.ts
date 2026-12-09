@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -27,6 +26,7 @@ import type {
   UpdateProviderDto,
   UpdateVarietyDto,
 } from './http/catalog.dto.js';
+import { requireAnyChange } from '../../platform/common/validation/require-any-change.js';
 
 @Injectable()
 export class CatalogService {
@@ -46,7 +46,7 @@ export class CatalogService {
     return this.cache.remember(businessId, 'buyers', page, async () => {
       const [items, total] = await this.buyers.findAndCount({
         where: { businessId, isActive: true },
-        order: { name: 'ASC' },
+        order: { name: 'ASC', id: 'ASC' },
         skip: page.offset,
         take: page.limit,
       });
@@ -100,6 +100,7 @@ export class CatalogService {
         this.dataSource.transaction(async (manager) => {
           const repository = manager.getRepository(BuyerEntity);
           const buyer = await repository.findOne({
+            lock: { mode: 'pessimistic_write' },
             where: { businessId: identity.businessId, id, isActive: true },
           });
           if (!buyer) throw new NotFoundException('Comprador no encontrado.');
@@ -148,7 +149,7 @@ export class CatalogService {
     return this.cache.remember(businessId, 'providers', page, async () => {
       const [items, total] = await this.providers.findAndCount({
         where: { businessId, isActive: true },
-        order: { name: 'ASC' },
+        order: { name: 'ASC', id: 'ASC' },
         skip: page.offset,
         take: page.limit,
       });
@@ -194,6 +195,7 @@ export class CatalogService {
         this.dataSource.transaction(async (manager) => {
           const repository = manager.getRepository(ProviderEntity);
           const provider = await repository.findOne({
+            lock: { mode: 'pessimistic_write' },
             where: { businessId: identity.businessId, id, isActive: true },
           });
           if (!provider)
@@ -238,7 +240,7 @@ export class CatalogService {
     return this.cache.remember(businessId, 'varieties', page, async () => {
       const [items, total] = await this.varieties.findAndCount({
         where: { businessId, isActive: true },
-        order: { name: 'ASC' },
+        order: { name: 'ASC', id: 'ASC' },
         skip: page.offset,
         take: page.limit,
       });
@@ -283,6 +285,7 @@ export class CatalogService {
         this.dataSource.transaction(async (manager) => {
           const repository = manager.getRepository(PotatoVarietyEntity);
           const variety = await repository.findOne({
+            lock: { mode: 'pessimistic_write' },
             where: { businessId: identity.businessId, id, isActive: true },
           });
           if (!variety) throw new NotFoundException('Variedad no encontrada.');
@@ -427,11 +430,4 @@ function isUniqueViolation(error: unknown) {
     error instanceof QueryFailedError &&
     (error.driverError as { code?: string }).code === '23505'
   );
-}
-
-function requireAnyChange(input: object) {
-  if (Object.keys(input).length === 0)
-    throw new BadRequestException(
-      'Debe indicar al menos un campo para actualizar.',
-    );
 }

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
+import type { PageQueryDto } from '../src/platform/common/http/page-query.dto.js';
 import { AccountsService } from '../src/modules/accounts/accounts.service.js';
 import {
   AccountEntity,
@@ -75,9 +76,6 @@ export function registerAccountDatabaseScenarios(
         audit,
         new ConfigService({ EVIDENCE_RETENTION_YEARS: 5 }),
       ),
-      accounts,
-      installments,
-      payments,
     );
     const identity: SessionIdentity = {
       businessId,
@@ -158,6 +156,67 @@ export function registerAccountDatabaseScenarios(
     expect(
       await f.accounts.findOneByOrFail({ id: f.account.id }),
     ).toMatchObject({ balanceCents: '600', version: 1 });
+  });
+
+  // HU04 (spec 004): reading accounts never changes a balance or leaves a trace.
+  it('reads accounts, one account, by source and cash movements without writing anything', async () => {
+    const f = await fixture();
+    const where = { businessId: f.identity.businessId };
+    const snapshot = async () => ({
+      account: await f.accounts.findOneByOrFail({ id: f.account.id }),
+      audit: await f.audit.countBy(where),
+      cash: await f.cash.countBy(where),
+      installment: await f.installments.findOneByOrFail({
+        id: f.installment.id,
+      }),
+      payments: await f.payments.countBy(where),
+    });
+    const before = await snapshot();
+
+    const page = { limit: 20, offset: 0 } as PageQueryDto;
+    await f.service.list(f.identity.businessId, page);
+    await f.service.get(f.identity.businessId, f.account.id);
+    await f.service.findBySource(f.identity.businessId, {
+      sourceId: f.account.sourceId,
+      sourceType: 'e2e-fixture',
+    } as never);
+    await f.service.listCashMovements(f.identity.businessId, page);
+
+    expect(await snapshot()).toEqual(before);
+    expect(before.account).toMatchObject({ balanceCents: '1000', version: 0 });
+  });
+
+  // H12 / RN26: a payment leaves nothing behind when its audit event fails.
+  it('rolls back payment, allocations, cash and balances when the audit event fails', async () => {
+    const f = await fixture();
+    const failingAudit = {
+      record: async () => {
+        throw new Error('audit unavailable');
+      },
+    } as unknown as AuditService;
+    const service = new AccountsService(
+      getDataSource(),
+      failingAudit,
+    );
+
+    await expect(
+      service.registerPayment(f.identity, f.account.id, {
+        clientOperationId: randomUUID(),
+        amountCents: 400,
+        expectedAccountVersion: 0,
+      }),
+    ).rejects.toThrow('audit unavailable');
+
+    expect(
+      await f.payments.countBy({ businessId: f.identity.businessId }),
+    ).toBe(0);
+    expect(await f.cash.countBy({ businessId: f.identity.businessId })).toBe(0);
+    expect(
+      await f.accounts.findOneByOrFail({ id: f.account.id }),
+    ).toMatchObject({ balanceCents: '1000', version: 0 });
+    expect(
+      await f.installments.findOneByOrFail({ id: f.installment.id }),
+    ).toMatchObject({ balanceCents: '1000', state: InstallmentState.Open });
   });
 
   it('rolls back payment, allocations and installment changes when dues do not cover the payment', async () => {

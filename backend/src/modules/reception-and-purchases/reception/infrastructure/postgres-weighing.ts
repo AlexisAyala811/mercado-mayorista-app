@@ -94,6 +94,12 @@ export class PostgresWeighingRepository implements WeighingRepository<
     return this.sacks.findOne({ where: { businessId, voidOperationId } });
   }
 
+  isCloseOperationUsed(businessId: string, closeOperationId: string) {
+    return this.manager
+      .getRepository(ReceptionEntity)
+      .exists({ where: { businessId, closeOperationId } });
+  }
+
   async lockReception(
     businessId: string,
     receptionId: string,

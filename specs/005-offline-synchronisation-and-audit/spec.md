@@ -1,6 +1,6 @@
 # Especificación 005: Operación offline, sincronización y auditoría
 
-**Estado:** aprobada para implementación
+**Estado:** backend, cola cifrada e interfaz implementados y probados (revisado el 1 de diciembre de 2026); pendientes las pruebas instrumentales en Android (T511b, T512b, T513b, T514, T515)
 
 ## Objetivo
 
@@ -117,3 +117,10 @@ Amplía CL-04 (decisión D1 de [integridad y seguridad del backend](../../docs/s
 - **Y** la aplicación no reintenta esa orden: la deja en revisión y, si el usuario la confirma, la reenvía con un UUID nuevo.
 
 Aplica a recepciones, sacos, liquidación de compra, venta, devolución comercial, abono, reverso, estiba y flete. El reintento idéntico mantiene el comportamiento de «Reintentos».
+
+## Solicitudes no procesadas (3 de diciembre de 2026)
+
+Precisión de la [spec 037](../037-concurrencia/spec.md) (CL-CO06) al límite de cinco envíos:
+
+- **Dada** una operación pendiente, **cuando** el servidor responde `429`, **entonces** sigue pendiente, ese envío no cuenta y la cola espera al siguiente ciclo.
+- **Cuando** responde `408` o `5xx`, sigue pendiente y el envío cuenta, porque no se sabe si llegó a procesarse.

@@ -1,8 +1,8 @@
 # Modelo de datos
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 2.0 · **Actualización:** 29 de octubre de 2026 · **Fuente:** entidades y migraciones de `backend/`
+> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 2.1 · **Actualización:** 1 de diciembre de 2026 · **Fuente:** entidades y migraciones de `backend/`
 
-PostgreSQL es la fuente oficial. Todas las tablas de negocio llevan `business_id` y cada consulta filtra por él. Los importes se guardan en céntimos (`bigint`) y los pesos en kilogramos con tres decimales (`numeric(…, 3)`). Las operaciones que llegan desde la tablet tienen `client_operation_id` único por negocio para la idempotencia.
+PostgreSQL es la fuente oficial. Las tablas raíz de negocio llevan `business_id` y cada consulta las filtra por él. Cuatro tablas hijas no lo llevan y lo heredan de su padre, por el que se consultan: `account_installments` y `account_payment_allocations` (de `accounts` y `account_payments`), `sale_lines` (de `sales`) y `sale_return_lines` (de `sale_returns`). `sessions` pertenece a un usuario, y `businesses` es el propio negocio. Ver [ADR-09](../01-analisis-de-sistema/07-decisiones-arquitectonicas.md#adr-09--aislamiento-por-negocio-en-la-aplicación). Los importes se guardan en céntimos (`bigint`) y los pesos en kilogramos con tres decimales (`numeric(…, 3)`). Las operaciones que llegan desde la tablet tienen `client_operation_id` único por negocio para la idempotencia.
 
 ## Diagrama entidad-relación
 
@@ -13,6 +13,8 @@ erDiagram
     businesses ||--o{ users : tiene
     users ||--o{ sessions : abre
     users ||--o{ delegations : "recibe (Encargado)"
+    users ||--o{ admin_operations : "registra (Administrador)"
+    businesses ||--o{ admin_operations : "comerciante afectado"
 
     providers ||--o{ receptions : entrega
     receptions }o--o{ potato_varieties : "variedades esperadas"
@@ -41,6 +43,27 @@ erDiagram
     work_groups ||--o{ stowage_entries : trabaja
     stowage_settlements ||--o{ stowage_entries : liquida
 
+    businesses {
+        uuid id PK
+        enum kind "merchant | platform"
+        bool is_active
+    }
+    users {
+        uuid id PK
+        uuid business_id FK
+        enum role "wholesaler | assistant | admin"
+        bool must_change_password
+        timestamptz last_login_at
+        int failed_login_attempts
+    }
+    admin_operations {
+        uuid client_operation_id PK
+        uuid admin_user_id FK
+        uuid merchant_business_id FK
+        text action
+        char fingerprint
+        jsonb result
+    }
     receptions {
         uuid id PK
         uuid provider_id FK
@@ -117,7 +140,7 @@ erDiagram
 
 | Módulo | Tablas |
 | --- | --- |
-| Identidad y acceso | `businesses`, `users`, `sessions`, `delegations` |
+| Identidad y acceso | `businesses`, `users`, `sessions`, `delegations`, `admin_operations` |
 | Recepción y compras | `receptions`, `reception_expected_varieties`, `reception_sacks`, `purchase_settlements`, `purchase_settlement_lots` |
 | Ventas y despachos | `sales`, `sale_lines`, `sale_returns`, `sale_return_lines` |
 | Cuentas y caja | `accounts`, `account_installments`, `account_payments`, `account_payment_allocations`, `cash_movements` |
@@ -149,6 +172,9 @@ La integridad de estas referencias la garantiza el servicio dentro de la transac
 
 - `(business_id, client_operation_id)` único en cada tabla de operaciones.
 - `lower(username)` único en `users`.
+- Un solo negocio de plataforma: índice único parcial `uq_businesses_single_platform` sobre `businesses.kind = 'platform'`. Los demás negocios son `merchant` (migración 031, spec 023).
+- `users.role` admite `admin` además de `wholesaler` y `assistant`. `must_change_password` obliga a crear la contraseña propia tras una temporal, y `failed_login_attempts` no puede ser negativo.
+- `admin_operations` guarda cada acción del Administrador con su `client_operation_id` (clave primaria), una huella de los datos y el resultado: repetirla devuelve el primer resultado y reutilizar el UUID con otros datos se rechaza. Su `merchant_business_id` apunta al comerciante afectado; la tabla no lleva `business_id` propio porque no pertenece a ningún comerciante.
 - `token_hash` único en `sessions`; el token en claro nunca se guarda.
 - Una cuenta por operación de origen: `(business_id, source_type, source_id)` único en `accounts`.
 - `receipt_documents` admite `application/pdf` e `image/png` (migración 028) y conserva cada versión durante el periodo de retención; un trigger impide borrarlas antes.

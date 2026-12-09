@@ -1,0 +1,31 @@
+Prueba concurrente sobre el codigo corregido (20 pruebas), 3 de diciembre de 2026. Extracto.
+
+Semilla 20261203 (por defecto)
+concurrency day {"201":155,"409":57,"422":19}
+Tests:       20 passed, 20 total
+
+Semilla 7
+concurrency day {"201":158,"409":61,"422":27}
+Tests:       20 passed, 20 total
+
+Semilla 99
+concurrency day {"201":146,"409":68,"422":14}
+Tests:       20 passed, 20 total
+
+Semilla 2024
+concurrency day {"201":156,"409":58,"422":23}
+Tests:       20 passed, 20 total
+
+Suite e2e completa del backend
+concurrency day {"201":143,"409":79,"422":15}
+Test Suites: 16 passed, 16 total
+Tests:       1 skipped, 141 passed, 142 total
+
+Concurrencia y migraciones tras el formato final
+Test Suites: 2 passed, 2 total
+Tests:       51 passed, 51 total
+
+Resto de verificaciones, 3 de diciembre de 2026
+Backend: tipos y build correctos; 408 pruebas unitarias en 83 conjuntos
+App: tipos y lint correctos; 799 pruebas Jest en 117 conjuntos
+Playwright (navegador, API y PostgreSQL locales): 73 passed, 13 skipped

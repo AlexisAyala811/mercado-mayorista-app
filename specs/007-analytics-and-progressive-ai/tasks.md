@@ -4,10 +4,10 @@
 
 ## Definición y diseño
 
-- [x] T701 Definir suficiencia de datos: cantidad, calidad, continuidad y representatividad. **Definido por la propuesta analítica aprobada, con 26 semanas completas, mínimo de ventas, calidad y evaluación de ocho semanas. Implementación de las guardas pendiente.**
-- [x] T702 Definir métrica de error, ventana de evaluación y umbral de confianza. **Aprobados MAE en S/kg, mejora mínima del 10 % frente a la semana anterior, evaluación temporal progresiva de ocho semanas y cobertura mínima 7/8 con objetivo del 80 %. Algoritmo, rango y ensayos pendientes.**
-- [x] T703 Definir retención, protección, acceso y versionado de derivados y resultados. **Aprobada aplicación de CL-10 y retención mínima de cinco años de estimaciones, evaluaciones y entradas reproducibles; versiones publicadas inmutables. Persistencia de evaluaciones/publicaciones implementada; protección y conservación operativas de producción pendientes.**
-- [x] T704 Definir permisos del Encargado para análisis descriptivo y predicción. **Acceso exclusivo del Mayorista aprobado para descriptiva y predicción; el Encargado no recibe nuevos permisos.**
+- [x] T701 Definir suficiencia de datos: cantidad, calidad, continuidad y representatividad. **Definido por la propuesta analítica aprobada, con 26 semanas completas, mínimo de ventas, calidad y evaluación de ocho semanas. Implementación de las guardas pendiente.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [prediction-readiness.spec.ts](../../backend/src/modules/reports-and-analytics/analytics/prediction-readiness.spec.ts).
+- [x] T702 Definir métrica de error, ventana de evaluación y umbral de confianza. **Aprobados MAE en S/kg, mejora mínima del 10 % frente a la semana anterior, evaluación temporal progresiva de ocho semanas y cobertura mínima 7/8 con objetivo del 80 %. Algoritmo, rango y ensayos pendientes.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [predictive-engine.spec.ts](../../backend/src/modules/reports-and-analytics/analytics/predictive-engine.spec.ts).
+- [x] T703 Definir retención, protección, acceso y versionado de derivados y resultados. **Aprobada aplicación de CL-10 y retención mínima de cinco años de estimaciones, evaluaciones y entradas reproducibles; versiones publicadas inmutables. Persistencia de evaluaciones/publicaciones implementada; protección y conservación operativas de producción pendientes.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [registro de decisiones](../../docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md#registro-de-decisiones).
+- [x] T704 Definir permisos del Encargado para análisis descriptivo y predicción. **Acceso exclusivo del Mayorista aprobado para descriptiva y predicción; el Encargado no recibe nuevos permisos.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [analytics-authorization.spec.ts](../../backend/src/modules/reports-and-analytics/analytics/analytics-authorization.spec.ts).
 - [ ] T705 Diseñar DS-044 y DS-045: tablero, tendencia, predicción, evaluación y datos insuficientes. **Puede prepararse; depende de T701–T704 para contenido definitivo.**
 
 ## Implementación progresiva, después de decisiones
@@ -42,7 +42,7 @@ CL-13 registrada el 14 de octubre contra RF04 y los DTO anteriores sin caracter�
 
 Referencia: `specs/user-stories.md`. Integrar en las verificaciones existentes, sin duplicar funcionalidades ni declarar completadas tareas por su documentación.
 
-- [ ] Verificar HU06: Aplicar criterios aprobados CL-08; no publicar predicción sin datos/evaluación suficientes.
+- [x] Verificar HU06: Aplicar criterios aprobados CL-08; no publicar predicción sin datos/evaluación suficientes. *Evidencia (1 de diciembre de 2026):* [prediction-readiness.spec.ts](../../backend/src/modules/reports-and-analytics/analytics/prediction-readiness.spec.ts) (26 semanas completas y cinco ventas por semana; la evaluación queda pendiente aunque haya datos); [publication-availability.spec.ts](../../backend/src/modules/reports-and-analytics/analytics/publication-availability.spec.ts) (no inventa elegibilidad); [analytics.e2e-spec.ts](../../backend/test/analytics.e2e-spec.ts); la estimación completa sigue pendiente en T709 y T710.
 
 ## Corte vigente del historial publicado — 12 de octubre de 2026
 

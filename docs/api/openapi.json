@@ -3119,6 +3119,7 @@
     },
     "/api/v1/inventory/lots": {
       "get": {
+        "deprecated": true,
         "operationId": "InventoryController_lots",
         "parameters": [],
         "responses": {
@@ -3131,14 +3132,15 @@
             "session": []
           }
         ],
+        "summary": "Obsoleta: el control de existencias se retiró y responde 410",
         "tags": [
           "inventory"
-        ],
-        "summary": "Lista los lotes de inventario"
+        ]
       }
     },
     "/api/v1/inventory/lots/{id}": {
       "get": {
+        "deprecated": true,
         "operationId": "InventoryController_lot",
         "parameters": [],
         "responses": {
@@ -3151,14 +3153,15 @@
             "session": []
           }
         ],
+        "summary": "Obsoleta: el control de existencias se retiró y responde 410",
         "tags": [
           "inventory"
-        ],
-        "summary": "Devuelve un lote de inventario"
+        ]
       }
     },
     "/api/v1/inventory/lots/{id}/movements": {
       "get": {
+        "deprecated": true,
         "operationId": "InventoryController_movements",
         "parameters": [],
         "responses": {
@@ -3171,14 +3174,15 @@
             "session": []
           }
         ],
+        "summary": "Obsoleta: el control de existencias se retiró y responde 410",
         "tags": [
           "inventory"
-        ],
-        "summary": "Lista los movimientos de un lote"
+        ]
       }
     },
     "/api/v1/inventory/lots/{id}/adjustments": {
       "post": {
+        "deprecated": true,
         "operationId": "InventoryController_adjust",
         "parameters": [],
         "responses": {
@@ -3191,10 +3195,10 @@
             "session": []
           }
         ],
+        "summary": "Obsoleta: el control de existencias se retiró y responde 410",
         "tags": [
           "inventory"
-        ],
-        "summary": "Registra un ajuste de un lote"
+        ]
       }
     },
     "/api/v1/accounts": {
@@ -3229,6 +3233,40 @@
                 }
               ]
             }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "payable",
+                "receivable"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "paid",
+                "voided"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 160,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3252,6 +3290,59 @@
           "accounts"
         ],
         "summary": "Lista las cuentas por pagar o por cobrar"
+      }
+    },
+    "/api/v1/accounts/overview": {
+      "get": {
+        "operationId": "AccountsController_overview",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "payable",
+                "receivable"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Cuenta y suma las cuentas por pagar o por cobrar"
+      }
+    },
+    "/api/v1/accounts/cash/summary": {
+      "get": {
+        "operationId": "AccountsController_cashSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "accounts"
+        ],
+        "summary": "Suma las entradas y salidas de caja"
       }
     },
     "/api/v1/accounts/by-source": {
@@ -4101,7 +4192,8 @@
               "enum": [
                 "detail",
                 "variety",
-                "daily"
+                "daily",
+                "party"
               ]
             }
           },
@@ -4339,6 +4431,7 @@
     },
     "/api/v1/reports/commercial-margin": {
       "get": {
+        "deprecated": true,
         "operationId": "ReportsController_margin",
         "parameters": [],
         "responses": {
@@ -4351,10 +4444,10 @@
             "session": []
           }
         ],
+        "summary": "Obsoleta: el margen por lote se retiró y responde 410",
         "tags": [
           "reports"
-        ],
-        "summary": "Margen comercial del periodo"
+        ]
       }
     },
     "/api/v1/reports/overdue-accounts": {
@@ -5556,6 +5649,19 @@
                 }
               ]
             }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "settled",
+                "voided"
+              ]
+            }
           }
         ],
         "responses": {
@@ -5744,6 +5850,19 @@
                 {
                   "$ref": "#/components/schemas/Object"
                 }
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "settled",
+                "voided"
               ]
             }
           }

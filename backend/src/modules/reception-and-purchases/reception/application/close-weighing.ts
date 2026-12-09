@@ -7,6 +7,7 @@ import {
   formatFixedDecimal,
   parseFixedDecimal,
 } from '../../../../platform/common/domain/fixed-decimal.js';
+import { requireSameOperation } from '../../../../platform/common/domain/operation-replay.js';
 import type { SessionIdentity } from '../../../identity/application/ports/session-identity-reader.js';
 import { ReceptionState } from '../entities/reception.entity.js';
 import {
@@ -42,6 +43,9 @@ export class CloseWeighing<S extends StoredSack, R> {
       requireReception(reception);
       if (reception.closeOperationId === order.clientOperationId)
         return repository.storedReception(reception);
+      requireSameOperation(
+        !(await repository.isCloseOperationUsed(businessId, order.clientOperationId)),
+      );
       requireReceptionVersion(reception, order.expectedReceptionVersion);
       if (reception.state !== ReceptionState.Weighing)
         throw new ConflictException('La recepción no puede cerrar el pesaje.');

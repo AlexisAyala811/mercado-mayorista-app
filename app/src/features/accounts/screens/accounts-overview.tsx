@@ -3,11 +3,10 @@ import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/ui/components/text';
 
 import type { AccountKindCopy } from '@/domain/accounts/account-kind';
-import type { AccountTotals } from '@/domain/accounts/account-totals';
 import { accountCounterpartyName } from '@/domain/accounts/account-filters';
 import { accountDueLabel, accountMovementLabel } from '@/domain/accounts/account-dates';
 import { formatMoney } from '@/domain/reception/reception';
-import type { Account } from '@/services/api/operations-api';
+import type { Account, AccountOverview } from '@/services/api/operations-api';
 import { AppButton, AppScreen, EmptyState, FormField, MetricTile } from '@/ui/components';
 import { CountChips } from '@/ui/components/count-chips';
 import { AppHeader } from '@/ui/navigation/app-header';
@@ -19,10 +18,12 @@ type Props = {
   search: string; onSearch: (value: string) => void;
   onOpen: (account: Account) => void;
   // Spec 011 (RQ-ST06): totals on top, state chips and the payment from the card.
-  totals: AccountTotals | null;
+  totals: AccountOverview['totals'] | null;
   stateFilter: 'all' | 'open' | 'paid' | 'voided'; onStateFilter: (state: 'all' | 'open' | 'paid' | 'voided') => void;
   counts: Record<'all' | 'open' | 'paid' | 'voided', number>;
   onSettle: (account: Account) => void;
+  // Spec 036: the rest of the accounts that match, one page more each time.
+  more?: { remaining: number; busy: boolean; onMore: () => void };
   onClearFilters: () => void;
   onRefresh: () => void; onNewSource: () => void;
   // Stitch switch between «Deudas» and «Cobranzas» (two routes, CL-FM18).
@@ -131,6 +132,7 @@ export function AccountsOverview(props: Props) {
         })}
       </View> : null}
     </> : null}
+    {props.ready && props.more ? <AppButton disabled={props.more.busy} label={props.more.busy ? 'Cargando más cuentas' : `Cargar más cuentas (${props.more.remaining})`} onPress={props.more.onMore} tone="secondary" /> : null}
     {props.children}
   </AppScreen>;
 }
@@ -142,9 +144,9 @@ const figure = { fontFamily: figureFontFamily, fontVariant: ['tabular-nums' as c
 const styles = StyleSheet.create({
   screen: { gap: spacing.md, maxWidth: 1280 },
   toolbar: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  search: { flexBasis: 320, flexGrow: 1 },
+  search: { flexBasis: 320, flexGrow: 1, flexShrink: 1, maxWidth: '100%', minWidth: 0 },
   filters: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
-  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  kinds: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   kind: { borderBottomColor: 'transparent', borderBottomWidth: 3, justifyContent: 'center', minHeight: 48, paddingHorizontal: 4 },
   kindSelected: { borderBottomColor: color.vividLine },
   kindText: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },

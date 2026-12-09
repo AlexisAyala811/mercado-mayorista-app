@@ -117,7 +117,7 @@ const leadingStyles = StyleSheet.create({
   icon: { bottom: 0, justifyContent: 'center', left: 13, position: 'absolute', top: 0 },
 });
 const stitchStyles = StyleSheet.create({
-  label: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  label: { color: '#556275', fontSize: 12, fontWeight: '600', lineHeight: 16 },
   // Spec 031 (CL-31-01): a field is something you type in, so it keeps a thin
   // border, on a light ground instead of a beige fill inside a white card.
   control: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
@@ -131,7 +131,7 @@ const reportStyles = StyleSheet.create({
 const createStyles = (color: VisualPalette) =>
   StyleSheet.create({
     container: { gap: spacing.sm },
-    label: { color: '#64748B', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+    label: { color: '#556275', fontSize: 12, fontWeight: '600', lineHeight: 16 },
     input: {
       backgroundColor: '#FFFFFF',
       borderColor: '#CBD5E1',

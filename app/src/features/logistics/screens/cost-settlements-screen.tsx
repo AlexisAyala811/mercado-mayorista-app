@@ -7,12 +7,9 @@ import {
   createOperationId,
   formatMoney,
   moneyInputToCents,
-  type PurchaseSettlement,
 } from "@/domain/reception/reception";
 import { formatCivilDate, formatLocalDateInput, parseDateInput } from "@/domain/shared/date";
-import { formatSaleDate } from '@/domain/sales/sales-history';
 import { reviewCostSettlement } from "@/domain/logistics/settlement-review";
-import type { Sale } from "@/domain/sales/sale";
 import { useSession } from "@/features/auth/session/session-provider";
 import { useSyncQueue } from "@/features/sync/sync-queue-provider";
 
@@ -26,11 +23,7 @@ import {
   type StowageEntry,
   type WorkGroup,
 } from "@/services/api/operations-api";
-import {
-  getPurchaseSettlement,
-  listAllReceptions,
-} from "@/services/api/reception-api";
-import { listAllSales } from "@/services/api/sales-api";
+import { costParty, listCostOperations, type CostOperation } from "@/services/api/cost-operations-api";
 import {
   AppButton,
   AppCard,
@@ -51,9 +44,9 @@ import { formatKilograms } from "@/domain/reception/whole-kilograms";
 // Spec 031 (RQ-31-01, RQ-31-03): a pending cost is a table row with a check
 // box, its detail and the amount in its own column, not a full-width button.
 function PendingRow(props: { label: string; detail: string; amount: string; checked: boolean; disabled: boolean; band: boolean; onPress: () => void }) {
-  return <Pressable accessibilityLabel={props.label} accessibilityRole="checkbox" accessibilityState={{ checked: props.checked, disabled: props.disabled }} disabled={props.disabled} onPress={props.onPress} style={({ pressed }) => [styles.pendingRow, props.band && styles.rowBand, pressed && styles.pressed, props.disabled && styles.dimmed]}>
+  return <Pressable accessibilityLabel={`${props.label} · ${props.detail}`} accessibilityRole="checkbox" accessibilityState={{ checked: props.checked, disabled: props.disabled }} disabled={props.disabled} onPress={props.onPress} style={({ pressed }) => [styles.pendingRow, props.band && styles.rowBand, pressed && styles.pressed, props.disabled && styles.dimmed]}>
     <View style={[styles.box, props.checked && styles.boxOn]}>{props.checked ? <Text style={styles.boxMark}>✓</Text> : null}</View>
-    <View style={styles.pendingCopy}><Text style={styles.pendingTitle}>{props.label.split(' · ')[0]}</Text><Text style={styles.meta}>{props.detail}</Text></View>
+    <View style={styles.pendingCopy}><Text style={styles.pendingTitle}>{props.label.split(' · ').slice(0, -1).join(' · ')}</Text><Text style={styles.meta}>{props.detail}</Text></View>
     <Text style={styles.amount}>{props.amount}</Text>
   </Pressable>;
 }
@@ -61,7 +54,7 @@ function selectionTotal(items: { id: string; amountCents: string }[], selected: 
   return items.filter((item) => selected.includes(item.id)).reduce((sum, item) => sum + BigInt(item.amountCents), 0n).toString();
 }
 
-type OperationChoice = { id: string; label: string; type: "purchase" | "sale" };
+const olderChoice = "older-operations";
 
 export function CostSettlementsScreen() {
   const { session } = useSession();
@@ -77,7 +70,11 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
   const [freight, setFreight] = useState<FreightEntry[]>([]);
   const [stowage, setStowage] = useState<StowageEntry[]>([]);
   const [groups, setGroups] = useState<WorkGroup[]>([]);
-  const [operations, setOperations] = useState<OperationChoice[]>([]);
+  const [operations, setOperations] = useState<CostOperation[]>([]);
+  // Spec 036: pages of operations already read and whether older ones remain.
+  const [pages, setPages] = useState(1);
+  const [olderOperations, setOlderOperations] = useState(false);
+  const readingOlder = useRef(false);
   const [selectedFreight, setSelectedFreight] = useState<string[]>([]);
   const [selectedStowage, setSelectedStowage] = useState<string[]>([]);
   const [groupName, setGroupName] = useState("");
@@ -106,55 +103,21 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
     setConfirm(kind);
   }
   const fetchData = useCallback(async () => {
-    const [f, s, g, receptionPage, salePage] = await Promise.all([
+    const [f, s, g, first] = await Promise.all([
       listFreightEntries(token),
       listStowageEntries(token),
       listWorkGroups(token),
-      listAllReceptions(token),
-      listAllSales(token),
+      listCostOperations(token, 0),
     ]);
-    const settlements = (
-      await Promise.all(
-        receptionPage.items
-          .filter((item) => item.state === "settled")
-          .map(async (item) => ({
-            reception: item,
-            settlement: await getPurchaseSettlement(token, item.id),
-          })),
-      )
-    ).filter(
-      (
-        item,
-      ): item is {
-        reception: (typeof receptionPage.items)[number];
-        settlement: PurchaseSettlement;
-      } => Boolean(item),
-    );
-    return {
-      freight: f.items,
-      stowage: s.items,
-      groups: g.items,
-      operations: [
-        ...settlements.map(({ reception, settlement }) => ({
-          id: settlement.id,
-          label: `Compra ${formatCivilDate(reception.receivedOn)} · ${formatMoney(settlement.liquidAmountCents)}`,
-          type: "purchase" as const,
-        })),
-        ...salePage.items
-          .filter((item) => item.state === "confirmed")
-          .map((item: Sale) => ({
-            id: item.id,
-            label: `Venta ${formatSaleDate(item.createdAt)} · ${formatMoney(item.totalAmountCents)}`,
-            type: "sale" as const,
-          })),
-      ],
-    };
+    return { freight: f.items, stowage: s.items, groups: g.items, operations: first.items, more: first.more };
   }, [token]);
   const apply = useCallback((data: Awaited<ReturnType<typeof fetchData>>) => {
     setFreight(data.freight);
     setStowage(data.stowage);
     setGroups(data.groups);
     setOperations(data.operations);
+    setPages(1);
+    setOlderOperations(data.more);
   }, []);
   async function load() {
     if (!active.current) return;
@@ -197,6 +160,24 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
     };
   }, [apply, fetchData]);
 
+  async function readOlderOperations() {
+    if (readingOlder.current) return;
+    readingOlder.current = true;
+    const request = querySequence.current;
+    try {
+      const next = await listCostOperations(token, pages);
+      if (!active.current || request !== querySequence.current) return;
+      setOperations((current) => [...current, ...next.items.filter((item) => !current.some((known) => known.id === item.id))]);
+      setPages(pages + 1);
+      setOlderOperations(next.more);
+    } catch (e) {
+      if (!active.current) return;
+      setDialog(null);
+      setError(e instanceof Error ? e.message : "No se pudieron cargar las operaciones.");
+    } finally {
+      readingOlder.current = false;
+    }
+  }
   function toggle(
     id: string,
     current: string[],
@@ -416,7 +397,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
                 band={index % 2 === 1}
                 disabled={locked}
                 checked={selectedFreight.includes(item.id)}
-                label={`${item.operationType === "purchase" ? "Compra" : "Venta"} · ${formatMoney(item.amountCents)}`}
+                label={`${costParty(item)} · Flete ${formatMoney(item.amountCents)}`}
                 detail={item.basis === "sack" ? `Flete por saco · ${item.derivedSacks} ${item.derivedSacks === 1 ? "saco" : "sacos"}` : `Flete por kilo · ${formatKilograms(item.derivedWeightKg)}`}
                 amount={formatMoney(item.amountCents)}
                 onPress={() =>
@@ -530,7 +511,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
                 band={index % 2 === 1}
                 disabled={locked}
                 checked={selectedStowage.includes(item.id)}
-                label={`${item.activity === "load" ? "Carga" : "Descarga"} · ${formatMoney(item.amountCents)}`}
+                label={`${item.activity === "load" ? "Carga" : "Descarga"} · ${costParty(item)} · ${formatMoney(item.amountCents)}`}
                 detail={`${groups.find((group) => group.id === item.workGroupId)?.name ?? "Cuadrilla"} · ${item.operationType === "purchase" ? "compra" : "venta"} del ${formatCivilDate(item.occurredOn)}`}
                 amount={formatMoney(item.amountCents)}
                 onPress={() =>
@@ -557,11 +538,12 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
         choices={
           dialog === "group"
             ? groups.map((item) => ({ id: item.id, label: item.name }))
-            : operations.map((item) => ({ id: item.id, label: item.label }))
+            : [...operations.map((item) => ({ id: item.id, label: item.label })), ...(olderOperations ? [{ id: olderChoice, label: "Ver operaciones anteriores" }] : [])]
         }
         onClose={() => setDialog(null)}
         onSelect={(choice: Choice) => {
           if (dialog === "group") setGroupId(choice.id);
+          else if (choice.id === olderChoice) { void readOlderOperations(); return; }
           else setOperationId(choice.id);
           setDialog(null);
         }}

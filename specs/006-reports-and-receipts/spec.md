@@ -2,7 +2,7 @@
 
 > Alcance vigente desde el 7 de octubre: `docs/sdd/cambio-alcance-sin-inventario.md` sustituye los requisitos históricos de existencias, alertas de stock y valoración/margen por lote. La numeración de esos requisitos se conserva para trazabilidad, pero no autoriza su implementación. El reporte vigente mantiene operaciones comerciales, precios, costos registrados y saldos financieros. No se incorpora una fórmula nueva de margen hasta su aclaración.
 
-**Estado:** backend implementado y verificado; composición móvil pendiente
+**Estado:** backend implementado y verificado; margen comercial retirado del código el 1 de diciembre de 2026; composición móvil y verificación en dispositivo pendientes (T612, T613 y los recorridos de convergencia abiertos)
 
 ## Objetivo
 
@@ -26,11 +26,11 @@ Ofrecer consultas claras sobre operaciones comerciales y generar comprobantes in
 5. El comprobante conserva datos de la operación, contraparte, productos, cantidades, importes, forma de pago y referencia trazable.
 6. El comprobante solo puede ser consultado o compartido por usuarios autorizados del negocio.
 7. El sistema permite comparar evolución de precios por variedad, calidad, procedencia, proveedor, cliente y periodo.
-8. El reporte denomina al indicador **margen comercial estimado** y lo presenta separado de una utilidad contable o tributaria.
+8. ~~El reporte denomina al indicador **margen comercial estimado** y lo presenta separado de una utilidad contable o tributaria.~~ **Retirado el 7 de octubre de 2026** ([cambio de alcance](../../docs/sdd/cambio-alcance-sin-inventario.md)); no se implementa.
 9. El ingreso de mercadería se reconoce por la fecha de confirmación de la venta y equivale al bruto de líneas menos descuento; el flete cobrado se muestra aparte.
-10. El costo de mercadería vendida usa la base y precio aprobados del lote de compra, con el descuento de compra distribuido proporcionalmente entre lotes y residuo en el último.
+10. ~~El costo de mercadería vendida usa la base y precio aprobados del lote de compra, con el descuento de compra distribuido proporcionalmente entre lotes y residuo en el último.~~ **Retirado el 7 de octubre de 2026** ([cambio de alcance](../../docs/sdd/cambio-alcance-sin-inventario.md)); no se implementa.
 11. El flete de compra se muestra separado y no se capitaliza. El flete de venta, la descarga de compra y la carga de venta se descuentan en el periodo de su liquidación.
-12. El reporte muestra ingreso, costo, flete de venta liquidado, estiba liquidada, margen, fecha de corte y operaciones cuyo costo no puede determinarse.
+12. ~~El reporte muestra ingreso, costo, flete de venta liquidado, estiba liquidada, margen, fecha de corte y operaciones cuyo costo no puede determinarse.~~ **Retirado el 7 de octubre de 2026** ([cambio de alcance](../../docs/sdd/cambio-alcance-sin-inventario.md)); no se implementa. El reporte vigente muestra ingreso, flete y estiba liquidados y saldos, sin costo de mercadería ni margen.
 13. Las anulaciones se excluyen. Las devoluciones comerciales reducen ingreso y costo en su fecha de confirmación.
 
 ## Criterios de aceptación
@@ -47,7 +47,9 @@ Ofrecer consultas claras sobre operaciones comerciales y generar comprobantes in
 
 **Dado** un usuario autenticado de un negocio, **cuando** consulta un reporte o comprobante, **entonces** no puede recuperar datos ni archivos de otro negocio.
 
-### Escenario: Margen comercial estimado
+### Escenario: Margen comercial estimado (retirado)
+
+> Sin vigencia desde el 7 de octubre de 2026. Se conserva para trazabilidad: la ruta `GET /api/v1/reports/commercial-margin` responde `410`.
 
 **Dado** ventas, devoluciones comerciales y costos liquidados dentro de un periodo, **cuando** el Mayorista consulta el margen, **entonces** recibe cada componente, el resultado exacto, la fecha de corte y la lista de operaciones sin valoración determinable, limitados a su negocio.
 
@@ -83,3 +85,11 @@ Calidad comercial y lugar de origen de la papa se capturan por saco de compra y 
 ## Impacto de Mensajería y notificaciones — 26 de octubre de 2026
 
 La especificación 008 incorpora HU15/RF25–26 y centraliza avisos HU14. Cuentas conserva saldos y vencimientos; Reportes conserva los endpoints previos por compatibilidad; Android comparte adjuntos por decisión del Mayorista. No ampliar permisos del Encargado, alterar importes ni reutilizar la cola comercial para enviar mensajes. Las referencias previas a canal pendiente se sustituyen por WhatsApp/correo mediante compartición manual; envío automático no aprobado.
+
+## Margen comercial retirado del código — 1 de diciembre de 2026
+
+La auditoría de convergencia SDD encontró que los requisitos 8, 10 y 12 y el escenario del margen seguían escritos como vigentes, aunque el alcance los retiró el 7 de octubre de 2026, y que el servicio conservaba el método `commercialMargin` (unas 120 líneas de SQL sobre la tabla histórica `sale_line_costs`) que nadie llamaba. Se resolvió así:
+
+- Los requisitos y el escenario quedan marcados como retirados.
+- Se borró el método del servicio y la función `commercialMargin` de la app. La ruta sigue respondiendo `410` y figura como obsoleta en [OpenAPI](../../docs/api/openapi.json).
+- Las tablas y sus filas históricas se conservan; ninguna migración borra datos (regla 7).

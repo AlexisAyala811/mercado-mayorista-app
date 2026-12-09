@@ -46,6 +46,7 @@ describe('database data source', () => {
       'PurchaseSettlementsTimeIndex1794873600030',
       'MerchantAdministration1795651200031',
       'OptionalReceptionDriver1796601600032',
+      'ConcurrencyControls1796688000033',
     ]);
     expect(new Set(migrations).size).toBe(migrations.length);
   });

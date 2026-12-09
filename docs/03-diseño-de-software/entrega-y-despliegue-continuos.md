@@ -29,7 +29,7 @@ flowchart LR
 | Workflow | Se ejecuta | Trabajos |
 | --- | --- | --- |
 | `backend-ci.yml` | En cada PR que toca `backend/` | **Verificar:** `npm ci`, `typecheck`, `lint`, pruebas unitarias, `build` y `npm audit` sin vulnerabilidades altas. **PostgreSQL:** migraciones y pruebas e2e contra un PostgreSQL 17 efímero. **Imagen:** construcción de la imagen Docker. |
-| `backend-cd.yml` | En cada push a `main` que toca `backend/`, o manualmente | **CI** completa (reutiliza `backend-ci.yml`) → **Publicar** la imagen con etiquetas `sha-<commit>` y `latest` → **Desplegar** en producción si el entorno está habilitado. |
+| `backend-cd.yml` | En cada push a `main` que toca `backend/` o `render.yaml`, o manualmente | **CI** completa (reutiliza `backend-ci.yml`) → **Publicar** la imagen con etiquetas `sha-<commit>` y `latest` → **Desplegar** en producción si el entorno está habilitado. |
 | `app-ci.yml` | En cada push a una rama de trabajo y en cada PR que toca `app/` | **Verificar:** `npm ci`, tipos, lint y pruebas Jest. **Exportar:** exportación web con una URL de API de marcador. |
 | `app-release.yml` | Al subir una etiqueta `v*`, o manualmente | **Verificar** la app (tipos, lint y pruebas) → `expo prebuild` → **Compilar** la APK de release `arm64-v8a` contra la API de Render → **Publicar** la Release con `MANAY.apk` ([spec 026](../../specs/026-publicacion-apk/spec.md)). |
 | `docs-ci.yml` | En cada PR o push que toca Markdown o imágenes | Verifica que no haya enlaces ni anclas rotos. |
@@ -38,7 +38,7 @@ flowchart LR
 
 Desde el 20 de noviembre de 2026 el despliegue continuo lo hace Render (ADR-06, [spec 018](../../specs/018-despliegue-supabase-render/spec.md)):
 
-1. Render detecta cada commit en `main` (`autoDeployTrigger: commit` en `render.yaml`) y construye la imagen con `backend/Dockerfile`.
+1. Render detecta cada commit en `main`, espera a que sus comprobaciones de GitHub Actions terminen bien (`autoDeployTrigger: checksPass` en `render.yaml`) y construye la imagen con `backend/Dockerfile`. Si alguna falla, no despliega.
 2. Al arrancar, `backend/docker-entrypoint.sh` aplica las migraciones pendientes contra PostgreSQL en Supabase (`RUN_MIGRATIONS_ON_START=true`).
 3. Render comprueba `/api/v1/health/ready` y solo entonces pasa el tráfico a la versión nueva. Si falla, la anterior sigue atendiendo, y el panel permite volver a un despliegue previo con *Rollback*.
 

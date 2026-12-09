@@ -29,7 +29,7 @@ export type SyncOperation = {
 
 export const operationIdConflict = 'operation-id-conflict';
 
-export function transitionOperation(operation: SyncOperation, event: 'start' | 'network-failure' | 'confirm' | 'recover' | 'discard' | 'reject' | 'conflict', details?: { centralReference?: string; message?: string; code?: string }) {
+export function transitionOperation(operation: SyncOperation, event: 'start' | 'network-failure' | 'hold' | 'confirm' | 'recover' | 'discard' | 'reject' | 'conflict', details?: { centralReference?: string; message?: string; code?: string }) {
   const now = new Date().toISOString();
   if (event === 'recover') {
     if (!['pending', 'rejected', 'review'].includes(operation.status) || !details?.centralReference) throw new Error('La recuperación requiere una operación sin confirmar y una referencia central.');
@@ -43,6 +43,9 @@ export function transitionOperation(operation: SyncOperation, event: 'start' | '
   if (event === 'start' && operation.attempts >= 5) throw new Error('Se alcanzó el límite de cinco envíos. Comprueba el resultado central.');
   if (event !== 'start' && operation.status !== 'syncing') throw new Error('La operación no está sincronizando.');
   if (event === 'start') return { ...operation, attempts: operation.attempts + 1, status: 'syncing' as const, updatedAt: now };
+  // Spec 037: the server turned the request away before processing it, so the
+  // send does not count against the five of spec 005.
+  if (event === 'hold') return { ...operation, attempts: operation.attempts - 1, message: details?.message, status: 'pending' as const, updatedAt: now };
   if (event === 'network-failure') return { ...operation, message: details?.message, status: 'pending' as const, updatedAt: now };
   if (event === 'confirm') return { ...operation, centralReference: details?.centralReference, message: undefined, status: 'confirmed' as const, updatedAt: now };
   if (event === 'conflict') return { ...operation, conflictCode: details?.code, message: details?.message, status: 'review' as const, updatedAt: now };

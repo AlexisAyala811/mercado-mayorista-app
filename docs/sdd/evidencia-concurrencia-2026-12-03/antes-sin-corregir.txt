@@ -1,0 +1,15 @@
+Prueba concurrente sobre el codigo sin cambios (17 pruebas), 3 de diciembre de 2026. Extracto.
+
+concurrency day {"201":155,"409":60,"422":34}
+  ● Concurrent operations (PostgreSQL) › retries of one operation › refuses a sale or purchase identifier reused with 
+  ● Concurrent operations (PostgreSQL) › retries of one operation › refuses a return identifier reused with other 
+  ● Concurrent operations (PostgreSQL) › retries of one operation › refuses a reversal or void identifier reused with 
+  ● Concurrent operations (PostgreSQL) › retries of one operation › answers a conflict, not a server error, to a void 
+  ● Concurrent operations (PostgreSQL) › reads and edits during writes › reads accounts coherently, without errors, 
+  ● Concurrent operations (PostgreSQL) › reads and edits during writes › keeps both changes when two tablets edit 
+    +   "ronda 9: {\"phone\":null,\"limit\":\"5000\"}",
+    +   "ronda 13: {\"phone\":null,\"limit\":\"5000\"}",
+    +   "ronda 28: {\"phone\":null,\"limit\":\"5000\"}",
+  ● Concurrent operations (PostgreSQL) › reads and edits during writes › revokes a replacement once when two tablets 
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 10 passed, 17 total

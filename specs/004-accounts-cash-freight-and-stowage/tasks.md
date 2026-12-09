@@ -23,26 +23,26 @@
 
 ## Definición y diseño
 
-- [x] T401 Definir vencimiento, mora, orden de aplicación de abonos, pago anticipado y excedentes. **Decisión aprobada.**
-- [x] T402 Definir reversos, anulaciones, correcciones y cierre de movimientos de caja. **Decisión aprobada.**
-- [x] T403 Definir fórmulas, unidades y redondeo de flete y estiba, incluidos grupos de trabajadores. **Decisión aprobada.**
-- [x] T404 Definir contratos idempotentes para abonos, cobros, liquidaciones y ajustes offline. **Resuelto por CL-04.**
-- [x] T405 Diseñar DS-030 a DS-033: cuentas, abono, cobro, caja, flete y liquidación. **La app implementa listado, detalle, vencimientos, pagos, cobros, reversos, entradas y liquidaciones de flete y estiba con confirmación textual.**
+- [x] T401 Definir vencimiento, mora, orden de aplicación de abonos, pago anticipado y excedentes. **Decisión aprobada.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [requisitos funcionales: ejemplos de saldos](../../docs/01-analisis-de-sistema/03-requisitos-funcionales.md#ejemplos-de-saldos); [accounts.service.spec.ts](../../backend/src/modules/accounts/accounts.service.spec.ts).
+- [x] T402 Definir reversos, anulaciones, correcciones y cierre de movimientos de caja. **Decisión aprobada.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [requisitos funcionales: ejemplos de saldos](../../docs/01-analisis-de-sistema/03-requisitos-funcionales.md#ejemplos-de-saldos); [accounts-database-scenarios.ts](../../backend/test/accounts-database-scenarios.ts).
+- [x] T403 Definir fórmulas, unidades y redondeo de flete y estiba, incluidos grupos de trabajadores. **Decisión aprobada.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [freight.service.spec.ts](../../backend/src/modules/logistics-costs/freight/freight.service.spec.ts); [stowage.service.spec.ts](../../backend/src/modules/logistics-costs/stowage/stowage.service.spec.ts).
+- [x] T404 Definir contratos idempotentes para abonos, cobros, liquidaciones y ajustes offline. **Resuelto por CL-04.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [registro de decisiones](../../docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md#registro-de-decisiones); [accounts.service.spec.ts](../../backend/src/modules/accounts/accounts.service.spec.ts).
+- [x] T405 Diseñar DS-030 a DS-033: cuentas, abono, cobro, caja, flete y liquidación. **La app implementa listado, detalle, vencimientos, pagos, cobros, reversos, entradas y liquidaciones de flete y estiba con confirmación textual.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [accounts-screen.test.tsx](../../app/tests/accounts/accounts-screen.test.tsx).
 
 ## Implementación vertical, después de decisiones
 
-- [x] T406 Crear reglas puras de cuentas, vencimientos, saldo y movimientos de caja. **Implementado.**
-- [x] T407 Implementar creación de cuenta desde compra o venta y su trazabilidad de origen. **Implementado.**
+- [x] T406 Crear reglas puras de cuentas, vencimientos, saldo y movimientos de caja. **Implementado.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [accounts.service.spec.ts](../../backend/src/modules/accounts/accounts.service.spec.ts).
+- [x] T407 Implementar creación de cuenta desde compra o venta y su trazabilidad de origen. **Implementado.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [commercial-database-scenarios.ts](../../backend/test/commercial-database-scenarios.ts); [purchase.service.spec.ts](../../backend/src/modules/reception-and-purchases/purchase/purchase.service.spec.ts).
 - [x] T408 Implementar abonos, cobros y ajustes idempotentes con saldo resultante visible. **Implementado con control de versión y guardado previo en cola para pagos/cobros y reversos. El éxito central se conserva ante un fallo posterior de consulta; se bloquean nuevos movimientos hasta refrescar el saldo. Cinco pruebas de pantalla documentadas en `docs/sdd/frontend-web-verification.md`; recorrido nativo pendiente en T413.**
 - [x] T409 Implementar acuerdos, costos y liquidación de flete y estiba. **Flete calculado por base aprobada y estiba liquidable por grupo y operación. Liquidaciones y jornadas guardan la operación antes de enviarla. El éxito central se conserva ante un fallo posterior de consulta, con bloqueo de nuevos costos y reintento exclusivo de lectura. Seis pruebas de pantalla documentadas en `docs/sdd/frontend-web-verification.md`; verificación nativa pendiente en T413.**
-- [x] T410 Implementar consultas, alertas y reportes de cuentas y caja por permisos. **Implementado para el Mayorista.**
+- [x] T410 Implementar consultas, alertas y reportes de cuentas y caja por permisos. **Implementado para el Mayorista.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [reports.service.spec.ts](../../backend/src/modules/reports-and-analytics/reports/reports.service.spec.ts); [accounts-screen.test.tsx](../../app/tests/accounts/accounts-screen.test.tsx).
 
 ## Verificación y convergencia
 
 - [x] Aislar Flete/estiba por sesión, descartar lecturas/envíos tardíos, impedir doble creación de grupo y validar fecha civil antes de encolar; revisar campo compacto y fecha de Lima. 61 pruebas focalizadas y recorrido QA sin mutaciones comerciales: `docs/sdd/verificacion-costos-sesion-fechas-2026-10-26.md`. No cierra registros/liquidaciones positivos ni Android.
 
-- [x] T411 Probar saldos, vencimientos, excedentes, reversos y liquidaciones con ejemplos aprobados. **PostgreSQL verifica aplicación de abonos, rollback, reverso compensatorio, aislamiento por negocio y liquidaciones exactas de flete y estiba.**
-- [x] T412 Probar reintentos sin duplicar movimientos de caja o saldo. **Abonos simultáneos, reversos y liquidaciones repetidas de flete y estiba están aprobados en PostgreSQL 17.11.**
+- [x] T411 Probar saldos, vencimientos, excedentes, reversos y liquidaciones con ejemplos aprobados. **PostgreSQL verifica aplicación de abonos, rollback, reverso compensatorio, aislamiento por negocio y liquidaciones exactas de flete y estiba.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [accounts-database-scenarios.ts](../../backend/test/accounts-database-scenarios.ts); [accounts.service.spec.ts](../../backend/src/modules/accounts/accounts.service.spec.ts).
+- [x] T412 Probar reintentos sin duplicar movimientos de caja o saldo. **Abonos simultáneos, reversos y liquidaciones repetidas de flete y estiba están aprobados en PostgreSQL 17.11.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [accounts-database-scenarios.ts](../../backend/test/accounts-database-scenarios.ts); [freight.service.spec.ts](../../backend/src/modules/logistics-costs/freight/freight.service.spec.ts).
 - [ ] T413 Probar listados, detalle y confirmaciones en tablet con estados accesibles. **Los recorridos ya superan TypeScript, ESLint, Expo Doctor y exportación web; falta evidencia táctil en los tamaños Android aprobados.**
 - [ ] T414 Comparar requisito, Figma, implementación y evidencias; corregir divergencias. **Depende de T411–T413.**
 
@@ -53,9 +53,9 @@
 
 Referencia: `specs/user-stories.md`. Integrar en las verificaciones existentes, sin duplicar funcionalidades ni declarar completadas tareas por su documentación.
 
-- [ ] Verificar HU04: Consulta sin modificar saldo.
-- [ ] Verificar HU08: Abono idempotente y rechazo de importe superior al saldo.
-- [ ] Verificar HU09: Registro y liquidación trazable de estiba por grupo.
+- [x] Verificar HU04: Consulta sin modificar saldo. *Evidencia (1 de diciembre de 2026):* [accounts-database-scenarios.ts](../../backend/test/accounts-database-scenarios.ts) (prueba nueva: leer cuentas, una cuenta, por origen y caja no cambia saldos, versiones, abonos, caja ni auditoría).
+- [x] Verificar HU08: Abono idempotente y rechazo de importe superior al saldo. *Evidencia (1 de diciembre de 2026):* [accounts.service.spec.ts](../../backend/src/modules/accounts/accounts.service.spec.ts) (rechaza el sobrepago; un abono repetido no se aplica dos veces); [accounts-database-scenarios.ts](../../backend/test/accounts-database-scenarios.ts) (reintentos simultáneos en PostgreSQL).
+- [x] Verificar HU09: Registro y liquidación trazable de estiba por grupo. *Evidencia (1 de diciembre de 2026):* [stowage.service.spec.ts](../../backend/src/modules/logistics-costs/stowage/stowage.service.spec.ts) (registro con su auditoría, liquidación con total exacto y salida de caja, sin liquidar dos veces); [freight.service.spec.ts](../../backend/src/modules/logistics-costs/freight/freight.service.spec.ts).
 ## Convergencia de colecciones financieras
 
 - [x] Recorrer todas las páginas de las siete colecciones financieras/logísticas y de las referencias de compra/venta para estiba; rechazar consultas incompletas/cambiantes y mostrar el fallo de liquidación.

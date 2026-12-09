@@ -20,16 +20,25 @@ Spec [015](../../specs/015-app-e2e/spec.md). Prueban la app exportada a web cont
 
 Playwright sirve `dist/` en el puerto 8090 con `e2e/serve-dist.mjs`. El informe queda en `e2e-report/` y las capturas de los fallos en `e2e-results/`; ninguno entra al repositorio.
 
+## Con una base vacía
+
+Con `E2E_START_API=1`, Playwright aplica las migraciones, crea el Mayorista y el Administrador y arranca la API (`api-server.mjs`). Necesita `npm run build` en `backend/`, las variables `DATABASE_*` de una base cuyo nombre contenga `test`, y `E2E_USERNAME`, `E2E_PASSWORD`, `E2E_ADMIN_USERNAME` y `E2E_ADMIN_PASSWORD` (contraseñas de 12 caracteres o más). Así lo hace [`e2e.yml`](../../.github/workflows/e2e.yml).
+
 ## Qué cubren
 
-| Prueba | Qué comprueba |
+| Archivo | Qué comprueba |
 | --- | --- |
-| Inicio de sesión | Un solo inicio de sesión para toda la corrida; la API admite cinco por minuto |
-| Contraseña equivocada | Muestra «Usuario o contraseña no válidos.» y no entra |
-| Ruta protegida | Sin sesión, `/reports` vuelve al acceso |
-| Menú | Compra con sus seis módulos, el saldo por pagar y la pestaña Venta |
-| Ver compras | Totales, el conteo de compras y las tarjetas con «Ver detalle» |
-| Reportes de compras | Filtro por variedad, pie «SUBTOTAL» y ventana de detalle |
-| Carros | Fichas de filtro y el registro de un vehículo |
+| `flujos.spec.ts` | Acceso, ruta protegida, menú, Ver compras, Reportes y Carros |
+| `pantallas.spec.ts` | Cada pantalla y sus pestañas cargan sin peticiones fallidas; ayuda de contraseña |
+| `escrituras.spec.ts` | Compra, venta, abono, cobro, reverso, anulaciones, carros, estiba, comprobantes y descarga; cada resultado se consulta en la API |
+| `permisos.spec.ts` | Sin sesión, Mayorista, Encargado y Administrador; validación e idempotencia en el servidor |
+| `comunicacion.spec.ts` | Avisos, auditoría y venta sin conexión sincronizada una sola vez |
+| `objetivos-tactiles.spec.ts` | Controles de al menos 48 × 48 |
+| `interfaz.spec.ts` | En cuatro tamaños y a 320 px: nada fuera de la pantalla, contraste AA, peso legible, cabecera, acceso en horizontal y foco en ventanas |
+| `ui-capturas.spec.ts` | Capturas y medidas de cada pantalla; solo con `UI_SHOTS_DIR` |
+| `escala.spec.ts` | Listas de más de una página: Cobranzas pagina y busca en el servidor; Flete y estiba alcanza operaciones anteriores |
+| `escala-medicion.spec.ts` | Peticiones y descarga por pantalla con volumen; solo con `ESCALA_SALIDA` (informe del [criterio 8](../../docs/sdd/auditoria-escalabilidad-manay.md)) |
 
-Las pruebas solo leen: no crean compras, ventas ni pagos.
+Las pruebas **escriben**: se ejecutan solo sobre una base desechable. `semilla.setup.ts` crea los datos de partida. El límite de cinco inicios de sesión por minuto sigue encendido; si una corrida lo alcanza, la prueba espera.
+
+El informe del criterio 6 está en [`docs/sdd`](../../docs/sdd/informe-funcional-e2e-2026-12-02.md).

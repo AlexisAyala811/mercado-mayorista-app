@@ -22,7 +22,7 @@ export class ReportsService {
     const data = await loadReportExport(this.dataSource, businessId, query, query.report, query);
     return { report: query.report, operation: query.operation, period: data.overview.period,
       generatedAt: data.overview.generatedAt, limit: query.limit, offset: query.offset,
-      total: data.total, items: query.report === 'detail' ? data.rows : query.report === 'daily' ? data.days : data.varieties };
+      total: data.total, items: query.report === 'detail' ? data.rows : query.report === 'daily' ? data.days : query.report === 'party' ? data.parties : data.varieties };
   }
 
   async exportReport(businessId: string, businessName: string, query: OperationOverviewQuery & { report: ReportKind }) {
@@ -105,125 +105,6 @@ export class ReportsService {
     };
   }
 
-  async commercialMargin(businessId: string, period: ReportPeriodDto) {
-    validatePeriod(period);
-    const from = `${period.from}T00:00:00.000Z`;
-    const toExclusive = new Date(`${period.to}T00:00:00.000Z`);
-    toExclusive.setUTCDate(toExclusive.getUTCDate() + 1);
-    const parameters = [businessId, from, toExclusive.toISOString()];
-    const [sales, returns, freightCosts, stowageCosts, purchaseFreight] =
-      await Promise.all([
-        this.one<{
-          cost: string;
-          freightCharged: string;
-          merchandiseRevenue: string;
-        }>(
-          `SELECT
-             COALESCE(SUM(s.gross_amount_cents - s.discounts_cents), 0)::text AS "merchandiseRevenue",
-             COALESCE(SUM(CASE WHEN s.freight_included_in_total THEN s.freight_amount_cents ELSE 0 END), 0)::text AS "freightCharged",
-             COALESCE(SUM(costs.net_cost_cents), 0)::text AS cost
-           FROM sales s
-           LEFT JOIN (
-             SELECT sale_id, SUM(net_cost_cents) AS net_cost_cents
-             FROM sale_line_costs WHERE is_determinable GROUP BY sale_id
-           ) costs ON costs.sale_id = s.id
-           WHERE s.business_id = $1 AND s.state = 'confirmed' AND s.created_at >= $2 AND s.created_at < $3`,
-          parameters,
-        ),
-        this.one<{
-          costReduction: string;
-          freightAdjustment: string;
-          merchandiseReduction: string;
-        }>(
-          `SELECT
-             COALESCE(SUM(sr.net_merchandise_refund_cents), 0)::text AS "merchandiseReduction",
-             COALESCE(SUM(sr.freight_adjustment_cents), 0)::text AS "freightAdjustment",
-             COALESCE(SUM(costs.net_cost_reduction_cents), 0)::text AS "costReduction"
-           FROM sale_returns sr
-           LEFT JOIN (
-             SELECT sale_return_id, SUM(net_cost_reduction_cents) AS net_cost_reduction_cents
-             FROM sale_return_lines WHERE net_cost_reduction_cents IS NOT NULL GROUP BY sale_return_id
-           ) costs ON costs.sale_return_id = sr.id
-           WHERE sr.business_id = $1 AND sr.created_at >= $2 AND sr.created_at < $3`,
-          parameters,
-        ),
-        this.one<{ amount: string }>(
-          `SELECT COALESCE(SUM(fe.amount_cents), 0)::text AS amount
-           FROM freight_entries fe JOIN freight_settlements fs ON fs.id = fe.settlement_id
-           WHERE fe.business_id = $1 AND fe.operation_type = 'sale' AND fe.state = 'settled'
-             AND fs.settled_on >= $2::date AND fs.settled_on < $3::date`,
-          parameters,
-        ),
-        this.one<{ amount: string }>(
-          `SELECT COALESCE(SUM(se.amount_cents), 0)::text AS amount
-           FROM stowage_entries se JOIN stowage_settlements ss ON ss.id = se.settlement_id
-           WHERE se.business_id = $1 AND se.state = 'settled'
-             AND ((se.operation_type = 'purchase' AND se.activity = 'unload') OR
-                  (se.operation_type = 'sale' AND se.activity = 'load'))
-             AND ss.settled_on >= $2::date AND ss.settled_on < $3::date`,
-          parameters,
-        ),
-        this.one<{ amount: string }>(
-          `SELECT COALESCE(SUM(freight_amount_cents), 0)::text AS amount
-           FROM purchase_settlements
-           WHERE business_id = $1 AND state = 'confirmed' AND created_at >= $2 AND created_at < $3`,
-          parameters,
-        ),
-      ]);
-    const [undeterminedSales, undeterminedReturns] = await Promise.all([
-      this.dataSource.query(
-        `SELECT DISTINCT s.id AS "operationId", 'sale' AS "operationType"
-         FROM sales s JOIN sale_lines sl ON sl.sale_id = s.id
-         LEFT JOIN sale_line_costs slc ON slc.sale_line_id = sl.id
-         WHERE s.business_id = $1 AND s.state = 'confirmed' AND s.created_at >= $2 AND s.created_at < $3
-           AND (slc.id IS NULL OR NOT slc.is_determinable)
-         ORDER BY s.id`,
-        parameters,
-      ),
-      this.dataSource.query(
-        `SELECT DISTINCT sr.id AS "operationId", 'commercial-return' AS "operationType"
-         FROM sale_returns sr JOIN sale_return_lines srl ON srl.sale_return_id = sr.id
-         WHERE sr.business_id = $1 AND sr.created_at >= $2 AND sr.created_at < $3
-           AND srl.net_cost_reduction_cents IS NULL
-         ORDER BY sr.id`,
-        parameters,
-      ),
-    ]);
-    const merchandiseRevenue =
-      BigInt(sales.merchandiseRevenue) - BigInt(returns.merchandiseReduction);
-    const costOfGoodsSold = BigInt(sales.cost) - BigInt(returns.costReduction);
-    const saleFreightCost = BigInt(freightCosts.amount);
-    const stowageCost = BigInt(stowageCosts.amount);
-    return {
-      cutoffDate: period.to,
-      generatedAt: new Date(),
-      period,
-      components: {
-        costOfGoodsSoldCents: costOfGoodsSold.toString(),
-        grossMerchandiseRevenueCents: sales.merchandiseRevenue,
-        merchandiseReturnReductionCents: returns.merchandiseReduction,
-        netMerchandiseRevenueCents: merchandiseRevenue.toString(),
-        purchaseFreightShownSeparatelyCents: purchaseFreight.amount,
-        saleFreightChargedCents: (
-          BigInt(sales.freightCharged) - BigInt(returns.freightAdjustment)
-        ).toString(),
-        settledSaleFreightCostCents: saleFreightCost.toString(),
-        settledStowageCostCents: stowageCost.toString(),
-      },
-      estimatedCommercialMarginCents: (
-        merchandiseRevenue -
-        costOfGoodsSold -
-        saleFreightCost -
-        stowageCost
-      ).toString(),
-      indicatorName: 'margen comercial estimado',
-      undeterminedCostOperations: [
-        ...(undeterminedSales as unknown[]),
-        ...(undeterminedReturns as unknown[]),
-      ],
-    };
-  }
-
   async overdueAccounts(businessId: string, query: ReportAsOfDto) {
     return this.dataSource.query(
       `SELECT a.id AS "accountId", a.kind, a.counterparty_type AS "counterpartyType",
@@ -246,6 +127,8 @@ export class ReportsService {
         'La fecha límite de alertas debe ser igual o posterior a la fecha de corte.',
       );
     const accounts = await this.dataSource.query(
+      // Spec 034: the due date is a civil date, not an instant, and an alert
+      // that does not name the counterparty cannot be acted on.
       `SELECT a.id AS "accountId", a.kind, a.counterparty_type AS "counterpartyType",
                 a.counterparty_id AS "counterpartyId", i.id AS "installmentId", to_char(i.due_on, 'YYYY-MM-DD') AS "dueOn",
               COALESCE(pr.name, bu.name) AS "counterpartyName",

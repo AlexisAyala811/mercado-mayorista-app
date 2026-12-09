@@ -3,10 +3,7 @@ import { ReportsController } from './reports.controller.js';
 import type { ReportsService } from './reports.service.js';
 
 it('retires the old margin endpoint without calculating a substitute or reading lot costs', () => {
-  const commercialMargin = jest.fn();
-  const controller = new ReportsController({
-    commercialMargin,
-  } as unknown as ReportsService);
+  // The service no longer has a margin method: nothing can be called.
+  const controller = new ReportsController({} as ReportsService);
   expect(() => controller.margin()).toThrow(GoneException);
-  expect(commercialMargin).not.toHaveBeenCalled();
 });

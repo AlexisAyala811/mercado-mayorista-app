@@ -1,6 +1,6 @@
 # Especificación 004: Cuentas, caja, flete y estiba
 
-**Estado:** aprobada para implementación
+**Estado:** backend e interfaz móvil implementados y probados (revisado el 1 de diciembre de 2026); pendientes la verificación en tablet y la convergencia con Figma (T413, T414 y los recorridos de convergencia abiertos)
 
 ## Objetivo
 

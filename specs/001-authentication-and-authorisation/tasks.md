@@ -7,10 +7,10 @@
 
 ## Preparación y definición
 
-- [x] T001 Registrar la decisión aprobada de plataforma y actualizar la decisión 001. **Completada con decisiones 001 y 002.**
-- [x] T002 Definir los contratos de identidad, sesión, negocio, rol y reemplazo con la tarea documental. **Resuelto por CL-05 y aplicado en el backend.**
-- [x] T003 Definir conservación, borrado y recuperación de datos locales de sesión y pendientes. **Resuelto por CL-06 y CL-10; su implementación local corresponde a la aplicación móvil.**
-- [x] T004 Completar la matriz de autorización por recurso y operación; incluir accesos denegados auditables. **Resuelto por CL-05; denegaciones centrales auditadas.**
+- [x] T001 Registrar la decisión aprobada de plataforma y actualizar la decisión 001. **Completada con decisiones 001 y 002.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [decisión de plataforma del backend](../architecture/decision-002-backend-platform.md).
+- [x] T002 Definir los contratos de identidad, sesión, negocio, rol y reemplazo con la tarea documental. **Resuelto por CL-05 y aplicado en el backend.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [registro de decisiones](../../docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md#registro-de-decisiones); [actores y permisos](../../docs/01-analisis-de-sistema/01-actores.md).
+- [x] T003 Definir conservación, borrado y recuperación de datos locales de sesión y pendientes. **Resuelto por CL-06 y CL-10; su implementación local corresponde a la aplicación móvil.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [registro de decisiones](../../docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md#registro-de-decisiones).
+- [x] T004 Completar la matriz de autorización por recurso y operación; incluir accesos denegados auditables. **Resuelto por CL-05; denegaciones centrales auditadas.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [registro de decisiones](../../docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md#registro-de-decisiones); [matriz de autorización](../../docs/01-analisis-de-sistema/01-actores.md#matriz-de-autorización); [assistant-route-access.spec.ts](../../backend/src/modules/identity/http/assistant-route-access.spec.ts).
 - [ ] T005 Diseñar en Figma los estados de acceso válido, credenciales no válidas, sesión vencida y autorización insuficiente. **Puede prepararse; su mensaje definitivo depende de T002.**
 
 ### Avance de interfaz
@@ -22,19 +22,21 @@
 
 ## Implementación vertical, después de las decisiones
 
-- [x] T006 Crear el esqueleto de la aplicación con TypeScript estricto y rutas públicas/protegidas. **Implementado con Expo Router `Stack.Protected`.**
+- [x] T006 Crear el esqueleto de la aplicación con TypeScript estricto y rutas públicas/protegidas. **Implementado con Expo Router `Stack.Protected`.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [_layout.tsx](../../app/src/app/_layout.tsx); [tsconfig.json](../../app/tsconfig.json).
 - [x] T007 Implementar modelos y reglas puras de sesión y matriz de permisos. **Sesión, expiración y matriz central de módulos por rol implementadas y verificadas con pruebas unitarias.**
-- [x] T008 Implementar el repositorio de identidad y almacenamiento seguro de sesión. **API real y SecureStore en Android; almacenamiento web separado para desarrollo.**
-- [x] T009 Implementar el flujo visual de inicio de sesión según la especificación y Figma. **Incluye carga, credenciales inválidas, límite de intentos y fallo de conexión.**
-- [x] T010 Proteger navegación, recursos y operaciones; registrar y mostrar accesos denegados sin filtrar datos. **El menú oculta módulos restringidos; un enlace directo muestra acceso restringido y conserva la sesión. El backend revalida cada recurso y devuelve mensajes no reveladores auditados.**
-- [x] T011 Implementar cierre de sesión y recuperación segura de pendientes. **Cierre local, revocación central y recuperación de cola cifrada por usuario y negocio implementados.**
+- [x] T008 Implementar el repositorio de identidad y almacenamiento seguro de sesión. **API real y SecureStore en Android; almacenamiento web separado para desarrollo.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [session-provider.tsx](../../app/src/features/auth/session/session-provider.tsx); [session.test.ts](../../app/tests/auth/session.test.ts).
+- [x] T009 Implementar el flujo visual de inicio de sesión según la especificación y Figma. **Incluye carga, credenciales inválidas, límite de intentos y fallo de conexión.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [login-validation.test.ts](../../app/tests/auth/login-validation.test.ts).
+- [x] T010 Proteger navegación, recursos y operaciones; registrar y mostrar accesos denegados sin filtrar datos. **El menú oculta módulos restringidos; un enlace directo muestra acceso restringido y conserva la sesión. El backend revalida cada recurso y devuelve mensajes no reveladores auditados.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [wholesaler-route.tsx](../../app/src/features/auth/authorization/wholesaler-route.tsx); [permissions.test.ts](../../app/tests/auth/permissions.test.ts).
+- [x] T011 Implementar cierre de sesión y recuperación segura de pendientes. **Cierre local, revocación central y recuperación de cola cifrada por usuario y negocio implementados.** *Evidencia relacionada (enlazada el 1 de diciembre de 2026):* [login-removal-recovery.test.tsx](../../app/tests/auth/login-removal-recovery.test.tsx); [authorization-http-scenarios.ts](../../backend/test/authorization-http-scenarios.ts).
 
 ## Verificación y convergencia
 
 - [ ] T017 Converger MENU con sus activos/fontes originales y navegación autorizada. **Composición adaptable implementada: ANOTE, VER COMPRAS, CARROS y DEUDAS; la tarjeta sin nombre abre Más operaciones. Compra/Venta conserva selección accesible y cierre de sesión. Inventario está retirado por alcance aprobado y ambas rutas históricas redirigen al menú. 190 pruebas/33 suites, tipos y lint pasan; falta User conectado, evidencia final de geometría y Android.**
 
-- [ ] T012 Probar reglas de rol, negocio y reemplazo con casos de acceso y denegación. **El backend está aprobado en PostgreSQL. Expo Web verificó que el Encargado solo ve Compras y Ventas y recibe un estado de acceso restringido al abrir Cuentas por enlace directo; falta repetirlo en tablet Android.**
-- [ ] T013 Probar contratos de aislamiento por negocio y auditoría de intentos no autorizados. **El backend está aprobado en PostgreSQL para aislamiento de catálogo y auditoría de denegación; falta verificar la presentación móvil.**
+- [x] T012a Probar en el servidor las reglas de rol, negocio y reemplazo con casos de acceso y denegación. *Evidencia (1 de diciembre de 2026):* [assistant-route-access.spec.ts](../../backend/src/modules/identity/http/assistant-route-access.spec.ts) (lista cerrada de rutas del Encargado); [roles.guard.spec.ts](../../backend/src/modules/identity/http/roles.guard.spec.ts); [authorization-http-scenarios.ts](../../backend/test/authorization-http-scenarios.ts) (PostgreSQL).
+- [ ] T012b Repetir en tablet Android que el Encargado solo ve Compras y Ventas y recibe un estado de acceso restringido al abrir Cuentas por enlace directo. Expo Web ya lo verificó; falta Android.
+- [x] T013a Probar en el servidor el aislamiento por negocio y la auditoría de los intentos no autorizados. *Evidencia (1 de diciembre de 2026):* [foreign-access.spec.ts](../../backend/src/shared/audit/foreign-access.spec.ts); [voided-credit-and-isolation.e2e-spec.ts](../../backend/test/voided-credit-and-isolation.e2e-spec.ts) (404 al otro negocio y evento auditado); [authorization-http-scenarios.ts](../../backend/test/authorization-http-scenarios.ts) (denegación auditada).
+- [ ] T013b Verificar la presentación móvil de los accesos denegados.
 - [ ] T014 Probar inicio, errores, sesión vencida, cierre y restauración en tablet. **Android API 36, 1280 × 800: login real, menú del Mayorista y restauración tras cierre forzado verificados el 5 de octubre. Se corrigió el contrato parcial de login consultando la identidad central antes de persistir. Errores, expiración y cierre completos aún requieren evidencia nativa; ver `docs/sdd/frontend-native-verification.md`.**
 - [x] Observar en Android el bloqueo por sesión vencida, mensaje de reingreso y nuevo acceso QA con identidad central 200. `docs/sdd/verificacion-proveedores-compra-android-2026-10-16.md`, captura `tmp/android-expired-session-login-20261016.png`. No cierra errores de credenciales, cierre local fallido ni T014 completo.
 - [ ] T015 Comparar especificación, Figma, código y evidencias de prueba; registrar y corregir diferencias. **Depende de T012–T014.**
@@ -47,8 +49,8 @@
 
 Referencia: `specs/user-stories.md`. Integrar en las verificaciones existentes, sin duplicar funcionalidades ni declarar completadas tareas por su documentación.
 
-- [ ] Verificar HU07: Inicio/cierre y revocación de sesión; navegación por rol.
-- [ ] Verificar HU12: Reemplazo autorizado máximo 24 horas, revocación y revalidación central.
+- [x] Verificar HU07: Inicio/cierre y revocación de sesión; navegación por rol. *Evidencia (1 de diciembre de 2026):* [create-session.use-case.spec.ts](../../backend/src/modules/identity/application/create-session.use-case.spec.ts); [session-auth.guard.spec.ts](../../backend/src/modules/identity/http/session-auth.guard.spec.ts); [authorization-http-scenarios.ts](../../backend/test/authorization-http-scenarios.ts) (sesión revocada responde 401); [permissions.test.ts](../../app/tests/auth/permissions.test.ts) (navegación por rol); [Postman](../../docs/sdd/verificacion-postman-escenarios-2026-11-21.md); solo con pruebas automáticas, sin tablet.
+- [x] Verificar HU12: Reemplazo autorizado máximo 24 horas, revocación y revalidación central. *Evidencia (1 de diciembre de 2026):* [delegation.service.spec.ts](../../backend/src/modules/identity/application/delegation.service.spec.ts) (24 horas, fin anterior al inicio, superposición, Encargado ajeno); [authorization-http-scenarios.ts](../../backend/test/authorization-http-scenarios.ts) (la sesión del Encargado se revalida al revocar el reemplazo); [Postman](../../docs/sdd/verificacion-postman-escenarios-2026-11-21.md).
 
 
 Convergencia parcial de MENU del 7 de octubre: `docs/sdd/verificacion-menu-textos-2026-10-07.md`. Textos Usuario/Compra/Venta y seis usos de activos originales verificados en 1440×1024; cabecera compacta corregida y verificada en 360×800 sin ocultar nombre ni desbordar. Tipos, lint y cinco pruebas de menú pasan. T017 continúa abierto: User conectado, otros marcos y Android no están acreditados.
@@ -89,3 +91,9 @@ La especificación 008 incorpora HU15/RF25–26 y centraliza avisos HU14. Cuenta
 - [x] Prueba e2e HTTP con dos negocios que compruebe el evento de auditoría y la ausencia de datos del otro negocio. `backend/test/voided-credit-and-isolation.e2e-spec.ts`. Evidencia: [verificación de pendientes](../../docs/sdd/verificacion-backend-pendientes-2026-10-30.md).
 - [ ] Verificar el límite de 5 intentos por cliente detrás del proxy HTTPS de producción, cuando exista el entorno.
 - [x] Registrar en desarrollo solo el SQL de cada consulta, sin parámetros enlazados (hash de contraseña, tokens, datos personales), respetando la opción `logging`. `backend/src/platform/database/query-logger.ts`; 3 pruebas unitarias. Evidencia: [verificación de pendientes](../../docs/sdd/verificacion-backend-pendientes-2026-10-30.md).
+
+## Alcance del Encargado en la API — 1 de diciembre de 2026
+
+- [x] Cerrar al Encargado las nueve rutas de historial y comprobantes: `GET /purchases/history`, `/purchases/history/summary`, `/purchases/payment-status`, `GET /sales`, `/sales/summary`, `GET /receptions` y los tres PDF de `/receipts`. *Verificación:* `backend/src/modules/identity/http/assistant-route-access.spec.ts` (falló con las nueve rutas antes del cambio y pasa después).
+- [x] Prueba HTTP: el Encargado recibe `403` en esas rutas, el Mayorista recibe `200` y el Encargado sigue abriendo una recepción. *Verificación:* `backend/test/authorization-http-scenarios.ts`. Evidencia: [verificación](../../docs/sdd/verificacion-autorizacion-encargado-2026-12-01.md).
+- [ ] Comprobar en tablet que el Encargado no pierde ninguna pantalla de su flujo de registro. La app ya oculta esas pantallas y no llama a esas rutas, pero no se probó con un Encargado real.

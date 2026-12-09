@@ -1,0 +1,14 @@
+Spec 038, pruebas locales del 3 de diciembre de 2026. Extracto.
+
+edge.e2e-spec.ts sobre el codigo sin corregir
+  fallan: no-store en health/live, catalog/varieties y ruta inexistente; limite por cliente (7 intentos sin 429)
+  Tests: 4 failed, 2 passed, 6 total
+
+edge.e2e-spec.ts sobre el codigo corregido
+  Tests: 6 passed, 6 total
+
+e2e completa del backend en PostgreSQL
+  Test Suites: 17 passed, 17 total
+  Tests: 1 skipped, 147 passed, 148 total
+
+Unitarias: 413 de 413 en 83 conjuntos. Tipos y build correctos.

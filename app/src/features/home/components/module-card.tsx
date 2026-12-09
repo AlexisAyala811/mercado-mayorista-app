@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/text';
 
 import type { ModuleId } from '@/features/auth/authorization/permissions';
-import { accent, card, color, figureFontFamily, spacing, type AccentName } from '@/ui/tokens';
+import { accent, card, color, figureFontFamily, spacing, type AccentName, touchTarget } from '@/ui/tokens';
 
 export type HomeModule = {
   accent: AccentName;
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   // Short screens (tablet lying down): the six cards and «Más opciones» fit at once.
-  cardSmall: { gap: 2, minHeight: 0, paddingBottom: 10, paddingTop: 8 },
+  cardSmall: { gap: 2, minHeight: touchTarget, paddingBottom: 10, paddingTop: 8 },
   // «Anote»: light green, a green border and a thicker one at the foot.
   cardMain: { backgroundColor: color.brandMuted, borderBottomWidth: 3, borderColor: color.brand },
   pressed: { backgroundColor: color.brandMuted, borderColor: color.brand },

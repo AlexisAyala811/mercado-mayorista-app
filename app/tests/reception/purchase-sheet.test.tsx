@@ -87,6 +87,8 @@ describe('grid of sacks', () => {
     ['tablet', 1280, sheetColumns],
     ['narrow tablet', 900, mediumSheetColumns],
     ['phone', 412, narrowSheetColumns],
+    // Spec 035: upright tablet and phone on its side.
+    ['upright tablet', 800, mediumSheetColumns],
   ])('keeps 250 sacks fluid on a %s: its columns per row, fixed rows and only the visible ones drawn', async (_device, width, columns) => {
     mockWidth = width;
     const root = await render({ sacks: cells(250) });

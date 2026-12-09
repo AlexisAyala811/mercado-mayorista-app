@@ -65,7 +65,7 @@ function IdentitySyncQueueProvider({ children }: PropsWithChildren) {
     // record; only «Reenviar como nueva» or a discard move it on.
     if (item.conflictCode === operationIdConflict) return current;
 
-    try { const recovered = await findCentralResult(item); if (recovered) { const final = transitionOperation(item, 'recover', { centralReference: recovered.resourceId }); const next = current.map((value) => value.id === item.id ? final : value); await persist(next); return next; } } catch (error) { if (error instanceof ApiUnavailableError) return current; throw error; }
+    try { const recovered = await findCentralResult(item); if (recovered) { const final = transitionOperation(item, 'recover', { centralReference: recovered.resourceId }); const next = current.map((value) => value.id === item.id ? final : value); await persist(next); return next; } } catch (error) { if (error instanceof ApiUnavailableError || isTurnedAway(error)) return current; throw error; }
     const retiredReason=retiredContractReason(item);
     if(retiredReason){
       const next=current.map(value=>value.id===item.id?{...value,status:'review' as const,message:retiredReason,updatedAt:new Date().toISOString()}:value);
@@ -86,14 +86,17 @@ function IdentitySyncQueueProvider({ children }: PropsWithChildren) {
     let working = current.map((value) => value.id === item.id ? transitionOperation(value, 'start') : value); await persist(working); const active = working.find((value) => value.id === item.id)!;
     try { const result = await apiRequest<Record<string, unknown>>(resolvedPath, { body: active.body, method: active.method, token: session.accessToken }); working = working.map((value) => value.id === active.id ? transitionOperation(value, 'confirm', { centralReference: centralReferenceFromResponse(active.type, result) }) : value); }
     catch (error) {
-      const event = error instanceof ApiUnavailableError || (error instanceof ApiError && error.status >= 500) ? 'network-failure' : error instanceof ApiError && [401, 403, 409].includes(error.status) ? 'conflict' : 'reject';
-      const code = error instanceof ApiError && error.status === 409 && error.code === operationIdConflict ? operationIdConflict : undefined;
-      const message = code ? idConflictMessage : error instanceof Error ? error.message : 'No se pudo sincronizar.';
+      // Spec 037 (CL-CO06): 429 was not processed; after a 408 or a 5xx nobody
+      // knows, so the operation stays pending and the send counts.
+      const status = error instanceof ApiError ? error.status : undefined;
+      const event = status === 429 ? 'hold' : error instanceof ApiUnavailableError || status === 408 || (status ?? 0) >= 500 ? 'network-failure' : status !== undefined && [401, 403, 409].includes(status) ? 'conflict' : 'reject';
+      const code = status === 409 && error instanceof ApiError && error.code === operationIdConflict ? operationIdConflict : undefined;
+      const message = event === 'hold' ? heldBackMessage : code ? idConflictMessage : error instanceof Error ? error.message : 'No se pudo sincronizar.';
       working = working.map((value) => value.id === active.id ? transitionOperation(value, event, { code, message }) : value);
     }
     await persist(working); return working;
   }, [findCentralResult, persist, scope, session]);
-  const synchronize = useCallback(async () => { let current = currentOperations.current; for (const item of current.filter((value) => value.status === 'pending')) current = await runOne(item, current); }, [runOne]);
+  const synchronize = useCallback(async () => { let current = currentOperations.current; for (const item of current.filter((value) => value.status === 'pending')) { current = await runOne(item, current); if (wasHeldBack(current, item.id)) break; } }, [runOne]);
   // Spec 011 (CL-ST36): the queue sends itself when the app comes to the front
   // and every minute while something is pending. It stops at the first
   // operation that the network did not let through, so a tablet without
@@ -103,7 +106,7 @@ function IdentitySyncQueueProvider({ children }: PropsWithChildren) {
     for (const item of current.filter((value) => value.status === 'pending')) {
       const next = await runOne(item, current);
       const after = next.find((value) => value.id === item.id);
-      const blockedByNetwork = next === current || (after?.status === 'pending' && after.attempts > item.attempts);
+      const blockedByNetwork = next === current || wasHeldBack(next, item.id) || (after?.status === 'pending' && after.attempts > item.attempts);
       current = next;
       if (blockedByNetwork) break;
     }
@@ -143,6 +146,9 @@ function IdentitySyncQueueProvider({ children }: PropsWithChildren) {
 }
 export const autoSyncIntervalMs = 60_000;
 export const idConflictMessage = 'El servidor ya tiene otra operación con el mismo código. No se reenviará sola: revisa el historial y, si esta operación no está registrada, reenvíala como nueva; si ya lo está, descártala.';
+export const heldBackMessage = 'El servidor está recibiendo demasiadas solicitudes. La operación sigue pendiente y se enviará más tarde.';
+const isTurnedAway = (error: unknown) => error instanceof ApiError && (error.status === 408 || error.status === 429);
+const wasHeldBack = (operations: SyncOperation[], id: string) => operations.some((item) => item.id === id && item.status === 'pending' && item.message === heldBackMessage);
 export function useSyncQueue() { const value = useContext(Context); if (!value) throw new Error('useSyncQueue requiere SyncQueueProvider.'); return value; }
 function centralReferenceFromResponse(type: string, result: Record<string, unknown>) {
   const resource = type === 'sale.return' ? result?.saleReturn : result;

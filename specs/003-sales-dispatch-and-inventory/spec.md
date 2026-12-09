@@ -1,6 +1,6 @@
 # Especificación 003: ventas y despachos sin inventario
 
-Estado: alcance reconciliado el 7 de octubre de 2026; implementación y convergencia en curso. Se conserva el identificador y directorio 003 para trazabilidad histórica. Fuente: `docs/sdd/cambio-alcance-sin-inventario.md`, decisión explícita del usuario, y `specs/user-stories.md`. Los actores y permisos comerciales aprobados siguen vigentes. Esta especificación sustituye las reglas anteriores de existencias de 003.
+Estado: alcance reconciliado el 7 de octubre de 2026; backend e interfaz móvil implementados y probados (revisado el 1 de diciembre de 2026); pendientes la prueba en tablet y la convergencia con Figma (T314, T315 y SI-06 a SI-08). Se conserva el identificador y directorio 003 para trazabilidad histórica. Fuente: `docs/sdd/cambio-alcance-sin-inventario.md`, decisión explícita del usuario, y `specs/user-stories.md`. Los actores y permisos comerciales aprobados siguen vigentes. Esta especificación sustituye las reglas anteriores de existencias de 003.
 
 ## Objetivo y trazabilidad
 

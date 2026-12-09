@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/text';
 
 import { AppButton } from '@/ui/components';
-import { spacing } from '@/ui/tokens';
+import { spacing, touchTarget } from '@/ui/tokens';
 import type { CatalogKind } from '@/services/api/catalog-api';
 
 const names: Record<CatalogKind, string> = { providers: 'proveedores', buyers: 'compradores', varieties: 'variedades', qualities: 'calidades', origins: 'procedencias' };
@@ -26,9 +26,9 @@ export function OperationReferenceActions({ kinds, onManage, disabled, compact =
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  link: { alignItems: 'center', flexDirection: 'row', gap: 4, minHeight: 44 },
+  link: { alignItems: 'center', flexDirection: 'row', gap: 4, minHeight: touchTarget },
   linkText: { color: '#047857', fontSize: 13, fontWeight: '600' },
   dimmed: { opacity: 0.5 },
 });

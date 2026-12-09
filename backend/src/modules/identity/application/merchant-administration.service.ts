@@ -94,6 +94,7 @@ export class MerchantAdministrationService {
       .addSelect('wholesaler.mustChangePassword', 'mustChangePassword')
       .orderBy('business.displayName', 'ASC')
       .addOrderBy('business.id', 'ASC')
+      .addOrderBy('business.id', 'ASC')
       .offset(query.offset)
       .limit(query.limit)
       .getRawMany<MerchantRow>();

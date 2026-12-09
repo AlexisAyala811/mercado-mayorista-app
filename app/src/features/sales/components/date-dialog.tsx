@@ -4,7 +4,7 @@ import { Text } from '@/ui/components/text';
 
 import { formatLocalDateInput, isValidCivilDate } from '@/domain/shared/date';
 import { SymbolView } from '@/ui/components/symbol';
-import { accent, color } from '@/ui/tokens';
+import { accent, color, touchTarget } from '@/ui/tokens';
 
 type Props = {
   visible: boolean;
@@ -86,14 +86,14 @@ const styles = StyleSheet.create({
   card: { backgroundColor: color.surfaceRaised, borderRadius: 16, boxShadow: '0px 16px 40px rgba(15,23,42,0.25)', gap: 6, maxWidth: 400, padding: 18, width: '100%' },
   head: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   title: { color: '#0F172A', fontSize: 18, fontWeight: '700' },
-  icon: { alignItems: 'center', height: 44, justifyContent: 'center', width: 44 },
+  icon: { alignItems: 'center', height: touchTarget, justifyContent: 'center', width: touchTarget },
   quick: { flexDirection: 'row', gap: 10, paddingVertical: 4 },
-  quickButton: { alignItems: 'center', backgroundColor: '#F0FDF4', borderColor: '#A7F3D0', borderRadius: 10, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: 44 },
+  quickButton: { alignItems: 'center', backgroundColor: '#F0FDF4', borderColor: '#A7F3D0', borderRadius: 10, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: touchTarget },
   quickText: { color: accent.emerald.pillInk, fontSize: 15, fontWeight: '700' },
   monthRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   month: { color: '#0F172A', fontSize: 16, fontWeight: '700' },
   week: { flexDirection: 'row' },
-  weekDay: { color: '#64748B', flex: 1, fontSize: 12, fontWeight: '700', textAlign: 'center' },
+  weekDay: { color: '#556275', flex: 1, fontSize: 12, fontWeight: '700', textAlign: 'center' },
   day: { alignItems: 'center', aspectRatio: 1, borderRadius: 22, flex: 1, justifyContent: 'center', maxHeight: 44 },
   dayText: { color: '#0F172A', fontSize: 15 },
   today: { borderColor: '#16302B', borderWidth: 1 },

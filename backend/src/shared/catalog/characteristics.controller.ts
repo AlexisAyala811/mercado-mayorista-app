@@ -16,9 +16,9 @@ import {CreateVarietyDto} from './http/catalog.dto.js';
 @UseGuards(SessionAuthGuard,RolesGuard)
 export class CharacteristicsController {
   constructor(private readonly characteristics:CharacteristicsService){}
-  @Get('qualities')
+  @Get('qualities') @Roles(UserRole.Wholesaler, UserRole.Assistant)
   qualities(@CurrentIdentity() identity:SessionIdentity,@Query() page:PageQueryDto){return this.characteristics.list(identity.businessId,'quality',page);}
-  @Get('origins')
+  @Get('origins') @Roles(UserRole.Wholesaler, UserRole.Assistant)
   origins(@CurrentIdentity() identity:SessionIdentity,@Query() page:PageQueryDto){return this.characteristics.list(identity.businessId,'origin',page);}
   @Post('qualities') @Roles(UserRole.Wholesaler)
   createQuality(@CurrentIdentity() identity:SessionIdentity,@Body() input:CreateVarietyDto){return this.characteristics.save(identity,'quality',input.name);}

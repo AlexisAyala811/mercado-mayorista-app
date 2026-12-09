@@ -1,4 +1,3 @@
-import { accountTotals } from '@/domain/accounts/account-totals';
 import { historyChips, historyStateLabel, historyVarieties, historyVolume, purchaseCard, saleCard } from '@/domain/shared/history-cards';
 
 // Spec 011 (RQ-ST05).
@@ -40,26 +39,3 @@ describe('history cards', () => {
 });
 
 // Spec 011 (RQ-ST06).
-describe('account totals', () => {
-  const lima = (iso: string) => iso.slice(0, 10);
-  const accounts = [
-    { balanceCents: '30000', kind: 'payable' as const, nextDueOn: '2026-11-03', state: 'open' as const },
-    { balanceCents: '20000', kind: 'payable' as const, nextDueOn: '2026-12-01', state: 'open' as const },
-    { balanceCents: '0', kind: 'payable' as const, nextDueOn: null, state: 'paid' as const },
-    { balanceCents: '99900', kind: 'receivable' as const, nextDueOn: '2026-11-01', state: 'open' as const },
-    { balanceCents: '7000', kind: 'payable' as const, nextDueOn: '2026-10-01', state: 'voided' as const },
-  ];
-  const movements = [
-    { amountCents: '10000', category: 'account-payment', createdAt: '2026-11-05T15:00:00Z', direction: 'out' as const },
-    { amountCents: '2500', category: 'account-payment-reversal', createdAt: '2026-11-06T15:00:00Z', direction: 'in' as const },
-    { amountCents: '4000', category: 'account-payment', createdAt: '2026-10-31T15:00:00Z', direction: 'out' as const },
-    { amountCents: '8000', category: 'account-payment', createdAt: '2026-11-04T15:00:00Z', direction: 'in' as const },
-    { amountCents: '1000', category: 'account-payment-reversal', createdAt: '2026-11-04T16:00:00Z', direction: 'out' as const },
-    { amountCents: '60000', category: 'sale', createdAt: '2026-11-04T16:00:00Z', direction: 'in' as const },
-  ];
-
-  it('adds the open balance, the overdue balance and the payments of this month net of reversals', () => {
-    expect(accountTotals('payable', accounts, movements, '2026-11-07', lima)).toEqual({ monthCents: '7500', overdueCents: '30000', pendingCents: '50000' });
-    expect(accountTotals('receivable', accounts, movements, '2026-11-07', lima)).toEqual({ monthCents: '7000', overdueCents: '99900', pendingCents: '99900' });
-  });
-});

@@ -1,6 +1,6 @@
 # Especificación 007: Analítica e inteligencia artificial progresiva
 
-**Estado:** requisitos y decisiones de producto aprobados el 6 de octubre de 2026; implementación y convergencia pendientes.
+**Estado:** requisitos y decisiones de producto aprobados el 6 de octubre de 2026; implementación parcial al 1 de diciembre de 2026 (motor, evaluación y guardas hechos; tareas T707–T710 abiertas) y convergencia pendiente.
 
 ## Objetivo
 

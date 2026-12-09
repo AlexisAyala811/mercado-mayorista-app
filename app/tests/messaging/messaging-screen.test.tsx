@@ -32,6 +32,17 @@ it('shows a share requested after UTC midnight on the previous Lima civil day', 
   expect(rendered).not.toContain('2026-10-27T00:16');
   await act(async () => root.unmount());
 });
+it('names the counterparty and the civil due date in each alert', async () => {
+  jest.mocked(loadMessagingAlerts).mockResolvedValue({ generatedAt: 'now', accountAlerts: [{ accountId: '55d778f5-e92d-4a25-86e9-285b33cdc924', installmentId: 'installment-a', kind: 'receivable', counterpartyId: 'buyer-a', counterpartyName: 'Comercial Lima', dueOn: '2026-12-17', balanceCents: '20000', status: 'due_soon' }] });
+  const root = await open();
+  await act(async () => button(root, 'Consultar avisos').props.onPress());
+  const rendered = root.root.findAll(node => String(node.type) === 'Text').map(node => [node.props.children].flat().join('')).join('|');
+  expect(rendered).toContain('Comercial Lima|Por cobrar');
+  expect(rendered).toContain('17/12/2026');
+  expect(rendered).toContain('55D778F5');
+  expect(rendered).not.toContain('285b33cdc924');
+  await act(async () => root.unmount());
+});
 async function open() { let root!: ReactTestRenderer; await act(async () => { root = create(<MessagingScreen />); }); return root; }
 async function prepare(root: ReactTestRenderer) {
   await act(async () => button(root, 'Seleccionar PDF, Word o imagen').props.onPress());

@@ -1,20 +1,21 @@
 import { SymbolView } from '@/ui/components/symbol';
 import type { AndroidSymbol } from 'expo-symbols';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/ui/components/text';
 
-import { topParties, varietyShares, varietyTableRow } from '@/domain/shared/report-board';
+import { partyRanking, varietyShares, varietyTableRow } from '@/domain/shared/report-board';
 import { dailyBars } from '@/domain/shared/report-figures';
 import { dayBadge, highestPriceVariety, purchaseVarietyView } from '@/domain/shared/purchase-report';
-import { listAllReportRows, type DailyReportRow, type OperationReportRow, type VarietyReportRow } from '@/services/api/report-rows-api';
+import { listAllReportRows, listTopParties, type DailyReportRow, type OperationReportRow, type PartyReportRow, type VarietyReportRow } from '@/services/api/report-rows-api';
 import type { ReportSelection } from '@/services/reports/report-sharing';
 import { FeedbackState } from '@/ui/components/feedback-state';
 import { LoadingState } from '@/ui/components/loading-state';
 import { SalesByClient } from './sales-by-client';
-import { color, figureFontFamily, rule, seriesColors } from '@/ui/tokens';
+import { color, figureFontFamily, rule, seriesColors, touchTarget } from '@/ui/tokens';
 
-type Rows = { daily: DailyReportRow[]; varieties: VarietyReportRow[]; detail: OperationReportRow[] };
+// The detail of every sale is read only for «Ventas por cliente»; purchases need no detail (spec 036).
+type Rows = { daily: DailyReportRow[]; varieties: VarietyReportRow[]; parties: PartyReportRow[]; detail: OperationReportRow[] };
 
 // Spec 030 (H01): one distinct colour per variety; the daily bars use the brand.
 const shades = seriesColors;
@@ -35,8 +36,13 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
   useEffect(() => {
     let active = true;
     const period = { from, operation, to };
-    Promise.all([listAllReportRows(token, period, 'daily'), listAllReportRows(token, period, 'variety'), listAllReportRows(token, period, 'detail')]).then(
-      ([daily, varieties, detail]) => { if (active) setRows({ daily, detail, varieties }); },
+    Promise.all([
+      listAllReportRows(token, period, 'daily'),
+      listAllReportRows(token, period, 'variety'),
+      listTopParties(token, period),
+      operation === 'sale' ? listAllReportRows(token, period, 'detail') : Promise.resolve([] as OperationReportRow[]),
+    ]).then(
+      ([daily, varieties, parties, detail]) => { if (active) setRows({ daily, detail, parties, varieties }); },
       (cause: unknown) => { if (active) setError(cause instanceof Error ? cause.message : 'No se pudieron cargar los gráficos.'); },
     );
     return () => {
@@ -49,7 +55,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
   const days = dailyBars(rows.daily);
   const max = Math.max(0, ...days.map((day) => day.value));
   const shares = varietyShares(rows.varieties);
-  const parties = topParties(rows.detail);
+  const parties = partyRanking(rows.parties);
   const view = purchaseVarietyView(rows.varieties, variety);
   const best = highestPriceVariety(rows.varieties);
   const chosen = variety === 'all' ? null : rows.varieties.find((item) => item.id === variety) ?? null;
@@ -115,6 +121,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
 
       <View style={styles.columns}>
         <Panel icon="table_view" subtitle="Sacos, kilos, precio promedio y total por variedad" title="Consolidado por variedad de papa" wide>
+          <NarrowTable>
           <View style={styles.tableHead}>
             <Text style={[styles.th, styles.cName]}>Variedad</Text>
             <Text style={[styles.th, styles.cNum]}>Sacos</Text>
@@ -147,6 +154,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
               <View style={styles.cAction} />
             </View>
           ) : null}
+          </NarrowTable>
         </Panel>
         {purchase ? <Panel icon="groups" subtitle="Proveedores del período por kilos" title="Principales proveedores">
           {parties.length ? parties.map((party) => (
@@ -202,6 +210,14 @@ function FiguresWindow({ lines, onClose, subtitle, title, total }: { lines: [str
 
 // Spec 031 (RQ-31-01, C03): a section with its title over a rule, no card
 // and no icon square; `icon` stays in the props of the callers.
+// Spec 035: below 360 px the columns of the table slide inside their card
+// (a data table may scroll both ways, WCAG 1.4.10); the page never does.
+function NarrowTable({ children }: { children: ReactNode }) {
+  const { width } = useWindowDimensions();
+  if (width >= 360) return <>{children}</>;
+  return <ScrollView accessibilityHint="Desliza de lado para ver todas las columnas" contentContainerStyle={styles.narrowTable} horizontal nestedScrollEnabled><View style={styles.narrowTableInner}>{children}</View></ScrollView>;
+}
+
 function Panel({ children, subtitle, title, wide = false }: { children: ReactNode; icon: AndroidSymbol; subtitle: string; title: string; wide?: boolean }) {
   return (
     <View style={[styles.panel, wide && styles.panelWide]}>
@@ -217,11 +233,13 @@ function Panel({ children, subtitle, title, wide = false }: { children: ReactNod
 }
 
 const styles = StyleSheet.create({
+  narrowTable: { flexGrow: 1, minWidth: 360 },
+  narrowTableInner: { flex: 1, gap: 14 },
   board: { gap: 16 },
   filter: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
   filterTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   filterLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
-  filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  filterChips: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   chip: { alignItems: 'center', borderBottomColor: 'transparent', borderBottomWidth: 3, flexDirection: 'row', gap: 8, minHeight: 48, paddingHorizontal: 4 },
   chipOn: { borderBottomColor: color.vividLine },
   chipText: { color: color.textSecondary, fontSize: 15, fontWeight: '600' },
@@ -258,7 +276,7 @@ const styles = StyleSheet.create({
   windowOk: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: color.brand, borderRadius: 8, justifyContent: 'center', minHeight: 48, paddingHorizontal: 24 },
   windowOkText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   columns: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  panel: { borderTopColor: rule.color, borderTopWidth: rule.width, flexBasis: 300, minWidth: 0, flexGrow: 1, gap: 14, paddingTop: 16 },
+  panel: { borderTopColor: rule.color, borderTopWidth: rule.width, flexBasis: 300, minWidth: 0, maxWidth: '100%', flexGrow: 1, gap: 14, paddingTop: 16 },
   panelWide: { flexBasis: 340, flexGrow: 1.4 },
   panelHead: { gap: 2 },
   panelTitles: { flexShrink: 1 },
@@ -276,7 +294,7 @@ const styles = StyleSheet.create({
   totalBox: { alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', gap: 8 },
   totalLabel: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
   totalValue: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 20, fontWeight: '700' },
-  legend: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 40 },
+  legend: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: touchTarget },
   dot: { borderRadius: 999, height: 10, width: 10 },
   legendName: { color: '#0F172A', flex: 1, fontSize: 14, fontWeight: '600' },
   legendValue: { color: color.textPrimary, fontFamily: figureFontFamily, fontVariant: ['tabular-nums'], fontSize: 14, fontWeight: '700' },

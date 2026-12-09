@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   meta: { color: color.textSecondary, ...typography.bodySmall },
-  actions: {
+  actions: { flexShrink: 1, maxWidth: '100%',
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing.sm,

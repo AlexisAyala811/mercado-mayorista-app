@@ -1,4 +1,4 @@
-import type { DataSource, Repository } from 'typeorm';
+import type { DataSource } from 'typeorm';
 import type { AuditService } from '../../shared/audit/audit.service.js';
 import { AccountsService } from './accounts.service.js';
 import {
@@ -6,8 +6,6 @@ import {
   AccountKind,
   AccountState,
 } from './entities/account.entity.js';
-import type { AccountInstallmentEntity } from './entities/account-installment.entity.js';
-import type { AccountPaymentEntity } from './entities/account-payment.entity.js';
 
 function fixture() {
   const account = {
@@ -30,18 +28,13 @@ function fixture() {
     .mockResolvedValue([
       { id: account.id, counterpartyName: 'Proveedor histórico', projectionVersion: 2, nextDueOn: '2026-10-20' },
     ]);
-  const service = new AccountsService(
-    { query } as unknown as DataSource,
-    {} as AuditService,
-    accounts as unknown as Repository<AccountEntity>,
-    {
-      find: jest.fn().mockResolvedValue([]),
-    } as unknown as Repository<AccountInstallmentEntity>,
-    {
-      find: jest.fn().mockResolvedValue([]),
-    } as unknown as Repository<AccountPaymentEntity>,
-  );
-  return { service, accounts, query, account };
+  const manager = {
+    query,
+    getRepository: (entity: unknown) => (entity === AccountEntity ? accounts : { find: jest.fn().mockResolvedValue([]) }),
+  };
+  const transaction = jest.fn((_isolation: string, read: (value: typeof manager) => Promise<unknown>) => read(manager));
+  const service = new AccountsService({ transaction } as unknown as DataSource, {} as AuditService);
+  return { service, accounts, query, account, transaction };
 }
 it('preserves page and account data while projecting a historical name', async () => {
   const { service, account, query } = fixture();
@@ -76,10 +69,12 @@ it('does not query counterparties for empty pages or nonexistent accounts', asyn
   expect(query).not.toHaveBeenCalled();
 });
 
-it('rejects a changed projection rather than mixing an old balance with new installments', async () => {
-  const { service, query } = fixture();
-  query.mockResolvedValueOnce([{ id: 'account-id', counterpartyName: 'Proveedor histórico', projectionVersion: 3, nextDueOn: '2026-11-01' }]);
-  await expect(service.list('business-id', { limit: 20, offset: 0 })).rejects.toThrow('Las cuentas cambiaron');
+it('reads page, balances and due dates from a single snapshot', async () => {
+  const { service, transaction } = fixture();
+  await service.list('business-id', { limit: 20, offset: 0 });
+  await service.get('business-id', 'account-id');
+  await service.findBySource('business-id', { sourceType: 'sale', sourceId: 'sale-id' });
+  expect(transaction.mock.calls.map(([isolation]) => isolation)).toEqual(['REPEATABLE READ', 'REPEATABLE READ', 'REPEATABLE READ']);
 });
 
 it('does not report the creation timestamp as a later financial movement', async () => {

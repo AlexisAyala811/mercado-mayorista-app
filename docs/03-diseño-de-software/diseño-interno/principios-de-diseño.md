@@ -59,8 +59,8 @@ Ejemplo: bruto **52,500 kg** y tara **0,500 kg** producen **52,000 kg netos**. U
 | `backend/src/modules/reception-and-purchases/reception/application/*.ts` | `RegisterSackWeight`, `CorrectSackWeight`, `CorrectClosedSackWeight`, `VoidSack`, `CloseWeighing` y `WeighingUseCases` |
 | `backend/src/modules/reception-and-purchases/reception/infrastructure/postgres-weighing.ts` | Adaptador PostgreSQL: transacción, bloqueos y auditoría |
 | `backend/src/platform/common/domain/fixed-decimal.ts` | Conversión decimal determinista usada por las reglas |
-| `mercado-app/src/domain/reception/reception.ts` | Modelo del saco y representación de resultados para la interfaz |
-| `mercado-app/src/services/api/reception-api.ts` | Envío de `addSack` al contrato central |
+| `app/src/domain/reception/reception.ts` | Modelo del saco y representación de resultados para la interfaz |
+| `app/src/services/api/reception-api.ts` | Envío de `addSack` al contrato central |
 
 La extracción se hizo sin cambiar el contrato HTTP ni la base de datos; conserva la transacción y la idempotencia. El adaptador en memoria vive solo en las pruebas. Evidencia: [verificación del refactor](../../sdd/verificacion-pesaje-solid-2026-10-30.md).
 

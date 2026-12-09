@@ -17,7 +17,7 @@
 
 | Calidad | Historias | Comprobación |
 | --- | --- | --- |
-| Seguridad | HU07, HU10–HU16 | Cerrar sesión invalida el acceso; el Encargado no obtiene documentos, mensajería, historial ni administración; aislamiento por negocio. Comprobado con Postman el 21 nov 2026: el Encargado no entra sin reemplazo, registra recepciones con él, recibe `403` en administración y auditoría (la denegación queda auditada) y pierde la sesión al revocarse el reemplazo; el sexto inicio de sesión en un minuto responde `429`. |
+| Seguridad | HU07, HU10–HU16 | Cerrar sesión invalida el acceso; el Encargado no obtiene documentos, mensajería, historial ni administración; aislamiento por negocio. **Corrección del 1 de diciembre de 2026:** hasta esa fecha la API sí le respondía al Encargado en nueve rutas de historial y comprobantes (la prueba con Postman cubría solo administración y auditoría). Ahora esas rutas responden `403` y la lista de rutas abiertas al Encargado queda fijada por una prueba unitaria y una e2e ([verificación](../sdd/verificacion-autorizacion-encargado-2026-12-01.md)). Comprobado con Postman el 21 nov 2026: el Encargado no entra sin reemplazo, registra recepciones con él, recibe `403` en administración y auditoría (la denegación queda auditada) y pierde la sesión al revocarse el reemplazo; el sexto inicio de sesión en un minuto responde `429`. |
 | Integridad | HU08, HU09, HU15 | Repetir una orden no duplica abonos, liquidaciones ni intentos de envío. |
 | Trazabilidad | HU11, HU13, HU16 | Operación, acción auditada y documento enviado muestran origen, responsable y fecha coherentes. |
 | Usabilidad | HU10, HU11, HU14–HU16 | Estados vacío, error, reintento y de generación de PDF visibles en tablet. |

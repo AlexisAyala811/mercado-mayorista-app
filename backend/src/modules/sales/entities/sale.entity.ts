@@ -7,10 +7,8 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import {
-  CalculationBasis,
-  PaymentMode,
-} from '../../reception-and-purchases/purchase/entities/purchase-settlement.entity.js';
+import { CalculationBasis } from '../../../platform/common/domain/calculation-basis.js';
+import { PaymentMode } from '../../../platform/common/domain/payment-mode.js';
 
 export enum SaleState {
   Confirmed = 'confirmed',
@@ -87,6 +85,9 @@ export class SaleEntity {
 
   @Column({ default: 0, type: 'integer' })
   version!: number;
+
+  @Column({ length: 240, name: 'void_reason', nullable: true, type: 'varchar' })
+  voidReason!: string | null;
 
   @Column({ name: 'voided_at', nullable: true, type: 'timestamptz' })
   voidedAt!: Date | null;

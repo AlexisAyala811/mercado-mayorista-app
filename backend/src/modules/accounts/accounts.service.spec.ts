@@ -2,7 +2,7 @@ import {
   ConflictException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import type { DataSource, EntityManager, Repository } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 import type { AuditService } from '../../shared/audit/audit.service.js';
 import type { SessionIdentity } from '../identity/application/ports/session-identity-reader.js';
 import { UserRole } from '../identity/entities/user.entity.js';
@@ -73,9 +73,6 @@ function fixture(kind = AccountKind.Receivable) {
   const service = new AccountsService(
     dataSource,
     audit as unknown as AuditService,
-    accounts as unknown as Repository<AccountEntity>,
-    schedules as unknown as Repository<AccountInstallmentEntity>,
-    payments as unknown as Repository<AccountPaymentEntity>,
   );
   const identity: SessionIdentity = {
     businessId: 'business',

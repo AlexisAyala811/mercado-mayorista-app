@@ -28,7 +28,7 @@ describe('PostgreSQL migrations (e2e)', () => {
     // Compare with the registered list so a new migration does not need a test edit.
     const registered = dataSource.migrations.map((migration) => migration.name);
     expect(migrations.map((migration) => migration.name)).toEqual(registered);
-    expect(registered.at(-1)).toBe('OptionalReceptionDriver1796601600032');
+    expect(registered.at(-1)).toBe('ConcurrencyControls1796688000033');
 
     const tables = (await dataSource.query(
       `SELECT table_name AS name FROM information_schema.tables

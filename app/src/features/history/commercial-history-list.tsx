@@ -16,10 +16,11 @@ import {
 } from '@/domain/shared/history-cards';
 import { AppButton, EmptyState, FeedbackState, FormField, LoadingState, MetricTile } from '@/ui/components';
 import { CountChips } from '@/ui/components/count-chips';
-import { band, color, figureFontFamily, rule, spacing, typography } from '@/ui/tokens';
+import { band, color, figureFontFamily, rule, spacing, typography, touchTarget } from '@/ui/tokens';
 import { DateDialog } from '@/features/sales/components/date-dialog';
 import { formatCivilDate } from '@/domain/shared/date';
 
+import { touchSlop } from '@/ui/touch';
 export type HistoryQuery = { from?: string; to?: string; search?: string };
 export type HistoryListState = { draft: { from: string; search: string; to: string }; query: HistoryQuery; chip: HistoryChip; offset: number };
 export type HistorySummaryView = { counts: Partial<Record<HistoryChip, number>>; totalCents: string; paidCents: string; balanceCents: string };
@@ -167,7 +168,7 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
               <Text style={styles.dateValue}>{draft.from ? formatCivilDate(draft.from) : 'Todas'}</Text>
             </Pressable>
             {draft.from ? (
-              <Pressable accessibilityLabel="Quitar fecha" accessibilityRole="button" disabled={disabled} hitSlop={6} onPress={() => pickDate(null)} style={styles.dateClear}>
+              <Pressable accessibilityLabel="Quitar fecha" accessibilityRole="button" disabled={disabled} hitSlop={touchSlop(28, 32)} onPress={() => pickDate(null)} style={styles.dateClear}>
                 <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={16} tintColor="#64748B" />
               </Pressable>
             ) : null}
@@ -177,7 +178,7 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
           {dateOpen ? <DateDialog onCancel={() => setDateOpen(false)} onPick={(value) => pickDate(value)} title={purchase ? 'Fecha de las compras' : 'Fecha de las ventas'} value={draft.from} visible /> : null}
         </View>
 
-      {summary === 'unavailable' ? <Text style={styles.note}>Totales no disponibles sin conexión.</Text> : null}
+      {summary === 'unavailable' ? <Text style={styles.note}>Totales no disponibles por ahora.</Text> : null}
       {summary && summary !== 'unavailable' ? (
         <View style={styles.metrics}>
           <MetricTile appearance="stitch" icon={purchase ? 'scale' : 'point_of_sale'} label={`${purchase ? 'Total compras' : 'Total ventas'}${query.from ? (query.from === todayInput() ? ' hoy' : ' del día') : ''}`} value={formatMoney(summary.totalCents)} />
@@ -321,7 +322,7 @@ const styles = StyleSheet.create({
   partyCopy: { gap: 2 },
   name: { color: color.textPrimary, fontSize: 16, fontWeight: '700', lineHeight: 22 },
   meta: { ...figure, color: color.textSecondary, fontSize: 13, fontWeight: '500' },
-  reference: { color: '#64748B', fontSize: 12 },
+  reference: { color: '#556275', fontSize: 12 },
   state: { alignItems: 'center', flexDirection: 'row', gap: 6 },
   stateDot: { borderRadius: 4, height: 8, width: 8 },
   stateText: { flexShrink: 1, fontSize: 14, fontWeight: '700' },
@@ -334,10 +335,10 @@ const styles = StyleSheet.create({
   pager: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'center' },
   searchRow: { flexBasis: 240, flexGrow: 1, flexShrink: 1 },
   dateChip: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, flexDirection: 'row', flexShrink: 0, minHeight: 48, paddingHorizontal: 12 },
-  dateButton: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 46 },
+  dateButton: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: touchTarget },
   dateLabel: { color: color.textSecondary, fontSize: 13, fontWeight: '600' },
   dateValue: { ...figure, color: color.textPrimary, fontSize: 15, fontWeight: '600' },
   dateClear: { alignItems: 'center', height: 44, justifyContent: 'center', marginLeft: 4, width: 36 },
-  iconAction: { alignItems: 'center', height: 48, justifyContent: 'center', width: 44 },
+  iconAction: { alignItems: 'center', height: 48, justifyContent: 'center', width: touchTarget },
   pressed: { opacity: 0.6 },
 });
