@@ -1,0 +1,128 @@
+[
+ {
+  "route": "home",
+  "requests": 9,
+  "kb": 1,
+  "seconds": 0.3,
+  "elements": 214,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "purchase-flow",
+  "requests": 11,
+  "kb": 3,
+  "seconds": 0.4,
+  "elements": 398,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "sale-flow",
+  "requests": 6,
+  "kb": 1,
+  "seconds": 0.3,
+  "elements": 409,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "purchase-history",
+  "requests": 3,
+  "kb": 9,
+  "seconds": 0.4,
+  "elements": 881,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "sales-history",
+  "requests": 3,
+  "kb": 17,
+  "seconds": 0.3,
+  "elements": 897,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "debts",
+  "requests": 4,
+  "kb": 104,
+  "seconds": 0.3,
+  "elements": 91,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "collections",
+  "requests": 4,
+  "kb": 104,
+  "seconds": 0.3,
+  "elements": 91,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "cost-settlements",
+  "requests": 313,
+  "kb": 926,
+  "seconds": 1.6,
+  "elements": 141,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "reports",
+  "requests": 14,
+  "kb": 142,
+  "seconds": 0.7,
+  "elements": 3065,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "analytics",
+  "requests": 7,
+  "kb": 40,
+  "seconds": 0.3,
+  "elements": 220,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "logistics",
+  "requests": 3,
+  "kb": 1,
+  "seconds": 0.3,
+  "elements": 122,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "receipts",
+  "requests": 3,
+  "kb": 9,
+  "seconds": 0.3,
+  "elements": 453,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "messaging",
+  "requests": 3,
+  "kb": 1,
+  "seconds": 0.3,
+  "elements": 122,
+  "failures": {},
+  "problem": null
+ },
+ {
+  "route": "audit",
+  "requests": 2,
+  "kb": 5,
+  "seconds": 0.2,
+  "elements": 202,
+  "failures": {},
+  "problem": null
+ }
+]

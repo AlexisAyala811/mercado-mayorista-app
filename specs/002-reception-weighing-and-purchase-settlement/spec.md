@@ -2,7 +2,7 @@
 
 > Adaptación vigente del 7 de octubre: el cierre conserva sacos, pesos, variedades, estado, versión y auditoría, sin crear lotes/existencias. La corrección autorizada de un pesaje cerrado recalcula el detalle sin acceder al inventario. La liquidación registra importes, flete, caja o cuenta por pagar; no activa mercadería ni fija costo por lote. La anulación conserva los controles y reversos financieros, sin consultar movimientos o revertir saldos de mercadería. Los párrafos históricos de lotes quedan sustituidos por `docs/sdd/cambio-alcance-sin-inventario.md`; datos y migraciones antiguos se preservan.
 
-**Estado:** requiere reconciliación por cambio de alcance del 7 de octubre de 2026
+**Estado:** reconciliada el 7 de octubre de 2026 (sin lotes ni existencias); backend e interfaz móvil implementados y probados (revisado el 1 de diciembre de 2026); pendientes la verificación en tablet y la convergencia con Figma (T211, T214, T215, T217 a T219, T221)
 
 > Aviso de alcance: la recepción y el pesaje conservan cantidades y pesos por operación, pero no crean existencias ni saldo de mercadería. RF08/RF09 están retirados y sus códigos no se reutilizan. Las referencias posteriores a lote de inventario, disponibilidad o efectos de inventario son históricas y no autorizan implementación hasta reconciliar esta especificación con `docs/sdd/cambio-alcance-sin-inventario.md`.
 

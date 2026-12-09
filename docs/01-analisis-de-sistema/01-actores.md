@@ -44,6 +44,8 @@ El negocio compra cargamentos de papa, pesa saco por saco durante la descarga, l
 | Consultar reportes, historial, analítica y auditoría | Sí | No |
 | Administrar Encargados y reemplazos | Sí | No |
 
+**Lo que el Encargado sí lee.** Para registrar, el Encargado abre la recepción y sus sacos, la liquidación de esa recepción y la venta que acaba de registrar, y consulta el resultado de una operación por su UUID. No obtiene listados ni historial de recepciones, compras o ventas, ni comprobantes, ni el estado de pago de las compras. Desde el 1 de diciembre de 2026 esta lista es cerrada: la fija la prueba `assistant-route-access.spec.ts` (ver [reglas de negocio](11-reglas-de-negocio.md), RN20).
+
 El Administrador recibe `403` en todas las acciones de esta matriz: el servidor solo le abre las rutas que lo nombran (`/api/v1/admin/merchants`). Una prueba e2e recorre el contrato OpenAPI completo y lo exige.
 
 | Acción de soporte | Administrador | Mayorista | Encargado |
@@ -61,4 +63,4 @@ El reemplazo dura como máximo 24 horas y el Mayorista puede revocarlo en cualqu
 
 ## Relación con las historias
 
-HU07 aplica a ambos actores. HU01–HU03 y HU05 aplican al Encargado solo durante un reemplazo vigente. HU04, HU06 y HU08–HU16 corresponden únicamente al Mayorista. Ver [historias de usuario](02-historias-del-usuario.md).
+HU07 aplica a ambos actores. HU01–HU03 y HU05 aplican al Encargado solo durante un reemplazo vigente. HU04, HU06 y HU08–HU16 corresponden únicamente al Mayorista. HU17 corresponde al Administrador. Ver [historias de usuario](02-historias-del-usuario.md).

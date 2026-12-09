@@ -1,6 +1,6 @@
 # Estilo arquitectónico
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 2.0 · **Actualización:** 29 de octubre de 2026
+> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 2.1 · **Actualización:** 1 de diciembre de 2026
 
 ## Estilo seleccionado
 
@@ -52,3 +52,5 @@ DA02, DA06, AC03, AC07 y R07 sustentan el estilo. Los microservicios solo se eva
 ## Límites actuales
 
 Los servicios usan repositorios TypeORM y acceden a entidades de módulos relacionados dentro de la misma transacción. Separar cada módulo detrás de una interfaz pública requiere pruebas de atomicidad y regresión, y es parte de la evolución descrita en el [enfoque arquitectónico](enfoque-arquitectonico.md).
+
+Mientras tanto, el acoplamiento entre módulos no crece sin que se note: la prueba [`architecture.spec.ts`](../../backend/src/platform/architecture/architecture.spec.ts) fija las capas, el aislamiento del código retirado y la lista exacta de dependencias entre módulos, y acepta solo dos ciclos deliberados (ADR-08).

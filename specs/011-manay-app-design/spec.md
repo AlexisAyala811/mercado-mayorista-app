@@ -1,6 +1,6 @@
 # Especificación 011: Diseño MAÑAY en la app
 
-**Estado:** aprobada por el usuario el 5 de noviembre de 2026; siguiente fase `plan` · **Fecha:** 5 de noviembre de 2026
+**Estado:** aprobada por el usuario el 5 de noviembre de 2026; implementada y convergida con Stitch el 9 de noviembre de 2026; pendientes la verificación en tablet, tamaños y TalkBack (T1131, T1150, T1193, T1194, T1199) · **Fecha:** 5 de noviembre de 2026
 **Origen:** diseño de Google Stitch del usuario (16 pantallas y `DESIGN.md`) y [aclaraciones del frontend MAÑAY](../../docs/sdd/aclaraciones-frontend-manay-2026-11-04.md), CL-FM01 a CL-FM20 · **Relacionadas:** specs [001](../001-authentication-and-authorisation/spec.md) a [010](../010-purchase-lines-and-freight-choice/spec.md)
 
 ## Objetivo

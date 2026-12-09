@@ -28,13 +28,13 @@ El resumen comercial deja de consultar/proyectar `inventory_lots`; conserva comp
 3. La regeneración o anulación conserva referencia a la causa y no altera el historial de la operación.
 4. Los filtros activos y la fecha de actualización se muestran junto al resultado consultado.
 5. La compartición usa solo medios autorizados y datos aprobados para el tipo de comprobante.
-6. El margen conserva por separado ingreso, costo de mercadería, flete de venta liquidado, estiba liquidada y operaciones sin costo determinable.
+6. ~~El margen conserva por separado ingreso, costo de mercadería, flete de venta liquidado, estiba liquidada y operaciones sin costo determinable.~~ **Retirado** el 7 de octubre de 2026 (ver la sección del 1 de diciembre de 2026 en la spec).
 
 ## Contratos y decisiones previas
 
 1. Formato final, campos obligatorios y medios de compartición Android.
 2. Retención, regeneración, invalidación y acceso a comprobantes.
-3. CL-11: margen comercial estimado reconocido por fecha de confirmación, costo del lote, descuentos proporcionales y costos liquidados del periodo.
+3. ~~CL-11: margen comercial estimado reconocido por fecha de confirmación, costo del lote, descuentos proporcionales y costos liquidados del periodo.~~ **Sin efecto** desde el retiro del control de existencias.
 4. Permisos de consulta, exportación y compartición para cada rol y tipo de evidencia.
 
 ## Estrategia de verificación

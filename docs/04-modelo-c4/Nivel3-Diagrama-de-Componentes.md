@@ -1,6 +1,6 @@
 # Nivel 3 · Diagrama de componentes
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Modelo:** C4 · **Contenedor:** API Mercado · **Versión:** 2.0 · **Actualización:** 29 de octubre de 2026
+> **Proyecto:** Gestión comercial mayorista de papa · **Modelo:** C4 · **Contenedor:** API Mercado · **Versión:** 2.1 · **Actualización:** 1 de diciembre de 2026
 
 ## Objetivo
 
@@ -17,7 +17,7 @@ Fuente editable: [nivel3-componentes.svg](../../img/fuentes-svg/nivel3-component
 | Componente | Código en `backend/src` | Función | Historias |
 | --- | --- | --- | --- |
 | API REST | Controladores, DTO, guardas, filtro de errores | Entrada `/api/v1`: sesión, rol, negocio y validación | — |
-| 1 · Identidad y acceso | `identity` | Sesiones, Encargados y reemplazos | HU07, HU12 |
+| 1 · Identidad y acceso | `identity` | Sesiones, Encargados, reemplazos y administración de comerciantes | HU07, HU12, HU17 |
 | 2 · Recepción y compras | `reception`, `purchase` | Sacos, tara, neto, cierre y liquidación al proveedor | HU01, HU02 |
 | 3 · Ventas y despachos | `sales` | Venta, anulación y devoluciones comerciales | HU03 |
 | 4 · Cuentas y caja | `accounts` | Cuotas, abonos, reversos, caja y vencimientos | HU04, HU08, HU14 |
@@ -37,11 +37,16 @@ Fuente editable: [nivel3-componentes.svg](../../img/fuentes-svg/nivel3-component
 | API REST | Identidad | Verifica sesión, rol y reemplazo | Guardas en el proceso |
 | Recepción y compras | Cuentas y caja, Costos logísticos | Cuenta por pagar o salida de caja; flete pendiente | Misma transacción |
 | Ventas | Cuentas y caja, Costos logísticos | Cuenta por cobrar o ingreso de caja; flete pendiente; devoluciones | Misma transacción |
+| Ventas | Documentos | Comprobante de una devolución confirmada | Llamada en el proceso, después de la transacción |
 | Costos logísticos | Cuentas y caja | Salida de caja de la liquidación | Misma transacción |
 | Documentos | Compras, Ventas, Cuentas | Lee importes confirmados | Lectura en el proceso |
-| Mensajería | Referencias, Cuentas y caja | Destinatarios y vencimientos | Lectura en el proceso |
+| Mensajería | Reportes y analítica, Referencias | Avisos de vencimiento y destinatarios | Llamada y lectura en el proceso |
 | Módulos operativos | Auditoría | Registran cada hecho | Misma transacción |
 | Reportes y analítica | PostgreSQL | Consultas de hechos confirmados por negocio | SQL de lectura |
+
+## Dependencias reales
+
+El diagrama es una vista simplificada. Las dependencias entre componentes que el código tiene realmente, con su diagrama derivado, están en [componentes arquitectónicos](../02-arquitectura-software/componentes-arquitectonicos.md#relaciones-entre-módulos) y las comprueba una prueba de arquitectura (ADR-08). Dos ciclos son deliberados: Ventas ↔ Documentos e Identidad ↔ Auditoría.
 
 ## Colores
 

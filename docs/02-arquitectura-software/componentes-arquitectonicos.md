@@ -1,6 +1,6 @@
 # Componentes arquitectónicos
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Entregable:** 1 · **Versión:** 2.0 · **Actualización:** 29 de octubre de 2026
+> **Proyecto:** Gestión comercial mayorista de papa · **Entregable:** 1 · **Versión:** 2.1 · **Actualización:** 1 de diciembre de 2026
 
 Este documento es la referencia única de los módulos del sistema (ADR-04). Las demás vistas enlazan aquí en lugar de repetir la tabla.
 
@@ -29,21 +29,72 @@ Este documento es la referencia única de los módulos del sistema (ADR-04). Las
 
 ## Relaciones entre módulos
 
+Esta tabla es la lista de dependencias que el código tiene realmente. La prueba [`architecture.spec.ts`](../../backend/src/platform/architecture/architecture.spec.ts) la compara con las importaciones de `backend/src` y falla si el código añade, o deja de tener, una dependencia entre módulos de negocio (ADR-08). Una dependencia nueva exige actualizar la prueba y esta tabla en el mismo cambio.
+
 | Origen | Destino | Propósito | Mecanismo |
 | --- | --- | --- | --- |
 | Aplicación Android | Identidad y acceso | Autenticar y ejecutar operaciones protegidas | HTTPS/JSON, token de sesión |
 | Recepción y compras | Cuentas y caja | Crear la cuenta por pagar o la salida de caja de la liquidación | Misma transacción PostgreSQL |
 | Recepción y compras | Costos logísticos | Registrar el flete pendiente de la compra | Misma transacción |
+| Recepción y compras | Referencias comerciales | Resolver el vehículo y su transportista | Lectura en el proceso |
 | Ventas y despachos | Cuentas y caja | Crear la cuenta por cobrar o el ingreso de caja; aplicar devoluciones | Misma transacción |
 | Ventas y despachos | Costos logísticos | Registrar el flete pendiente de la venta | Misma transacción |
-| Costos logísticos | Cuentas y caja | Registrar la salida de caja de cada liquidación | Misma transacción |
+| Ventas y despachos | Documentos | Pedir el comprobante de una devolución una vez confirmada | Llamada en el proceso, después de la transacción |
+| Costos logísticos (flete) | Cuentas y caja | Registrar la salida de caja de cada liquidación | Misma transacción |
+| Costos logísticos (estiba) | Cuentas y caja | Registrar la salida de caja de cada liquidación | Misma transacción |
+| Costos logísticos (estiba) | Recepción y compras, Ventas | Comprobar la operación de origen de un registro de estiba | Lectura en el proceso |
 | Documentos | Recepción y compras, Ventas, Cuentas y caja | Leer importes confirmados para comprobantes y estados de cuenta | Lectura dentro del proceso |
-| Mensajería | Documentos, Referencias | Obtener el archivo y el teléfono del destinatario | Archivo descargado en Android; validación en la API |
-| Mensajería | Cuentas y caja | Consultar vencimientos para avisos y recordatorios | Lectura dentro del proceso |
-| Reportes y analítica | Todos los módulos operativos | Consultar hechos confirmados | Lectura SQL por negocio |
-| Todos los módulos | Auditoría | Registrar cada hecho y su responsable | Misma transacción |
+| Mensajería | Reportes y analítica | Obtener los avisos de cuentas vencidas o por vencer | Llamada en el proceso |
+| Reportes y analítica | Todos los módulos operativos | Consultar hechos confirmados | SQL de lectura por negocio, sin importar sus servicios |
+| Todos los módulos | Identidad, Auditoría, Referencias | Guardas de sesión y rol, registro de cada hecho, proveedores y compradores | Misma transacción (auditoría) |
 
-Documentos **genera** archivos y Mensajería **los envía**; Mensajería no calcula importes. Las colaboraciones ocurren dentro de un único proceso NestJS: no son llamadas de red entre servicios.
+El archivo de un documento **no** pasa de Documentos a Mensajería dentro del servidor: la app lo descarga y abre WhatsApp o el correo, y Mensajería solo registra el intento. Documentos **genera** archivos y Mensajería **los envía**; Mensajería no calcula importes. Las colaboraciones ocurren dentro de un único proceso NestJS: no son llamadas de red entre servicios.
+
+### Dependencias derivadas del código
+
+El diagrama muestra solo las dependencias entre módulos de negocio, más las referencias comerciales de transportistas y vehículos. Todos los módulos dependen además de Identidad (guardas), Auditoría y el núcleo común.
+
+```mermaid
+flowchart LR
+    subgraph Operativos["Operativos"]
+        recepcion["Recepción"]
+        compras["Compras"]
+        ventas["Ventas"]
+    end
+    subgraph Financieros["Financieros"]
+        cuentas["Cuentas y caja"]
+        flete["Flete"]
+        estiba["Estiba"]
+    end
+    subgraph Informacion["Información"]
+        documentos["Documentos"]
+        mensajeria["Mensajería"]
+        reportes["Reportes"]
+        analitica["Analítica"]
+    end
+    transporte["Transportistas y vehículos"]
+
+    compras --> recepcion
+    compras --> cuentas
+    compras --> flete
+    compras --> transporte
+    recepcion --> transporte
+    ventas --> cuentas
+    ventas --> flete
+    ventas --> transporte
+    ventas <--> documentos
+    documentos --> compras
+    documentos --> recepcion
+    documentos --> cuentas
+    flete --> cuentas
+    estiba --> cuentas
+    estiba --> compras
+    estiba --> ventas
+    mensajeria --> reportes
+    analitica --> reportes
+```
+
+La flecha doble entre Ventas y Documentos es uno de los dos ciclos aceptados (ADR-08): Documentos lee las ventas, y Ventas le pide el comprobante de una devolución. El otro es Identidad ↔ Auditoría: las guardas registran las denegaciones y los endpoints de auditoría usan las guardas.
 
 ## Diagrama
 
@@ -54,3 +105,5 @@ Fuente editable: [nivel3-componentes.svg](../../img/fuentes-svg/nivel3-component
 ## Límites actuales
 
 Algunos servicios usan directamente entidades de otros módulos dentro de una transacción (por ejemplo, Ventas crea la cuenta por cobrar). Es una decisión consciente para garantizar atomicidad; la evolución hacia interfaces públicas por módulo se describe en el [enfoque arquitectónico](enfoque-arquitectonico.md).
+
+Los conceptos que varios módulos comparten (`CalculationBasis`, `PaymentMode`, `formatMoney`) viven en el núcleo común `platform/common/domain` y no en la entidad de un módulo, para que un módulo no dependa de otro solo por reutilizarlos (ADR-08). El código del inventario retirado queda aislado en `retired/`: ningún módulo vivo lo importa.

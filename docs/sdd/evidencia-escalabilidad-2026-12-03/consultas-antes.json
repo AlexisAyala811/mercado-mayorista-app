@@ -1,0 +1,149 @@
+[
+ {
+  "path": "/purchases/history?limit=20&offset=0",
+  "status": 200,
+  "medianaMs": 25,
+  "kb": 8,
+  "filasPorBarrido": 18
+ },
+ {
+  "path": "/purchases/history?limit=20&offset=2000",
+  "status": 200,
+  "medianaMs": 22,
+  "kb": 8,
+  "filasPorBarrido": 92
+ },
+ {
+  "path": "/purchases/history?limit=20&offset=0&search=Proveedor",
+  "status": 200,
+  "medianaMs": 36,
+  "kb": 8,
+  "filasPorBarrido": 92
+ },
+ {
+  "path": "/purchases/history/summary?from=…&to=hoy",
+  "status": 200,
+  "medianaMs": 24,
+  "kb": 0,
+  "filasPorBarrido": 92
+ },
+ {
+  "path": "/sales?limit=20&offset=0",
+  "status": 200,
+  "medianaMs": 18,
+  "kb": 16,
+  "filasPorBarrido": 42
+ },
+ {
+  "path": "/sales?limit=20&offset=2000",
+  "status": 200,
+  "medianaMs": 19,
+  "kb": 16,
+  "filasPorBarrido": 63
+ },
+ {
+  "path": "/sales?limit=20&offset=0&search=Comprador",
+  "status": 200,
+  "medianaMs": 21,
+  "kb": 16,
+  "filasPorBarrido": 63
+ },
+ {
+  "path": "/sales/summary?from=…&to=hoy",
+  "status": 200,
+  "medianaMs": 95,
+  "kb": 0,
+  "filasPorBarrido": 123
+ },
+ {
+  "path": "/receptions?limit=100&offset=0",
+  "status": 200,
+  "medianaMs": 46,
+  "kb": 86,
+  "filasPorBarrido": 42
+ },
+ {
+  "path": "/accounts?limit=100&offset=0",
+  "status": 200,
+  "medianaMs": 26,
+  "kb": 50,
+  "filasPorBarrido": 25087
+ },
+ {
+  "path": "/accounts?limit=100&offset=4000",
+  "status": 200,
+  "medianaMs": 19,
+  "kb": 50,
+  "filasPorBarrido": 102
+ },
+ {
+  "path": "/accounts/cash/movements?limit=100&offset=0",
+  "status": 200,
+  "medianaMs": 5,
+  "kb": 0,
+  "filasPorBarrido": 102
+ },
+ {
+  "path": "/reports/operation-overview?operation=purchase&from=…&to=hoy",
+  "status": 200,
+  "medianaMs": 9,
+  "kb": 0,
+  "filasPorBarrido": 54
+ },
+ {
+  "path": "/reports/rows?operation=sale&from=…&to=hoy&report=detail&limit=20&offset=0",
+  "status": 200,
+  "medianaMs": 15,
+  "kb": 6,
+  "filasPorBarrido": 42
+ },
+ {
+  "path": "/reports/rows?operation=purchase&from=…&to=hoy&report=variety&limit=20&offset=0",
+  "status": 200,
+  "medianaMs": 15,
+  "kb": 0,
+  "filasPorBarrido": 72
+ },
+ {
+  "path": "/reports/commercial-summary?from=…&to=hoy",
+  "status": 200,
+  "medianaMs": 17,
+  "kb": 0,
+  "filasPorBarrido": 72
+ },
+ {
+  "path": "/audit/events?limit=50&offset=0",
+  "status": 200,
+  "medianaMs": 5,
+  "kb": 6,
+  "filasPorBarrido": 19
+ },
+ {
+  "path": "/analytics/filters/providers?limit=100&offset=0",
+  "status": 200,
+  "medianaMs": 6,
+  "kb": 0,
+  "filasPorBarrido": 247
+ },
+ {
+  "path": "/catalog/buyers?limit=100&offset=0",
+  "status": 200,
+  "medianaMs": 5,
+  "kb": 1,
+  "filasPorBarrido": 32
+ },
+ {
+  "path": "/freight/entries?limit=100&offset=0",
+  "status": 200,
+  "medianaMs": 7,
+  "kb": 0,
+  "filasPorBarrido": 82
+ },
+ {
+  "path": "/messaging/recipients",
+  "status": 200,
+  "medianaMs": 6,
+  "kb": 1,
+  "filasPorBarrido": 111
+ }
+]

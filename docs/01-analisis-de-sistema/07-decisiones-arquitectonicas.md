@@ -1,6 +1,6 @@
 # Decisiones arquitectónicas
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Entregable:** 1 · **Versión:** 2.2 · **Actualización:** 26 de noviembre de 2026
+> **Proyecto:** Gestión comercial mayorista de papa · **Entregable:** 1 · **Versión:** 2.3 · **Actualización:** 1 de diciembre de 2026
 
 ## Registro de decisiones
 
@@ -26,6 +26,9 @@ Los códigos CL (clarificación) identifican las decisiones aprobadas durante la
 | — | Monorepo con entrega y despliegue continuos (ver ADR) | 29 oct. 2026 | AC03, AC07, AC08, DA06, DA07 |
 | — | Despliegue en Render (API) y Supabase (PostgreSQL), plan gratuito (ver ADR) | 20 nov. 2026 | AC01, AC02, AC08, R03 |
 | CL-23-01…05 | Administrador de comerciantes que gestiona cuentas sin ver operaciones (ver ADR) | 26 nov. 2026 | RF01, RF28, AC04 |
+| — | Reglas de dependencia verificadas por pruebas de arquitectura (ver ADR-08) | 1 dic. 2026 | AC07, DA06 |
+| — | Aislamiento por negocio en la aplicación, sin base ni esquema por comerciante (ver ADR-09) | 1 dic. 2026 | R05, AC04, DA03 |
+| — | Estado en memoria por instancia, sin Redis por ahora (ver ADR-10) | 1 dic. 2026 | AC06, DA04 |
 
 CL-11 (margen por valoración de lotes) quedó sin efecto con el retiro del control de existencias.
 
@@ -100,6 +103,68 @@ Consecuencias:
 - El aislamiento por negocio se mantiene: el Administrador nunca lee compras, ventas, cuentas ni reportes de un comerciante.
 - Suspender un negocio corta al instante las sesiones de todos sus usuarios; los datos no se borran.
 - El primer Administrador lo crea el dueño de la plataforma con `npm run bootstrap:admin` desde su propia terminal; el script se niega si ya existe uno.
+
+## ADR-08 · Reglas de dependencia verificadas por pruebas de arquitectura
+
+**Estado:** implementado el 1 de diciembre de 2026, a partir de la auditoría de arquitectura ([informe](../sdd/informe-arquitectura-2026-12-01.md)).
+
+**Contexto.** La documentación afirmaba capas y relaciones entre componentes, pero nada las comprobaba. Al derivar el grafo de importaciones del código apareció que:
+
+- `ReceiptsService` inyectaba dos repositorios del inventario retirado sin usarlos, y los módulos de compras, ventas y documentos registraban sus entidades.
+- `CalculationBasis` (kilogramo o saco) y `PaymentMode` (contado o crédito) vivían en la entidad de compras: Flete y Ventas dependían de Compras solo por esos enums. Del mismo modo, Reportes dependía de Documentos solo por `formatMoney`, una función pura de formato.
+- Quedaban dos ciclos entre componentes, ambos deliberados.
+- Una función de dominio (`operation-replay.ts`) lanza una excepción HTTP.
+
+**Decisión.**
+
+- Se quitaron las dependencias muertas del inventario, y `CalculationBasis`, `PaymentMode` y `formatMoney` pasaron al núcleo común (`platform/common/domain`). Con eso desaparecieron tres dependencias entre componentes y un ciclo.
+- Dos pruebas de arquitectura fijan las reglas: `backend/src/platform/architecture/architecture.spec.ts` y `app/tests/architecture/layers.test.ts`. Comprueban las capas, que el núcleo común no dependa de nada, que el código retirado quede aislado, la lista cerrada de dependencias entre componentes de negocio y los ciclos aceptados.
+- Se aceptan dos ciclos: **Documentos ↔ Ventas** (Documentos lee las ventas, y Ventas le pide el comprobante de una devolución una vez confirmada) e **Identidad ↔ Auditoría** (las guardas registran las denegaciones y los endpoints de auditoría usan las guardas). Se acepta una excepción de dominio: `operation-replay.ts`.
+
+**Alternativas descartadas.** Una herramienta de fronteras (`dependency-cruiser`, `eslint-plugin-boundaries`) añade una dependencia para algo que resuelven unas 200 líneas de prueba propia. Extraer una interfaz pública por módulo para eliminar los dos ciclos añade complejidad y exige pruebas de atomicidad (ya descartado en el [estilo arquitectónico](../02-arquitectura-software/estilo-arquitectonico.md)).
+
+**Consecuencias.** Añadir una dependencia entre componentes hace fallar la prueba hasta que se actualice la lista y el [documento de componentes](../02-arquitectura-software/componentes-arquitectonicos.md) en el mismo cambio: es a propósito. Las pruebas no comprueban reglas semánticas, solo importaciones.
+
+**Relación con la spec 022.** La rama `refactor/022-retirar-inventario` (spec 022, aprobada el 23 de noviembre de 2026, con la CI en verde) borra `backend/src/retired/` por completo. Esa rama aún no está fusionada en `main` cuando se escribe este ADR. Al fusionarla, la prueba del código retirado seguirá pasando (ya no hay nada que importar) y su lista de cinco archivos permitidos podrá vaciarse; el resto del ADR no cambia.
+
+## ADR-09 · Aislamiento por negocio en la aplicación
+
+**Estado:** decisión vigente desde septiembre de 2026 (R05, AC04), registrada el 1 de diciembre de 2026.
+
+**Decisión.** Una sola base de datos y un solo esquema para todos los comerciantes. Cada tabla raíz de negocio lleva `business_id` y:
+
+1. El negocio sale siempre de la sesión (`identity.businessId`); nunca del cuerpo ni de la URL de la petición.
+2. Toda consulta a una tabla raíz filtra por él. Las tablas hijas (cuotas, líneas, sacos, abonos) se consultan por el id de un padre que ya se cargó con ese filtro.
+3. Un recurso de otro negocio responde `404`, igual que uno inexistente, y el intento queda en la auditoría (`authorization.cross-business-denied`).
+4. El Administrador de plataforma solo alcanza las rutas que lo nombran (ADR-07).
+
+**Verificación.** La auditoría del 1 de diciembre de 2026 revisó las consultas de los servicios: no encontró ninguna a una tabla raíz sin `businessId`, y las consultas SQL de reportes y analítica filtran por negocio. Hay pruebas e2e con dos negocios ([escenarios de calidad](08-escenarios-atributos-calidad.md), AC04).
+
+**Alternativas descartadas.**
+
+| Alternativa | Por qué no |
+| --- | --- |
+| Una base de datos por comerciante | Cada migración se repetiría por cada comerciante, y no habría consulta agregada; el costo y la operación crecen con cada alta |
+| Un esquema por comerciante | Mismo problema de migraciones y el *pool* de conexiones se fragmenta |
+| Seguridad por filas de PostgreSQL (RLS) | Es defensa en profundidad real, pero exige fijar el negocio en cada transacción y revisar el *pool*; no hay hoy un requisito que lo justifique |
+
+**Consecuencias.** El aislamiento depende de la disciplina del código y de las pruebas, y las tablas hijas dependen de que su padre se haya filtrado. Conviene reconsiderar RLS si el número de comerciantes crece mucho o un cliente exige aislamiento contractual.
+
+## ADR-10 · Estado en memoria por instancia
+
+**Estado:** vigente al 1 de diciembre de 2026. Se revisa cuando producción pase de una a más de una instancia con tráfico real.
+
+**Contexto.** La caché de catálogos (60 segundos) y el límite de solicitudes viven en la memoria de cada proceso. Las sesiones, los saldos y todo dato oficial están en PostgreSQL (DA04). Producción corre una instancia; la segunda se probó en el equipo de desarrollo ([spec 016](../../specs/016-second-instance/spec.md)).
+
+**Decisión.** Mantener ese estado en memoria y no introducir Redis ni otro almacén compartido todavía.
+
+**Consecuencias con más de una instancia.**
+
+- Un cambio de catálogo puede tardar hasta 60 segundos en verse en otra instancia.
+- El límite de inicio de sesión se cuenta por instancia: con N instancias, el límite efectivo es 5 por minuto multiplicado por N.
+- Ningún saldo ni dato financiero depende de este estado.
+
+**Alternativa descartada.** Un Redis compartido añade un servicio, un costo y otro punto de falla para un riesgo que hoy no existe con una instancia. **Disparador para revisarla:** más de una instancia en producción; el riesgo que más pesa entonces es el del límite de inicio de sesión, que es de seguridad y no de datos.
 
 ## Condiciones de habilitación de la predicción (CL-08)
 

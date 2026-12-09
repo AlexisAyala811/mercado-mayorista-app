@@ -23,7 +23,7 @@ En producción viene apagado salvo que se declare `OPENAPI_ENABLED=true`. Para p
 | `catalog` | 20 | Referencias: proveedores, compradores, variedades, calidades y procedencias |
 | `logistics`, `freight`, `stowage` | 17 | Costos logísticos: transportistas, vehículos, flete y estiba |
 | `receptions`, `purchases` | 17 | Recepción, pesaje y liquidación de compras |
-| `sales`, `inventory` | 10 | Ventas, despachos y devoluciones |
+| `sales`, `inventory` | 10 | Ventas, despachos y devoluciones. Las 4 operaciones de `inventory` están marcadas como obsoletas y responden `410` |
 | `accounts` | 6 | Cuentas, pagos, cobros y caja |
 | `receipts` | 7 | Comprobantes PDF y estado de cuenta |
 | `reports`, `analytics` | 26 | Reportes y analítica |

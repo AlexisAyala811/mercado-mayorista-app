@@ -1,5 +1,7 @@
 # Especificación 008 Mensajería y notificaciones
 
+**Estado:** backend y Android implementados y probados (revisado el 1 de diciembre de 2026); pendientes la propuesta Word y la presentación, y la verificación en dispositivo con receptores reales de WhatsApp y correo
+
 ## Decisión expresa del usuario del 26 de octubre de 2026
 
 El usuario aclara que desea compartir PDF, documentos Word e imágenes con el cliente/comprador o proveedor mediante correo o WhatsApp. El mecanismo es compartición manual y el alcance incluye documentación, diagramas, PPT y aplicación. Esta decisión sustituye las alternativas abiertas y cualquier propuesta previa de chat o envío automático.

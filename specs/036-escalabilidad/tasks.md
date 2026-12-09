@@ -1,0 +1,20 @@
+# Tareas 036: Escalabilidad del frontend y del backend
+
+**Especificación:** [spec 036](spec.md) · **Plan:** [plan.md](plan.md) · **Informe:** [auditoría de escalabilidad](../../docs/sdd/auditoria-escalabilidad-manay.md)
+
+Una tarea marcada tiene evidencia enlazada, obtenida en local el 2 y 3 de diciembre de 2026.
+
+- [x] **T3601** Línea base de pantallas, carga y consultas. [Mediciones](../../docs/sdd/evidencia-escalabilidad-2026-12-03/)
+- [x] **T3602** Orden único en los listados paginados (RQ-36-01). [Prueba de 130 cuentas](../../backend/test/multitenant-scale.e2e-spec.ts)
+- [x] **T3603** Límite por sesión y techo por dirección (RQ-36-02). [Unitarias](../../backend/src/platform/common/http/rate-limit.spec.ts) · [integración](../../backend/test/rate-limit.e2e-spec.ts) · [50 tras una dirección](../../docs/sdd/evidencia-escalabilidad-2026-12-03/carga-despues-misma-ip.json)
+- [x] **T3604** Cuentas filtradas, totales y caja en el servidor (RQ-36-03, RQ-36-04). [Integración](../../backend/test/multitenant-scale.e2e-spec.ts) · [pantalla](../../app/tests/accounts/accounts-screen.test.tsx) · [extremo a extremo](../../app/e2e/escala.spec.ts)
+- [x] **T3605** Costos pendientes nombrados y operaciones por páginas (RQ-36-05). [Pantalla](../../app/tests/logistics/cost-settlements.test.tsx) · [extremo a extremo](../../app/e2e/escala.spec.ts)
+- [x] **T3606** Filas de reportes de 100 en 100 (RQ-36-06). [Servicio](../../app/src/services/api/report-rows-api.ts) · [medición](../../docs/sdd/evidencia-escalabilidad-2026-12-03/pantallas-despues.json)
+- [x] **T3607** Aislamiento y concurrencia entre negocios (RQ-36-07). [Integración](../../backend/test/multitenant-scale.e2e-spec.ts)
+- [x] **T3608** Carga k6 con 10, 50, 100 y 200 usuarios, antes y después, y con dos instancias. [Guiones](../../backend/test/load/multinegocio/) · [resultados](../../docs/sdd/evidencia-escalabilidad-2026-12-03/carga-despues.json)
+- [x] **T3609** Qué comparten dos instancias. [Guion](../../backend/test/load/multinegocio/dos-instancias.mjs) · [resultado](../../docs/sdd/evidencia-escalabilidad-2026-12-03/dos-instancias.json)
+- [x] **T3610** Tiempo de las consultas con 25 000 operaciones; decisión sobre índices. [Resultados](../../docs/sdd/evidencia-escalabilidad-2026-12-03/consultas-despues.json)
+- [ ] **T3611** Integrar `main` y obtener la integración continua en verde.
+- [ ] **T3612** Medir en un entorno de ensayo en Render y Supabase.
+- [ ] **T3613** Revisar Deudas, Cobranzas y Flete y estiba en la tablet física.
+- [ ] **T3614** Resumir en el servidor los datos de gráficos de reportes y «ventas por cliente».

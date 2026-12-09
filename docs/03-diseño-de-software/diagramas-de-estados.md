@@ -79,3 +79,36 @@ stateDiagram-v2
 ```
 
 «Compartición solicitada» no significa entregado ni leído: el envío final lo confirma el Mayorista en la aplicación externa.
+
+## Operación en la cola de sincronización (app)
+
+Estos estados viven en la tablet, no en el servidor. Los define `app/src/domain/sync/sync-operation.ts`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pendiente: confirmar en la tablet
+    Pendiente --> Sincronizando: enviar (máximo cinco envíos)
+    Sincronizando --> Confirmada: éxito
+    Sincronizando --> Pendiente: sin red o error del servidor
+    Sincronizando --> Revision: respuesta 401, 403 o 409
+    Sincronizando --> Rechazada: otro rechazo de reglas
+    Revision --> Sincronizando: reenviar
+    Rechazada --> Sincronizando: reenviar corregida
+    Pendiente --> Confirmada: recuperar por su UUID
+    Revision --> Confirmada: recuperar por su UUID
+    Rechazada --> Confirmada: recuperar por su UUID
+    Pendiente --> Descartada: descartar
+    Revision --> Descartada: descartar
+    Rechazada --> Descartada: descartar
+```
+
+| Estado | Código | Qué significa |
+| --- | --- | --- |
+| Pendiente | `pending` | Guardada y cifrada; espera conexión |
+| Sincronizando | `syncing` | Se está enviando |
+| Confirmada | `confirmed` | El servidor la aceptó y devolvió su referencia |
+| Revisión | `review` | El servidor respondió `401`, `403` o `409`, por ejemplo un UUID ya registrado con otros datos o un reemplazo vencido |
+| Rechazada | `rejected` | El servidor rechazó la operación por sus reglas |
+| Descartada | `discarded` | El usuario la descartó |
+
+Una operación que llegó a cinco envíos no se vuelve a enviar sola: la app pide comprobar el resultado en el servidor.

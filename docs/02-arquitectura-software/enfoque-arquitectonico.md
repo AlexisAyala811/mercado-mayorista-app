@@ -1,6 +1,6 @@
 # Enfoque arquitectónico
 
-> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 2.0 · **Actualización:** 29 de octubre de 2026
+> **Proyecto:** Gestión comercial mayorista de papa · **Versión:** 2.1 · **Actualización:** 1 de diciembre de 2026
 
 ## Enfoque seleccionado
 
@@ -16,7 +16,7 @@ Fuente editable: [enfoque-arquitectonico.svg](../../img/fuentes-svg/enfoque-arqu
 
 ## Capas en el cliente Android
 
-| Capa | Aplicación al proyecto | Ubicación en `mercado-app` |
+| Capa | Aplicación al proyecto | Ubicación en `app/` |
 | --- | --- | --- |
 | Presentación | Acceso, menú, captura de pesos, compra, venta, consultas, documentos y envío | `src/app`, `src/features`, `src/ui` |
 | Aplicación | Coordinar pesaje, liquidación, venta, abonos, envío de documentos y recuperación de pendientes | Hoy distribuida en features y providers |
@@ -50,4 +50,4 @@ En el cliente, la coordinación todavía se reparte entre features y providers; 
 
 ## Verificación
 
-Revisión de imports, pruebas de dominio con entradas reproducibles, pruebas de contrato HTTP y de autorización, reintentos idempotentes y recorridos en Android.
+Las reglas de dependencia de este documento las comprueba la prueba [`app/tests/architecture/layers.test.ts`](../../app/tests/architecture/layers.test.ts), que lee las importaciones de `app/src` y falla si el dominio importa React Native, Expo u otra capa, si los servicios importan pantallas o navegación, o si una pantalla importa una ruta (ADR-08). Además: pruebas de dominio con entradas reproducibles, pruebas de contrato HTTP y de autorización, reintentos idempotentes y recorridos en Android.

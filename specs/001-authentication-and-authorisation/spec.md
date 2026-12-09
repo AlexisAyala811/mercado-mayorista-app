@@ -1,6 +1,6 @@
 # Especificación 001: Autenticación y autorización por rol
 
-**Estado:** aprobada para implementación
+**Estado:** backend e interfaz móvil implementados y probados con pruebas automáticas (revisado el 1 de diciembre de 2026); pendientes la verificación en tablet Android y la convergencia con Figma (T005, T012b, T013b, T014 a T017)
 
 ## Objetivo
 
@@ -162,3 +162,22 @@ Decisiones D3 y D4 de [integridad y seguridad del backend](../../docs/sdd/decisi
 - **Entonces** solo ese cliente recibe `429`; los demás usuarios pueden seguir iniciando sesión.
 
 OpenAPI no se publica en producción salvo configuración explícita.
+
+## Alcance del Encargado en la API — 1 de diciembre de 2026
+
+Corrección de coherencia, sin alcance nuevo. La [matriz de autorización](../../docs/01-analisis-de-sistema/01-actores.md) aprobada dice que el Encargado no consulta historial ni genera comprobantes, y la app ya le oculta esas pantallas. La auditoría del análisis encontró que la API sí le respondía en nueve rutas: [hallazgo H01](../../docs/sdd/informe-hallazgos-analisis-2026-12-01.md). El servidor es la autoridad (regla 5), así que se ajusta el código al requisito aprobado.
+
+### Escenario: El Encargado no obtiene historial ni comprobantes
+
+- **Dado** un Encargado con un reemplazo vigente
+- **Cuando** consulta el historial de compras, su resumen o su estado de pago, el listado o el resumen de ventas, el listado de recepciones o un comprobante PDF de compra, venta o devolución
+- **Entonces** recibe `403` y la denegación queda en la auditoría
+- **Y** el Mayorista sigue obteniendo las mismas consultas.
+
+### Escenario: El Encargado conserva su flujo de registro
+
+- **Dado** un Encargado con un reemplazo vigente
+- **Cuando** registra una recepción, pesa y cierra, liquida la compra o registra una venta
+- **Entonces** puede abrir la recepción, sus sacos, la liquidación y la venta que registró, y seleccionar las referencias existentes, sin que se le abra ninguna otra consulta.
+
+La lista completa de rutas abiertas al Encargado queda fijada por la prueba `backend/src/modules/identity/http/assistant-route-access.spec.ts`: añadir una ruta nueva abierta a ese rol obliga a actualizar la lista a propósito.
