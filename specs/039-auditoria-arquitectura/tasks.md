@@ -12,4 +12,4 @@ Cada tarea se marca `[x]` solo con evidencia enlazable.
 - [x] **T3906** Actualizar modelo de datos, C4 (SVG y PNG), componentes, despliegue y rutas de código. *Evidencia:* [informe](../../docs/sdd/informe-arquitectura-2026-12-01.md), sección de documentos actualizados.
 - [x] **T3907** Registrar ADR-08, ADR-09 y ADR-10. *Evidencia:* [decisiones arquitectónicas](../../docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md).
 - [x] **T3908** Verificar sin cambio de comportamiento: 80 suites y 387 pruebas unitarias y 11 suites y 88 e2e del backend; tipos, lint y 114 suites y 769 pruebas de la app. *Evidencia:* [verificación](../../docs/sdd/verificacion-arquitectura-2026-12-01.md).
-- [ ] **T3909** CI de GitHub en verde y despliegue en Render con `/api/v1/health/ready` en `200`, tras fusionar.
+- [x] **T3909** CI de GitHub en verde y despliegue en Render con `/api/v1/health/ready` en `200`, tras fusionar. **Hecho el 9 dic 2026:** [PR 55](https://github.com/AlexisAyala811/mercado-mayorista-app/pull/55) con 11 checks en verde y fusionado (merge commit 5775600); Backend · CD #34 en verde (2 min 22 s); `/api/v1/health/ready` respondió `200` con la base «up».
