@@ -9,5 +9,5 @@ export function retiredContractReason(operation: Pick<SyncOperation, 'type' | 'b
   const lines = (operation.body as Record<string, unknown>).lines;
   if (!Array.isArray(lines)) return null;
   const historical = lines.some(line => line && typeof line === 'object' && ('lotId' in line || 'expectedLotVersion' in line));
-  return historical ? 'Esta venta usa el contrato anterior con lotes. Sus datos y UUID se conservan; comprueba el resultado central y revisa el acuerdo antes de registrar una venta por variedades.' : null;
+  return historical ? 'Esta venta se guardó con la versión anterior de la app (por lotes). Sus datos se conservan: comprueba en el servidor si quedó registrada y revisa el acuerdo antes de registrarla por variedades.' : null;
 }

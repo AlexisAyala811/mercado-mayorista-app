@@ -201,7 +201,7 @@ it('names the counterparty in the operation choices and in the pending costs', a
   await act(async () => root.root.findAll(node => node.props.label === 'Compra o venta')[0].props.onPress());
   const choices = root.root.findAll(node => node.props.title === 'Seleccionar operación')[0].props.choices;
   expect(choices[0].label).toContain('Comercial Lima');
-  const pending = root.root.findAll(node => node.props.accessibilityRole === 'checkbox').map(node => String(node.props.label));
+  const pending = root.root.findAll(node => node.props.accessibilityRole === 'checkbox').map(node => String(node.props.accessibilityLabel));
   expect(pending.some(label => label.includes('Comercial Lima') && label.includes('· Flete '))).toBe(true);
   expect(pending.some(label => label.includes('Descarga · Venta') && label.includes('Comercial Lima'))).toBe(true);
   await act(async () => root.unmount());
@@ -265,10 +265,10 @@ it('returns to home when a directly opened cost route has no previous screen', a
 it.each(['freight', 'stowage'] as const)('reviews the %s amount/date and locks selection until cancellation', async kind => {
   const root = await prepare(kind);
   const dialog = root.root.findAll(node => node.props.visible && node.props.confirmLabel === 'Liquidar')[0];
-  expect(dialog.props.message).toContain(kind === 'freight' ? 'S/ 5.00' : 'S/ 10.00');
+  expect(dialog.props.message).toContain(kind === 'freight' ? 'S/ 5' : 'S/ 10');
   expect(dialog.props.message).toContain('1 registro seleccionado');
   expect(root.root.findAll(node => node.props.label === 'Fecha de operación')[0].props.editable).toBe(false);
-  expect(root.root.findAll(node => node.props.accessibilityRole === 'checkbox').every(node => node.props.disabled)).toBe(true);
+  expect(root.root.findAll(node => node.props.accessibilityRole === 'checkbox').every(node => node.props.disabled || node.props.accessibilityState?.disabled)).toBe(true);
   expect(mockEnqueue).not.toHaveBeenCalled();
   await act(async () => { dialog.props.onCancel(); });
   expect(root.root.findAll(node => node.props.label === 'Fecha de operación')[0].props.editable).toBe(true);
@@ -310,11 +310,11 @@ it("reads the operations by pages and keeps the older ones within reach", async 
   const dialog = () => root.root.findAll((node) => node.props.title === "Seleccionar operación")[0]!;
   const labels = () => dialog().props.choices.map((choice: { label: string }) => choice.label);
   await act(async () => root.root.findAll((node) => node.props.label === "Compra o venta")[0]!.props.onPress());
-  expect(labels()).toContain("Compra 2026-10-01 · Proveedor 1 · S/ 50.00");
+  expect(labels()).toContain("Compra 01/10/2026 · Proveedor 1 · S/ 50");
   expect(labels().at(-1)).toBe("Ver operaciones anteriores");
   await act(async () => { dialog().props.onSelect({ id: "older-operations" }); await Promise.resolve(); });
   expect(listPurchaseHistory).toHaveBeenLastCalledWith("test-token", { limit: 50, offset: 50 });
-  expect(labels()).toContain("Compra 2026-10-01 · Proveedor 2 · S/ 50.00");
+  expect(labels()).toContain("Compra 01/10/2026 · Proveedor 2 · S/ 50");
   expect(labels()).not.toContain("Ver operaciones anteriores");
   expect(dialog().props.visible).toBe(true);
   await act(async () => root.unmount());
@@ -509,15 +509,15 @@ it("opens costs with the current local date and retains an edited date across mi
       first!.root.findAll(
         (node) => node.props.label === "Fecha de operación",
       )[0];
-    expect(field().props.value).toBe("2030-09-30");
+    expect(field().props.value).toBe("30/09/2030");
     await act(async () => {
-      field().props.onChangeText("2030-09-29");
+      field().props.onChangeText("29/09/2030");
     });
     jest.setSystemTime(new Date(2030, 9, 1, 0, 5));
     await act(async () => {
       first!.update(<CostSettlementsScreen />);
     });
-    expect(field().props.value).toBe("2030-09-29");
+    expect(field().props.value).toBe("29/09/2030");
     await act(async () => {
       second = create(<CostSettlementsScreen />);
     });
@@ -525,7 +525,7 @@ it("opens costs with the current local date and retains an edited date across mi
       second!.root.findAll(
         (node) => node.props.label === "Fecha de operación",
       )[0].props.value,
-    ).toBe("2030-10-01");
+    ).toBe("01/10/2030");
     expect(mockEnqueue).not.toHaveBeenCalled();
   } finally {
     await act(async () => {

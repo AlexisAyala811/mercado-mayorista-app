@@ -3,7 +3,8 @@ import { formatKilograms, kilogramsDraft, validateSackWeights } from "@/domain/r
 import { freightLabel, SettlementLotList } from "@/features/reception/components/settlement-lot-list";
 import {commercialDescription} from '@/domain/catalog/commercial-characteristic';
 import { useCallback, useRef, useState } from "react";
-import { type ScrollView, StyleSheet, Text, View } from "react-native";
+import { type ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/ui/components/text";
 import { useRouter, type Href } from "expo-router";
 
 import {
@@ -31,14 +32,15 @@ import {
   MetricTile,
   ScreenHeader,
 } from "@/ui/components";
-import { color, radius, spacing, typography } from "@/ui/tokens";
+import { color, figureFontFamily, radius, rule, spacing, typography } from "@/ui/tokens";
 
 import { useSyncQueue } from "@/features/sync/sync-queue-provider";
 import { CommercialHistoryList, type HistoryListState, type HistoryQuery } from "@/features/history/commercial-history-list";
 import { purchaseCard, type HistoryCard, type HistoryChip } from "@/domain/shared/history-cards";
 import { listPurchaseHistory, purchaseHistorySummary } from "@/services/api/history-api";
-import { AccountPaymentDialog } from "@/features/history/account-payment-dialog";
-import { shareReceipt } from "@/services/receipts/receipt-sharing";
+import { downloadReceipt, releaseReceiptUri, shareReceiptFile } from "@/services/receipts/receipt-sharing";
+import { ReceiptPreview } from "@/features/receipts/components/receipt-preview";
+import { formatCivilDate } from '@/domain/shared/date';
 
 
 type Action =
@@ -73,19 +75,22 @@ export function PurchaseHistoryScreen() {
     return { items: value.items.map(purchaseCard), total: value.total };
   }, [token]);
   const loadSummary = useCallback((query: HistoryQuery) => purchaseHistorySummary(token, query), [token]);
-  // CL-ST30: «Abonar / Liquidar» on this screen, «Ver ticket» shares the
-  // settlement, ✎ opens the detail and 🗑 opens it with the void reason.
-  const [paying, setPaying] = useState<HistoryCard | null>(null);
+  // CL-ST30: «Ver ticket» shares the settlement, ✎ opens the detail and 🗑
+  // opens it with the void reason. Spec 031 (CL-31-15): no «Abonar» here;
+  // payments to producers are registered in Deudas.
   // 🗑 opens the detail and goes straight to the reason of the void.
   const detailScroll = useRef<ScrollView>(null);
   const scrollToVoid = useRef(false);
-  const [reloadKey, setReloadKey] = useState(0);
-  const [notice, setNotice] = useState<string | null>(null);
   const [ticketBusy, setTicketBusy] = useState(false);
+  // Spec 031 (RQ-31-09): «Ticket» opens the preview with a readable file name
+  // and shares from there.
+  const [preview, setPreview] = useState<{ filename: string; title: string; uri: string } | null>(null);
+  function closePreview() { if (preview) releaseReceiptUri(preview.uri); setPreview(null); }
+  async function sharePreview() { if (!preview) return; try { await shareReceiptFile(preview.uri); } catch (cause) { setError(cause instanceof Error ? cause.message : 'No se pudo compartir el ticket.'); } }
   async function ticket(card: HistoryCard) {
     if (!card.sourceId || ticketBusy) return;
     setTicketBusy(true); setError(null);
-    try { await shareReceipt('purchases', card.sourceId, token); }
+    try { const file = await downloadReceipt('purchases', card.sourceId, token, `${card.party} ${card.date}`); setPreview({ ...file, title: `Ticket de compra · ${card.party} · ${card.date}` }); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'No se pudo abrir el ticket.'); }
     finally { setTicketBusy(false); }
   }
@@ -277,12 +282,11 @@ export function PurchaseHistoryScreen() {
     return (
       <AppScreen contentContainerStyle={styles.screen}>
         <ScreenHeader
-          eyebrow="COMPRA"
+          eyebrow="Compra"
           subtitle="Control de compras y liquidaciones"
           title="Ver compras"
         />
         {error ? <FeedbackState title="No se pudo abrir la compra" message={error} tone="error" /> : null}
-        {notice ? <FeedbackState title="Operación confirmada" message={notice} tone="success" /> : null}
         <CommercialHistoryList
           kind="purchase"
           initial={listState}
@@ -290,15 +294,14 @@ export function PurchaseHistoryScreen() {
           loadPage={loadPage}
           loadSummary={loadSummary}
           onOpen={(card) => void open(card.id)}
-          onSettle={(card) => { setNotice(null); setPaying(card); }}
           onNew={() => router.push('/purchase-flow' as Href)}
           onTicket={(card) => void ticket(card)}
-          onEdit={(card) => void open(card.id)}
+          // Spec 031 (CL-31-24): ✎ opens the purchase in Anote compra to correct it.
+          onEdit={session?.user?.role === 'wholesaler' ? (card) => router.push({ pathname: '/purchase-flow', params: { editar: card.id } } as Href) : undefined}
           onVoid={(card) => void open(card.id, 'void')}
-          reloadKey={reloadKey}
           disabled={ticketBusy}
         />
-        {paying ? <AccountPaymentDialog card={paying} onClose={() => setPaying(null)} onPaid={(message) => { setPaying(null); setNotice(message); setReloadKey((value) => value + 1); }} onPending={() => { setPaying(null); router.push('/sync-queue' as Href); }} token={token} /> : null}
+        <ReceiptPreview filename={preview?.filename} onClose={closePreview} onShare={() => void sharePreview()} title={preview?.title ?? 'Ticket'} uri={preview?.uri ?? null} />
       </AppScreen>
     );
 
@@ -307,9 +310,9 @@ export function PurchaseHistoryScreen() {
       <AppScreen contentContainerStyle={styles.screen} scrollRef={detailScroll}>
         <BottomNavSlots back={{ label: "Atrás", accessibilityLabel: "Volver al historial", onPress: () => { setReception(null); setSettlement(null); } }} />
         <ScreenHeader
-          eyebrow="COMPRAS"
-          title="Detalle de recepción"
-          description={`${reception.providerName ?? "Proveedor registrado"} · ${reception.receivedOn} · ${reception.driverName}. Las correcciones conservan trazabilidad.`}
+          eyebrow="Compras"
+          title={settlement ? "Detalle de compra" : "Detalle de recepción"}
+          description={`${reception.providerName ?? "Proveedor registrado"} · ${formatCivilDate(reception.receivedOn)} · ${reception.driverName ?? "Sin conductor"}`}
         />
         {error ? (
           <FeedbackState
@@ -351,7 +354,6 @@ export function PurchaseHistoryScreen() {
         ) : null}
         <View style={styles.metrics}>
           <MetricTile label="Estado" value={stateName(reception.state)} />
-          <MetricTile label="Versión" value={String(reception.version)} />
           <MetricTile
             label="Sacos vigentes"
             value={String(sacks.filter((item) => !item.voidedAt).length)}
@@ -366,12 +368,14 @@ export function PurchaseHistoryScreen() {
         {settlement ? (
           <AppCard title={settlement.state === "voided" ? "Liquidación anulada" : "Liquidación"}>
             <SettlementLotList settlement={settlement} />
-            <View style={styles.metrics}>
-              <MetricTile label="Importe bruto" value={formatMoney(settlement.grossAmountCents)} />
-              <MetricTile label={freightLabel(settlement)} value={formatMoney(settlement.freightAmountCents)} />
-              <MetricTile label="Adelantos y descuentos" value={formatMoney(String(BigInt(settlement.advancesCents) + BigInt(settlement.discountsCents)))} />
-              <MetricTile label="Monto líquido" value={formatMoney(settlement.liquidAmountCents)} />
-              <MetricTile label="Forma de pago" value={settlement.paymentMode === "cash" ? "Contado" : "Crédito"} />
+            {/* Spec 031 (RQ-31-01): the settlement reads like a receipt, label
+                on the left, figure on the right and a strong rule over the total. */}
+            <View style={styles.receipt}>
+              <ReceiptLine label="Importe bruto" value={formatMoney(settlement.grossAmountCents)} />
+              <ReceiptLine label={freightLabel(settlement)} value={formatMoney(settlement.freightAmountCents)} />
+              <ReceiptLine label="Adelantos y descuentos" value={formatMoney(String(BigInt(settlement.advancesCents) + BigInt(settlement.discountsCents)))} />
+              <ReceiptLine label="Forma de pago" value={settlement.paymentMode === "cash" ? "Contado" : "Crédito"} />
+              <ReceiptLine label="Monto líquido" total value={formatMoney(settlement.liquidAmountCents)} />
             </View>
           </AppCard>
         ) : null}
@@ -389,10 +393,11 @@ export function PurchaseHistoryScreen() {
                     {item.voidedAt ? " · anulado" : ""}
                   </Text>
                 </View>
-                {!item.voidedAt && reception.state !== "voided" ? (
+                {!item.voidedAt && reception.state !== "voided" && !action ? (
                   <View style={styles.actions}>
                     <AppButton
                       disabled={busy || needsRefresh}
+                      appearance="stitch-action"
                       label="Corregir"
                       onPress={() => chooseSack(item, "correct-sack")}
                       tone="secondary"
@@ -400,8 +405,10 @@ export function PurchaseHistoryScreen() {
                     {reception.state !== "settled" ? (
                       <AppButton
                         disabled={busy || needsRefresh}
+                        appearance="stitch-action"
                         label="Anular saco"
                         onPress={() => chooseSack(item, "void-sack")}
+                        stitchTone="danger"
                         tone="secondary"
                       />
                     ) : null}
@@ -444,16 +451,14 @@ export function PurchaseHistoryScreen() {
             <FormField label="Motivo" onChangeText={setReason} value={reason} />
             <AppButton
               disabled={busy || needsRefresh || !reason.trim()}
-              label="Revisar anulación"
+              label={action === "void-purchase" ? "Anular compra" : action === "void-sack" ? "Anular saco" : "Anular recepción"}
               onPress={() => setReviewing(true)}
             />
           </AppCard>
           </View>
         ) : null}
-        <View style={styles.actions}>
-          {/* Spec 034: once the reason is being written the button that opens it
-              goes away; pressing it again would erase what was typed. */}
-          {action === "void-purchase" || action === "void-reception" ? null : settlement?.state === "confirmed" ? (
+        {!action ? <View style={styles.actions}>
+          {settlement?.state === "confirmed" ? (
             <AppButton
               disabled={busy || needsRefresh}
               label="Anular compra"
@@ -474,7 +479,7 @@ export function PurchaseHistoryScreen() {
               tone="secondary"
             />
           ) : null}
-        </View>
+        </View> : null}
       </AppScreen>
       <ConfirmationDialog
         busy={busy}
@@ -490,6 +495,15 @@ export function PurchaseHistoryScreen() {
         visible={reviewing}
       />
     </>
+  );
+}
+
+function ReceiptLine({ label, total = false, value }: { label: string; total?: boolean; value: string }) {
+  return (
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={[styles.receiptLine, total && styles.receiptTotal]}>
+      <Text style={[styles.receiptLabel, total && styles.receiptLabelTotal]}>{label}</Text>
+      <Text style={[styles.receiptValue, total && styles.receiptValueTotal]}>{value}</Text>
+    </View>
   );
 }
 
@@ -516,6 +530,13 @@ const styles = StyleSheet.create({
   center: { justifyContent: "center" },
   top: { flexDirection: "row", justifyContent: "space-between" },
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  receipt: { alignSelf: "flex-end", maxWidth: 520, width: "100%" },
+  receiptLine: { alignItems: "baseline", flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 },
+  receiptTotal: { borderTopColor: rule.strong, borderTopWidth: 2, marginTop: 4, paddingTop: 10 },
+  receiptLabel: { color: color.textSecondary, fontSize: 15, fontWeight: "600" },
+  receiptLabelTotal: { color: color.textPrimary, fontSize: 17, fontWeight: "700" },
+  receiptValue: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ["tabular-nums"], fontWeight: "600" },
+  receiptValueTotal: { fontSize: 22, fontWeight: "700" },
   row: {
     alignItems: "center",
     borderBottomColor: color.border,

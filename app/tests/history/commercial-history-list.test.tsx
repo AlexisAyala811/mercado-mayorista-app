@@ -45,9 +45,9 @@ it('opens with the list, the chips with server counts and the three totals of th
   expect(loadSummary).toHaveBeenCalledWith({});
   expect(radios(root).map((node) => node.props.accessibilityLabel)).toEqual(['Todos: 3', 'Pagados: 1', 'Falta pagar: 1', 'Sin liquidar: 1', 'Anulados: 0']);
   expect(controls(root, (props) => typeof props.value === 'string' && String(props.label).startsWith('Total')).map((node) => [node.props.label, node.props.value])).toEqual([
-    ['Total compras', 'S/ 400.00'], ['Total pagado', 'S/ 200.00'],
+    ['Total compras', 'S/ 400'], ['Total pagado', 'S/ 200'],
   ]);
-  expect(control(root, 'Saldo pendiente').props.value).toBe('S/ 200.00');
+  expect(control(root, 'Saldo pendiente').props.value).toBe('S/ 200');
   expect(root.root.findAll((node) => typeof node.type === 'string' && typeof node.props.testID === 'string' && node.props.testID.startsWith('history-'))).toHaveLength(3);
   await act(async () => root.unmount());
 });
@@ -155,10 +155,11 @@ describe('purchase toolbar and cards (CL-ST30)', () => {
 
   it('offers ticket, edit and void on a settled purchase and the detail on one without settlement', async () => {
     const onTicket = jest.fn(); const onEdit = jest.fn(); const onVoid = jest.fn();
-    const { onOpen, onSettle, root } = await render({ onTicket, onEdit, onVoid });
+    const { onOpen, root } = await render({ onTicket, onEdit, onVoid, onSettle: undefined });
     const press = (label: string) => root.root.findAll((node) => node.props.accessibilityLabel === label && typeof node.props.onPress === 'function')[0]!.props.onPress();
-    await act(async () => press('Abonar a Proveedor a, 2026-11-07'));
-    expect(onSettle).toHaveBeenCalledWith(expect.objectContaining({ id: 'a' }));
+    // Spec 031 (CL-31-15): Ver compras has no «Abonar»; the balance stays.
+    expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Abonar a Proveedor a, 2026-11-07')).toHaveLength(0);
+    expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Saldo: S/ 200')).not.toHaveLength(0);
     await act(async () => press('Ver ticket de Proveedor b, 2026-11-07'));
     expect(onTicket).toHaveBeenCalledWith(expect.objectContaining({ id: 'b', sourceId: 's-b' }));
     await act(async () => press('Editar compra de Proveedor b'));

@@ -12,7 +12,8 @@ it('groups by identity, preserves references and adds monetary amounts exactly',
   expect(groups[0].lines.join('\n')).toContain('S/ 24.68');
   expect(groups[0].lines).toContain('Referencia: one');
   expect(groups[0].lines).toContain('Referencia: two');
-  expect(groups[1].lines.join('\n')).toContain('S/ 1.00');
+  // Spec 031 (CL-31-11): a whole amount without «.00».
+  expect(groups[1].lines.join('\n')).toMatch(/S\/ 1(?![\d.,])/);
 });
 it.each(['summary', 'detail', 'counterparty', 'variety'])('accepts approved report %s', async (report) => {
   expect(await validate(plainToInstance(ReportExportQueryDto, { operation: 'purchase', from: '2026-10-01', to: '2026-10-19', report }))).toHaveLength(0);

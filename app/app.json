@@ -2,7 +2,7 @@
   "expo": {
     "name": "MAÑAY",
     "slug": "mercado",
-    "version": "1.0.0",
+    "version": "1.0.3",
     "icon": "./assets/brand/icon.png",
     "scheme": "mercado",
     "userInterfaceStyle": "light",
@@ -11,6 +11,7 @@
     },
     "android": {
       "package": "com.mercado.gestion",
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/brand/adaptive-foreground.png"
@@ -35,8 +36,14 @@
       [
         "expo-font",
         {
+          "ios": {
+            "fonts": ["./assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible_400Regular.ttf", "./assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible_700Bold.ttf", "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf", "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf", "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf", "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf", "./node_modules/@expo-google-fonts/inter/800ExtraBold/Inter_800ExtraBold.ttf"]
+          },
           "android": {
             "fonts": [
+              { "fontFamily": "Atkinson Hyperlegible", "fontDefinitions": [{ "path": "./assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible_400Regular.ttf", "weight": 400, "style": "normal" }, { "path": "./assets/fonts/atkinson-hyperlegible/AtkinsonHyperlegible_700Bold.ttf", "weight": 700, "style": "normal" }] },
+              { "fontFamily": "Inter", "fontDefinitions": [{ "path": "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf", "weight": 400, "style": "normal" }, { "path": "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf", "weight": 500, "style": "normal" }, { "path": "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf", "weight": 600, "style": "normal" }, { "path": "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf", "weight": 700, "style": "normal" }, { "path": "./node_modules/@expo-google-fonts/inter/800ExtraBold/Inter_800ExtraBold.ttf", "weight": 800, "style": "normal" }] },
+              { "fontFamily": "IBM Plex Sans", "fontDefinitions": [{ "path": "./node_modules/@expo-google-fonts/ibm-plex-sans/400Regular/IBMPlexSans_400Regular.ttf", "weight": 400, "style": "normal" }, { "path": "./node_modules/@expo-google-fonts/ibm-plex-sans/600SemiBold/IBMPlexSans_600SemiBold.ttf", "weight": 600, "style": "normal" }, { "path": "./node_modules/@expo-google-fonts/ibm-plex-sans/700Bold/IBMPlexSans_700Bold.ttf", "weight": 700, "style": "normal" }] },
               { "fontFamily": "LoginInterRegular", "fontDefinitions": [{ "path": "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf", "weight": 400 }] },
               { "fontFamily": "LoginInterSemiBold", "fontDefinitions": [{ "path": "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf", "weight": 600 }] },
               { "fontFamily": "LoginInterBold", "fontDefinitions": [{ "path": "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf", "weight": 700 }] },

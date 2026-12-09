@@ -1,8 +1,9 @@
 import { useVisualStyles, type VisualPalette } from '@/ui/visual-theme';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/ui/components/text';
 
-import { radius, spacing } from '@/ui/tokens';
+import { rule, spacing } from '@/ui/tokens';
 
 type AppCardProps = {
   children: ReactNode;
@@ -30,17 +31,18 @@ export function AppCard({ children, description, style, title }: AppCardProps) {
   );
 }
 
+// Spec 031 (RQ-31-01, CL-31-01): a section is a title and its content on the
+// screen's own background, set apart by a thin rule above and space; no fill,
+// border, radius or shadow.
 const createStyles = (color: VisualPalette) => StyleSheet.create({
   container: {
-    backgroundColor: color.surfaceRaised,
-    borderColor: '#E2E8F0',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    boxShadow: '0px 1px 2px rgba(15,23,42,0.05)',
+    borderTopColor: rule.color,
+    borderTopWidth: rule.width,
     gap: spacing.md,
-    padding: 20,
+    paddingBottom: spacing.sm,
+    paddingTop: spacing.md,
   },
   header: { gap: 2 },
-  title: { color: '#0F172A', fontSize: 17, fontWeight: '700', lineHeight: 24 },
-  description: { color: '#556275', fontSize: 13, lineHeight: 19 },
+  title: { color: color.textPrimary, fontSize: 18, fontWeight: '700', lineHeight: 24 },
+  description: { color: color.textSecondary, fontSize: 14, lineHeight: 20 },
 });

@@ -26,6 +26,7 @@ import { SessionAuthGuard } from '../identity/http/session-auth.guard.js';
 import {
   CreateCommercialReturnDto,
   CreateSaleDto,
+  ReplaceSaleDto,
   VoidSaleDto,
 } from './http/sale.dto.js';
 import { SaleReturnsService } from './sale-returns.service.js';
@@ -93,6 +94,16 @@ export class SalesController {
     @Body() input: VoidSaleDto,
   ) {
     return this.sales.void(identity, id, input);
+  }
+
+  @Post(':id/replace')
+  @Roles(UserRole.Wholesaler)
+  replace(
+    @CurrentIdentity() identity: SessionIdentity,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() input: ReplaceSaleDto,
+  ) {
+    return this.sales.replace(identity, id, input);
   }
 
   @Post(':id/commercial-returns')

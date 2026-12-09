@@ -28,6 +28,8 @@ import {
   PurchaseHistoryFilterDto,
   PurchaseHistoryQueryDto,
 } from './http/purchase-history-query.dto.js';
+import { ReplacePurchaseDto } from './http/replace-purchase.dto.js';
+import { PurchaseReplacementService } from './purchase-replacement.service.js';
 import { PurchaseService } from './purchase.service.js';
 
 @Controller('purchases')
@@ -38,6 +40,7 @@ import { PurchaseService } from './purchase.service.js';
 export class PurchaseController {
   constructor(
     private readonly purchases: PurchaseService,
+    private readonly replacements: PurchaseReplacementService,
     private readonly audit: AuditService,
   ) {}
 
@@ -117,5 +120,16 @@ export class PurchaseController {
     @Body() input: VoidPurchaseDto,
   ) {
     return this.purchases.void(identity, id, input);
+  }
+
+  // Spec 031 (CL-31-24): the purchase corrected in Anote replaces this one.
+  @Post(':id/replace')
+  @Roles(UserRole.Wholesaler)
+  replace(
+    @CurrentIdentity() identity: SessionIdentity,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() input: ReplacePurchaseDto,
+  ) {
+    return this.replacements.replace(identity, id, input);
   }
 }

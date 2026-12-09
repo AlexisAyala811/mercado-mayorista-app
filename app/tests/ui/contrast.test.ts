@@ -1,4 +1,4 @@
-import { accent, color } from '@/ui/tokens';
+import { accent, band, color, seriesColors } from '@/ui/tokens';
 import { reportVisual } from '@/ui/report-tokens';
 
 // Spec 011: the tablet is used mostly under direct sunlight, so every text
@@ -31,6 +31,11 @@ describe('MAÑAY contrast', () => {
     ['paid state', color.success, color.successMuted],
     ['debt state', color.danger, color.dangerMuted],
     ['report values', reportVisual.value, reportVisual.surface],
+    // Spec 031 (CL-31-01): text also sits on the alternate band of a table, and
+    // figures take the colour of their state on the canvas.
+    ['primary text on the alternate band', color.textPrimary, band],
+    ['paid figure on the canvas', color.success, color.surface],
+    ['owed figure on the canvas', color.danger, color.surface],
   ])('keeps %s at AAA', (_pair, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(7);
   });
@@ -42,6 +47,23 @@ describe('MAÑAY contrast', () => {
     ['warning state', color.warning, color.warningMuted],
     ['report titles', reportVisual.title, reportVisual.surface],
     ['report details', reportVisual.secondary, reportVisual.surface],
+    ['secondary text on the alternate band', color.textSecondary, band],
+    ['pending figure on the canvas', color.warning, color.surface],
+    // Spec 031 (CL-31-13): text on the live colours.
+    ['mint action text on mint', color.mintInk, color.mint],
+    ['mint text on the strong mint band', color.mintInk, color.mintStrong],
+    ['primary text on lavender', color.textPrimary, color.tint],
+    ['secondary text on the lavender cells', color.textSecondary, color.tintStrong],
+    ['white digits on the dark number box', '#FFFFFF', color.brandDeep],
+    // Spec 031 (CL-31-14): text on the dark green headers and login panel.
+    ['mint «En línea» on the dark header', color.live, color.brandDeep],
+    ['muted text on the dark header', color.onDeepMuted, color.brandDeep],
+    ['pending notice on the dark header', color.onDeepPending, color.brandDeep],
+    ['failed notice on the dark header', color.onDeepWarning, color.brandDeep],
+    ['forgot link on white', color.mintInk, color.surfaceRaised],
+    // Spec 031 (CL-31-20): the phrase in the middle of the Anote band.
+    ['phrase on the purchase band', color.onDeepMuted, color.brand],
+    ['phrase on the sale band', color.onDeepMuted, color.sale],
   ])('keeps %s at AA', (_pair, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
   });
@@ -51,6 +73,19 @@ describe('MAÑAY contrast', () => {
     expect(contrast(family.ink, family.tint)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(family.ink, '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
     expect(contrast(family.pillInk, family.pill)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Spec 030 (H01): chart series are graphics (3:1 on white) and two series
+  // never look alike (at least 60 apart in RGB).
+  it('keeps chart series visible and apart from each other', () => {
+    const rgb = (hex: string) => [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+    for (const shade of seriesColors) expect(contrast(shade, '#FFFFFF')).toBeGreaterThanOrEqual(3);
+    seriesColors.forEach((first, index) => {
+      for (const second of seriesColors.slice(index + 1)) {
+        const [a, b] = [rgb(first), rgb(second)];
+        expect(Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!)).toBeGreaterThanOrEqual(60);
+      }
+    });
   });
 });
 

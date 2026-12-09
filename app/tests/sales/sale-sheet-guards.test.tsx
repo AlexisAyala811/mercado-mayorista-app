@@ -218,7 +218,7 @@ it("reviews credit due dates and exact installment amounts without sending the s
     });
     expect(review(root).props.visible).toBe(true);
     expect(review(root).props.message).toContain(
-      "Cuota 1: 2099-10-31 · S/ 25.00.",
+      "Cuota 1: 31/10/2099 · S/ 25.",
     );
     await act(async () => review(root).props.onCancel());
     expect(sheet(root).props.installments[0].amount).toBe("25.00");

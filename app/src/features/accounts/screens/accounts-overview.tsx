@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { SymbolView } from '@/ui/components/symbol';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import type { AccountKindCopy } from '@/domain/accounts/account-kind';
 import { accountCounterpartyName } from '@/domain/accounts/account-filters';
@@ -10,7 +10,7 @@ import type { Account, AccountOverview } from '@/services/api/operations-api';
 import { AppButton, AppScreen, EmptyState, FormField, MetricTile } from '@/ui/components';
 import { CountChips } from '@/ui/components/count-chips';
 import { AppHeader } from '@/ui/navigation/app-header';
-import { color, spacing, touchTarget } from '@/ui/tokens';
+import { band, color, figureFontFamily, rule, spacing } from '@/ui/tokens';
 
 type Props = {
   copy: AccountKindCopy;
@@ -31,12 +31,8 @@ type Props = {
   feedback: ReactNode; children: ReactNode;
 };
 
-// Grey pill with a coloured dot, as in the Stitch «Deudas» mockup (CL-ST21).
-const stateTone = {
-  open: { dot: '#DC2626' },
-  paid: { dot: '#10B981' },
-  voided: { dot: '#94A3B8' },
-} as const;
+// Spec 031 (CL-31-01): the state is a word with a dot of its colour.
+const stateInk = { open: color.danger, paid: color.success, voided: color.textSecondary } as const;
 
 function stateLabel(state: 'open' | 'paid' | 'voided', purchase: boolean) {
   if (state === 'open') return purchase ? 'Falta pagar' : 'Saldo pendiente';
@@ -61,15 +57,15 @@ export function AccountsOverview(props: Props) {
   const { copy } = props;
   const purchase = copy.originSource === 'purchase';
   const settleLabel = purchase ? 'Abonar' : 'Registrar cobro';
-  // With large text the blocks need more room and wrap to their own lines (T1190).
-  const grow = Math.min(Math.max(useWindowDimensions().fontScale, 1), 2);
+  // One line per account on a tablet; on a phone the columns wrap (spec 031).
+  const wide = useWindowDimensions().width >= 1000;
   return <AppScreen contentContainerStyle={styles.screen} testID="accounts-overview">
-    <AppHeader eyebrow={purchase ? 'COMPRA' : 'VENTA'} subtitle={purchase ? 'Control y cobranzas de saldos pendientes' : 'Control y recuperación de saldos pendientes - clientes'} title={copy.title} />
+    <AppHeader eyebrow={purchase ? 'Compra' : 'Venta'} subtitle={purchase ? 'Control y cobranzas de saldos pendientes' : 'Control y recuperación de saldos pendientes - clientes'} title={copy.title} />
     <View style={styles.toolbar}>
       <View style={styles.search}><FormField appearance="search" hideLabel label={copy.searchLabel} leadingIcon="search" value={props.search} onChangeText={props.onSearch} placeholder={purchase ? 'Buscar productor o referencia…' : 'Buscar comprador o referencia…'} autoCorrect={false} /></View>
       <AppButton appearance="stitch-action" label="Actualizar" tone="secondary" onPress={props.onRefresh} />
       {props.ready ? <AppButton appearance="stitch-action" label="Limpiar búsqueda de cuentas" displayLabel="Limpiar filtros" tone="secondary" onPress={props.onClearFilters} /> : null}
-      <AppButton appearance="stitch-action" displayLabel={purchase ? '+ NUEVA COMPRA' : '+ NUEVA VENTA'} label={copy.originLabel} onPress={props.onNewSource} stitchTone="success" />
+      <AppButton appearance="stitch-action" displayLabel={purchase ? '+ Nueva compra' : '+ Nueva venta'} label={copy.originLabel} onPress={props.onNewSource} stitchTone="success" />
     </View>
     {props.feedback}
     {props.ready ? <View style={styles.filters}>
@@ -91,82 +87,95 @@ export function AccountsOverview(props: Props) {
     {props.ready ? <>
       <Text accessibilityLiveRegion="polite" style={styles.count}>{props.accounts.length} de {props.total} cuentas</Text>
       {!props.accounts.length ? <EmptyState title={props.total ? 'Sin resultados' : `Sin ${copy.title.toLowerCase()}`} message={props.total ? 'No hay cuentas que coincidan con la búsqueda y los filtros.' : copy.empty} /> : null}
-      <View style={styles.list}>
-        {props.accounts.map((account) => {
+      {props.accounts.length ? <View style={styles.list}>
+        {wide ? (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.row, styles.head]}>
+            <Text style={[styles.th, styles.colParty]}>{purchase ? 'Productor' : 'Comprador'}</Text>
+            <Text style={[styles.th, styles.colState]}>Estado</Text>
+            <Text style={[styles.th, styles.colMovement]}>Último movimiento</Text>
+            <Text style={[styles.th, styles.colMoney, styles.right]}>Total</Text>
+            <Text style={[styles.th, styles.colMoney, styles.right]}>{purchase ? 'Abonado' : 'Cobrado'}</Text>
+            <Text style={[styles.th, styles.colMoney, styles.right]}>Saldo</Text>
+            <Text style={[styles.th, styles.colActions]}> </Text>
+          </View>
+        ) : null}
+        {props.accounts.map((account, index) => {
           const name = accountCounterpartyName(account);
-          const tone = stateTone[account.state];
           const paid = BigInt(account.initialAmountCents) - BigInt(account.balanceCents);
-          return <View key={account.id} style={styles.row}>
-            <View style={[styles.party, { flexBasis: 240 * grow }]}>
-              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
-                <SymbolView fallback={null} name={{ android: purchase ? 'person' : 'domain', ios: 'person.fill', web: 'person' }} size={24} tintColor="#475569" />
-              </View>
-              <View style={styles.partyCopy}>
-                <Text numberOfLines={2} style={styles.name}>{name}</Text>
-                <Text ellipsizeMode="middle" numberOfLines={1} style={styles.reference}>{`#${account.id.slice(0, 8).toUpperCase()} • ${accountDueLabel(account.nextDueOn)}`}</Text>
-                <View accessibilityLabel={`Estado: ${stateLabel(account.state, purchase)}`} style={styles.badge}><View style={[styles.badgeDot, { backgroundColor: tone.dot }]} /><Text style={styles.badgeText}>{stateLabel(account.state, purchase)}</Text></View>
-              </View>
+          const open = account.state === 'open';
+          return <View key={account.id} style={[styles.row, !wide && styles.rowNarrow, index % 2 === 1 && styles.rowBand]}>
+            <View style={[styles.colParty, styles.partyCopy]}>
+              <Text numberOfLines={1} style={styles.name}>{name}</Text>
+              <Text ellipsizeMode="middle" numberOfLines={1} style={styles.reference}>{`#${account.id.slice(0, 8).toUpperCase()} · ${accountDueLabel(account.nextDueOn)}`}</Text>
             </View>
-            <View style={[styles.facts, { flexBasis: 300 * grow }]}>
-              <Fact label="Origen" value={purchase ? 'Compra liquidada' : 'Venta a crédito'} />
-              <Fact label="Último movimiento" value={accountMovementLabel(account.lastMovementAt)} />
-              <Fact label={purchase ? 'Total / abonado' : 'Total / adelanto'} value={`${formatMoney(account.initialAmountCents)}`} detail={paid === 0n ? (purchase ? '(Sin abono previo)' : '(Sin adelanto)') : `(${purchase ? 'Ab.' : 'Adel.'} ${formatMoney(paid.toString())})`} detailTone={paid === 0n ? 'danger' : 'success'} />
+            <View accessibilityLabel={`Estado: ${stateLabel(account.state, purchase)}`} style={[styles.colState, styles.state]}>
+              <View style={[styles.stateDot, { backgroundColor: stateInk[account.state] }]} />
+              <Text numberOfLines={1} style={[styles.stateText, { color: stateInk[account.state] }]}>{stateLabel(account.state, purchase)}</Text>
             </View>
-            <View style={styles.balance}>
-              <Text style={styles.balanceLabel}>{account.state === 'open' ? 'SALDO PENDIENTE' : 'SALDO'}</Text>
-              <Text accessibilityLabel={`Saldo: ${formatMoney(account.balanceCents)}`} style={styles.amount}>{formatMoney(account.balanceCents)}</Text>
+            <View accessibilityLabel={`Último movimiento: ${accountMovementLabel(account.lastMovementAt)}`} accessible style={styles.colMovement}>
+              <Text numberOfLines={2} style={styles.cell}>{accountMovementLabel(account.lastMovementAt)}</Text>
             </View>
-            <View style={styles.actions}>
-              {account.state === 'open' ? <AppButton appearance="stitch-action" label={settleLabel} displayLabel={purchase ? 'ABONAR / LIQUIDAR' : 'Registrar cobro'} accessibilityLabel={`${settleLabel}: ${name}, referencia ${account.id}`} onPress={() => props.onSettle(account)} stitchTone="success" /> : null}
-              <AppButton appearance="stitch-action" label="Ver detalle" displayLabel="DETALLE" accessibilityLabel={`Ver detalle de ${name}, referencia ${account.id}`} tone="secondary" onPress={() => props.onOpen(account)} />
+            <View accessibilityLabel={`${purchase ? 'Total / abonado' : 'Total / adelanto'}: ${formatMoney(account.initialAmountCents)}`} accessible style={[styles.colMoney, styles.rightBox]}>
+              <Text style={styles.figure}>{formatMoney(account.initialAmountCents)}</Text>
+            </View>
+            <View accessible style={[styles.colMoney, styles.rightBox]}>
+              <Text style={[styles.figure, paid === 0n && styles.muted]}>{paid === 0n ? (purchase ? 'Sin abono' : 'Sin adelanto') : formatMoney(paid.toString())}</Text>
+            </View>
+            <View style={[styles.colMoney, styles.rightBox]}>
+              <Text accessibilityLabel={`Saldo: ${formatMoney(account.balanceCents)}`} style={[styles.amount, open && styles.amountOwed]}>{formatMoney(account.balanceCents)}</Text>
+            </View>
+            <View style={[styles.colActions, styles.actions]}>
+              {open ? <AppButton appearance="stitch-action" label={settleLabel} displayLabel={purchase ? 'Abonar' : 'Cobrar'} accessibilityLabel={`${settleLabel}: ${name}, referencia ${account.id}`} onPress={() => props.onSettle(account)} stitchTone="brand" /> : null}
+              <AppButton appearance="stitch-action" label="Ver detalle" displayLabel="Detalle" accessibilityLabel={`Ver detalle de ${name}, referencia ${account.id}`} tone="secondary" onPress={() => props.onOpen(account)} />
             </View>
           </View>;
         })}
-      </View>
+      </View> : null}
     </> : null}
     {props.ready && props.more ? <AppButton disabled={props.more.busy} label={props.more.busy ? 'Cargando más cuentas' : `Cargar más cuentas (${props.more.remaining})`} onPress={props.more.onMore} tone="secondary" /> : null}
     {props.children}
   </AppScreen>;
 }
 
-function Fact({ detail, detailTone = 'success', label, value }: { detail?: string; detailTone?: 'success' | 'danger'; label: string; value: string }) {
-  return <View style={styles.fact}>
-    <Text style={styles.factLabel}>{label.toUpperCase()}</Text>
-    <Text numberOfLines={2} style={styles.factValue}>{value}</Text>
-    {detail ? <Text style={[styles.factDetail, detailTone === 'danger' && styles.factDetailDanger]}>{detail}</Text> : null}
-  </View>;
-}
+const figure = { fontFamily: figureFontFamily, fontVariant: ['tabular-nums' as const] };
 
+// Spec 031 (RQ-31-01, RQ-31-03): toolbar and filters without frames and the
+// accounts as a table with rules, bands and right-aligned figures.
 const styles = StyleSheet.create({
   screen: { gap: spacing.md, maxWidth: 1280 },
   toolbar: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  search: { flexBasis: 320, flexGrow: 1, flexShrink: 1, maxWidth: '100%', minWidth: 0 },
-  filters: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
-  kinds: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', maxWidth: '100%', padding: 4 },
-  kind: { borderRadius: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
-  kindSelected: { backgroundColor: color.surfaceRaised, boxShadow: '0px 1px 2px rgba(15,23,42,0.08)' },
-  kindText: { color: '#475569', fontSize: 12, fontWeight: '600' },
-  kindTextSelected: { color: '#0F172A' },
+  search: { flexBasis: 320, flexGrow: 1 },
+  filters: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
+  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  kind: { borderBottomColor: 'transparent', borderBottomWidth: 3, justifyContent: 'center', minHeight: 48, paddingHorizontal: 4 },
+  kindSelected: { borderBottomColor: color.vividLine },
+  kindText: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },
+  kindTextSelected: { color: color.textPrimary, fontWeight: '700' },
   totals: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  actions: { flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 8, maxWidth: '100%' },
-  count: { color: '#556275', fontSize: 13, fontWeight: '500' },
-  list: { gap: 12 },
-  row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 16 },
-  party: { alignItems: 'center', flexBasis: 240, flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 12, minWidth: 0 },
-  avatar: { alignItems: 'center', backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
-  partyCopy: { flexShrink: 1, gap: 4, minWidth: 0 },
-  name: { color: '#0F172A', fontSize: 16, fontWeight: '700', lineHeight: 22 },
-  reference: { color: '#556275', fontSize: 12, fontWeight: '500' },
-  badge: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#F1F5F9', borderColor: '#CBD5E1', borderRadius: 6, borderWidth: 1, flexDirection: 'row', gap: 6, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeDot: { borderRadius: 3, height: 6, width: 6 },
-  badgeText: { color: '#334155', fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
-  facts: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 300, flexDirection: 'row', flexGrow: 2, flexShrink: 1, flexWrap: 'wrap', gap: 12, padding: 12 },
-  fact: { flexBasis: 90, flexGrow: 1, flexShrink: 1, gap: 2, minWidth: 0 },
-  factLabel: { color: '#556275', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
-  factValue: { color: '#0F172A', fontSize: 13, fontWeight: '700' },
-  factDetail: { color: '#047857', fontSize: 11, fontWeight: '600' },
-  factDetailDanger: { color: '#B91C1C' },
-  balance: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexShrink: 0, gap: 2, maxWidth: '100%', minWidth: 150, padding: 10 },
-  balanceLabel: { color: '#556275', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
-  amount: { color: '#0F172A', fontFamily: 'monospace', fontSize: 18, fontWeight: '800' },
+  count: { color: color.textSecondary, fontSize: 13, fontWeight: '500' },
+  list: {},
+  head: { borderBottomColor: rule.strong, minHeight: 36, paddingVertical: 6 },
+  th: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  row: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: 12, minHeight: 64, paddingHorizontal: 8, paddingVertical: 8 },
+  rowNarrow: { flexWrap: 'wrap' },
+  rowBand: { backgroundColor: band },
+  colParty: { flexBasis: 220, flexGrow: 1.4, flexShrink: 1, minWidth: 0 },
+  colState: { width: 156 },
+  colMovement: { flexBasis: 140, flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  colMoney: { width: 116 },
+  colActions: { flexShrink: 0, width: 190 },
+  right: { textAlign: 'right' },
+  rightBox: { alignItems: 'flex-end' },
+  partyCopy: { gap: 2 },
+  name: { color: color.textPrimary, fontSize: 16, fontWeight: '700', lineHeight: 22 },
+  reference: { ...figure, color: color.textSecondary, fontSize: 13, fontWeight: '500' },
+  state: { alignItems: 'center', flexDirection: 'row', gap: 6 },
+  stateDot: { borderRadius: 4, height: 8, width: 8 },
+  stateText: { flexShrink: 1, fontSize: 14, fontWeight: '700' },
+  cell: { color: color.textPrimary, fontSize: 14, fontWeight: '500' },
+  figure: { ...figure, color: color.textPrimary, fontSize: 15, fontWeight: '600' },
+  muted: { color: color.textSecondary, fontFamily: undefined, fontSize: 13 },
+  amount: { ...figure, color: color.textPrimary, fontSize: 17, fontWeight: '700' },
+  amountOwed: { color: color.danger },
+  actions: { alignItems: 'center', flexDirection: 'row', gap: 4, justifyContent: 'flex-end' },
 });

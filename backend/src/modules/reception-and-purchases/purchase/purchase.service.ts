@@ -168,10 +168,22 @@ export class PurchaseService {
     receptionId: string,
     input: SettlePurchaseDto,
   ) {
+    return this.dataSource.transaction((manager) =>
+      this.settleWith(manager, identity, receptionId, input),
+    );
+  }
+
+  // Spec 031 (CL-31-24): also used inside the replacement of a purchase.
+  async settleWith(
+    manager: EntityManager,
+    identity: SessionIdentity,
+    receptionId: string,
+    input: SettlePurchaseDto,
+  ) {
     requireSettlementShape(input);
     const freightChargedTo =
       input.freightChargedTo ?? FreightChargeParty.Provider;
-    return this.dataSource.transaction(async (manager) => {
+    {
       await manager.query(
         'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
         [identity.businessId, input.clientOperationId],
@@ -431,11 +443,22 @@ export class PurchaseService {
         resourceType: 'purchase-settlement',
       });
       return presentSettlement(manager, settlement);
-    });
+    }
   }
 
   async void(identity: SessionIdentity, id: string, input: VoidPurchaseDto) {
-    return this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction((manager) =>
+      this.voidWith(manager, identity, id, input),
+    );
+  }
+
+  async voidWith(
+    manager: EntityManager,
+    identity: SessionIdentity,
+    id: string,
+    input: VoidPurchaseDto,
+  ) {
+    {
       await manager.query(
         'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
         [identity.businessId, input.clientOperationId],
@@ -590,7 +613,7 @@ export class PurchaseService {
         resourceType: 'purchase-settlement',
       });
       return saved;
-    });
+    }
   }
 }
 

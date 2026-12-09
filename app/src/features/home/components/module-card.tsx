@@ -1,9 +1,10 @@
 import type { AndroidSymbol } from 'expo-symbols';
 import { SymbolView } from '@/ui/components/symbol';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import type { ModuleId } from '@/features/auth/authorization/permissions';
-import { accent, card, color, radius, spacing, touchTarget, type AccentName } from '@/ui/tokens';
+import { accent, card, color, figureFontFamily, spacing, type AccentName, touchTarget } from '@/ui/tokens';
 
 export type HomeModule = {
   accent: AccentName;
@@ -23,7 +24,7 @@ export type HomeModule = {
 };
 
 type ModuleCardProps = {
-  // Live pill (for example "12 hoy"); replaces the static one.
+  // Live count (for example "12 hoy").
   badge?: string;
   compact?: boolean;
   // Short screens (tablet in landscape): tighter card so the six fit at once.
@@ -33,18 +34,20 @@ type ModuleCardProps = {
   fact?: string;
   module: HomeModule;
   onPress?: (module: HomeModule) => void;
-  // Position in its side, shown as 01, 02… as in Stitch.
-  order: number;
 };
 
-// Card of the Stitch menu (spec 011, RQ-ST11): number, pill, coloured icon
-// tile, title in capitals, description and a foot line.
-export function ModuleCard({ badge, compact = false, dense = false, disabled = false, fact, module, onPress, order }: ModuleCardProps) {
-  const tone = accent[module.accent];
+// Spec 031 (CL-31-06, 5 December 2026): the menu goes back to cards, drawn as
+// in the user's image. A white card with a thin border: the pill at the top
+// left (the live count, or the module's own label) and an arrow; the icon in a
+// light tile (dark green for «Anote»); the title in capitals and what it is
+// for; at the foot the live figure («Por pagar: S/ …», red when it is owed) or
+// the module's own line. «Anote» is the highlighted card.
+export function ModuleCard({ badge, compact = false, dense = false, disabled = false, fact, main = false, module, onPress }: ModuleCardProps & { main?: boolean }) {
   const pill = badge ?? module.badge;
-  const foot = fact ?? module.foot;
-  const pillTone = accent[module.badgeAccent ?? module.accent];
-  const footTone = accent[module.footAccent ?? module.accent];
+  const owed = module.id === 'debts' || module.id === 'collections';
+  const pillTone = owed && badge ? accent.rose : accent.slate;
+  const figure = splitFigure(fact);
+  const small = dense || compact;
   return (
     <Pressable
       accessibilityHint={[module.description, badge, fact].filter(Boolean).join('. ')}
@@ -52,37 +55,47 @@ export function ModuleCard({ badge, compact = false, dense = false, disabled = f
       accessibilityRole="button"
       disabled={disabled}
       onPress={() => onPress?.(module)}
-      style={({ pressed }) => [styles.card, dense && styles.cardDense, compact && styles.cardCompact, pressed && !disabled && styles.pressed, disabled && styles.disabled]}>
+      style={({ pressed }) => [styles.card, small && styles.cardSmall, main && styles.cardMain, pressed && !disabled && styles.pressed, disabled && styles.disabled]}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.top}>
-        <View style={[styles.order, { backgroundColor: tone.tint }]}>
-          <Text style={[styles.orderText, { color: tone.ink }]}>{String(order).padStart(2, '0')}</Text>
-        </View>
-        {pill ? (
-          <View style={[styles.pill, { backgroundColor: pillTone.pill, borderColor: pillTone.line }]}>
-            <Text numberOfLines={1} style={[styles.pillText, { color: pillTone.pillInk }]} testID={`badge-${module.id}`}>{pill}</Text>
+        {pill ? <Text numberOfLines={1} style={[styles.pill, { backgroundColor: pillTone.pill, color: pillTone.pillInk }]}>{pill}</Text> : <View />}
+        <SymbolView fallback={null} name={{ android: 'chevron_right', ios: 'chevron.right', web: 'chevron_right' }} size={20} tintColor={color.textSecondary} />
+      </View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.tile, small && styles.tileSmall, main && styles.tileMain]}>
+        <SymbolView
+          fallback={<Text style={[styles.iconText, main && styles.iconTextMain]}>{module.shortLabel}</Text>}
+          name={{ android: module.icon, ios: 'square.grid.2x2', web: module.icon }}
+          size={small ? 24 : 30}
+          tintColor={main ? color.textOnBrand : color.textPrimary}
+        />
+      </View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.copy}>
+        <Text adjustsFontSizeToFit numberOfLines={1} style={[styles.title, compact && styles.titleCompact]}>{module.title}</Text>
+        <Text numberOfLines={compact ? 2 : 1} style={styles.description}>{module.description}</Text>
+      </View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.foot, small && styles.footInline]}>
+        {figure ? (
+          <>
+            <Text style={[styles.footLabel, owed && styles.owedLabel]}>{figure.label}</Text>
+            <Text numberOfLines={1} style={[styles.figure, owed && styles.owed]} testID={`fact-${module.id}`}>{figure.value}</Text>
+          </>
+        ) : fact ? (
+          <Text numberOfLines={1} style={styles.footText} testID={`fact-${module.id}`}>{fact}</Text>
+        ) : module.foot ? (
+          <View style={styles.footRow}>
+            {module.footIcon === 'dot' ? <View style={styles.dot} /> : module.footIcon ? <SymbolView fallback={null} name={{ android: module.footIcon, ios: 'circle', web: module.footIcon }} size={14} tintColor={color.textSecondary} /> : null}
+            <Text numberOfLines={1} style={styles.footText}>{module.foot}</Text>
           </View>
         ) : null}
       </View>
-      <View style={styles.middle}>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.icon, (compact || dense) && styles.iconCompact, { backgroundColor: tone.tint, borderColor: tone.line }]}>
-          <SymbolView
-            fallback={<Text style={[styles.iconText, { color: tone.ink }]}>{module.shortLabel}</Text>}
-            name={{ android: module.icon, ios: 'square.grid.2x2', web: module.icon }}
-            size={compact || dense ? 36 : 46}
-            tintColor={tone.ink}
-          />
-        </View>
-        <Text style={styles.title}>{module.title.toUpperCase()}</Text>
-        {compact ? null : <Text style={styles.description}>{module.description}</Text>}
-      </View>
-      {foot ? (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.foot}>
-          {module.footIcon === 'dot' ? <View style={styles.footDot} /> : module.footIcon ? <SymbolView fallback={null} name={{ android: module.footIcon, ios: 'circle', web: module.footIcon }} size={14} tintColor={footTone.ink} /> : null}
-          <Text numberOfLines={1} style={[styles.footText, { color: footTone.ink }]} testID={`fact-${module.id}`}>{foot}</Text>
-        </View>
-      ) : null}
     </Pressable>
   );
+}
+
+// «Por pagar S/ 8,420.00» → «Por pagar:» over «S/ 8,420.00», as in the image.
+export function splitFigure(fact?: string): { label: string; value: string } | null {
+  const at = fact?.indexOf('S/ ') ?? -1;
+  if (!fact || at <= 0) return null;
+  return { label: `${fact.slice(0, at).trim()}:`, value: fact.slice(at) };
 }
 
 const styles = StyleSheet.create({
@@ -90,31 +103,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: color.surfaceRaised,
     borderColor: card.borderColor,
-    borderRadius: radius.lg,
-    borderWidth: card.borderWidth,
-    boxShadow: card.boxShadow,
+    borderRadius: 12,
+    borderWidth: 1,
+    boxShadow: '0px 1px 3px rgba(15,23,42,0.08)',
     flex: 1,
-    gap: spacing.sm,
-    justifyContent: 'space-between',
-    minHeight: 175,
-    padding: 20,
+    gap: 6,
+    minHeight: 196,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingTop: 12,
   },
-  cardDense: { gap: 2, minHeight: touchTarget, paddingHorizontal: spacing.md, paddingVertical: 12 },
-  cardCompact: { minHeight: 168, padding: spacing.md },
-  pressed: { borderColor: color.successAccent, transform: [{ scale: 0.97 }] },
+  // Short screens (tablet lying down): the six cards and «Más opciones» fit at once.
+  cardSmall: { gap: 2, minHeight: touchTarget, paddingBottom: 10, paddingTop: 8 },
+  // «Anote»: light green, a green border and a thicker one at the foot.
+  cardMain: { backgroundColor: color.brandMuted, borderBottomWidth: 3, borderColor: color.brand },
+  pressed: { backgroundColor: color.brandMuted, borderColor: color.brand },
   disabled: { opacity: 0.45 },
-  top: { alignItems: 'flex-start', flexDirection: 'row', gap: spacing.sm, justifyContent: 'space-between', width: '100%' },
-  order: { alignItems: 'center', borderRadius: radius.sm, height: 28, justifyContent: 'center', width: 28 },
-  orderText: { fontSize: 12, fontWeight: '700' },
-  pill: { borderRadius: 999, borderWidth: 1, flexShrink: 1, paddingHorizontal: 10, paddingVertical: 2 },
-  pillText: { fontSize: 11, fontWeight: '700', lineHeight: 16 },
-  middle: { alignItems: 'center', alignSelf: 'stretch', gap: 2 },
-  icon: { alignItems: 'center', borderRadius: radius.lg, borderWidth: 2, height: 80, justifyContent: 'center', marginBottom: spacing.sm, width: 80 },
-  iconCompact: { height: 60, marginBottom: 4, width: 60 },
-  iconText: { fontSize: 16, fontWeight: '800', letterSpacing: 0.6 },
-  title: { alignSelf: 'stretch', color: '#0F172A', fontSize: 16, fontWeight: '900', letterSpacing: 0.4, lineHeight: 22, marginTop: 2, textAlign: 'center' },
-  description: { alignSelf: 'stretch', color: '#556275', fontSize: 12, fontWeight: '500', lineHeight: 16, textAlign: 'center' },
-  foot: { alignItems: 'center', borderColor: '#F1F5F9', borderTopWidth: 1, flexDirection: 'row', gap: 6, justifyContent: 'center', paddingTop: 6, width: '100%' },
-  footDot: { backgroundColor: '#10B981', borderRadius: 4, height: 8, width: 8 },
-  footText: { fontSize: 11, fontWeight: '600', lineHeight: 16 },
+  top: { alignItems: 'center', alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'space-between', minHeight: 24 },
+  pill: { borderRadius: 999, fontSize: 12, fontWeight: '700', overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 3 },
+  // Spec 031 (CL-31-18): a taller card keeps the icon and the text in the middle.
+  tile: { alignItems: 'center', backgroundColor: color.mint, borderRadius: 12, height: 64, justifyContent: 'center', marginTop: 'auto', width: 64 },
+  tileSmall: { height: 48, width: 48 },
+  tileMain: { backgroundColor: color.brand },
+  iconText: { color: color.textPrimary, fontSize: 14, fontWeight: '700' },
+  iconTextMain: { color: color.textOnBrand },
+  copy: { alignItems: 'center', alignSelf: 'stretch', gap: 2, marginTop: 4 },
+  title: { color: color.textPrimary, fontSize: 18, fontWeight: '800', letterSpacing: 0.3, lineHeight: 22, textTransform: 'uppercase' },
+  titleCompact: { fontSize: 15, letterSpacing: 0, lineHeight: 20 },
+  description: { color: color.textSecondary, fontSize: 14, lineHeight: 19, textAlign: 'center' },
+  foot: { alignItems: 'center', marginTop: 'auto', minHeight: 20, paddingTop: 4 },
+  footInline: { alignItems: 'baseline', columnGap: 6, flexDirection: 'row', paddingTop: 2 },
+  footRow: { alignItems: 'center', flexDirection: 'row', gap: 6 },
+  footText: { color: color.textPrimary, fontSize: 13, fontWeight: '600' },
+  footLabel: { color: color.textSecondary, fontSize: 12, fontWeight: '600' },
+  owedLabel: { color: color.danger },
+  figure: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '700' },
+  owed: { color: color.danger },
+  dot: { backgroundColor: color.brand, borderRadius: 999, height: 8, width: 8 },
 });

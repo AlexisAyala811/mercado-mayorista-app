@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { SheetInput } from '@/features/reception/screens/purchase-sheet';
 import { SymbolView } from '@/ui/components/symbol';
@@ -96,32 +97,32 @@ export function LotDialog({ askPlanned = true, initial, lockVariety = false, onC
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" ref={scrollRef}>
-            <Select label="VARIEDAD / NOMBRE" locked={lockVariety} onLayoutY={(y) => { fieldY.current.variety = y; }} onToggle={() => setOpen(open === 'variety' ? null : 'variety')} open={open === 'variety'} placeholder="Elige la variedad" value={variety?.label}>
+            <Select label="Variedad / nombre" locked={lockVariety} onLayoutY={(y) => { fieldY.current.variety = y; }} onToggle={() => setOpen(open === 'variety' ? null : 'variety')} open={open === 'variety'} placeholder="Elige la variedad" value={variety?.label}>
               {varieties.length ? varieties.map((item) => <OptionRow key={item.id} label={item.label} onPress={() => { setVarietyId(item.id); setOpen(null); }} selected={item.id === varietyId} />) : <Text style={styles.none}>No hay variedades activas en el catálogo.</Text>}
               {onCreateChoice ? <WriteRow kind="variety" noun="variedad" onReveal={(y) => reveal(fieldY.current.variety + optionsTop + y)} onWrite={write} /> : null}
             </Select>
             <View onLayout={(event) => { priceY.current = event.nativeEvent.layout.y; }} style={styles.pair}>
               <View style={styles.half}>
-                <Select label="CALIDAD" onToggle={() => setOpen(open === 'quality' ? null : 'quality')} open={open === 'quality'} placeholder="Sin calidad" value={quality?.label}>
+                <Select label="Calidad" onToggle={() => setOpen(open === 'quality' ? null : 'quality')} open={open === 'quality'} placeholder="Sin calidad" value={quality?.label}>
                   <OptionRow label="Sin calidad" onPress={() => { setQualityId(null); setOpen(null); }} selected={qualityId === null} />
                   {qualities.map((item) => <OptionRow key={item.id} label={item.label} onPress={() => { setQualityId(item.id); setOpen(null); }} selected={item.id === qualityId} />)}
                   {onCreateChoice ? <WriteRow kind="quality" noun="calidad" onReveal={(y) => reveal(priceY.current + optionsTop + y)} onWrite={write} /> : null}
                 </Select>
               </View>
               <View style={styles.half}>
-                <Text style={styles.label}>PRECIO X KG (S/)</Text>
-                <SheetInput accessibilityLabel="Precio por kilogramo del lote (S/)" autoComplete="off" autoCorrect={false} importantForAutofill="no" keyboardType="decimal-pad" onChangeText={setUnitPrice} onFocus={() => reveal(priceY.current)} placeholder="0.00" style={styles.input} value={unitPrice} />
+                <Text style={styles.label}>Precio x kg (S/)</Text>
+                <SheetInput accessibilityLabel="Precio por kilogramo del lote (S/)" autoComplete="off" autoCorrect={false} importantForAutofill="no" keyboardType="decimal-pad" onChangeText={setUnitPrice} onFocus={() => reveal(priceY.current)} placeholder="0" style={styles.input} value={unitPrice} />
               </View>
             </View>
             {origins.length || onCreateChoice ? (
-              <Select label="PROCEDENCIA" onLayoutY={(y) => { fieldY.current.origin = y; }} onToggle={() => setOpen(open === 'origin' ? null : 'origin')} open={open === 'origin'} placeholder="Sin procedencia" value={origin?.label}>
+              <Select label="Procedencia" onLayoutY={(y) => { fieldY.current.origin = y; }} onToggle={() => setOpen(open === 'origin' ? null : 'origin')} open={open === 'origin'} placeholder="Sin procedencia" value={origin?.label}>
                 <OptionRow label="Sin procedencia" onPress={() => { setOriginId(null); setOpen(null); }} selected={originId === null} />
                 {origins.map((item) => <OptionRow key={item.id} label={item.label} onPress={() => { setOriginId(item.id); setOpen(null); }} selected={item.id === originId} />)}
                 {onCreateChoice ? <WriteRow kind="origin" noun="procedencia" onReveal={(y) => reveal(fieldY.current.origin + optionsTop + y)} onWrite={write} /> : null}
               </Select>
             ) : null}
             {editing || !askPlanned ? null : (
-              <Select label="CANTIDAD INICIAL DE SACOS" onToggle={() => setOpen(open === 'planned' ? null : 'planned')} open={open === 'planned'} placeholder="" value={plannedLabel(planned)}>
+              <Select label="Cantidad inicial de sacos" onToggle={() => setOpen(open === 'planned' ? null : 'planned')} open={open === 'planned'} placeholder="" value={plannedLabel(planned)}>
                 {plannedOptions.map((count) => <OptionRow key={count} label={plannedLabel(count)} onPress={() => { setPlanned(count); setOpen(null); }} selected={count === planned} />)}
               </Select>
             )}
@@ -210,22 +211,22 @@ const styles = StyleSheet.create({
   pair: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   half: { flexBasis: 200, flexGrow: 1, gap: 6 },
   field: { gap: 6 },
-  label: { color: '#475569', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  select: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, flexDirection: 'row', justifyContent: 'space-between', minHeight: touchTarget, paddingHorizontal: 12 },
-  selectLocked: { backgroundColor: '#F1F5F9' },
+  label: { color: '#475569', fontSize: 11, fontWeight: '700' },
+  select: { alignItems: 'center', backgroundColor: '#EEF2FF', borderRadius: 10, flexDirection: 'row', justifyContent: 'space-between', minHeight: touchTarget, paddingHorizontal: 12 },
+  selectLocked: { backgroundColor: '#EEF2FF' },
   selectText: { color: '#0F172A', flex: 1, fontSize: 15, fontWeight: '600' },
   placeholder: { color: '#556275', fontWeight: '500' },
-  input: { backgroundColor: '#EFF4FF', borderColor: 'transparent', fontSize: 15, fontWeight: '600', minHeight: touchTarget },
+  input: { backgroundColor: '#EEF2FF', borderColor: 'transparent', fontSize: 15, fontWeight: '600', minHeight: touchTarget },
   options: { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   option: { justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
-  optionSelected: { backgroundColor: '#ECFDF5' },
+  optionSelected: { backgroundColor: '#F0FDF4' },
   optionText: { color: '#1E293B', fontSize: 15 },
   optionTextSelected: { color: accent.emerald.pillInk, fontWeight: '700' },
   none: { color: '#556275', fontSize: 14, padding: 12 },
   actions: { alignItems: 'center', flexDirection: 'row', gap: 12, justifyContent: 'flex-end', paddingBottom: 18, paddingHorizontal: 20 },
   cancel: { justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
   cancelText: { color: '#475569', fontSize: 14, fontWeight: '600' },
-  create: { alignItems: 'center', backgroundColor: '#047857', borderRadius: 10, flexDirection: 'row', gap: 6, minHeight: touchTarget, paddingHorizontal: 16 },
+  create: { alignItems: 'center', backgroundColor: '#16302B', borderRadius: 10, flexDirection: 'row', gap: 6, minHeight: touchTarget, paddingHorizontal: 16 },
   createText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   dimmed: { opacity: 0.5 },
   writeOption: { alignItems: 'center', justifyContent: 'flex-start', borderTopColor: '#E2E8F0', borderTopWidth: 1, flexDirection: 'row', gap: 8 },
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
   writeBox: { borderTopColor: '#E2E8F0', borderTopWidth: 1, gap: 6, padding: 10 },
   writeRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   writeInput: { flex: 1 },
-  writeAdd: { alignItems: 'center', backgroundColor: '#047857', borderRadius: 10, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 16 },
+  writeAdd: { alignItems: 'center', backgroundColor: '#16302B', borderRadius: 10, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 16 },
   writeHint: { color: '#556275', fontSize: 12 },
   writeError: { color: color.danger, fontSize: 12 },
 });

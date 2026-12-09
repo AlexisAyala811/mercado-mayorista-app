@@ -4,6 +4,7 @@ import { AppButton, AppScreen, FeedbackState, FormField, FormSection, ScreenHead
 import { spacing } from '@/ui/tokens';
 import type {ReactNode} from 'react';
 import { BottomNavSlots } from '@/ui/navigation/app-chrome';
+import { formatCivilDate, parseDateInput } from '@/domain/shared/date';
 
 export type ReceptionDetails = {
   date: string;
@@ -57,7 +58,7 @@ export function ReceptionDetailsScreen({
     <AppScreen contentContainerStyle={styles.screen} testID="reception-details-screen">
       <ScreenHeader
         description="Registra la información de llegada antes de iniciar la captura consecutiva de sacos."
-        eyebrow="RECEPCIÓN Y COMPRA"
+        eyebrow="Recepción y compra"
         title="Nueva recepción"
       />
 
@@ -83,9 +84,9 @@ export function ReceptionDetailsScreen({
             <FormField
               label="Fecha"
               editable={!locked}
-              onChangeText={(value) => onChange('date', value)}
-              placeholder="aaaa-mm-dd"
-              value={values.date}
+              onChangeText={(value) => onChange('date', parseDateInput(value) ?? value)}
+              placeholder="dd/mm/aaaa"
+              value={formatCivilDate(values.date)}
             />
           </View>
           <View style={[styles.fieldSlot, useColumns && styles.fieldColumn]}>
@@ -122,7 +123,7 @@ export function ReceptionDetailsScreen({
               label="Conductor"
               editable={!locked}
               onChangeText={(value) => onChange('driverName', value)}
-              placeholder="Nombre del conductor"
+              placeholder="Opcional"
               value={values.driverName}
             />
           </View>

@@ -19,6 +19,11 @@ export type ChromeAction = {
   onPress: () => void;
   disabled?: boolean;
   accessibilityLabel?: string;
+  // Spec 031 (CL-31-02): what the step saves («3 sacos · 316 kg · S/ 1,565.00»),
+  // shown in the strip beside the step action.
+  summary?: string;
+  // Spec 031 (CL-31-09): the mode of Anote colours the step action.
+  tone?: 'purchase' | 'sale';
 };
 
 type ActionView = Omit<ChromeAction, 'onPress'>;
@@ -40,11 +45,14 @@ export type ChromeConnection = { tone: 'ok' | 'pending' | 'warning'; title: stri
 type ChromeView = { username: string | null; role: string | null; connection: ChromeConnection | null; slots: Slots };
 
 const RegistryContext = createContext<Registry | null>(null);
+// Spec 031 (CL-31-10): whether the bottom bar is on screen. The bar keeps the
+// bottom inset of the system, so the screens above it must not keep it too.
+const BottomBarContext = createContext(false);
 const ViewContext = createContext<ChromeView | null>(null);
 // Unit tests may replace expo-router/react-navigation without NavigationContext.
 const noNavigation = createContext<undefined>(undefined);
 
-export function AppChromeProvider({ children, connection = null, role = null, username }: { children: ReactNode; connection?: ChromeConnection | null; role?: string | null; username: string | null }) {
+export function AppChromeProvider({ bottomBar = false, children, connection = null, role = null, username }: { bottomBar?: boolean; children: ReactNode; connection?: ChromeConnection | null; role?: string | null; username: string | null }) {
   const [state, setState] = useState<{ owner: symbol | null; slots: Slots }>({ owner: null, slots: {} });
   const handlers = useRef<Handlers>({});
   const owner = useRef<symbol | null>(null);
@@ -69,9 +77,13 @@ export function AppChromeProvider({ children, connection = null, role = null, us
   const view = useMemo(() => ({ connection, role, slots: state.slots, username }), [connection, role, state.slots, username]);
   return (
     <RegistryContext.Provider value={registry}>
-      <ViewContext.Provider value={view}>{children}</ViewContext.Provider>
+      <ViewContext.Provider value={view}><BottomBarContext.Provider value={bottomBar}>{children}</BottomBarContext.Provider></ViewContext.Provider>
     </RegistryContext.Provider>
   );
+}
+
+export function useBottomBarShown() {
+  return useContext(BottomBarContext);
 }
 
 // For the bar and the header: the declared slots, the user and how to press.
@@ -123,11 +135,11 @@ export function useBottomNav(options: Partial<Record<SlotName, ChromeAction | nu
 }
 
 function viewOf(action: ChromeAction): ActionView {
-  return { accessibilityLabel: action.accessibilityLabel, disabled: action.disabled, label: action.label };
+  return { accessibilityLabel: action.accessibilityLabel, disabled: action.disabled, label: action.label, summary: action.summary, tone: action.tone };
 }
 
 function viewKey(action: ChromeAction) {
-  return `${action.label}|${action.accessibilityLabel ?? ''}|${action.disabled ? 1 : 0}`;
+  return `${action.label}|${action.accessibilityLabel ?? ''}|${action.disabled ? 1 : 0}|${action.summary ?? ''}|${action.tone ?? ''}`;
 }
 
 function sameSlots(left: Slots, right: Slots) {

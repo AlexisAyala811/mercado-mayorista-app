@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 2.14 · 8 de diciembre de 2026
+
+### Integración de las auditorías con `main`
+
+- Rama `feat/auditoria-rubrica`: las specs 032 a 039 se integran con `main` hasta la spec 031 (interfaz sin cuadros).
+- Renumerados para no chocar: la auditoría de arquitectura pasa de la spec 031 a la 039, y la migración de concurrencia a `202612080033`.
+- En la interfaz prevalece el diseño de `main`; sobre él se volvieron a aplicar los objetivos táctiles de 48 px y los grises legibles.
+- Importes sin «.00» en documentos y reportes (CL-31-11), ahora en el núcleo común.
+- Verificado en local: 427 pruebas unitarias y 154 e2e del backend (1 omitida) y 862 de la app. **Pendiente:** revisar a ojo las pantallas integradas en celular y tablet, y la tablet física.
+
 ## 2.13 · 3 de diciembre de 2026
 
 ### Dominio, DNS y CDN (criterio 10, parcial)

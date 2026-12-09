@@ -2,7 +2,8 @@ import { AccountsOverview } from "./accounts-overview";
 import { accountKindCopy, type AccountKind } from "@/domain/accounts/account-kind";
 import { installmentStateLabel } from "@/domain/accounts/installment-label";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "@/ui/components/text";
 import { useRouter, type Href } from "expo-router";
 import { createOperationId, formatMoney } from "@/domain/reception/reception";
 import { useSession } from "@/features/auth/session/session-provider";
@@ -43,6 +44,7 @@ import {
   accountCounterpartyName,
   type AccountFilters,
 } from "@/domain/accounts/account-filters";
+import { formatCivilDate, formatInstantDateTime } from "@/domain/shared/date";
 
 // Spec 011 (CL-FM18): one screen per kind, Deudas or Cobranzas.
 // openSourceId (spec 011, RQ-ST05): «Abonar» / «Cobrar» from Ver compras or Ver
@@ -403,7 +405,7 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
           <ScreenHeader
             eyebrow={copy.eyebrow}
             title={copy.detailTitle}
-            description={`${accountCounterpartyName(detail.account)} · Referencia ${detail.account.id} · Origen: ${commercialLabel(detail.account.sourceType)}`}
+            description={`${accountCounterpartyName(detail.account)} · Referencia #${detail.account.id.slice(0, 8).toUpperCase()} · Origen: ${commercialLabel(detail.account.sourceType)}`}
           />
           {error ? (
             <FeedbackState
@@ -470,7 +472,7 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
             {!detail.installments.length ? <EmptyState title="Sin vencimientos registrados" message="La cuenta consultada no contiene un calendario de vencimientos." /> : null}
             {detail.installments.map((x) => (
               <Text key={x.id} style={styles.text}>
-                {x.dueOn} · {formatMoney(x.balanceCents)} ·{" "}
+                {formatCivilDate(x.dueOn)} · {formatMoney(x.balanceCents)} ·{" "}
                 {installmentStateLabel(x.state, detail.account.state, detail.account.kind)}
               </Text>
             ))}
@@ -518,10 +520,10 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
           message={
             reverseTarget
               ? reversalReview?.kind === "ready"
-                ? `${accountCounterpartyName(detail.account)} · Referencia ${detail.account.id}. Movimiento ${reverseTarget.id}: ${formatMoney(reversalReview.amountCents)}. Saldo anterior ${formatMoney(reversalReview.beforeCents)}; saldo resultante provisional ${formatMoney(reversalReview.afterCents)}. Motivo: ${reversalReview.reason}. El servidor comprobará la versión y restaurará los vencimientos mediante un movimiento compensatorio en caja.`
+                ? `${accountCounterpartyName(detail.account)} · Referencia #${detail.account.id.slice(0, 8).toUpperCase()}. Movimiento ${reverseTarget.id}: ${formatMoney(reversalReview.amountCents)}. Saldo anterior ${formatMoney(reversalReview.beforeCents)}; saldo resultante provisional ${formatMoney(reversalReview.afterCents)}. Motivo: ${reversalReview.reason}. El servidor comprobará la versión y restaurará los vencimientos mediante un movimiento compensatorio en caja.`
                 : "Actualiza y revisa el movimiento y motivo antes de continuar."
               : paymentReview?.kind === "ready"
-                ? `${accountCounterpartyName(detail.account)} · Referencia ${detail.account.id}. ${copy.movement} ${formatMoney(paymentReview.amountCents)}. Saldo anterior ${formatMoney(paymentReview.beforeCents)}; saldo resultante provisional ${formatMoney(paymentReview.afterCents)}. El servidor comprobará la versión y aplicará el importe al vencimiento abierto más antiguo.`
+                ? `${accountCounterpartyName(detail.account)} · Referencia #${detail.account.id.slice(0, 8).toUpperCase()}. ${copy.movement} ${formatMoney(paymentReview.amountCents)}. Saldo anterior ${formatMoney(paymentReview.beforeCents)}; saldo resultante provisional ${formatMoney(paymentReview.afterCents)}. El servidor comprobará la versión y aplicará el importe al vencimiento abierto más antiguo.`
                 : "Actualiza y revisa el importe antes de continuar."
           }
           onCancel={() => setConfirm(false)}
@@ -574,7 +576,7 @@ function AccountsContent({ kind, openSourceId }: { kind: AccountKind; openSource
                   {commercialLabel(x.category)}
                 </Text>
                 <Text style={styles.text}>
-                  {new Date(x.createdAt).toLocaleString("es-PE")} ·{" "}
+                  {formatInstantDateTime(x.createdAt)} ·{" "}
                   {commercialLabel(x.sourceType)}
                 </Text>
               </View>

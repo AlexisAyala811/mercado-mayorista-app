@@ -19,16 +19,21 @@ import { SaleEntity } from '../sales/entities/sale.entity.js';
 import { SaleReturnEntity } from '../sales/entities/sale-return.entity.js';
 import { SaleReturnLineEntity } from '../sales/entities/sale-return-line.entity.js';
 import {
+  exactDecimal,
   formatMoney,
   renderReceiptPdf,
   type ReceiptLine,
 } from './pdf-receipt.renderer.js';
+import {
+  groupedMoney,
+  renderPurchaseTicketPdf,
+  type PurchaseTicketLot,
+} from './purchase-ticket.renderer.js';
 import { ReceiptDocumentEntity } from './receipt-document.entity.js';
 import { receiptCommercialDate, receiptCivilDateVersion } from './receipt-date.js';
 import {
   receiptCharacteristics,
   receiptCharacteristicsVersion,
-  receiptSackGroups,
 } from './receipt-characteristics.js';
 
 @Injectable()
@@ -98,64 +103,102 @@ export class ReceiptsService {
               where: { settlementId: settlement.id },
             })
         : [];
-    const lines: ReceiptLine[] = lots.length
-      ? lots.map((lot) => ({
-          amount: formatMoney(lot.amountCents),
-          description: `Lote ${lot.letter} · ${lot.name ?? varietyMap.get(lot.varietyId) ?? 'Variedad'}`,
-          detail: `${varietyMap.get(lot.varietyId) ?? 'Variedad'}${lot.qualityName ? ` · ${lot.qualityName}` : ''}\n${lot.sacks} saco(s) · ${lot.netWeightKg} kg netos · ${formatMoney(lot.unitPriceCents)} por ${lot.priceBasis === 'kilogram' ? 'kg' : 'saco'}`,
-        }))
-      : receiptSackGroups(activeSacks).map((value) => ({
-          description: varietyMap.get(value.source.varietyId) ?? 'Variedad',
-          detail: `${value.sacks} saco(s) · ${formatKilograms(value.weight)} kg netos\n${receiptCharacteristics(value.source)}`,
-        }));
-    const freightLine =
-      settlement.freightChargedTo === 'wholesaler'
-        ? {
-            label: 'Flete asumido por el comprador',
-            value: formatMoney(settlement.freightAmountCents),
-          }
-        : { label: 'Flete', value: formatMoney(settlement.freightAmountCents) };
+    // Spec 031 (CL-31-22): the ticket shows each lot with its own sacks, as
+    // on Anote. Settlements before lots group the sacks by characteristics.
+    const varietyName = (id: string) => varietyMap.get(id) ?? 'Variedad';
+    const sackKey = (sack: ReceptionSackEntity) =>
+      JSON.stringify([
+        sack.varietyId,
+        sack.qualityId ?? null,
+        sack.qualityName ?? null,
+        sack.originId ?? null,
+        sack.originName ?? null,
+      ]);
+    const ticketSacks = (sacks: ReceptionSackEntity[]) =>
+      sacks.map((sack) => ({
+        number: String(sack.sequence).padStart(2, '0'),
+        weightKg: exactDecimal(sack.netWeightKg),
+      }));
+    const sackWord = (count: number) => `${count} ${count === 1 ? 'saco' : 'sacos'}`;
+    let ticketLots: PurchaseTicketLot[];
+    if (lots.length) {
+      const sacksOfLot = new Map<string, ReceptionSackEntity[]>(lots.map((lot) => [lot.id, []]));
+      const loose: ReceptionSackEntity[] = [];
+      for (const sack of activeSacks) {
+        const lot = lots.find(
+          (candidate) =>
+            candidate.varietyId === sack.varietyId &&
+            (candidate.qualityId ?? null) === (sack.qualityId ?? null),
+        );
+        if (lot) sacksOfLot.get(lot.id)!.push(sack);
+        else loose.push(sack);
+      }
+      for (const sack of loose) {
+        const lot = lots.find((candidate) => candidate.varietyId === sack.varietyId);
+        if (lot) sacksOfLot.get(lot.id)!.push(sack);
+      }
+      ticketLots = lots.map((lot) => {
+        const variety = varietyName(lot.varietyId);
+        const name = lot.name?.trim() && lot.name.trim() !== variety ? ` · ${lot.name.trim()}` : '';
+        return {
+          amount: groupedMoney(lot.amountCents),
+          price: `${groupedMoney(lot.unitPriceCents)} por ${lot.priceBasis === 'kilogram' ? 'kg' : 'saco'}`,
+          sacks: ticketSacks(sacksOfLot.get(lot.id)!),
+          subtotalLabel: `Subtotal lote ${lot.letter} · ${sackWord(lot.sacks)} · ${exactDecimal(lot.netWeightKg)} kg`,
+          title: `${lot.letter} · ${variety}${name}${lot.qualityName ? ` · ${lot.qualityName}` : ''}`,
+        };
+      });
+    } else {
+      const groups = new Map<string, ReceptionSackEntity[]>();
+      for (const sack of activeSacks) {
+        groups.set(sackKey(sack), [...(groups.get(sackKey(sack)) ?? []), sack]);
+      }
+      ticketLots = [...groups.values()].map((sacks) => ({
+        detail: receiptCharacteristics(sacks[0]!),
+        sacks: ticketSacks(sacks),
+        subtotalLabel: `Subtotal · ${sackWord(sacks.length)} · ${exactDecimal(formatKilograms(sumKilograms(sacks)))} kg`,
+        title: varietyName(sacks[0]!.varietyId),
+      }));
+    }
+    const freightToWholesaler = settlement.freightChargedTo === 'wholesaler';
+    const voided = settlement.state === 'voided';
     return this.getOrCreateDocument(
       identity,
       'purchase',
       settlement.id,
-      receiptCharacteristicsVersion(`${settlement.state}:v${settlement.version}`),
+      `${receiptCharacteristicsVersion(`${settlement.state}:v${settlement.version}`)}:ticket-anote-v1`,
       async () =>
-        renderReceiptPdf({
+        renderPurchaseTicketPdf({
           businessName: business.displayName,
-          counterpartyLabel: 'Proveedor',
-          counterpartyName: provider.name,
           date: reception.receivedOn,
           identifier: settlement.id,
-          lines,
+          liquid: { label: 'Líquido a pagar', value: groupedMoney(settlement.liquidAmountCents) },
+          lots: ticketLots,
+          number: settlement.id.slice(0, 8).toUpperCase(),
           operationId: settlement.clientOperationId,
-          title:
-            settlement.state === 'voided'
-              ? 'Comprobante de compra anulada'
-              : 'Comprobante de compra',
+          payment: settlement.paymentMode === 'cash' ? 'Contado' : 'Crédito',
+          providerName: provider.name,
+          sacksSummary: `${activeSacks.length} · ${exactDecimal(formatKilograms(sumKilograms(activeSacks)))} kg`,
+          title: voided ? 'Ticket de compra anulada' : 'Ticket de compra',
           totals: [
+            { label: 'Importe bruto', value: groupedMoney(settlement.grossAmountCents) },
             {
-              label: 'Importe bruto',
-              value: formatMoney(settlement.grossAmountCents),
+              deduction: !freightToWholesaler && settlement.freightAmountCents !== '0',
+              label: freightToWholesaler ? 'Flete asumido por el comprador' : 'Flete',
+              value: groupedMoney(settlement.freightAmountCents),
             },
-            freightLine,
             {
+              deduction: settlement.advancesCents !== '0',
               label: 'Adelantos',
-              value: formatMoney(settlement.advancesCents),
+              value: groupedMoney(settlement.advancesCents),
             },
             {
+              deduction: settlement.discountsCents !== '0',
               label: 'Descuentos',
-              value: formatMoney(settlement.discountsCents),
-            },
-            {
-              label: 'Líquido',
-              value: formatMoney(settlement.liquidAmountCents),
-            },
-            {
-              label: 'Forma de pago',
-              value: settlement.paymentMode === 'cash' ? 'Contado' : 'Crédito',
+              value: groupedMoney(settlement.discountsCents),
             },
           ],
+          voided,
         }),
     );
   }
@@ -178,7 +221,7 @@ export class ReceiptsService {
     const receiptLines: ReceiptLine[] = lines.map((line) => ({
       amount: formatMoney(line.subtotalCents),
       description: varietyMap.get(line.varietyId) ?? 'Variedad',
-      detail: `${line.sacks} saco(s) · ${line.weightKg} kg · ${formatMoney(line.unitPriceCents)} por ${line.priceBasis === 'kilogram' ? 'kg' : 'saco'}\n${receiptCharacteristics(line)}`,
+      detail: `${line.sacks} saco(s) · ${exactDecimal(line.weightKg)} kg · ${formatMoney(line.unitPriceCents)} por ${line.priceBasis === 'kilogram' ? 'kg' : 'saco'}\n${receiptCharacteristics(line)}`,
     }));
     const sourceVersion = receiptCharacteristicsVersion(
       receiptCivilDateVersion(sale.state, sale.version),
@@ -249,7 +292,7 @@ export class ReceiptsService {
         description: sourceLine
           ? (varietyMap.get(sourceLine.varietyId) ?? 'Variedad')
           : 'Línea de venta',
-        detail: `${returnLine.returnedSacks} saco(s) · ${returnLine.returnedWeightKg} kg · bruto ${formatMoney(returnLine.authorizedGrossCents)} · descuento ${formatMoney(returnLine.allocatedSaleDiscountCents)}\n${receiptCharacteristics(sourceLine ?? {})}`,
+        detail: `${returnLine.returnedSacks} saco(s) · ${exactDecimal(returnLine.returnedWeightKg)} kg · bruto ${formatMoney(returnLine.authorizedGrossCents)} · descuento ${formatMoney(returnLine.allocatedSaleDiscountCents)}\n${receiptCharacteristics(sourceLine ?? {})}`,
       };
     });
     return this.getOrCreateDocument(
@@ -392,6 +435,13 @@ export class ReceiptsService {
       return document.content;
     });
   }
+}
+
+function sumKilograms(sacks: Array<{ netWeightKg: string }>) {
+  return sacks.reduce((total, sack) => {
+    const [whole = '0', decimals = ''] = sack.netWeightKg.split('.');
+    return total + BigInt(whole) * 1000n + BigInt(decimals.padEnd(3, '0'));
+  }, 0n);
 }
 
 function formatKilograms(value: bigint) {

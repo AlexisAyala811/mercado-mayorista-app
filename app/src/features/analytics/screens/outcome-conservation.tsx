@@ -1,6 +1,6 @@
 import { formatLimaDate } from '@/domain/shared/date';
 import { useEffect,useRef,useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '@/ui/components/text';
 import { createOperationId } from '@/domain/reception/reception';
 import { useSession } from '@/features/auth/session/session-provider';
 import { ApiError } from '@/services/api/api-client';

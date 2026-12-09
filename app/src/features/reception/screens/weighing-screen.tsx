@@ -1,5 +1,6 @@
 import { useMemo, useRef,type ReactNode } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import type { PurchaseDisplayContext } from '../components/purchase-reference-elements';
 import { KeyboardFocusContext } from '@/ui/components/keyboard-focus-context';
 import { useKeyboardScrollFocus } from '@/ui/components/use-keyboard-scroll-focus';
@@ -116,7 +117,7 @@ export function WeighingScreen({
           <View style={styles.headerContent}>
             <ScreenHeader
               description="Registra cada saco en el orden de descarga. Los totales mostrados provienen del detalle conservado."
-              eyebrow="RECEPCIÓN Y COMPRA"
+              eyebrow="Recepción y compra"
               title="Pesaje de sacos"
             />
             <StepProgress activeIndex={1} steps={steps} />

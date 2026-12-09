@@ -27,7 +27,7 @@ it('shows a share requested after UTC midnight on the previous Lima civil day', 
   jest.mocked(loadShareHistory).mockResolvedValue([{ id: 'journal-a', clientOperationId: 'operation-a', recipientId: 'buyer-a', recipientKind: 'buyer', recipientName: 'Cliente A', channel: 'whatsapp', filename: 'venta.pdf', mimeType: 'application/pdf', sizeBytes: 300, state: 'sharing_requested', createdAt: '2026-10-27T00:16:40.371Z', updatedAt: '2026-10-27T00:16:40.371Z' }]);
   const root = await open();
   const rendered = JSON.stringify(root.toJSON());
-  expect(rendered).toContain('26/10/2026, 19:16');
+  expect(rendered).toContain('26/10/2026 19:16');
   expect(rendered).toContain('(Lima)');
   expect(rendered).not.toContain('2026-10-27T00:16');
   await act(async () => root.unmount());
@@ -37,9 +37,9 @@ it('names the counterparty and the civil due date in each alert', async () => {
   const root = await open();
   await act(async () => button(root, 'Consultar avisos').props.onPress());
   const rendered = root.root.findAll(node => String(node.type) === 'Text').map(node => [node.props.children].flat().join('')).join('|');
-  expect(rendered).toContain('Comercial Lima · Por cobrar');
-  expect(rendered).toContain('Vence el 17/12/2026');
-  expect(rendered).toContain('Referencia 55d778f5');
+  expect(rendered).toContain('Comercial Lima|Por cobrar');
+  expect(rendered).toContain('17/12/2026');
+  expect(rendered).toContain('55D778F5');
   expect(rendered).not.toContain('285b33cdc924');
   await act(async () => root.unmount());
 });

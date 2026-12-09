@@ -1,7 +1,8 @@
 import { useVisualStyles, type VisualPalette } from "@/ui/visual-theme";
-import { Pressable, StyleSheet, Text, type PressableProps } from "react-native";
+import { Pressable, StyleSheet, type PressableProps } from "react-native";
+import { Text } from "@/ui/components/text";
 
-import { color as brandColor, touchTarget } from "@/ui/tokens";
+import { color as brandColor } from "@/ui/tokens";
 import type { ReactNode } from 'react';
 import { reportVisual } from '@/ui/report-tokens';
 
@@ -58,8 +59,12 @@ export function AppButton({
         appearance === 'report-link' && [reportStyles.base, {backgroundColor:'transparent',borderWidth:0,paddingHorizontal:0}],
         appearance === "report-operation" && reportOperationStyles.base,
         appearance === "report-operation" && accessibilityState?.selected && reportOperationStyles.selected,
-        appearance === "stitch-chip" && [stitchStyles.chip, { backgroundColor: checked ? palette.solid : palette.soft, borderColor: checked ? palette.solid : palette.border }],
-        appearance === "stitch-action" && [stitchStyles.action, { backgroundColor: isPrimary ? palette.solid : "#FFFFFF", borderColor: isPrimary ? palette.solid : palette.border }],
+        // Spec 031 (RQ-31-04): a chip is a text tab, underlined when chosen.
+        appearance === "stitch-chip" && [stitchStyles.chip, checked && { borderBottomColor: brandColor.vividLine }],
+        // Spec 031 (RQ-31-07): a secondary action («Ver ticket», «Actualizar»)
+        // is text in the brand colour, not a framed box; only the main action
+        // of a row or screen is filled.
+        appearance === "stitch-action" && (isPrimary ? [stitchStyles.action, { backgroundColor: palette.solid, borderColor: palette.solid }] : stitchStyles.link),
         pressed && !disabled && styles.pressed,
         disabled && styles.disabled,
       ]}
@@ -84,8 +89,8 @@ export function AppButton({
           appearance === "report-operation" && reportFontsLoaded && { fontFamily: 'ReportInterRegular' },
           stitch && stitchStyles.label,
           stitch && { minWidth: labelWidth(displayLabel ?? label) },
-          appearance === "stitch-chip" && { color: checked ? "#FFFFFF" : palette.ink },
-          appearance === "stitch-action" && { color: isPrimary ? "#FFFFFF" : palette.ink },
+          appearance === "stitch-chip" && { color: checked ? brandColor.textPrimary : brandColor.textSecondary, fontSize: 15 },
+          appearance === "stitch-action" && { color: isPrimary ? "#FFFFFF" : stitchTone === 'danger' ? palette.ink : brandColor.brand, fontSize: isPrimary ? 13 : 15 },
         ]}
       >
         {displayLabel ?? label}
@@ -106,13 +111,14 @@ function labelWidth(text: string) {
 const stitchPalette = {
   neutral: { solid: brandColor.brand, soft: '#FFFFFF', border: '#E2E8F0', ink: '#334155' },
   brand: { solid: brandColor.brand, soft: '#FFFFFF', border: '#E2E8F0', ink: brandColor.brand },
-  success: { solid: '#047857', soft: '#ECFDF5', border: '#A7F3D0', ink: '#065F46' },
-  danger: { solid: '#DC2626', soft: '#FEF2F2', border: '#FECACA', ink: '#B91C1C' },
+  success: { solid: '#16302B', soft: '#F0FDF4', border: '#A7F3D0', ink: '#14532D' },
+  danger: { solid: '#E11D48', soft: '#FFF1F2', border: '#FECDD3', ink: '#BE123C' },
 } as const;
 
 const stitchStyles = StyleSheet.create({
-  chip: { borderRadius: 10, borderWidth: 1, minHeight: touchTarget, paddingHorizontal: 14 },
-  action: { borderRadius: 12, borderWidth: 1, minHeight: touchTarget, paddingHorizontal: 16 },
+  chip: { backgroundColor: 'transparent', borderBottomColor: 'transparent', borderBottomWidth: 3, borderRadius: 0, borderWidth: 0, boxShadow: 'none', minHeight: 48, paddingHorizontal: 6 },
+  action: { borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 16 },
+  link: { backgroundColor: 'transparent', borderWidth: 0, boxShadow: 'none', minHeight: 48, paddingHorizontal: 8 },
   label: { flexShrink: 0, fontSize: 13, fontWeight: '700', lineHeight: 18 },
 });
 
@@ -132,9 +138,10 @@ const createStyles = (color: VisualPalette) =>
       paddingHorizontal: 20,
     },
     primary: { backgroundColor: color.brand, boxShadow: '0px 2px 4px rgba(15,23,42,0.15)' },
+    // Spec 031 (CL-31-13): a secondary action is mint, as «Carga rápida».
     secondary: {
-      backgroundColor: color.surfaceRaised,
-      borderColor: '#CBD5E1',
+      backgroundColor: color.mint,
+      borderColor: color.mintLine,
       borderWidth: 1,
     },
     pressed: { opacity: 0.84 },
@@ -142,7 +149,7 @@ const createStyles = (color: VisualPalette) =>
     label: { fontSize: 15, fontWeight: "700", lineHeight: 21 },
     expandedLabel: { width: "100%", textAlign: "center" },
     primaryLabel: { color: color.textOnBrand },
-    secondaryLabel: { color: '#1E293B' },
+    secondaryLabel: { color: color.mintInk },
   });
 
 const loginStyles = StyleSheet.create({

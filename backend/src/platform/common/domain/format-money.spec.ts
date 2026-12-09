@@ -1,10 +1,10 @@
 import { formatMoney } from './format-money.js';
 
 describe('formatMoney', () => {
-  it('writes cents as soles with two decimals', () => {
-    expect(formatMoney('0')).toBe('S/ 0.00');
+  it('writes whole soles without decimals and keeps real cents', () => {
+    expect(formatMoney('0')).toBe('S/ 0');
     expect(formatMoney('5')).toBe('S/ 0.05');
-    expect(formatMoney('224900')).toBe('S/ 2249.00');
+    expect(formatMoney('224900')).toBe('S/ 2249');
   });
 
   it('keeps the sign of a negative amount', () => {

@@ -94,11 +94,13 @@ export function RootNavigator() {
   }
   // Spec 011 (RQ-ST02, CL-ST18): the Stitch dock on every screen after sign-in, the menu included.
   // Spec 023: the Administrator only has «Comerciantes»; no business dock.
+  // Spec 031 (CL-31-17): the menu itself has no dock; every other screen keeps it.
   const isAdmin = session?.user.role === "admin";
   const mustChangePassword = Boolean(session?.user.mustChangePassword);
-  const showBottomNav = Boolean(session) && !isAdmin && pathname !== "/";
+  const showBottomNav = Boolean(session) && !isAdmin && pathname !== "/" && pathname !== "/home";
   return (
     <AppChromeProvider
+      bottomBar={showBottomNav && !mustChangePassword}
       connection={connection}
       role={session ? roleLabel(session.user.role) : null}
       username={session?.user?.username ?? null}
@@ -132,7 +134,7 @@ export function RootNavigator() {
         </Stack.Protected>
       </Stack>
       {showBottomNav && !mustChangePassword ? (
-        <BottomNav onMenu={pathname === "/home"} />
+        <BottomNav />
       ) : null}
       {/* One blocking layer over the navigator: revalidation, its failure or,
           spec 023 (CL-23-03), the forced password change after a temporary one. */}

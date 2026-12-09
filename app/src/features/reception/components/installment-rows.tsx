@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { DateDialog } from '@/features/sales/components/date-dialog';
 import { AppButton, FormField } from '@/ui/components';
 import { SymbolView } from '@/ui/components/symbol';
+import { formatCivilDate } from '@/domain/shared/date';
 
 import { touchTarget } from '@/ui/tokens';
 export type InstallmentRow = { id: string; dueOn: string; amount: string };
@@ -29,13 +31,13 @@ export function InstallmentRows({ busy = false, installments, onAdd, onChange, o
         <View key={item.id} style={styles.row}>
           <View style={styles.field}>
             <Text style={styles.label}>VENCIMIENTO CUOTA {index + 1}</Text>
-            <Pressable accessibilityHint="Abre el calendario" accessibilityLabel={`Vencimiento cuota ${index + 1}: ${item.dueOn || 'sin fecha'}`} accessibilityRole="button" disabled={busy} onPress={() => { Keyboard.dismiss(); setDateFor(item.id); }} style={({ pressed }) => [styles.control, pressed && styles.pressed]}>
+            <Pressable accessibilityHint="Abre el calendario" accessibilityLabel={`Vencimiento cuota ${index + 1}: ${formatCivilDate(item.dueOn) || 'sin fecha'}`} accessibilityRole="button" disabled={busy} onPress={() => { Keyboard.dismiss(); setDateFor(item.id); }} style={({ pressed }) => [styles.control, pressed && styles.pressed]}>
               <SymbolView fallback={null} name={{ android: 'calendar_today', ios: 'calendar', web: 'calendar_today' }} size={20} tintColor="#74777F" />
-              <Text style={[styles.value, !item.dueOn && styles.placeholder]}>{item.dueOn || 'Elegir fecha'}</Text>
+              <Text style={[styles.value, !item.dueOn && styles.placeholder]}>{formatCivilDate(item.dueOn) || 'Elegir fecha'}</Text>
             </Pressable>
           </View>
           <View style={styles.field}>
-            <FormField accessibilityLabel={`Importe cuota ${index + 1} (S/)`} appearance="stitch" autoComplete="off" autoCorrect={false} editable={!busy} importantForAutofill="no" keyboardType="decimal-pad" label="Importe (S/)" onChangeText={(value) => onChange(item.id, 'amount', value)} placeholder="0.00" value={item.amount} />
+            <FormField accessibilityLabel={`Importe cuota ${index + 1} (S/)`} appearance="stitch" autoComplete="off" autoCorrect={false} editable={!busy} importantForAutofill="no" keyboardType="decimal-pad" label="Importe (S/)" onChangeText={(value) => onChange(item.id, 'amount', value)} placeholder="0" value={item.amount} />
           </View>
           <View style={styles.remove}><AppButton accessibilityLabel={`Quitar cuota ${index + 1}`} disabled={busy} label="Quitar" onPress={() => onRemove(item.id)} tone="secondary" /></View>
         </View>
@@ -52,9 +54,9 @@ const styles = StyleSheet.create({
   row: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flexBasis: 220, flexGrow: 1, gap: 6 },
   remove: { flexBasis: 120 },
-  label: { color: '#556275', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
-  control: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: touchTarget, paddingHorizontal: 13 },
-  value: { color: '#0B1C30', fontSize: 14, fontWeight: '500' },
+  label: { color: '#556275', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  control: { alignItems: 'center', backgroundColor: '#EEF2FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: touchTarget, paddingHorizontal: 13 },
+  value: { color: '#0F172A', fontSize: 14, fontWeight: '500' },
   placeholder: { color: '#556275' },
   pressed: { opacity: 0.6 },
 });

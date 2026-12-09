@@ -7,7 +7,6 @@ import {
   IsString,
   IsUUID,
   MaxLength,
-  MinLength,
 } from 'class-validator';
 
 import { Trim } from '../../../../platform/common/validation/trim.decorator.js';
@@ -29,11 +28,12 @@ export class CreateReceptionDto {
   @IsUUID()
   vehicleId?: string;
 
+  // Spec 031 (CL-31-19): the driver is optional; blank means none.
+  @IsOptional()
   @Trim()
   @IsString()
-  @MinLength(1)
   @MaxLength(160)
-  driverName!: string;
+  driverName?: string;
 
   @IsDateString({ strict: true })
   receivedOn!: string;

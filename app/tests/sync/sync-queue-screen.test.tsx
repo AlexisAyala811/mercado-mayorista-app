@@ -26,7 +26,7 @@ it('offers central recovery after five sends instead of hiding all retry actions
   let root!:ReactTestRenderer;
   await act(async()=>{root=create(<SyncQueueScreen/>)});
   expect(root.root.findAll(node=>node.props.label==='Reintentar')).toHaveLength(0);
-  await act(async()=>{root.root.findAll(node=>node.props.label==='Comprobar resultado central')[0].props.onPress();await Promise.resolve()});
+  await act(async()=>{root.root.findAll(node=>node.props.label==='Comprobar en el servidor')[0].props.onPress();await Promise.resolve()});
   expect(mockRetry).toHaveBeenCalledWith('last-response');
   await act(async()=>{root.unmount()});
 });
@@ -35,9 +35,9 @@ it('shows a recovery error and keeps the central check available',async()=>{
   mockRetry.mockRejectedValueOnce(new Error('No se pudo consultar el resultado central'));
   let root!:ReactTestRenderer;
   await act(async()=>{root=create(<SyncQueueScreen/>)});
-  await act(async()=>{root.root.findAll(node=>node.props.label==='Comprobar resultado central')[0].props.onPress();await Promise.resolve()});
+  await act(async()=>{root.root.findAll(node=>node.props.label==='Comprobar en el servidor')[0].props.onPress();await Promise.resolve()});
   expect(root.root.findAll(node=>node.props.message==='No se pudo consultar el resultado central')).not.toHaveLength(0);
-  expect(root.root.findAll(node=>node.props.label==='Comprobar resultado central')[0].props.disabled).toBe(false);
+  expect(root.root.findAll(node=>node.props.label==='Comprobar en el servidor')[0].props.disabled).toBe(false);
   await act(async()=>{root.unmount()});
 });
 
@@ -50,7 +50,7 @@ it('revalidates an offline-restored identity after pending synchronization finis
 });
 it('keeps the offline identity unchanged when central recovery fails',async()=>{
   mockOffline=true;mockRetry.mockRejectedValueOnce(new Error('No central result'));let root!:ReactTestRenderer;await act(async()=>{root=create(<SyncQueueScreen/>)});
-  await act(async()=>{await root.root.findAll(node=>node.props.label==='Comprobar resultado central')[0].props.onPress();await Promise.resolve()});
+  await act(async()=>{await root.root.findAll(node=>node.props.label==='Comprobar en el servidor')[0].props.onPress();await Promise.resolve()});
   expect(mockRevalidate).not.toHaveBeenCalled();await act(async()=>{root.unmount()});
 });
 

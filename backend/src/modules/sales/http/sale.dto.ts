@@ -136,6 +136,22 @@ export class VoidSaleDto {
   reason!: string;
 }
 
+// Spec 031 (CL-31-24): the corrected sale replaces the original one.
+export class ReplaceSaleDto extends CreateSaleDto {
+  @IsUUID()
+  voidOperationId!: string;
+
+  @IsInt()
+  @Min(0)
+  expectedSaleVersion!: number;
+
+  @Trim()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(240)
+  reason!: string;
+}
+
 export class CommercialReturnLineDto {
   @IsUUID()
   saleLineId!: string;

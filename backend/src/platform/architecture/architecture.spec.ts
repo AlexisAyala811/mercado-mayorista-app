@@ -60,6 +60,8 @@ describe('layers of the backend', () => {
     const offenders = files
       .filter((file) => file.path.endsWith('.controller.ts'))
       .filter((file) => /InjectRepository|from 'typeorm'/.test(file.text))
+      // Spec 029: the landing page only asks the database whether it answers.
+      .filter((file) => file.path !== 'platform/landing/landing.controller.ts')
       .map((file) => file.path);
     expect(offenders).toEqual([]);
   });

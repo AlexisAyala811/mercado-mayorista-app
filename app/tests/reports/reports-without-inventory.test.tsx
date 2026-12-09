@@ -62,6 +62,8 @@ it("keeps unavailable filters distinct from report generation and allows a compl
   await act(async () => {
     root = create(<ReportsScreen autoQuery={false} />);
   });
+  // Spec 031: the price filters are folded under «Filtros de precios ›».
+  await act(async () => { root.root.findAll((node) => node.props.label === 'Filtros de precios')[0]!.props.onPress(); });
   const control = (label: string) =>
     root.root.findAll((node) => node.props.label === label)[0];
   expect(control("Variedad").props.disabled).toBe(true);
@@ -143,6 +145,8 @@ async function open() {
   await act(async () => {
     root = create(<ReportsScreen autoQuery={false} />);
   });
+  // Spec 031: the price filters are folded under «Filtros de precios ›».
+  await act(async () => { root.root.findAll((node) => node.props.label === 'Filtros de precios')[0]!.props.onPress(); });
   return root;
 }
 
@@ -151,8 +155,8 @@ it('switches report operation without keeping the previous summary or mixing glo
   try {
     await act(async () => { control(root, 'Generar').props.onPress(); });
     expect(control(root, 'Total inversión en compras').props.value).toBe('S/ 123.45');
-    expect(control(root, 'Saldo pendiente del período').props.value).toBe('S/ 60.00');
-    expect(control(root, 'Por pagar').props.value).toBe('S/ 70.00');
+    expect(control(root, 'Saldo pendiente del período').props.value).toBe('S/ 60');
+    expect(control(root, 'Por pagar').props.value).toBe('S/ 70');
     await act(async () => { control(root, 'Venta').props.onPress(); });
     expect(root.root.findAll(node => node.props.label === 'Total inversión en compras')).toHaveLength(0);
     expect(control(root, 'Venta').props.accessibilityState.selected).toBe(true);
@@ -177,17 +181,19 @@ it('ignores a delayed overview after switching operation', async () => {
 
 it('shows separate installments of one account with due dates and installment balances', async () => {
   jest.mocked(reportAlerts).mockResolvedValue({ accountAlerts: [
-    { accountId: 'same-account', installmentId: 'first-installment', kind: 'payable', dueOn: '2026-10-01', balanceCents: '7000', status: 'overdue' },
-    { accountId: 'same-account', installmentId: 'second-installment', kind: 'payable', dueOn: '2026-10-01', balanceCents: '7000', status: 'overdue' },
+    { accountId: 'same-account', installmentId: 'first-installment', kind: 'payable', counterpartyName: 'Asociación Papa Andina', dueOn: '2026-10-01', balanceCents: '7000', status: 'overdue' },
+    { accountId: 'same-account', installmentId: 'second-installment', kind: 'payable', counterpartyName: 'Asociación Papa Andina', dueOn: '2026-10-01', balanceCents: '7000', status: 'overdue' },
   ] });
   const root = await open();
   try {
     await act(async () => { control(root, 'Generar').props.onPress(); });
     expect(control(root, 'Cuotas').props.value).toBe('2');
     const rendered = JSON.stringify(root.toJSON());
-    for (const text of ['first-installment', 'second-installment', 'same-account', 'Vencida al corte', 'Vence: 01/10/2026', 'Saldo de cuota:', 'S/ 70.00']) expect(rendered).toContain(text);
+    // Spec 028: the provider name and a short reference, never the raw ids.
+    for (const text of ['Asociación Papa Andina', 'SAME-ACC', 'Vencida al corte', 'Vence: 01/10/2026', 'Saldo de cuota:', 'S/ 70']) expect(rendered).toContain(text);
+    expect(rendered).not.toContain('first-installment');
     await act(async () => { control(root, 'Hasta').props.onChangeText('2026-09-01'); });
-    expect(JSON.stringify(root.toJSON())).not.toContain('first-installment');
+    expect(JSON.stringify(root.toJSON())).not.toContain('Asociación Papa Andina');
   } finally { await act(async () => { root.unmount(); }); }
 });
 
@@ -237,9 +243,9 @@ it("shows financial balances and costs without requesting a lot margin or displa
   await act(async () => {
     control(root, "Generar").props.onPress();
   });
-  expect(control(root, "Por pagar").props.value).toBe("S/ 70.00");
-  expect(control(root, "Caja neta").props.value).toBe("S/ -200.00");
-  expect(control(root, "Estiba").props.value).toBe("S/ 2.00");
+  expect(control(root, "Por pagar").props.value).toBe("S/ 70");
+  expect(control(root, "Caja neta").props.value).toBe("S/ -200");
+  expect(control(root, "Estiba").props.value).toBe("S/ 2");
   expect(
     root.root.findAll((node) =>
       /stock|margen|costo vendido/i.test(
@@ -286,10 +292,10 @@ it('clears results, edited dates and the open filter dialog when the session cha
   const root=await open();
   const initial=control(root,'Desde').props.value;
   await act(async()=>control(root,'Generar').props.onPress());
-  expect(control(root,'Por pagar').props.value).toBe('S/ 70.00');
+  expect(control(root,'Por pagar').props.value).toBe('S/ 70');
   await act(async()=>{control(root,'Desde').props.onChangeText('2020-01-01');control(root,'Operación').props.onPress();});
   await act(async()=>control(root,'Generar').props.onPress());
-  expect(control(root,'Por pagar').props.value).toBe('S/ 70.00');
+  expect(control(root,'Por pagar').props.value).toBe('S/ 70');
   mockSession={accessToken:'next-token'};
   await act(async()=>root.update(<ReportsScreen autoQuery={false}/>));
   expect(control(root,'Desde').props.value).toBe(initial);

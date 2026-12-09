@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import type { PurchaseSettlement, SettlementLotView } from '@/domain/reception/reception';
 import { formatMoney } from '@/domain/reception/reception';
 import { formatKilograms } from '@/domain/reception/whole-kilograms';
-import { color, radius, spacing, typography } from '@/ui/tokens';
+import { color, figureFontFamily, rule, spacing, typography } from '@/ui/tokens';
 
 // Lots of a confirmed settlement (spec 010, T1042): shared by the confirmation
 // and the purchase detail of «Ver compras».
@@ -32,10 +33,11 @@ function LotRow({ lot }: { lot: SettlementLotView }) {
 }
 
 const styles = StyleSheet.create({
-  lots: { gap: spacing.sm },
-  lot: { alignItems: 'center', borderColor: color.border, borderRadius: radius.sm, borderWidth: 1, flexDirection: 'row', gap: spacing.md, padding: spacing.md },
+  // Spec 031 (RQ-31-01): each lot is a row over a rule, not a framed box.
+  lots: {},
+  lot: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.sm },
   lotCopy: { flex: 1, gap: spacing.xs },
   lotTitle: { color: color.brand, ...typography.bodySmall, fontWeight: '800' },
-  amount: { color: color.textPrimary, fontSize: 18, fontWeight: '800' },
+  amount: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '700' },
   help: { color: color.textSecondary, fontSize: 14, lineHeight: 20 },
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/ui/components/text";
 import { useRouter, type Href } from "expo-router";
 
 import {
@@ -7,7 +8,7 @@ import {
   formatMoney,
   moneyInputToCents,
 } from "@/domain/reception/reception";
-import { formatLocalDateInput, isValidCivilDate } from "@/domain/shared/date";
+import { formatCivilDate, formatLocalDateInput, parseDateInput } from "@/domain/shared/date";
 import { reviewCostSettlement } from "@/domain/logistics/settlement-review";
 import { useSession } from "@/features/auth/session/session-provider";
 import { useSyncQueue } from "@/features/sync/sync-queue-provider";
@@ -22,7 +23,7 @@ import {
   type StowageEntry,
   type WorkGroup,
 } from "@/services/api/operations-api";
-import { costParty, describeCost as describe, listCostOperations, type CostOperation } from "@/services/api/cost-operations-api";
+import { costParty, listCostOperations, type CostOperation } from "@/services/api/cost-operations-api";
 import {
   AppButton,
   AppCard,
@@ -37,7 +38,21 @@ import {
   SelectionField,
   type Choice,
 } from "@/ui/components";
-import { color, spacing, typography } from "@/ui/tokens";
+import { band, color, figureFontFamily, rule, spacing, typography } from "@/ui/tokens";
+import { formatKilograms } from "@/domain/reception/whole-kilograms";
+
+// Spec 031 (RQ-31-01, RQ-31-03): a pending cost is a table row with a check
+// box, its detail and the amount in its own column, not a full-width button.
+function PendingRow(props: { label: string; detail: string; amount: string; checked: boolean; disabled: boolean; band: boolean; onPress: () => void }) {
+  return <Pressable accessibilityLabel={props.label} accessibilityRole="checkbox" accessibilityState={{ checked: props.checked, disabled: props.disabled }} disabled={props.disabled} onPress={props.onPress} style={({ pressed }) => [styles.pendingRow, props.band && styles.rowBand, pressed && styles.pressed, props.disabled && styles.dimmed]}>
+    <View style={[styles.box, props.checked && styles.boxOn]}>{props.checked ? <Text style={styles.boxMark}>✓</Text> : null}</View>
+    <View style={styles.pendingCopy}><Text style={styles.pendingTitle}>{props.label.split(' · ').slice(0, -1).join(' · ')}</Text><Text style={styles.meta}>{props.detail}</Text></View>
+    <Text style={styles.amount}>{props.amount}</Text>
+  </Pressable>;
+}
+function selectionTotal(items: { id: string; amountCents: string }[], selected: string[]) {
+  return items.filter((item) => selected.includes(item.id)).reduce((sum, item) => sum + BigInt(item.amountCents), 0n).toString();
+}
 
 const olderChoice = "older-operations";
 
@@ -67,7 +82,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
   const [operationId, setOperationId] = useState("");
   const [activity, setActivity] = useState<"load" | "unload">("unload");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(formatLocalDateInput);
+  const [date, setDate] = useState(() => formatCivilDate(formatLocalDateInput()));
   const [dialog, setDialog] = useState<"group" | "operation" | null>(null);
   const [confirm, setConfirm] = useState<"freight" | "stowage" | null>(null);
   const [deleteGroup, setDeleteGroup] = useState<WorkGroup | null>(null);
@@ -245,8 +260,9 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
   }
   async function addEntry() {
     if (sending.current || needsRefresh) return;
-    if (!isValidCivilDate(date)) {
-      setError('Ingresa una fecha válida en formato AAAA-MM-DD.');
+    const occurredOn = parseDateInput(date);
+    if (!occurredOn) {
+      setError('Ingresa una fecha válida en formato dd/mm/aaaa.');
       return;
     }
     const cents = moneyInputToCents(amount);
@@ -260,7 +276,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
       activity,
       amountCents: cents,
       clientOperationId: id,
-      occurredOn: date,
+      occurredOn,
       operationId: operation.id,
       operationType: operation.type,
       workGroupId: groupId,
@@ -332,11 +348,12 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
     <>
       <AppScreen contentContainerStyle={styles.screen}>
         <ScreenHeader
-          eyebrow="LOGÍSTICA"
+          eyebrow="Logística"
           title="Flete y estiba"
-          description="Registra costos operativos y liquida únicamente entradas pendientes."
+          description="Registra la estiba y paga el flete y la estiba que están pendientes."
         />
         <View style={styles.top}><AppButton
+              appearance="stitch-action"
               disabled={busy || Boolean(confirm) || Boolean(deleteGroup)}
               label="Actualizar"
               onPress={() => void load()}
@@ -364,40 +381,43 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
             onAction={() => void load()}
           />
         ) : null}
-        <FormField
+        <View style={styles.narrow}><FormField
           editable={!locked}
           label="Fecha de operación"
           onChangeText={setDate}
+          placeholder="dd/mm/aaaa"
+          supportingText="Fecha con la que se registra el pago."
           value={date}
-        />
+        /></View>
         <AppCard title="Fletes pendientes">
           {pendingFreight.length ? (
-            pendingFreight.map((item) => (
-              <AppButton
+            <View>{pendingFreight.map((item, index) => (
+              <PendingRow
                 key={item.id}
+                band={index % 2 === 1}
                 disabled={locked}
-                accessibilityRole="checkbox"
-                accessibilityState={{
-                  checked: selectedFreight.includes(item.id),
-                }}
-                label={`${selectedFreight.includes(item.id) ? "✓ " : ""}${costParty(item)} · Flete ${formatMoney(item.amountCents)}`}
+                checked={selectedFreight.includes(item.id)}
+                label={`${costParty(item)} · Flete ${formatMoney(item.amountCents)}`}
+                detail={item.basis === "sack" ? `Flete por saco · ${item.derivedSacks} ${item.derivedSacks === 1 ? "saco" : "sacos"}` : `Flete por kilo · ${formatKilograms(item.derivedWeightKg)}`}
+                amount={formatMoney(item.amountCents)}
                 onPress={() =>
                   toggle(item.id, selectedFreight, setSelectedFreight)
                 }
-                tone="secondary"
               />
-            ))
+            ))}</View>
           ) : (
             <EmptyState
               title="Sin fletes pendientes"
-              message="No existen importes por liquidar."
+              message="No hay fletes por pagar."
             />
           )}
-          <AppButton
+          {selectedFreight.length ? <Text style={styles.total}>{`${selectedFreight.length} ${selectedFreight.length === 1 ? "elegido" : "elegidos"} · ${formatMoney(selectionTotal(pendingFreight, selectedFreight))}`}</Text> : null}
+          <View style={styles.end}><AppButton
             disabled={!selectedFreight.length || locked}
             label="Revisar liquidación de fletes"
+            displayLabel="Pagar fletes elegidos"
             onPress={() => reviewSettlement("freight")}
-          />
+          /></View>
         </AppCard>
         <AppCard title="Grupos de estiba">
           <View style={styles.row}>
@@ -410,15 +430,18 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
               />
             </View>
             <AppButton
+              appearance="stitch-action"
               disabled={locked}
               label="Crear grupo"
               onPress={() => void addGroup()}
             />
           </View>
-          {groups.map((item) => (
-            <View key={item.id} style={styles.listRow}>
-              <Text style={styles.text}>{item.name}</Text>
+          {groups.map((item, index) => (
+            <View key={item.id} style={[styles.listRow, index % 2 === 1 && styles.rowBand]}>
+              <Text style={styles.pendingTitle}>{item.name}</Text>
               <AppButton
+                appearance="stitch-action"
+                stitchTone="danger"
                 disabled={locked}
                 label="Desactivar"
                 accessibilityLabel={`Desactivar grupo ${item.name}`}
@@ -433,75 +456,82 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
             disabled={locked}
             label="Grupo"
             onPress={() => setDialog("group")}
-            placeholder="Selecciona"
+            placeholder="Elige la cuadrilla"
             value={group?.name}
           />
           <SelectionField
             disabled={locked}
             label="Compra o venta"
             onPress={() => setDialog("operation")}
-            placeholder="Selecciona una operación confirmada"
+            placeholder="Elige una compra o venta confirmada"
             value={operation?.label}
           />
-          <View style={styles.row}>
+          <View style={styles.tabs}>
+            <Text style={styles.tabLabel}>Trabajo:</Text>
             <AppButton
+              appearance="stitch-chip"
               disabled={locked}
               label="Descarga"
               onPress={() => setActivity("unload")}
               accessibilityRole="radio"
               accessibilityState={{ checked: activity === "unload" }}
-              tone={activity === "unload" ? "primary" : "secondary"}
+              tone="secondary"
             />
             <AppButton
+              appearance="stitch-chip"
               disabled={locked}
               label="Carga"
               onPress={() => setActivity("load")}
               accessibilityRole="radio"
               accessibilityState={{ checked: activity === "load" }}
-              tone={activity === "load" ? "primary" : "secondary"}
+              tone="secondary"
             />
           </View>
-          <FormField
-            editable={!locked}
-            keyboardType="decimal-pad"
-            label="Importe (S/)"
-            onChangeText={setAmount}
-            value={amount}
-          />
-          <AppButton
-            disabled={locked}
-            label="Registrar estiba"
-            onPress={() => void addEntry()}
-          />
+          <View style={styles.row}>
+            <View style={styles.amountField}><FormField
+              editable={!locked}
+              keyboardType="decimal-pad"
+              label="Importe (S/)"
+              onChangeText={setAmount}
+              value={amount}
+            /></View>
+            <AppButton
+              appearance="stitch-action"
+              disabled={locked}
+              label="Registrar estiba"
+              onPress={() => void addEntry()}
+            />
+          </View>
         </AppCard>
         <AppCard title="Estibas pendientes">
           {pendingStowage.length ? (
-            pendingStowage.map((item) => (
-              <AppButton
+            <View>{pendingStowage.map((item, index) => (
+              <PendingRow
                 key={item.id}
+                band={index % 2 === 1}
                 disabled={locked}
-                accessibilityRole="checkbox"
-                accessibilityState={{
-                  checked: selectedStowage.includes(item.id),
-                }}
-                label={`${selectedStowage.includes(item.id) ? "✓ " : ""}${item.activity === "load" ? "Carga" : "Descarga"} · ${describe(costParty(item), groups.find((entry) => entry.id === item.workGroupId)?.name)} · ${formatMoney(item.amountCents)}`}
+                checked={selectedStowage.includes(item.id)}
+                label={`${item.activity === "load" ? "Carga" : "Descarga"} · ${costParty(item)} · ${formatMoney(item.amountCents)}`}
+                detail={`${groups.find((group) => group.id === item.workGroupId)?.name ?? "Cuadrilla"} · ${item.operationType === "purchase" ? "compra" : "venta"} del ${formatCivilDate(item.occurredOn)}`}
+                amount={formatMoney(item.amountCents)}
                 onPress={() =>
                   toggle(item.id, selectedStowage, setSelectedStowage)
                 }
-                tone="secondary"
               />
-            ))
+            ))}</View>
           ) : (
             <EmptyState
               title="Sin estibas pendientes"
-              message="No existen jornadas por liquidar."
+              message="No hay estibas por pagar."
             />
           )}
-          <AppButton
+          {selectedStowage.length ? <Text style={styles.total}>{`${selectedStowage.length} ${selectedStowage.length === 1 ? "elegida" : "elegidas"} · ${formatMoney(selectionTotal(pendingStowage, selectedStowage))}`}</Text> : null}
+          <View style={styles.end}><AppButton
             disabled={!selectedStowage.length || locked}
             label="Revisar liquidación de estibas"
+            displayLabel="Pagar estibas elegidas"
             onPress={() => reviewSettlement("stowage")}
-          />
+          /></View>
         </AppCard>
       </AppScreen>
       <ChoiceDialog
@@ -526,7 +556,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
       <ConfirmationDialog
         busy={busy}
         confirmLabel="Liquidar"
-        message={settlementReview?.kind === "ready" ? `${confirm === "freight" ? "Flete" : "Estiba"} · Fecha ${settlementReview.settledOn}. ${settlementReview.entryCount} ${settlementReview.entryCount === 1 ? "registro seleccionado" : "registros seleccionados"}. Total provisional de salida de caja: ${formatMoney(settlementReview.totalAmountCents)}. El servidor comprobará que todos sigan pendientes antes de confirmar la liquidación.` : "Revisa la fecha y los registros pendientes antes de continuar."}
+        message={settlementReview?.kind === "ready" ? `${confirm === "freight" ? "Flete" : "Estiba"} · Fecha ${formatCivilDate(settlementReview.settledOn)}. ${settlementReview.entryCount} ${settlementReview.entryCount === 1 ? "registro seleccionado" : "registros seleccionados"}. Total provisional de salida de caja: ${formatMoney(settlementReview.totalAmountCents)}. El servidor comprobará que todos sigan pendientes antes de confirmar la liquidación.` : "Revisa la fecha y los registros pendientes antes de continuar."}
         onCancel={() => setConfirm(null)}
         onConfirm={() => void performSettlement()}
         title="¿Confirmar liquidación?"
@@ -548,23 +578,26 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
 const styles = StyleSheet.create({
   screen: { gap: spacing.xl },
   center: { justifyContent: "center" },
-  top: { flexDirection: "row", justifyContent: "space-between" },
-  row: {
-    alignItems: "flex-end",
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-  },
-  grow: { flexBasis: 260, flexGrow: 1, minWidth: 0, maxWidth: '100%' },
-  listRow: {
-    alignItems: "center",
-    borderBottomColor: color.border,
-    borderBottomWidth: 1,
-    flexDirection: "row",
-    flexWrap: 'wrap',
-    gap: spacing.md,
-    justifyContent: "space-between",
-    paddingVertical: spacing.sm,
-  },
+  top: { alignItems: "flex-start" },
+  narrow: { maxWidth: 360 },
+  end: { alignSelf: "flex-end" },
+  row: { alignItems: "flex-end", flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  grow: { flexBasis: 260, flexGrow: 1, minWidth: 0, maxWidth: 480 },
+  amountField: { flexBasis: 200, maxWidth: 240 },
+  tabs: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  tabLabel: { color: color.textSecondary, fontSize: 14, fontWeight: "700" },
+  listRow: { alignItems: "center", borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: "row", flexWrap: "wrap", gap: spacing.md, justifyContent: "space-between", minHeight: 52, paddingHorizontal: 8 },
+  pendingRow: { alignItems: "center", borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: "row", gap: spacing.md, minHeight: 56, paddingHorizontal: 8, paddingVertical: 6 },
+  rowBand: { backgroundColor: band },
+  pressed: { opacity: 0.7 },
+  dimmed: { opacity: 0.5 },
+  box: { alignItems: "center", borderColor: color.textSecondary, borderRadius: 4, borderWidth: 2, height: 24, justifyContent: "center", width: 24 },
+  boxOn: { backgroundColor: color.brand, borderColor: color.brand },
+  boxMark: { color: "#FFFFFF", fontSize: 15, fontWeight: "700", lineHeight: 18 },
+  pendingCopy: { flex: 1, gap: 2, minWidth: 0 },
+  pendingTitle: { color: color.textPrimary, fontSize: 16, fontWeight: "700" },
+  meta: { color: color.textSecondary, ...typography.bodySmall },
+  amount: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 17, fontVariant: ["tabular-nums"], fontWeight: "700", textAlign: "right", width: 120 },
+  total: { color: color.textPrimary, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ["tabular-nums"], fontWeight: "700", textAlign: "right" },
   text: { color: color.textPrimary, ...typography.bodySmall },
 });

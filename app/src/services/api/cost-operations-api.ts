@@ -18,7 +18,7 @@ export const describeCost = (...parts: (string | null | undefined)[]) => parts.f
 /** The name of a pending cost, from what the server says of its operation. */
 export function costParty(entry: { operationType: "purchase" | "sale"; operationDate?: string | null; counterpartyName?: string | null }) {
   const noun = entry.operationType === "purchase" ? "Compra" : "Venta";
-  const date = entry.operationDate ? (entry.operationType === "purchase" ? entry.operationDate : formatCivilDate(entry.operationDate)) : null;
+  const date = entry.operationDate ? formatCivilDate(entry.operationDate) : null;
   return describeCost(date ? `${noun} ${date}` : noun, entry.counterpartyName);
 }
 
@@ -30,7 +30,7 @@ export async function listCostOperations(token: string, page: number): Promise<{
   ]);
   const settled = purchases.items.flatMap((item): CostOperation[] => {
     if (!item.settlementId || item.receptionState !== "settled") return [];
-    const party = describeCost(`Compra ${item.receivedOn}`, item.providerName);
+    const party = describeCost(`Compra ${formatCivilDate(item.receivedOn)}`, item.providerName);
     return [{ id: item.settlementId, party, label: describeCost(party, item.totalCents ? formatMoney(item.totalCents) : null), type: "purchase" }];
   });
   const confirmed = sales.items.map((item): CostOperation => {

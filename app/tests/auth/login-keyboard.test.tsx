@@ -19,8 +19,8 @@ it('moves from the user to the password with the next key of the keyboard', asyn
   await act(async () => { root = create(<LoginScreen onSubmit={jest.fn()} />); });
   const field = (label: string) => root.root.find((node) => node.props.label === label && Boolean(node.props.onChangeText));
   const focus = jest.fn();
-  (field('Contraseña de acceso').props.ref as { current: unknown }).current = { focus };
-  const user = field('Usuario de terminal');
+  (field('Contraseña').props.ref as { current: unknown }).current = { focus };
+  const user = field('Usuario');
   expect(user.props.returnKeyType).toBe('next');
   expect(user.props.submitBehavior).toBe('submit');
   await act(async () => { user.props.onSubmitEditing(); });

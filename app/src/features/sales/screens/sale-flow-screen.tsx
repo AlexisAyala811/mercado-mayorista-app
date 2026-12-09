@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import { useNavigation, useRouter, type Href } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
 import {useBrowserTraversalGuard} from '@/navigation/use-browser-traversal-guard';
@@ -10,7 +11,7 @@ import { validateCreditSchedule } from '@/domain/reception/purchase-preview';
 import { validateSaleLine, withSlots, type Buyer, type Sale, type SaleLineDraft } from '@/domain/sales/sale';
 import { SaleSheet } from '@/features/sales/screens/sale-sheet';
 import { LotDialog, type ChoiceKind, type LotChoice, type NewLot } from '@/features/sales/components/lot-dialog';
-import { formatLocalDateInput } from '@/domain/shared/date';
+import { formatCivilDate, formatLocalDateInput, parseDateInput } from '@/domain/shared/date';
 import { remainingInstallmentAmount } from '@/domain/shared/installments';
 import { useSession } from '@/features/auth/session/session-provider';
 import { useSyncQueue } from '@/features/sync/sync-queue-provider';
@@ -22,6 +23,8 @@ import {createCatalogItem,updateCatalogItem,type CatalogKind} from '@/services/a
 import {captureCommercialSnapshot,commercialDescription,commercialLineKey,type CommercialCharacteristic} from '@/domain/catalog/commercial-characteristic';
 import { ApiError, ApiUnavailableError } from '@/services/api/api-client';
 import { getSale, loadSaleCatalogs, type SaleLine } from '@/services/api/sales-api';
+import { findAccountBySource, getAccount } from '@/services/api/operations-api';
+import { saleEditDraft, type EditableSale, type EditableSaleLine } from '@/domain/sales/sale-edit';
 import { saleConfirmationSummary } from '@/domain/shared/confirmation-summary';
 import { ConfirmationCard } from '@/features/receipts/components/confirmation-card';
 import { AppButton, AppCard, AppScreen, ChoiceDialog, ConfirmationDialog, FeedbackState, FormField, LoadingState, MetricTile, ScreenHeader, SelectionField, StepProgress, type Choice } from '@/ui/components';
@@ -32,7 +35,9 @@ import { color, spacing, typography } from '@/ui/tokens';
 type Dialog = 'buyer' | 'vehicle' | 'variety' | 'lot-edit' | null;
 const steps = ['Despacho', 'Variedades', 'Liquidación', 'Confirmación'] as const;
 
-export function SaleFlowScreen() {
+// Spec 031 (CL-31-24): with editSaleId the same Anote opens with the saved
+// sale; saving replaces it (the original is voided with a reason).
+export function SaleFlowScreen({ editSaleId }: { editSaleId?: string } = {}) {
   const router = useRouter();
   const navigation = useNavigation();
   const { invalidateSession, session, isOfflineSession } = useSession();
@@ -113,6 +118,41 @@ export function SaleFlowScreen() {
   const [isSavedOrDiscarded, setSavedOrDiscarded] = useState(false);
   const [exitAction, setExitAction] = useState<(() => void) | null>(null);
   const [confirmedSaleId, setConfirmedSaleId] = useState<string | null>(null);
+  const [replacing, setReplacing] = useState<{ id: string; label: string; version: number } | null>(null);
+  const [replaceLoading, setReplaceLoading] = useState(Boolean(editSaleId));
+  const [replaceNotice, setReplaceNotice] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const voidOperationRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!editSaleId || !session || !catalogLoaded) return;
+    let active = true;
+    (async () => {
+      const detail = await getSale(token, editSaleId);
+      const original = detail.sale as EditableSale;
+      if (original.state !== 'confirmed') throw new Error('Esta venta está anulada; ya no se puede editar.');
+      const account = original.paymentMode === 'credit' ? (await findAccountBySource(token, 'sale', original.id)).account : null;
+      const installments = account ? (await getAccount(token, account.id)).installments : [];
+      return { draft: saleEditDraft(original, detail.lines as EditableSaleLine[], installments), original };
+    })().then(({ draft, original }) => {
+      if (!active) return;
+      setBuyerId(draft.buyerId); setBuyerName(draft.buyerName); setBuyerPhone(buyers.find((item) => item.id === draft.buyerId)?.phone ?? '');
+      setDestination(draft.destination); setVehicleId(draft.vehicleId); setDriver(draft.driver);
+      setLines(draft.lines); setActiveLineId(draft.lines[0]?.id ?? null);
+      setFreightBasis(draft.freightBasis); setFreightRate(draft.freightRate); setFreightIncluded(draft.freightIncluded); setDiscounts(draft.discounts);
+      setPaymentMode(draft.paymentMode); setInstallments(draft.installments);
+      setDispatchDate(formatLocalDateInput(new Date(original.createdAt)));
+      const label = `${draft.buyerName || 'Comprador'} · ${formatCivilDate(formatLocalDateInput(new Date(original.createdAt)))}`;
+      setReplacing({ id: original.id, label, version: original.version });
+      setReplaceNotice(draft.spreadWeights ? 'La venta guardó solo el total de cada lote: los pesos por saco se repartieron de ese total. Corrígelos si conoces cada peso.' : null);
+    }).catch((cause) => {
+      if (!active) return;
+      if (cause instanceof ApiError && cause.status === 401) void invalidateSession();
+      else setError(cause instanceof Error ? cause.message : errorMessage(cause));
+    }).finally(() => { if (active) setReplaceLoading(false); });
+    return () => { active = false; };
+    // The sale is loaded once, when the catalogs are ready.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editSaleId, catalogLoaded, session?.accessToken]);
 
   useEffect(() => {
     if(!session)return;
@@ -167,7 +207,7 @@ export function SaleFlowScreen() {
   const effectiveFreightBasis = sheet ? ((moneyInputToCents(freightRate) ?? 0) > 0 ? sheetFreightBasis : 'none') : freightBasis;
   const initialLot = useMemo(() => (sheet && varieties.length ? withSlots({ id: initialLotId, varietyId: varieties[0]!.id, priceBasis: 'kilogram', sacks: '0', unitPrice: '', weightKg: '0', qualityId: null, qualityName: null, originId: null, originName: null }, Array.from({ length: 10 }, () => '')) : null), [initialLotId, sheet, varieties]);
   const sheetLines = lines.length || !initialLot ? lines : [initialLot];
-  // Lots still without sacks stay on the sheet (0 sacos, S/ 0.00) but are not sent.
+  // Lots still without sacks stay on the sheet (0 sacos, S/ 0) but are not sent.
   const sentLines = sheet ? sheetLines.filter((line) => Number(line.sacks) > 0) : lines;
   const preview = calculateSalePreview(sentLines, {freightBasis: effectiveFreightBasis,freightRate,freightIncluded,discounts});
   function retryCatalogs() {setLoading(true);setError(null);setCatalogRevision(value=>value+1);}
@@ -249,6 +289,7 @@ export function SaleFlowScreen() {
     if (sheet && !buyerId && isOfflineSession) { setError('Para registrar un comprador nuevo necesitas conexión.'); return; }
     const issue = paymentMode === 'credit' ? validateCreditSchedule(installments,preview.totalCents) : null;
     if (issue) {setError(issue.replace('monto líquido','total de venta'));return;}
+    if (editSaleId && !replacing) {setError('La venta a corregir todavía no se ha cargado.');return;}
     setConfirming(true);
   }
 
@@ -256,7 +297,7 @@ export function SaleFlowScreen() {
     if (submitting.current||referenceWorking.current) return;
     submitting.current = true;
     let saved = false;
-    operationRef.current ??= createOperationId(); setConfirming(false); setBusy(true); setError(null);
+    operationRef.current ??= createOperationId(); if (replacing) voidOperationRef.current ??= createOperationId(); setConfirming(false); setBusy(true); setError(null);
     try {
     const saleBuyerId = sheet ? await ensureBuyer() : buyerId;
     const payload = {
@@ -267,11 +308,12 @@ export function SaleFlowScreen() {
       lines: sentLines.map((line) => ({ varietyId: line.varietyId, qualityId:line.qualityId??null,originId:line.originId??null,priceBasis: line.priceBasis, sacks: Number(line.sacks), unitPriceCents: moneyInputToCents(line.unitPrice)!, weightKg: line.weightKg.trim().replace(',', '.') })),
       paymentMode, vehicleId: vehicleId || undefined,
     };
-      await enqueue({body:payload,id:payload.clientOperationId,method:'POST',path:'/sales',type:'sale.create'});
+      if (replacing) await enqueue({body:{...payload,expectedSaleVersion:replacing.version,reason:reason.trim(),voidOperationId:voidOperationRef.current!},id:payload.clientOperationId,method:'POST',path:`/sales/${replacing.id}/replace`,type:'sale.replace'});
+      else await enqueue({body:payload,id:payload.clientOperationId,method:'POST',path:'/sales',type:'sale.create'});
       saved=true;
       exitAllowed.current=true;
       setSavedOrDiscarded(true);
-      operationRef.current=null;
+      operationRef.current=null;voidOperationRef.current=null;
       const outcome=await sendQueued(payload.clientOperationId);
       if(outcome.status!=='confirmed'||!outcome.centralReference){router.replace('/sync-queue' as Href);return;}
       saved=false;
@@ -351,12 +393,15 @@ export function SaleFlowScreen() {
   });
   if (!session) return null;
   if (loading) return <AppScreen contentContainerStyle={{ justifyContent: 'center' }} scrollable={false}><LoadingState label="Cargando compradores y variedades" /></AppScreen>;
+  if (editSaleId && session.user.role !== 'wholesaler') return <AppScreen><FeedbackState title="Solo el Mayorista corrige ventas" message="Pide al Mayorista que corrija esta venta." tone="error" /></AppScreen>;
+  if (editSaleId && replaceLoading) return <AppScreen contentContainerStyle={{ justifyContent: 'center' }} scrollable={false}><LoadingState label="Cargando la venta" /></AppScreen>;
+  if (editSaleId && !replacing && !sale && !confirmedSaleId) return <AppScreen><FeedbackState title="No se pudo abrir la venta" message={error ?? 'Vuelve al historial e inténtalo de nuevo.'} tone="error" /></AppScreen>;
   if (!catalogLoaded) return <AppScreen><FeedbackState actionLabel="Reintentar" onAction={retryCatalogs} title="No se pudieron cargar los catálogos" message={error ?? 'Reintenta la consulta.'} tone="error" /></AppScreen>;
   // Spec 011 (RQ-ST04, CL-ST18): the Stitch «Guardado exitosamente» screen.
   if (sale || confirmedSaleId) return (
     <AppScreen contentContainerStyle={styles.saved}>
-      <AppHeader eyebrow="DESPACHO" subtitle="Venta y despacho confirmados" title="Venta" />
-      {sale ? <ConfirmationCard documentLabel="NOTA DE VENTA" title="La venta" party={sale.buyerName ?? buyer?.name ?? 'Comprador registrado'} summary={saleConfirmationSummary(sale, saleLines, (id) => varieties.find((item) => item.id === id)?.name)} receipt={{ kind: 'sales', id: sale.id }} newLabel="Nueva venta" onNew={() => router.replace({ pathname: '/sale-flow', params: { nueva: String(Date.now()) } } as Href)} /> : <FeedbackState title="Venta confirmada" message="La venta fue registrada por el servidor. Falta cargar su detalle." tone="success" />}
+      <AppHeader eyebrow="Despacho" subtitle="Venta y despacho confirmados" title="Venta" />
+      {sale ? <ConfirmationCard documentLabel="Nota de venta" title="La venta" party={sale.buyerName ?? buyer?.name ?? 'Comprador registrado'} summary={saleConfirmationSummary(sale, saleLines, (id) => varieties.find((item) => item.id === id)?.name)} receipt={{ kind: 'sales', id: sale.id }} newLabel="Nueva venta" onNew={() => router.replace({ pathname: '/sale-flow', params: { nueva: String(Date.now()) } } as Href)} /> : <FeedbackState title="Venta confirmada" message="La venta fue registrada por el servidor. Falta cargar su detalle." tone="success" />}
       {error ? <FeedbackState title="No se pudo cargar el detalle de la venta confirmada" message={error} tone="error" /> : null}
       {!sale ? <AppButton disabled={busy} label={busy?'Cargando detalle…':'Reintentar consulta del detalle'} onPress={()=>void reloadConfirmedSale()} tone="secondary" /> : null}
     </AppScreen>
@@ -364,13 +409,15 @@ export function SaleFlowScreen() {
 
   const scheduleReview = paymentMode === 'credit' ? installments.map((item, index) => {
     const cents = moneyInputToCents(item.amount);
-    return `Cuota ${index + 1}: ${item.dueOn || 'Fecha pendiente'} · ${cents === null ? 'Importe pendiente' : formatMoney(cents)}.`;
+    return `Cuota ${index + 1}: ${formatCivilDate(item.dueOn) || 'Fecha pendiente'} · ${cents === null ? 'Importe pendiente' : formatMoney(cents)}.`;
   }).join(' ') : '';
   const dialogs = <>
     <ChoiceDialog choices={dialog === 'buyer' ? buyers.map((item) => ({ id: item.id, label: item.name, supportingText: item.destinationDepartment ?? undefined })) : dialog === 'vehicle' ? vehicles.map((item) => ({ id: item.id, label: item.plate, supportingText: item.description ?? undefined })) : varietyChoices} onClose={() => setDialog(null)} onSelect={select} selectedIds={[buyerId, vehicleId, draft.varietyId]} title={dialog === 'buyer' ? 'Seleccionar comprador' : dialog === 'vehicle' ? 'Seleccionar vehículo' : 'Seleccionar variedad'} visible={dialog !== null && dialog !== 'lot-edit' && !(sheet && dialog === 'variety')} />
     <LotDialog onCreateChoice={canWriteChoices ? createChoice : undefined} key={`${dialog}-${activeLineId}`} initial={dialog === 'lot-edit' ? (() => { const active = sheetLines.find((line) => line.id === activeLineId) ?? sheetLines[0]; return active ? { varietyId: active.varietyId, qualityId: active.qualityId ?? null, originId: active.originId ?? null, unitPrice: active.unitPrice } : undefined; })() : undefined} onCancel={() => setDialog(null)} onCreate={(lot) => { if (dialog === 'lot-edit' ? editLot(lot) : addLot(lot)) setDialog(null); }} origins={origins.filter((item) => item.isActive).map((item) => ({ id: item.id, label: item.name }))} qualities={qualities.filter((item) => item.isActive).map((item) => ({ id: item.id, label: item.name }))} varieties={varietyChoices.map((item) => ({ id: item.id, label: item.label }))} visible={sheet && (dialog === 'variety' || dialog === 'lot-edit')} />
-    <ConfirmationDialog busy={busy} confirmLabel="Confirmar venta" message={preview.kind === 'ready' ? `${buyer?.name ?? 'Comprador'} · ${destination}. Bruto ${formatMoney(preview.grossCents)}, flete ${formatMoney(preview.freightCents)} (${freightIncluded ? 'incluido' : 'separado'}), descuento ${formatMoney(preview.discountsCents)} y total ${formatMoney(preview.totalCents)}. Pago ${paymentMode === 'cash' ? 'al contado' : 'a crédito'}. ${scheduleReview} Se registrará la venta y su efecto financiero.` : 'Revisa los datos de la venta.'} onCancel={() => setConfirming(false)} onConfirm={() => void submit()} title="¿Confirmar la venta?" visible={confirming} />
-    <ConfirmationDialog busy={busy} confirmLabel="Salir sin guardar" title="¿Salir de la venta?" message="Los datos en edición todavía no se han guardado. Si sales, perderás este borrador de venta." visible={exitAction !== null} onCancel={()=>setExitAction(null)} onConfirm={confirmExit} />
+    <ConfirmationDialog busy={busy} confirmDisabled={Boolean(replacing) && !reason.trim()} confirmLabel={replacing ? 'Guardar corrección' : 'Confirmar venta'} message={(replacing ? `La venta de ${replacing.label} se anulará con este motivo y se registrará la venta corregida con la misma fecha. ` : '') + (preview.kind === 'ready' ? `${buyer?.name ?? 'Comprador'} · ${destination}. Bruto ${formatMoney(preview.grossCents)}, flete ${formatMoney(preview.freightCents)} (${freightIncluded ? 'incluido' : 'separado'}), descuento ${formatMoney(preview.discountsCents)} y total ${formatMoney(preview.totalCents)}. Pago ${paymentMode === 'cash' ? 'al contado' : 'a crédito'}. ${scheduleReview} Se registrará la venta y su efecto financiero.` : 'Revisa los datos de la venta.')} onCancel={() => setConfirming(false)} onConfirm={() => void submit()} title={replacing ? '¿Guardar la corrección?' : '¿Confirmar la venta?'} visible={confirming}>
+      {replacing ? <FormField editable={!busy} label="Motivo de la corrección" maxLength={240} onChangeText={setReason} placeholder="Ej.: se corrigió el precio" value={reason} /> : null}
+    </ConfirmationDialog>
+    <ConfirmationDialog busy={busy} confirmLabel="Salir sin guardar" title="¿Salir de la venta?" message={replacing ? 'Los cambios a esta venta no se han guardado. Si sales, la venta queda como estaba.' : 'Los datos en edición todavía no se han guardado. Si sales, perderás este borrador de venta.'} visible={exitAction !== null} onCancel={()=>setExitAction(null)} onConfirm={confirmExit} />
   </>;
   if (sheet) {
     const activeLine = sheetLines.find((line) => line.id === activeLineId) ?? sheetLines[0];
@@ -379,7 +426,8 @@ export function SaleFlowScreen() {
       {referenceEditor}
       <SaleSheet
         errorMessage={error ?? undefined} busy={busy}
-        notice={<>{referenceFeedback}{catalogNotice ? <FeedbackState title="Datos de referencia" message={catalogNotice} /> : null}</>}
+        modePhrase={replacing ? `Corriges la venta de ${replacing.label}` : undefined}
+        notice={<>{referenceFeedback}{replaceNotice ? <FeedbackState title="Pesos por saco" message={replaceNotice} /> : null}{catalogNotice ? <FeedbackState title="Datos de referencia" message={catalogNotice} /> : null}</>}
         buyerName={buyerName} onBuyerNameChange={typeBuyerName} onPickBuyer={pickBuyer}
         buyerSuggestions={buyerName.trim().length >= 2 && !buyerId ? buyers.filter((item) => item.name.toLowerCase().includes(buyerName.trim().toLowerCase())).slice(0, 5).map((item) => ({ id: item.id, label: item.name, supportingText: item.destinationDepartment ?? undefined })) : []}
         buyerNotice={[buyerName.trim() && !buyerId ? (session?.user.role === 'wholesaler' ? 'Comprador nuevo: se registrará al guardar la venta.' : 'Elige un comprador de la lista: solo el Mayorista registra compradores nuevos.') : null, buyerDocument || dispatchDate !== formatLocalDateInput() ? 'RUC / DNI y fecha de despacho quedan en esta tablet; el servidor registra la venta con la fecha y hora en que se guarda.' : null].filter(Boolean).join(' ') || undefined}
@@ -406,7 +454,7 @@ export function SaleFlowScreen() {
   return <>
     {referenceEditor}
     <AppScreen contentContainerStyle={styles.screen}>
-      <ScreenHeader eyebrow="VENTAS Y DESPACHOS" title="Nueva venta" description="Registra variedades, cantidades y precios y revisa el acuerdo antes de confirmar." />
+      <ScreenHeader eyebrow="Ventas y despachos" title="Nueva venta" description="Registra variedades, cantidades y precios y revisa el acuerdo antes de confirmar." />
       <StepProgress activeIndex={step} steps={steps} />
       {referenceFeedback}
       {error ? <FeedbackState title="Revisa la operación" message={error} tone="error" /> : null}
@@ -430,7 +478,7 @@ export function SaleFlowScreen() {
         {freightBasis !== 'none' ? <><FormField editable={!busy} keyboardType="decimal-pad" label="Tarifa de flete (S/)" onChangeText={setFreightRate} value={freightRate} /><View style={styles.toggle}><AppButton disabled={busy} label="Flete separado" onPress={() => setFreightIncluded(false)} accessibilityRole="radio" accessibilityState={{ checked: !freightIncluded }} tone={!freightIncluded ? 'primary' : 'secondary'} /><AppButton disabled={busy} label="Incluir en total" onPress={() => setFreightIncluded(true)} accessibilityRole="radio" accessibilityState={{ checked: freightIncluded }} tone={freightIncluded ? 'primary' : 'secondary'} /></View></> : null}
         <FormField editable={!busy} keyboardType="decimal-pad" label="Descuentos (S/)" onChangeText={setDiscounts} value={discounts} />
         <View style={styles.toggle}><AppButton disabled={busy} label="Contado" onPress={() => setPaymentMode('cash')} accessibilityRole="radio" accessibilityState={{ checked: paymentMode === 'cash' }} tone={paymentMode === 'cash' ? 'primary' : 'secondary'} /><AppButton disabled={busy} label="Crédito" onPress={() => setPaymentMode('credit')} accessibilityRole="radio" accessibilityState={{ checked: paymentMode === 'credit' }} tone={paymentMode === 'credit' ? 'primary' : 'secondary'} /></View>
-        {paymentMode === 'credit' ? <View style={{ gap: spacing.md }}>{installments.map((item, index) => <View key={item.id} style={styles.line}><View style={[styles.columns, styles.installmentFields]}><View style={styles.column}><FormField editable={!busy} label={`Vencimiento cuota ${index + 1}`} onChangeText={(v) => setInstallments((all) => all.map((x) => x.id === item.id ? { ...x, dueOn: v } : x))} placeholder="aaaa-mm-dd" value={item.dueOn} /></View><View style={styles.column}><FormField editable={!busy} keyboardType="decimal-pad" label="Importe (S/)" accessibilityLabel={`Importe cuota ${index + 1} (S/)`} onChangeText={(v) => setInstallments((all) => all.map((x) => x.id === item.id ? { ...x, amount: v } : x))} value={item.amount} /></View></View><AppButton disabled={busy} label="Quitar" accessibilityLabel={`Quitar cuota ${index + 1}`} onPress={() => setInstallments((all) => all.filter((x) => x.id !== item.id))} tone="secondary" /></View>)}<AppButton disabled={busy} label="Agregar cuota" onPress={() => setInstallments((all) => [...all, { amount: '', dueOn: '', id: createOperationId() }])} tone="secondary" /></View> : null}
+        {paymentMode === 'credit' ? <View style={{ gap: spacing.md }}>{installments.map((item, index) => <View key={item.id} style={styles.line}><View style={[styles.columns, styles.installmentFields]}><View style={styles.column}><FormField editable={!busy} label={`Vencimiento cuota ${index + 1}`} onChangeText={(v) => setInstallments((all) => all.map((x) => x.id === item.id ? { ...x, dueOn: parseDateInput(v) ?? v } : x))} placeholder="dd/mm/aaaa" value={formatCivilDate(item.dueOn)} /></View><View style={styles.column}><FormField editable={!busy} keyboardType="decimal-pad" label="Importe (S/)" accessibilityLabel={`Importe cuota ${index + 1} (S/)`} onChangeText={(v) => setInstallments((all) => all.map((x) => x.id === item.id ? { ...x, amount: v } : x))} value={item.amount} /></View></View><AppButton disabled={busy} label="Quitar" accessibilityLabel={`Quitar cuota ${index + 1}`} onPress={() => setInstallments((all) => all.filter((x) => x.id !== item.id))} tone="secondary" /></View>)}<AppButton disabled={busy} label="Agregar cuota" onPress={() => setInstallments((all) => [...all, { amount: '', dueOn: '', id: createOperationId() }])} tone="secondary" /></View> : null}
       </AppCard>
       {preview.kind === 'ready' ? <View style={styles.metrics}><MetricTile label="Bruto provisional" value={formatMoney(preview.grossCents)} /><MetricTile label="Flete provisional" value={formatMoney(preview.freightCents)} /><MetricTile label="Descuentos" value={formatMoney(preview.discountsCents)} /><MetricTile label="Total provisional" value={formatMoney(preview.totalCents)} /></View> : null}
       <View style={styles.actions}><AppButton disabled={busy} label={busy ? 'Confirmando…' : 'Revisar y confirmar'} onPress={requestConfirmation} /></View>

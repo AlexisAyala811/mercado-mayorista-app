@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { emptyLotDraft, formatPreviewMoney, lotTitle, type LotDraft, type PurchaseLot, type PurchasePreview } from '@/domain/reception/purchase-preview';
 import { formatKilograms } from '@/domain/reception/whole-kilograms';
@@ -25,7 +26,7 @@ export function SettlementLots({ lots, drafts, preview, disabled, onChangeLot }:
         <View style={styles.equation}>
           <View style={styles.quantity}><Text style={styles.quantityText}>{quantity}</Text></View>
           <Text style={styles.multiply}>×</Text>
-          <View style={styles.rate}><FormField editable={!disabled} label={draft.priceBasis === 'kilogram' ? `Precio por kilogramo, lote ${lot.letter} (S/)` : `Precio por saco, lote ${lot.letter} (S/)`} keyboardType="decimal-pad" value={draft.unitPrice} onChangeText={(value) => onChangeLot(lot.key, 'unitPrice', value)} placeholder="0.00" /></View>
+          <View style={styles.rate}><FormField editable={!disabled} label={draft.priceBasis === 'kilogram' ? `Precio por kilogramo, lote ${lot.letter} (S/)` : `Precio por saco, lote ${lot.letter} (S/)`} keyboardType="decimal-pad" value={draft.unitPrice} onChangeText={(value) => onChangeLot(lot.key, 'unitPrice', value)} placeholder="0" /></View>
         </View>
         <FormField editable={!disabled} label={`Nombre del lote ${lot.letter} (opcional)`} value={draft.name} onChangeText={(value) => onChangeLot(lot.key, 'name', value)} maxLength={60} placeholder={`Lote ${lot.letter}`} />
         <AmountLine label={`Importe del lote ${lot.letter}`} value={lotAmount ? formatPreviewMoney(lotAmount) : 'Pendiente'} />
@@ -44,7 +45,7 @@ export function SettlementFreight({ values, preview, disabled, onChange }: {
   return <View style={styles.freight}>
     <View style={styles.options}>{([['none', 'Sin flete'], ['kilogram', 'Por kilogramo'], ['sack', 'Por saco']] as const).map(([value, label]) => <AppButton key={value} disabled={disabled} label={label} accessibilityLabel={`Flete: ${label.toLowerCase()}`} accessibilityRole="radio" accessibilityState={{ checked: values.freightBasis === value }} tone={values.freightBasis === value ? 'primary' : 'secondary'} onPress={() => onChange('freightBasis', value)} />)}</View>
     {values.freightBasis !== 'none' ? <>
-      <FormField editable={!disabled} label="Tarifa de flete (S/)" keyboardType="decimal-pad" value={values.freightRate} onChangeText={(value) => onChange('freightRate', value)} placeholder="0.00" />
+      <FormField editable={!disabled} label="Tarifa de flete (S/)" keyboardType="decimal-pad" value={values.freightRate} onChangeText={(value) => onChange('freightRate', value)} placeholder="0" />
       <Text style={styles.label}>¿Quién asume el flete?</Text>
       <View style={styles.options}>{([['provider', 'Se descuenta al proveedor'], ['wholesaler', 'Lo paga el Mayorista']] as const).map(([value, label]) => <AppButton key={value} disabled={disabled} label={label} accessibilityRole="radio" accessibilityState={{ checked: values.freightChargedTo === value }} tone={values.freightChargedTo === value ? 'primary' : 'secondary'} onPress={() => onChange('freightChargedTo', value)} />)}</View>
       <AmountLine label={values.freightChargedTo === 'provider' ? 'Flete descontado' : 'Flete a cargo del Mayorista (informativo)'} value={freight} />

@@ -41,11 +41,11 @@ it('keeps compact settlement money guarded and removes an invalidated preview at
   expect(useWindowDimensions()).toMatchObject({ width: 1280, fontScale: 2 });
   expect(control(root, 'Confirmar liquidación').props.disabled).toBe(true);
   await act(async () => { control(root, 'Precio por kilogramo, lote A (S/)').props.onChangeText('2.50'); });
-  expect(root.root.findAll(node => node.props.accessibilityLabel === 'Total líquido provisional: S/ 125.00')).not.toHaveLength(0);
+  expect(root.root.findAll(node => node.props.accessibilityLabel === 'Total líquido provisional: S/ 125')).not.toHaveLength(0);
   expect(control(root, 'Confirmar liquidación').props.disabled).toBe(false);
   await act(async () => { control(root, 'Otros descuentos (S/)').props.onChangeText('126'); });
   expect(control(root, 'Confirmar liquidación').props.disabled).toBe(true);
-  expect(root.root.findAll(node => node.props.accessibilityLabel === 'Total líquido provisional: S/ 125.00')).toHaveLength(0);
+  expect(root.root.findAll(node => node.props.accessibilityLabel === 'Total líquido provisional: S/ 125')).toHaveLength(0);
   expect(mockSubmit).not.toHaveBeenCalled();
 });
 

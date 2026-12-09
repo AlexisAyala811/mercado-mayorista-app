@@ -87,7 +87,7 @@ describe('login with the quick operator selection', () => {
     await act(async () => root.unmount());
   });
 
-  it('sends the choice of «Mantener estación activa» and hides the selection when nobody signed in yet', async () => {
+  it('sends the choice of «Recordar mi usuario en esta tablet» and hides the selection when nobody signed in yet', async () => {
     const onSubmit = jest.fn();
     let root!: ReactTestRenderer;
     await act(async () => { root = create(<LoginScreen onSubmit={onSubmit} />); });

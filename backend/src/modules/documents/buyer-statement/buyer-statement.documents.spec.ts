@@ -45,25 +45,25 @@ describe('buyer statement view', () => {
       { label: 'Documento', value: expect.stringMatching(/^EC-20261030-/) },
     ]);
     expect(result.summary).toEqual([
-      { label: 'Total adeudado', value: 'S/ 400.00', strong: true },
-      { label: 'Monto vencido', value: 'S/ 200.00' },
-      { label: 'Próximo vencimiento', value: '15/11/2026 · S/ 200.00' },
+      { label: 'Total adeudado', value: 'S/ 400', strong: true },
+      { label: 'Monto vencido', value: 'S/ 200' },
+      { label: 'Próximo vencimiento', value: '15/11/2026 · S/ 200' },
     ]);
     expect(result.sales[0]).toEqual({
       heading: 'Venta V-33333330 · 15/10/2026',
       rows: [
-        { label: 'Importe', value: 'S/ 800.00' },
-        { label: 'Abonos', value: 'S/ 300.00' },
-        { label: 'Devoluciones', value: 'S/ 100.00' },
-        { label: 'Saldo', value: 'S/ 400.00', strong: true },
+        { label: 'Importe', value: 'S/ 800' },
+        { label: 'Abonos', value: 'S/ 300' },
+        { label: 'Devoluciones', value: 'S/ 100' },
+        { label: 'Saldo', value: 'S/ 400', strong: true },
       ],
       installments: [
         {
           label: 'Vence 29/10/2026 · VENCIDA',
-          value: 'S/ 200.00',
+          value: 'S/ 200',
           overdue: true,
         },
-        { label: 'Vence 15/11/2026', value: 'S/ 200.00', overdue: false },
+        { label: 'Vence 15/11/2026', value: 'S/ 200', overdue: false },
       ],
     });
     expect(result.notice).toBe(STATEMENT_NOTICE);
@@ -74,7 +74,7 @@ describe('buyer statement view', () => {
       buildBuyerStatement({ ...input(), accounts: [] }),
     );
     expect(empty.emptyMessage).toBe('Sin saldo pendiente.');
-    expect(empty.summary[0]!.value).toBe('S/ 0.00');
+    expect(empty.summary[0]!.value).toBe('S/ 0');
     expect(empty.summary[2]!.value).toBe('—');
     expect(JSON.stringify(view())).not.toMatch(
       /l[ií]mite|cr[eé]dito disponible/i,

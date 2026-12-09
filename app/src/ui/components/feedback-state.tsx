@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { AppButton } from '@/ui/components/app-button';
-import { color, radius, spacing, typography } from '@/ui/tokens';
+import { color, spacing, typography } from '@/ui/tokens';
 
 type FeedbackTone = 'neutral' | 'error' | 'success' | 'warning';
 
@@ -27,8 +28,7 @@ export function FeedbackState({ actionLabel, message, onAction, title, tone = 'n
     <View
       accessibilityLiveRegion="polite"
       accessibilityRole="summary"
-      style={[styles.container, { backgroundColor: activeTone.backgroundColor }]}>
-      <View style={[styles.marker, { backgroundColor: activeTone.accentColor }]} />
+      style={styles.container}>
       <View style={styles.content}>
         <Text style={[styles.title, { color: activeTone.accentColor }]}>{title}</Text>
         <Text style={styles.message}>{message}</Text>
@@ -39,8 +39,9 @@ export function FeedbackState({ actionLabel, message, onAction, title, tone = 'n
 }
 
 const styles = StyleSheet.create({
-  container: { borderRadius: radius.lg, flexDirection: 'row', gap: spacing.md, padding: spacing.lg },
-  marker: { borderRadius: radius.sm, width: 6 },
+  // Spec 031 (RQ-31-01): a notice is text on the screen's background, its
+  // title in the colour of the tone; no tinted box or side bar.
+  container: { paddingVertical: spacing.md },
   content: { flex: 1, gap: spacing.sm },
   title: { ...typography.body, fontWeight: '700' },
   message: { color: color.textSecondary, ...typography.bodySmall },

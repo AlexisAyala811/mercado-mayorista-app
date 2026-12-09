@@ -43,8 +43,10 @@ describe('bottom bar', () => {
     expect(mockReplace).toHaveBeenLastCalledWith('/home');
     await act(async () => barButton(root, 'Menú principal').props.onPress());
     expect(mockReplace).toHaveBeenCalledTimes(2);
-    // CL-ST18: «Siguiente» keeps its place, disabled, when the screen has no step.
-    expect(barButton(root, 'Siguiente').props.disabled).toBe(true);
+    // Spec 030 (H02): without a step there is no «Siguiente» at all. Spec 031
+    // (CL-31-07): the capsule keeps «→» in its place, dimmed and disabled.
+    expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Siguiente')).toHaveLength(0);
+    expect(barButton(root, 'Sin paso siguiente').props.disabled).toBe(true);
   });
 
   it('uses the step back and the step action a screen declares, with their disabled state', async () => {
@@ -73,6 +75,25 @@ describe('bottom bar', () => {
     expect(mockBack).not.toHaveBeenCalled();
   });
 
+  // Spec 031 (CL-31-02, CL-31-07): in Anote the summary of what is saved sits
+  // beside the capsule.
+  it('shows the summary of the step beside its action and updates it', async () => {
+    function Sheet({ summary }: { summary?: string }) {
+      useBottomNav({ next: { label: 'Guardar compra', onPress: jest.fn(), summary } });
+      return null;
+    }
+    let root!: ReactTestRenderer;
+    await act(async () => {
+      root = create(withChrome(<Sheet />));
+    });
+    expect(root.root.findAll((node) => node.props.testID === 'bottom-nav-summary')).toHaveLength(0);
+    await act(async () => {
+      root.update(withChrome(<Sheet summary="3 sacos · 316 kg · S/ 1,565.00" />));
+    });
+    const summary = root.root.findAll((node) => typeof node.type === 'string' && node.props.testID === 'bottom-nav-summary');
+    expect(summary.map((node) => node.props.accessibilityLabel)).toEqual(['Resumen: 3 sacos · 316 kg · S/ 1,565.00']);
+  });
+
   it('keeps the bar of the surrounding screen when a nested part declares nothing, and restores the default on unmount', async () => {
     const review = jest.fn();
     function Flow({ nested, mounted = true }: { nested: boolean; mounted?: boolean }) {
@@ -97,18 +118,23 @@ describe('bottom bar', () => {
 
 // Spec 011 (RQ-ST03, CL-ST18).
 describe('header', () => {
-  it('shows the user with the role, the title with its module pill and, on the menu, the brand', async () => {
+  // Spec 030 (H10): the module pill is no longer drawn next to the title.
+  it('shows the user with the role, the title without a module pill and, on the menu, the brand', async () => {
     const root = await render(<AppHeader eyebrow="VENTA · COBRANZAS" subtitle="Saldos por cobrar" title="Cobranzas" />);
     expect(root.root.findAll((node) => node.props.testID === 'brand-mark')).toHaveLength(0);
-    expect(texts(root)).toEqual(expect.arrayContaining(['VENTA · COBRANZAS', 'Cobranzas', 'Saldos por cobrar', 'mayorista']));
+    expect(texts(root)).toEqual(expect.arrayContaining(['Cobranzas', 'mayorista']));
+    // Spec 031 (RQ-31-04): no slogan under the title.
+    expect(texts(root)).not.toContain('Saldos por cobrar');
+    expect(texts(root)).not.toContain('VENTA · COBRANZAS');
     expect(root.root.findAll((node) => node.type === Text && node.props.accessibilityRole === 'header')[0]!.props.children).toBe('Cobranzas');
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Usuario: mayorista').length).toBeGreaterThan(0);
     await act(async () => root.update(withChrome(<AppHeader title="Menú principal" variant="brand" />, 'mayorista')));
     expect(root.root.findAll((node) => node.props.testID === 'brand-mark').length).toBeGreaterThan(0);
-    expect(texts(root)).toEqual(expect.arrayContaining(['MAÑAY', 'GESTIÓN COMERCIAL DE PAPA']));
+    expect(texts(root)).toEqual(expect.arrayContaining(['MAÑAY', 'Gestión comercial de papa']));
   });
 
-  it('shows the state of the queue next to the user and opens it from the chip', async () => {
+  // Spec 030 (H03): the connection is shown once, in the chip, not next to the user.
+  it('shows the state of the queue once, in the chip, and opens it from there', async () => {
     const open = jest.fn();
     let root!: ReactTestRenderer;
     const header = (tone: 'ok' | 'pending' | 'warning', title: string, detail: string) => (
@@ -119,11 +145,12 @@ describe('header', () => {
       </SafeAreaProvider>
     );
     await act(async () => { root = create(header('ok', 'En línea', 'Sincronizado')); });
-    expect(texts(root)).toEqual(expect.arrayContaining(['En línea', 'En línea · Sincronizado', 'Mayorista']));
+    expect(texts(root)).toEqual(expect.arrayContaining(['En línea · Sincronizado', 'Mayorista']));
+    expect(texts(root)).not.toContain('En línea');
     await act(async () => root.root.findAll((node) => node.props.testID === 'sync-chip' && typeof node.props.onPress === 'function')[0]!.props.onPress());
     expect(open).toHaveBeenCalledTimes(1);
     await act(async () => root.update(header('warning', 'No se pudieron recuperar los pendientes', 'Revisar')));
-    expect(texts(root)).toEqual(expect.arrayContaining(['Revisar', 'No se pudieron recuperar los pendientes · Revisar']));
+    expect(texts(root)).toEqual(expect.arrayContaining(['No se pudieron recuperar los pendientes · Revisar']));
     expect(texts(root)).not.toContain('En línea · Sincronizado');
   });
 });

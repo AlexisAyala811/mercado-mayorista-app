@@ -1,6 +1,7 @@
 import { useVisualStyles, type VisualPalette } from '@/ui/visual-theme';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { spacing, typography } from '@/ui/tokens';
 import { reportVisual } from '@/ui/report-tokens';

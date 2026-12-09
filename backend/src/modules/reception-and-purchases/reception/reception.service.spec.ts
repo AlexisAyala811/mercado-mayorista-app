@@ -70,4 +70,19 @@ describe('ReceptionService', () => {
     );
     expect(transaction).not.toHaveBeenCalled();
   });
+
+  // Spec 031 (CL-31-19): a retry without a driver returns the reception saved without one.
+  it("returns the same reception when retried without a driver", async () => {
+    const { existing, service, transaction } = retryFixture();
+    existing.driverName = null as unknown as string;
+    const result = await service.create(identity, { ...input, driverName: "  " });
+    expect(result).toBe(existing);
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it("rejects a retry that adds a driver the first request did not have", async () => {
+    const { existing, service } = retryFixture();
+    existing.driverName = null as unknown as string;
+    await expect(service.create(identity, input)).rejects.toThrow(ConflictException);
+  });
 });

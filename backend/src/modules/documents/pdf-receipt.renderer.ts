@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit';
+import { receiptDisplayDate } from './receipt-date.js';
 
-import { formatMoney } from '../../platform/common/domain/format-money.js';
+import { exactDecimal, formatMoney } from '../../platform/common/domain/format-money.js';
 
 export interface ReceiptLine {
   description: string;
@@ -54,7 +55,7 @@ export function renderReceiptPdf(receipt: ReceiptDocument): Promise<Buffer> {
       });
     document.fillColor('#111827').moveDown(1.25).font('Helvetica').fontSize(10);
     labelValue(document, 'Código', receipt.identifier);
-    labelValue(document, 'Fecha', receipt.date);
+    labelValue(document, 'Fecha', receiptDisplayDate(receipt.date));
     labelValue(document, 'Operación del cliente', receipt.operationId);
     labelValue(document, receipt.counterpartyLabel, receipt.counterpartyName);
 
@@ -114,4 +115,4 @@ function labelValue(
 }
 
 // Kept as a re-export so the existing imports of the renderer keep working.
-export { formatMoney };
+export { exactDecimal, formatMoney };

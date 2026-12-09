@@ -31,14 +31,14 @@ it('applies a preset only on selection and preserves manual dates as custom', as
     await act(async () => { control('Período').props.onPress(); });
     const dialog = root.root.findAll(node => node.props.title === 'Seleccionar período')[0];
     await act(async () => { dialog.props.onSelect({ id: 'previous-month', label: 'Mes anterior' }); });
-    expect(control('Desde').props.value).toBe('2029-12-01');
-    expect(control('Hasta').props.value).toBe('2029-12-31');
-    await act(async () => { control('Desde').props.onChangeText('2029-12-12'); });
+    expect(control('Desde').props.value).toBe('01/12/2029');
+    expect(control('Hasta').props.value).toBe('31/12/2029');
+    await act(async () => { control('Desde').props.onChangeText('12/12/2029'); });
     expect(control('Período').props.value).toBe('Personalizado');
-    expect(control('Desde').props.value).toBe('2029-12-12');
+    expect(control('Desde').props.value).toBe('12/12/2029');
     await act(async () => { control('Restablecer período').props.onPress(); });
-    expect(control('Desde').props.value).toBe('2030-01-01');
-    expect(control('Hasta').props.value).toBe('2030-01-15');
+    expect(control('Desde').props.value).toBe('01/01/2030');
+    expect(control('Hasta').props.value).toBe('15/01/2030');
     expect(commercialSummary).not.toHaveBeenCalled();
   } finally { await act(async () => { root?.unmount(); }); jest.useRealTimers(); }
 });
@@ -52,16 +52,16 @@ it('starts a new report in the current month after midnight without changing an 
   try {
     await act(async () => { first = create(<ReportsScreen autoQuery={false} />); });
     const field = (root: ReactTestRenderer, label: string) => root.root.findAll(node => node.props.label === label)[0];
-    expect(field(first!, 'Desde').props.value).toBe('2030-09-01');
-    expect(field(first!, 'Hasta').props.value).toBe('2030-09-30');
-    await act(async () => { field(first!, 'Desde').props.onChangeText('2030-08-15'); });
+    expect(field(first!, 'Desde').props.value).toBe('01/09/2030');
+    expect(field(first!, 'Hasta').props.value).toBe('30/09/2030');
+    await act(async () => { field(first!, 'Desde').props.onChangeText('15/08/2030'); });
     jest.setSystemTime(new Date(2030, 9, 1, 0, 5));
     await act(async () => { first!.update(<ReportsScreen autoQuery={false} />); });
-    expect(field(first!, 'Desde').props.value).toBe('2030-08-15');
-    expect(field(first!, 'Hasta').props.value).toBe('2030-09-30');
+    expect(field(first!, 'Desde').props.value).toBe('15/08/2030');
+    expect(field(first!, 'Hasta').props.value).toBe('30/09/2030');
     await act(async () => { second = create(<ReportsScreen autoQuery={false} />); });
-    expect(field(second!, 'Desde').props.value).toBe('2030-10-01');
-    expect(field(second!, 'Hasta').props.value).toBe('2030-10-01');
+    expect(field(second!, 'Desde').props.value).toBe('01/10/2030');
+    expect(field(second!, 'Hasta').props.value).toBe('01/10/2030');
     expect(commercialSummary).not.toHaveBeenCalled();
   } finally {
     await act(async () => { first?.unmount(); second?.unmount(); });

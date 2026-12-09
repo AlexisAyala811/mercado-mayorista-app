@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { formatLocalDateInput, isValidCivilDate } from '@/domain/shared/date';
 import { SymbolView } from '@/ui/components/symbol';
@@ -18,7 +19,7 @@ const weekDays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const addDays = (date: Date, days: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 const parse = (value: string) => (isValidCivilDate(value) ? new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10))) : new Date());
 
-// Date chosen with a tap instead of typing «aaaa-mm-dd» (spec 011, CL-ST25):
+// Date chosen with a tap instead of typing it (spec 011, CL-ST25):
 // «Hoy» and «Mañana» first, then a month calendar. No native module needed.
 export function DateDialog({ onCancel, onPick, title, value, visible }: Props) {
   const selected = parse(value);
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
   title: { color: '#0F172A', fontSize: 18, fontWeight: '700' },
   icon: { alignItems: 'center', height: touchTarget, justifyContent: 'center', width: touchTarget },
   quick: { flexDirection: 'row', gap: 10, paddingVertical: 4 },
-  quickButton: { alignItems: 'center', backgroundColor: '#ECFDF5', borderColor: '#A7F3D0', borderRadius: 10, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: touchTarget },
+  quickButton: { alignItems: 'center', backgroundColor: '#F0FDF4', borderColor: '#A7F3D0', borderRadius: 10, borderWidth: 1, flex: 1, justifyContent: 'center', minHeight: touchTarget },
   quickText: { color: accent.emerald.pillInk, fontSize: 15, fontWeight: '700' },
   monthRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   month: { color: '#0F172A', fontSize: 16, fontWeight: '700' },
@@ -95,8 +96,8 @@ const styles = StyleSheet.create({
   weekDay: { color: '#556275', flex: 1, fontSize: 12, fontWeight: '700', textAlign: 'center' },
   day: { alignItems: 'center', aspectRatio: 1, borderRadius: 22, flex: 1, justifyContent: 'center', maxHeight: 44 },
   dayText: { color: '#0F172A', fontSize: 15 },
-  today: { borderColor: '#047857', borderWidth: 1 },
-  selected: { backgroundColor: '#047857' },
+  today: { borderColor: '#16302B', borderWidth: 1 },
+  selected: { backgroundColor: '#16302B' },
   selectedText: { color: '#FFFFFF', fontWeight: '700' },
   pressed: { opacity: 0.6 },
 });

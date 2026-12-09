@@ -85,6 +85,7 @@ const nextAction = () => mockBottomNav.mock.calls.at(-1)![0].next as { label: st
 describe('grid of sacks', () => {
   it.each([
     ['tablet', 1280, sheetColumns],
+    ['narrow tablet', 900, mediumSheetColumns],
     ['phone', 412, narrowSheetColumns],
     // Spec 035: upright tablet and phone on its side.
     ['upright tablet', 800, mediumSheetColumns],
@@ -121,6 +122,20 @@ describe('grid of sacks', () => {
     expect(handlers.onSelectVariety).toHaveBeenCalledTimes(1);
   });
 
+  // Spec 031 (CL-31-21): two lots of one variety, each with its quality and its sacks.
+  it('keeps the sacks of each quality of one variety in its own lot', async () => {
+    const varieties = [{ id: 'v1|q1', name: 'Canchán', lotKey: 'v1|q1', quality: 'Primera' }, { id: 'v1', name: 'Canchán' }];
+    const sacks = [...cells(2), ...cells(3, 'v1', 3).map((sack) => ({ ...sack, lotKey: 'v1|q1' }))];
+    const root = await render({ activeVarietyId: 'v1|q1', sacks, varieties });
+    expect(labelled(root, 'Lote A: Canchán · Primera, 3 sacos')).toHaveLength(1);
+    expect(labelled(root, 'Lote B: Canchán, 2 sacos')).toHaveLength(1);
+    expect(drawnSacks(root)).toEqual(expect.arrayContaining([3, 4, 5]));
+    expect(drawnSacks(root)).not.toContain(1);
+    await act(async () => { input(root, 'Número del saco').props.onChangeText('1'); });
+    await act(async () => { button(root, 'Ir al saco').props.onPress(); });
+    expect(handlers.onSelectVariety).toHaveBeenCalledWith('v1');
+  });
+
   it('shows the gross weight in the cell and corrects it in place with the tare of the capture bar', async () => {
     const root = await render({ sacks: cells(7).map((sack) => ({ ...sack, grossDisplay: '51' })) });
     // CL-ST20: the cell shows the gross weight as typed, like the mockup.
@@ -155,26 +170,31 @@ describe('lots, freight and settlement on the same screen', () => {
   it('recalculates provisional money per kilogram and saves only when it is ready', async () => {
     const root = await render();
     expect(nextAction()).toMatchObject({ label: 'Guardar compra', disabled: true });
-    expect(button(root, 'Guardar compra').props.disabled).toBe(true);
+    // Spec 031 (CL-31-02): one «Guardar», in the strip, beside what it saves.
+    expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Guardar compra')).toHaveLength(0);
+    // Spec 031 (CL-31-09): the summary and the step carry the mode.
+    expect(nextAction()).toMatchObject({ summary: 'COMPRA · 1 saco · 50 kg · Pendiente', tone: 'purchase' });
+    expect(root.root.findAll((node) => typeof node.type === 'string' && node.props.testID === 'anote-mode' && node.props.accessibilityLabel === 'Modo compra')).toHaveLength(1);
+    // Spec 031 (CL-31-20): what is being done, in the middle of the band.
+    expect(root.root.findAll((node) => typeof node.type === 'string' && node.props.testID === 'anote-mode-phrase').map((node) => node.props.children)).toEqual(['Compramos papa al productor']);
     await act(async () => { input(root, 'Precio por kilogramo, lote A (S/)').props.onChangeText('2.50'); });
-    expect(labelled(root, 'Importe del lote A: S/ 125.00')).not.toHaveLength(0);
-    expect(labelled(root, 'Total neto a liquidar: S/ 125.00')).not.toHaveLength(0);
+    expect(labelled(root, 'Importe del lote A: S/ 125')).not.toHaveLength(0);
+    expect(labelled(root, 'Total neto a liquidar: S/ 125')).not.toHaveLength(0);
+    expect(nextAction()).toMatchObject({ summary: 'COMPRA · 1 saco · 50 kg · S/ 125' });
     // CL-ST28: as in the sale, the price is per kilogram only.
     expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Lote A: por saco')).toHaveLength(0);
     expect(handlers.onSave).not.toHaveBeenCalled();
     expect(nextAction().disabled).toBe(false);
-    await act(async () => { button(root, 'Guardar compra').props.onPress(); });
     await act(async () => { nextAction().onPress(); });
-    expect(handlers.onSave).toHaveBeenCalledTimes(2);
+    expect(handlers.onSave).toHaveBeenCalledTimes(1);
   });
 
   it('removes a stale total and blocks saving when deductions exceed the gross amount', async () => {
     const root = await render();
     await act(async () => { input(root, 'Precio por kilogramo, lote A (S/)').props.onChangeText('2.50'); });
     await act(async () => { input(root, 'Otros descuentos (S/)').props.onChangeText('126'); });
-    expect(labelled(root, 'Total neto a liquidar: S/ 125.00')).toHaveLength(0);
+    expect(labelled(root, 'Total neto a liquidar: S/ 125')).toHaveLength(0);
     expect(labelled(root, 'Total neto a liquidar: Pendiente')).not.toHaveLength(0);
-    expect(button(root, 'Guardar compra').props.disabled).toBe(true);
     expect(nextAction().disabled).toBe(true);
   });
 
@@ -196,11 +216,11 @@ describe('lots, freight and settlement on the same screen', () => {
     await act(async () => { input(root, 'Precio por kilogramo, lote A (S/)').props.onChangeText('2.50'); });
     await act(async () => { button(root, 'Flete: por sacos').props.onPress(); });
     await act(async () => { input(root, 'Tarifa de flete (S/)').props.onChangeText('5'); });
-    expect(labelled(root, 'Subtotal de flete: S/ 5.00')).not.toHaveLength(0);
-    expect(labelled(root, 'Total neto a liquidar: S/ 120.00')).not.toHaveLength(0);
+    expect(labelled(root, 'Subtotal de flete: S/ 5')).not.toHaveLength(0);
+    expect(labelled(root, 'Total neto a liquidar: S/ 120')).not.toHaveLength(0);
     await act(async () => { button(root, 'Lo paga el Mayorista').props.onPress(); });
-    expect(labelled(root, 'Flete a cargo del Mayorista (no se descuenta): S/ 5.00')).not.toHaveLength(0);
-    expect(labelled(root, 'Total neto a liquidar: S/ 125.00')).not.toHaveLength(0);
+    expect(labelled(root, 'Flete a cargo del Mayorista (no se descuenta): S/ 5')).not.toHaveLength(0);
+    expect(labelled(root, 'Total neto a liquidar: S/ 125')).not.toHaveLength(0);
   });
 
   it('locks the provider data once the reception exists and offers Limpiar registro only before', async () => {
@@ -222,8 +242,8 @@ describe('lots, freight and settlement on the same screen', () => {
     const add = root.root.findAll((node) => node.props.accessibilityLabel === 'Añadir lote o variedad' && typeof node.props.disabled === 'boolean')[0]!;
     expect(add.props.disabled).toBe(true);
     expect(add.props.accessibilityHint).toBe('Las variedades se eligen antes del primer saco.');
-    expect(labelled(root, 'Peruanita: sin sacos, S/ 0.00')).not.toHaveLength(0);
-    expect(labelled(root, 'Canchán: sin sacos, S/ 0.00')).toHaveLength(0);
+    expect(labelled(root, 'Peruanita: sin sacos, S/ 0')).not.toHaveLength(0);
+    expect(labelled(root, 'Canchán: sin sacos, S/ 0')).toHaveLength(0);
   });
 
   it('never draws a scale, an automatic load or the removal of a sack', async () => {
@@ -239,7 +259,7 @@ describe('improvements brought from the sale (CL-ST27)', () => {
     expect(drawnSacks(root)).toHaveLength(3);
     expect(labelled(root, 'Peso bruto (kg)')).not.toHaveLength(0);
     expect(blanks).toHaveLength(6);
-    expect(root.root.findAll((node) => typeof node.type === 'string' && [node.props.children].flat().join('') === '3 de 10 sacos registrados')).not.toHaveLength(0);
+    expect(root.root.findAll((node) => typeof node.type === 'string' && [node.props.children].flat().join('') === '3 de 10 sacos')).not.toHaveLength(0);
     // With the weighing closed there is nothing left to type.
     const closed = await render({ sacks: cells(3), weighingLocked: true });
     expect(closed.root.findAll((node) => /^sack-blank-\d+$/.test(String(node.props.testID ?? '')))).toHaveLength(0);
@@ -256,33 +276,58 @@ describe('improvements brought from the sale (CL-ST27)', () => {
   it('picks the date in a calendar before the reception exists and offers the quick load', async () => {
     const onQuickLoad = jest.fn();
     const root = await render({ detailsLocked: false, onQuickLoad });
-    await act(async () => { button(root, 'Fecha de acopio: 2026-11-09').props.onPress(); });
+    await act(async () => { button(root, 'Fecha de acopio: 09/11/2026').props.onPress(); });
     await act(async () => { button(root, '10 de noviembre de 2026').props.onPress(); });
     expect(handlers.onChangeDetail).toHaveBeenCalledWith('date', '2026-11-10');
-    await act(async () => { button(root, 'Carga rápida de 10 sacos a 50 kilos').props.onPress(); });
+    await act(async () => { button(root, 'Carga rápida de 10 sacos a 100 kilos').props.onPress(); });
     expect(onQuickLoad).toHaveBeenCalledTimes(1);
+    // Spec 031 (CL-31-08): «− Eliminar rápido» only where sacks can be voided.
+    expect(root.root.findAll((node) => node.props.testID === 'purchase-quick-void')).toHaveLength(0);
+    const onQuickVoid = jest.fn();
+    const voiding = await render({ onQuickLoad, onQuickVoid, quickVoidCount: 4 });
+    await act(async () => { button(voiding, 'Eliminar rápido los últimos 4 sacos').props.onPress(); });
+    expect(onQuickVoid).toHaveBeenCalledTimes(1);
     // Once the reception exists the date is fixed.
     const locked = await render({ onQuickLoad });
-    expect(button(locked, 'Fecha de acopio: 2026-11-09').props.disabled).toBe(true);
+    expect(button(locked, 'Fecha de acopio: 09/11/2026').props.disabled).toBe(true);
+  });
+
+  // Spec 031 (CL-31-12): the ten sacks of «Carga rápida» show at once.
+  it('draws at once the sacks the quick load is still saving', async () => {
+    const pendingIds = (root: ReactTestRenderer) => root.root.findAll((node) => typeof node.props.testID === 'string' && node.props.testID.startsWith('sack-pending-') && node.props.accessibilityLabel).map((node) => node.props.testID as string).filter((id, index, all) => all.indexOf(id) === index);
+    const started = await render({ sacks: cells(3), quickLoadUntil: 13 });
+    expect(pendingIds(started)).toEqual(Array.from({ length: 10 }, (_, index) => `sack-pending-${index + 4}`));
+    expect(started.root.findAll((node) => node.props.accessibilityLabel === 'Saco 4: guardando 100 kilos')).not.toHaveLength(0);
+    expect(started.root.findAll((node) => node.props.testID === 'sack-draft')).toHaveLength(0);
+    // Each saved sack takes the place of a pending one; the total stays at 13.
+    const halfway = await render({ sacks: cells(8), quickLoadUntil: 13 });
+    expect(pendingIds(halfway)).toEqual(['sack-pending-9', 'sack-pending-10', 'sack-pending-11', 'sack-pending-12', 'sack-pending-13']);
+    const done = await render({ sacks: cells(13), quickLoadUntil: null });
+    expect(pendingIds(done)).toHaveLength(0);
+    expect(done.root.findAll((node) => node.props.testID === 'sack-draft')).not.toHaveLength(0);
   });
 });
 
-describe('× in every cell, as in the sale (CL-ST28)', () => {
-  it('clears the weight being typed, voids a weighed sack and keeps only digits', async () => {
+// Spec 031 (CL-31-09): a weighed sack has no × in its cell; it is voided from
+// its correction, with «Anular saco» in the row of the lot.
+describe('voiding a sack from its correction (CL-ST28, CL-31-09)', () => {
+  it('clears the weight being typed, keeps only digits and has no void in the cells', async () => {
     const onVoidSack = jest.fn();
     const root = await render({ gross: '45', onVoidSack });
     await act(async () => { button(root, 'Limpiar el peso del saco 2').props.onPress(); });
     expect(handlers.onGrossChange).toHaveBeenCalledWith('');
-    await act(async () => { button(root, 'Anular saco 1').props.onPress(); });
-    expect(onVoidSack).toHaveBeenCalledWith('sack-1');
+    expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Anular saco 1')).toHaveLength(0);
     await act(async () => { input(root, 'Peso bruto (kg)').props.onChangeText('4+5'); });
     expect(handlers.onGrossChange).toHaveBeenLastCalledWith('45');
-    // Empty cells draw the × too.
     expect(root.root.findAll((node) => typeof node.type === 'string' && /^sack-blank-\d+$/.test(String(node.props.testID ?? ''))).length).toBe(8);
   });
 
-  it('keeps the × of a weighed sack visible but disabled without connection', async () => {
-    const root = await render();
-    expect(button(root, 'Anular saco 1').props.disabled).toBe(true);
+  it('offers «Anular saco» while correcting a sack, disabled without connection', async () => {
+    const onVoidSack = jest.fn();
+    const root = await render({ editingSequence: 1, onVoidSack });
+    await act(async () => { button(root, 'Anular saco 1').props.onPress(); });
+    expect(onVoidSack).toHaveBeenCalledWith('sack-1');
+    const offline = await render({ editingSequence: 1 });
+    expect(button(offline, 'Anular saco 1').props.disabled).toBe(true);
   });
 });

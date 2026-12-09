@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SymbolView } from '@/ui/components/symbol';
-import { Keyboard, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { formatMoney } from '@/domain/reception/reception';
 import {
@@ -15,8 +16,9 @@ import {
 } from '@/domain/shared/history-cards';
 import { AppButton, EmptyState, FeedbackState, FormField, LoadingState, MetricTile } from '@/ui/components';
 import { CountChips } from '@/ui/components/count-chips';
-import { color, spacing, touchTarget, typography } from '@/ui/tokens';
+import { band, color, figureFontFamily, rule, spacing, typography, touchTarget } from '@/ui/tokens';
 import { DateDialog } from '@/features/sales/components/date-dialog';
+import { formatCivilDate } from '@/domain/shared/date';
 
 import { touchSlop } from '@/ui/touch';
 export type HistoryQuery = { from?: string; to?: string; search?: string };
@@ -28,7 +30,9 @@ type Props = {
   loadPage: (query: HistoryQuery, chip: HistoryChip, offset: number) => Promise<{ items: HistoryCard[]; total: number }>;
   loadSummary: (query: HistoryQuery) => Promise<HistorySummaryView>;
   onOpen: (card: HistoryCard) => void;
-  onSettle: (card: HistoryCard) => void;
+  // «Cobrar» of Ver ventas. Spec 031 (CL-31-15): Ver compras passes none, so
+  // it has no «Abonar»; payments to producers are registered in Deudas.
+  onSettle?: (card: HistoryCard) => void;
   disabled?: boolean;
   // Search, chip and page to restore when the list is shown again.
   initial?: HistoryListState;
@@ -69,6 +73,9 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
   const [error, setError] = useState<string | null>(null);
   const request = useRef(0);
   const purchase = kind === 'purchase';
+  // Spec 031 (RQ-31-03): one line per operation on a tablet; on a phone the
+  // columns wrap inside the row.
+  const wide = useWindowDimensions().width >= 1000;
 
   const run = useCallback((nextQuery: HistoryQuery, nextChip: HistoryChip, nextOffset: number, withSummary: boolean) => {
     const current = ++request.current;
@@ -150,15 +157,15 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
   const total = page?.total ?? 0;
   return (
     <View style={styles.container}>
-      <View style={[styles.toolbar, styles.toolbarRow]}>
+      <View style={styles.toolbar}>
           <View style={styles.searchRow}>
             <FormField accessibilityLabel={purchase ? "Buscar compras por proveedor" : "Buscar ventas por comprador"} appearance="search" autoComplete="off" autoCorrect={false} hideLabel importantForAutofill="no" label={purchase ? "Buscar compras" : "Buscar ventas"} leadingIcon="search" onChangeText={(value) => setDraft((current) => ({ ...current, search: value }))} placeholder={purchase ? "Buscar proveedor…" : "Buscar comprador…"} returnKeyType="search" value={draft.search} />
           </View>
           <View style={styles.dateChip}>
-            <Pressable accessibilityHint="Abre el calendario" accessibilityLabel={`Fecha: ${draft.from || 'todas'}`} accessibilityRole="button" disabled={disabled} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [styles.dateButton, pressed && styles.pressed]}>
-              <SymbolView fallback={null} name={{ android: 'calendar_month', ios: 'calendar', web: 'calendar_month' }} size={20} tintColor="#64748B" />
-              <Text style={styles.dateLabel}>FECHA:</Text>
-              <Text style={styles.dateValue}>{draft.from ? draft.from.split('-').reverse().join(' / ') : 'Todas'}</Text>
+            <Pressable accessibilityHint="Abre el calendario" accessibilityLabel={`Fecha: ${draft.from ? formatCivilDate(draft.from) : 'todas'}`} accessibilityRole="button" disabled={disabled} onPress={() => { Keyboard.dismiss(); setDateOpen(true); }} style={({ pressed }) => [styles.dateButton, pressed && styles.pressed]}>
+              <SymbolView fallback={null} name={{ android: 'calendar_month', ios: 'calendar', web: 'calendar_month' }} size={20} tintColor={color.textSecondary} />
+              <Text style={styles.dateLabel}>Fecha:</Text>
+              <Text style={styles.dateValue}>{draft.from ? formatCivilDate(draft.from) : 'Todas'}</Text>
             </Pressable>
             {draft.from ? (
               <Pressable accessibilityLabel="Quitar fecha" accessibilityRole="button" disabled={disabled} hitSlop={touchSlop(28, 32)} onPress={() => pickDate(null)} style={styles.dateClear}>
@@ -167,7 +174,7 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
             ) : null}
           </View>
           <CountChips chips={historyChips(kind, counts).map((item) => ({ ...item, tone: item.id === 'paid' ? 'success' : item.id === 'debt' ? 'danger' : 'neutral' }))} disabled={disabled || loading} onSelect={choose} selected={chip} />
-          {onNew ? <AppButton appearance="stitch-action" disabled={disabled} displayLabel={purchase ? '+ NUEVA COMPRA' : '+ NUEVA VENTA'} label={purchase ? 'Nueva compra' : 'Nueva venta'} onPress={onNew} stitchTone="success" /> : null}
+          {onNew ? <AppButton appearance="stitch-action" disabled={disabled} displayLabel={purchase ? '+ Nueva compra' : '+ Nueva venta'} label={purchase ? 'Nueva compra' : 'Nueva venta'} onPress={onNew} stitchTone="success" /> : null}
           {dateOpen ? <DateDialog onCancel={() => setDateOpen(false)} onPick={(value) => pickDate(value)} title={purchase ? 'Fecha de las compras' : 'Fecha de las ventas'} value={draft.from} visible /> : null}
         </View>
 
@@ -190,7 +197,12 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
       {!loading && page && !items.length ? (
         <EmptyState title="Sin resultados" message={purchase ? 'No hay compras que coincidan con la búsqueda y el filtro.' : 'No hay ventas que coincidan con la búsqueda y el filtro.'} />
       ) : null}
-      {!loading ? items.map((card) => <HistoryRow key={card.id} card={card} disabled={disabled} kind={kind} onEdit={onEdit} onOpen={onOpen} onSettle={onSettle} onTicket={onTicket} onVoid={onVoid} />) : null}
+      {!loading && items.length ? (
+        <View style={styles.table}>
+          {wide ? <HistoryHead purchase={purchase} /> : null}
+          {items.map((card, index) => <HistoryRow key={card.id} card={card} disabled={disabled} index={index} kind={kind} onEdit={onEdit} onOpen={onOpen} onSettle={onSettle} onTicket={onTicket} onVoid={onVoid} wide={wide} />)}
+        </View>
+      ) : null}
 
       {!loading && page && total > pageSize ? (
         <View style={styles.pager}>
@@ -202,75 +214,77 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
   );
 }
 
-const stateTone = {
-  debt: { tile: '#FEF2F2', tileBorder: '#FECACA', ink: '#B91C1C', pill: '#FEE2E2', pillInk: '#991B1B' },
-  paid: { tile: '#ECFDF5', tileBorder: '#A7F3D0', ink: '#047857', pill: '#D1FAE5', pillInk: '#065F46' },
-  unsettled: { tile: '#FFFBEB', tileBorder: '#FDE68A', ink: '#B45309', pill: '#FEF3C7', pillInk: '#92400E' },
-  voided: { tile: '#F8FAFC', tileBorder: '#E2E8F0', ink: '#475569', pill: '#E2E8F0', pillInk: '#334155' },
-} as const;
+// Spec 031 (RQ-31-03, CL-31-01): colour of the state, said in words and as
+// the colour of the balance; no tinted avatar, pill or framed amount.
+const stateInk = { debt: color.danger, paid: color.success, unsettled: color.warning, voided: color.textSecondary } as const;
 
-function HistoryRow({ card, disabled, kind, onEdit, onOpen, onSettle, onTicket, onVoid }: { card: HistoryCard; disabled: boolean; kind: HistoryKind; onEdit?: (card: HistoryCard) => void; onOpen: (card: HistoryCard) => void; onSettle: (card: HistoryCard) => void; onTicket?: (card: HistoryCard) => void; onVoid?: (card: HistoryCard) => void }) {
-  const state = historyStateLabel(kind, card.state);
-  const purchase = kind === 'purchase';
-  const debt = card.state === 'debt';
-  const palette = stateTone[card.state];
-  // With large text the blocks need more room and wrap to their own lines (T1190).
-  const grow = Math.min(Math.max(useWindowDimensions().fontScale, 1), 2);
+// Head of the table, once above the rows (tablet only; on a phone each row
+// wraps and names its own figures).
+function HistoryHead({ purchase }: { purchase: boolean }) {
   return (
-    <View style={[styles.row, !purchase && (debt ? styles.rowDebt : card.state === 'paid' ? styles.rowPaid : null)]} testID={`history-${card.id}`}>
-      <View style={[styles.party, { flexBasis: 240 * grow }]}>
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.avatar, { backgroundColor: palette.tile, borderColor: palette.tileBorder }]}>
-          <SymbolView fallback={null} name={{ android: 'person', ios: 'person.fill', web: 'person' }} size={24} tintColor={palette.ink} />
-        </View>
-        <View style={styles.partyCopy}>
-          {/* Purchases: pill next to the name; sales: pill with a dot under it (mockups). */}
-          <View style={[styles.nameLine, !purchase && styles.nameStack]}>
-            <Text numberOfLines={2} style={styles.name}>{card.party}</Text>
-            <View accessibilityLabel={`Estado: ${state}`} style={[styles.badge, { backgroundColor: palette.pill }]}>
-              {purchase ? null : <View style={[styles.badgeDot, { backgroundColor: palette.ink }]} />}
-              <Text numberOfLines={1} style={[styles.badgeText, { color: palette.pillInk }]}>{state}</Text>
-            </View>
-          </View>
-          <Text style={styles.meta}>{`#${card.id.slice(0, 8).toUpperCase()} • ${card.date}`}</Text>
-        </View>
-      </View>
-      <View style={[styles.facts, { flexBasis: 320 * grow }]}>
-        <Fact label="Variedad" value={historyVarieties(card)} />
-        <Fact accessibilityValue={historyVolume(card)} label="Volumen / peso" value={historyVolumeParts(card).sacks} after={historyVolumeParts(card).weight} />
-        <Fact
-          label={purchase ? 'Total / abonado' : 'Total / cobrado'}
-          note={debt ? (card.paidCents === '0' ? { text: purchase ? '(Sin abono previo)' : '(Sin adelanto)', tone: 'danger' } : { text: `(Ab. ${formatMoney(card.paidCents)})`, tone: 'success' }) : undefined}
-          value={card.totalCents === null ? 'Sin liquidar' : formatMoney(card.totalCents)}
-        />
-      </View>
-      {/* Voided or not settled: no payment to show (spec 011, RQ-ST05). */}
-      {debt || card.state === 'paid' ? (
-        <View style={[styles.amountBox, { backgroundColor: debt ? '#FEF2F2' : purchase ? '#FFFFFF' : '#ECFDF5', borderColor: debt ? '#FECACA' : purchase ? '#E2E8F0' : '#A7F3D0' }]}>
-          <Text style={[styles.amountLabel, { color: debt ? '#B91C1C' : '#556275' }]}>{debt ? (purchase ? 'SALDO PENDIENTE' : 'SALDO POR COBRAR') : purchase ? 'TOTAL PAGADO' : 'TOTAL COBRADO'}</Text>
-          <Text accessibilityLabel={`${debt ? 'Saldo' : 'Pagado'}: ${formatMoney(debt ? card.balanceCents : card.paidCents)}`} style={[styles.amount, { color: debt ? '#B91C1C' : '#047857' }]}>{formatMoney(debt ? card.balanceCents : card.paidCents)}</Text>
-        </View>
-      ) : (
-        <View style={[styles.amountBox, { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0' }]}>
-          <Text style={[styles.amountLabel, { color: '#556275' }]}>{card.state === 'voided' ? 'SIN EFECTO' : 'SIN LIQUIDAR'}</Text>
-          <Text style={[styles.amount, styles.noneText]}>—</Text>
-        </View>
-      )}
-      <View style={styles.actions}>
-          {debt && card.sourceId ? <AppButton accessibilityLabel={`${purchase ? 'Abonar' : 'Cobrar'} a ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel={purchase ? 'ABONAR / LIQUIDAR' : 'COBRAR / LIQUIDAR'} label={purchase ? 'Abonar' : 'Cobrar'} onPress={() => onSettle(card)} stitchTone="danger" /> : null}
-          {card.sourceId && onTicket && card.state !== 'voided' ? <AppButton accessibilityLabel={`Ver ticket de ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel={debt ? 'TICKET' : 'VER TICKET'} label="Ver ticket" onPress={() => onTicket(card)} stitchTone={debt ? 'neutral' : 'success'} tone="secondary" /> : null}
-          {!card.sourceId || card.state === 'voided' ? <AppButton accessibilityLabel={`Ver detalle de ${card.party}, ${card.date}, operación ${card.id}`} appearance="stitch-action" disabled={disabled} displayLabel="VER DETALLE" label="Ver detalle" onPress={() => onOpen(card)} stitchTone="success" tone="secondary" /> : null}
-          {onEdit && card.state !== 'voided' && card.sourceId ? <IconAction accessibilityLabel={`Editar ${purchase ? 'compra' : 'venta'} de ${card.party}`} disabled={disabled} icon="edit" onPress={() => onEdit(card)} /> : null}
-          {onVoid && card.state !== 'voided' ? <IconAction accessibilityLabel={`Anular ${purchase ? 'compra' : 'venta'} de ${card.party}`} danger disabled={disabled} icon="delete" onPress={() => onVoid(card)} /> : null}
-        </View>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[styles.row, styles.head]}>
+      <Text style={[styles.th, styles.colParty]}>{purchase ? 'Proveedor' : 'Comprador'}</Text>
+      <Text style={[styles.th, styles.colState]}>Estado</Text>
+      <Text style={[styles.th, styles.colVariety]}>Variedad</Text>
+      <Text style={[styles.th, styles.colVolume, styles.right]}>Sacos / kilos</Text>
+      <Text style={[styles.th, styles.colMoney, styles.right]}>Total</Text>
+      <Text style={[styles.th, styles.colMoney, styles.right]}>{purchase ? 'Saldo / pagado' : 'Saldo / cobrado'}</Text>
+      <Text style={[styles.th, styles.colActions]}> </Text>
     </View>
   );
 }
 
-// Square ✎ / 🗑 buttons of a purchase card.
+function HistoryRow({ card, disabled, index, kind, onEdit, onOpen, onSettle, onTicket, onVoid, wide }: { card: HistoryCard; disabled: boolean; index: number; kind: HistoryKind; onEdit?: (card: HistoryCard) => void; onOpen: (card: HistoryCard) => void; onSettle?: (card: HistoryCard) => void; onTicket?: (card: HistoryCard) => void; onVoid?: (card: HistoryCard) => void; wide: boolean }) {
+  const state = historyStateLabel(kind, card.state);
+  const purchase = kind === 'purchase';
+  const debt = card.state === 'debt';
+  const ink = stateInk[card.state];
+  const volume = historyVolumeParts(card);
+  const owed = debt || card.state === 'paid';
+  return (
+    <View style={[styles.row, !wide && styles.rowNarrow, index % 2 === 1 && styles.rowBand]} testID={`history-${card.id}`}>
+      <View style={[styles.colParty, styles.partyCopy]}>
+        <Text numberOfLines={1} style={styles.name}>{card.party}</Text>
+        <Text style={styles.meta}>{card.date}<Text style={styles.reference}>{`  ·  N.° ${card.id.slice(0, 8).toUpperCase()}`}</Text></Text>
+      </View>
+      <View accessibilityLabel={`Estado: ${state}`} style={[styles.colState, styles.state]}>
+        <View style={[styles.stateDot, { backgroundColor: ink }]} />
+        <Text numberOfLines={1} style={[styles.stateText, { color: ink }]}>{state}</Text>
+      </View>
+      <View accessibilityLabel={`Variedad: ${historyVarieties(card)}`} accessible style={styles.colVariety}>
+        <Text numberOfLines={1} style={styles.cell}>{historyVarieties(card)}</Text>
+      </View>
+      <View accessibilityLabel={`Volumen / peso: ${historyVolume(card)}`} accessible style={[styles.colVolume, styles.rightBox]}>
+        <Text style={styles.figure}>{volume.sacks}</Text>
+        {volume.weight ? <Text style={styles.figureSmall}>{volume.weight}</Text> : null}
+      </View>
+      <View accessibilityLabel={`${purchase ? 'Total / abonado' : 'Total / cobrado'}: ${card.totalCents === null ? 'Sin liquidar' : formatMoney(card.totalCents)}`} accessible style={[styles.colMoney, styles.rightBox]}>
+        <Text style={styles.figure}>{card.totalCents === null ? 'Sin liquidar' : formatMoney(card.totalCents)}</Text>
+      </View>
+      <View style={[styles.colMoney, styles.rightBox]}>
+        {owed ? (
+          <>
+            <Text accessibilityLabel={`${debt ? 'Saldo' : 'Pagado'}: ${formatMoney(debt ? card.balanceCents : card.paidCents)}`} style={[styles.figureStrong, { color: debt ? color.danger : color.success }]}>{formatMoney(debt ? card.balanceCents : card.paidCents)}</Text>
+            {debt ? <Text style={styles.figureSmall}>{card.paidCents === '0' ? (purchase ? 'Sin abono previo' : 'Sin adelanto') : `Ab. ${formatMoney(card.paidCents)}`}</Text> : null}
+          </>
+        ) : <Text style={[styles.figure, styles.none]}>—</Text>}
+      </View>
+      <View style={[styles.colActions, styles.actions]}>
+        {debt && card.sourceId && onSettle ? <AppButton accessibilityLabel={`${purchase ? 'Abonar' : 'Cobrar'} a ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel={purchase ? 'Abonar' : 'Cobrar'} label={purchase ? 'Abonar' : 'Cobrar'} onPress={() => onSettle(card)} stitchTone="brand" /> : null}
+        {card.sourceId && onTicket && card.state !== 'voided' ? <AppButton accessibilityLabel={`Ver ticket de ${card.party}, ${card.date}`} appearance="stitch-action" disabled={disabled} displayLabel="Ticket" label="Ver ticket" onPress={() => onTicket(card)} tone="secondary" /> : null}
+        {!card.sourceId || card.state === 'voided' ? <AppButton accessibilityLabel={`Ver detalle de ${card.party}, ${card.date}, operación ${card.id}`} appearance="stitch-action" disabled={disabled} displayLabel="Detalle" label="Ver detalle" onPress={() => onOpen(card)} tone="secondary" /> : null}
+        {onEdit && card.state !== 'voided' && card.sourceId ? <IconAction accessibilityLabel={`Editar ${purchase ? 'compra' : 'venta'} de ${card.party}`} disabled={disabled} icon="edit" onPress={() => onEdit(card)} /> : null}
+        {onVoid && card.state !== 'voided' ? <IconAction accessibilityLabel={`Anular ${purchase ? 'compra' : 'venta'} de ${card.party}`} danger disabled={disabled} icon="delete" onPress={() => onVoid(card)} /> : null}
+      </View>
+    </View>
+  );
+}
+
+// ✎ / 🗑 of a row: icons with a 48 px touch area, no frame.
 function IconAction({ accessibilityLabel, danger = false, disabled, icon, onPress }: { accessibilityLabel: string; danger?: boolean; disabled: boolean; icon: 'edit' | 'delete'; onPress: () => void }) {
   return (
     <Pressable accessibilityLabel={accessibilityLabel} accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.iconAction, pressed && styles.pressed]}>
-      <SymbolView fallback={null} name={{ android: icon, ios: icon === 'edit' ? 'pencil' : 'trash', web: icon }} size={20} tintColor={danger ? '#DC2626' : '#334155'} />
+      <SymbolView fallback={null} name={{ android: icon, ios: icon === 'edit' ? 'pencil' : 'trash', web: icon }} size={20} tintColor={danger ? color.danger : color.textSecondary} />
     </Pressable>
   );
 }
@@ -280,58 +294,51 @@ function todayInput() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-function Fact({ accessibilityValue, after, label, note, value }: { accessibilityValue?: string; after?: string; label: string; note?: { text: string; tone: 'success' | 'danger' }; value: string }) {
-  return (
-    <View accessibilityLabel={`${label}: ${accessibilityValue ?? value}${note ? ` ${note.text}` : ''}`} accessible style={styles.fact}>
-      <Text style={styles.factLabel}>{label.toUpperCase()}</Text>
-      <Text numberOfLines={2} style={styles.factValue}>{value}{after ? <Text style={styles.factAfter}>{` ${after}`}</Text> : null}</Text>
-      {note ? <Text style={[styles.factNote, { color: note.tone === 'success' ? '#047857' : '#B91C1C' }]}>{note.text}</Text> : null}
-    </View>
-  );
-}
+const figure = { fontFamily: figureFontFamily, fontVariant: ['tabular-nums' as const] };
 
+// Spec 031 (RQ-31-01, RQ-31-03): a toolbar without a frame and a table: a
+// strong rule under the head, thin rules between rows, alternate bands and
+// figures right-aligned in fixed columns.
 const styles = StyleSheet.create({
   container: { gap: spacing.md },
-  toolbar: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 12, padding: 16 },
-  search: { flexBasis: 260, flexGrow: 2, flexShrink: 1 },
-  date: { flexBasis: 140, flexGrow: 1, flexShrink: 1 },
-  toolbarActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chipRow: { alignItems: 'center', flexBasis: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
+  toolbar: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   note: { color: color.textSecondary, ...typography.bodySmall },
-  count: { color: '#556275', fontSize: 13, fontWeight: '500' },
-  row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 16 },
-  party: { alignItems: 'center', flexBasis: 240, flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 12, minWidth: 0 },
-  avatar: { alignItems: 'center', borderRadius: 12, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
-  partyCopy: { flexShrink: 1, gap: 4, minWidth: 0 },
-  nameLine: { alignItems: 'center', flexDirection: 'row', gap: 8, minWidth: 0 },
-  nameStack: { alignItems: 'flex-start', flexDirection: 'column', gap: 4 },
-  rowPaid: { borderColor: '#A7F3D0', borderWidth: 2 },
-  rowDebt: { borderColor: '#FCA5A5', borderWidth: 2 },
-  badgeDot: { borderRadius: 3, height: 6, width: 6 },
-  factAfter: { color: '#556275', fontSize: 12, fontWeight: '500' },
-  factNote: { fontSize: 11, fontWeight: '700' },
-  name: { color: '#0F172A', flexShrink: 1, fontSize: 16, fontWeight: '700', lineHeight: 22, minWidth: 0 },
-  badge: { alignItems: 'center', borderRadius: 999, flexDirection: 'row', flexShrink: 0, gap: 5, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
-  meta: { color: '#556275', fontSize: 12, fontWeight: '500' },
-  facts: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 320, flexDirection: 'row', flexGrow: 2, flexShrink: 1, flexWrap: 'wrap', gap: 12, padding: 12 },
-  fact: { flexBasis: 90, flexGrow: 1, flexShrink: 1, gap: 2, minWidth: 0 },
-  factLabel: { color: '#556275', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
-  factValue: { color: '#0F172A', fontSize: 14, fontWeight: '700' },
-  amountBox: { borderRadius: 12, borderWidth: 1, flexGrow: 0, flexShrink: 0, gap: 2, maxWidth: '100%', minWidth: 140, padding: 10 },
-  amountLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
-  amount: { fontSize: 18, fontWeight: '800' },
-  noneText: { color: '#556275' },
-  actions: { flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 8, maxWidth: '100%' },
+  count: { color: color.textSecondary, fontSize: 13, fontWeight: '500' },
+  table: {},
+  head: { borderBottomColor: rule.strong, minHeight: 36, paddingVertical: 6 },
+  th: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
+  row: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: 12, minHeight: 64, paddingHorizontal: 8, paddingVertical: 8 },
+  rowNarrow: { flexWrap: 'wrap' },
+  rowBand: { backgroundColor: band },
+  colParty: { flexBasis: 200, flexGrow: 1.4, flexShrink: 1, minWidth: 0 },
+  colState: { width: 112 },
+  colVariety: { flexBasis: 110, flexGrow: 1, flexShrink: 1, minWidth: 0 },
+  colVolume: { width: 104 },
+  colMoney: { width: 124 },
+  colActions: { flexShrink: 0, width: 236 },
+  right: { textAlign: 'right' },
+  rightBox: { alignItems: 'flex-end' },
+  partyCopy: { gap: 2 },
+  name: { color: color.textPrimary, fontSize: 16, fontWeight: '700', lineHeight: 22 },
+  meta: { ...figure, color: color.textSecondary, fontSize: 13, fontWeight: '500' },
+  reference: { color: '#556275', fontSize: 12 },
+  state: { alignItems: 'center', flexDirection: 'row', gap: 6 },
+  stateDot: { borderRadius: 4, height: 8, width: 8 },
+  stateText: { flexShrink: 1, fontSize: 14, fontWeight: '700' },
+  cell: { color: color.textPrimary, fontSize: 15, fontWeight: '600' },
+  figure: { ...figure, color: color.textPrimary, fontSize: 15, fontWeight: '600' },
+  figureStrong: { ...figure, fontSize: 17, fontWeight: '700' },
+  figureSmall: { ...figure, color: color.textSecondary, fontSize: 12, fontWeight: '500' },
+  none: { color: color.textSecondary },
+  actions: { alignItems: 'center', flexDirection: 'row', gap: 2, justifyContent: 'flex-end' },
   pager: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'center' },
-  toolbarRow: { alignItems: 'center' },
   searchRow: { flexBasis: 240, flexGrow: 1, flexShrink: 1 },
-  dateChip: { alignItems: 'center', backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexShrink: 0, minHeight: 46, paddingHorizontal: 12 },
+  dateChip: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, flexDirection: 'row', flexShrink: 0, minHeight: 48, paddingHorizontal: 12 },
   dateButton: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: touchTarget },
-  dateLabel: { color: '#556275', fontSize: 12, fontWeight: '700' },
-  dateValue: { color: '#1F3A2F', fontSize: 14, fontWeight: '700' },
-  dateClear: { alignItems: 'center', height: 32, justifyContent: 'center', marginLeft: 4, width: 28 },
-  iconAction: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, height: touchTarget, justifyContent: 'center', width: touchTarget },
+  dateLabel: { color: color.textSecondary, fontSize: 13, fontWeight: '600' },
+  dateValue: { ...figure, color: color.textPrimary, fontSize: 15, fontWeight: '600' },
+  dateClear: { alignItems: 'center', height: 44, justifyContent: 'center', marginLeft: 4, width: 36 },
+  iconAction: { alignItems: 'center', height: 48, justifyContent: 'center', width: touchTarget },
   pressed: { opacity: 0.6 },
 });

@@ -62,6 +62,7 @@ import { SaleReturnEntity } from './entities/sale-return.entity.js';
 import type {
   CreateSaleDto,
   SaleLineDto,
+  ReplaceSaleDto,
   VoidSaleDto,
 } from './http/sale.dto.js';
 
@@ -141,14 +142,88 @@ export class SalesService {
     const buyer = await this.dataSource
       .getRepository(BuyerEntity)
       .findOneBy({ businessId, id: sale.buyerId });
+    // Spec 028: the reason of a void lives in its audit event; the detail shows it.
+    const voided: { reason: string | null }[] = sale.voidedAt
+      ? await this.dataSource.query(
+          `SELECT details->>'reason' AS reason FROM audit_events
+            WHERE business_id = $1 AND resource_type = 'sale' AND resource_id = $2 AND action = 'sale.voided'
+            ORDER BY occurred_at DESC LIMIT 1`,
+          [businessId, id],
+        )
+      : [];
     return {
-      sale: Object.assign({}, sale, { buyerName: buyer?.name ?? null }),
+      sale: Object.assign({}, sale, {
+        buyerName: buyer?.name ?? null,
+        voidReason: voided[0]?.reason ?? null,
+      }),
       lines: await this.lines.find({ where: { saleId: id } }),
     };
   }
 
   async create(identity: SessionIdentity, input: CreateSaleDto) {
+    return this.dataSource.transaction((manager) =>
+      this.createIn(manager, identity, input),
+    );
+  }
+
+  // Spec 031 (CL-31-24): editing a sale in Anote replaces it. In one
+  // transaction the original is voided with its reason and the corrected sale
+  // is recorded with the original date, so no fact is erased.
+  async replace(identity: SessionIdentity, id: string, input: ReplaceSaleDto) {
     return this.dataSource.transaction(async (manager) => {
+      await manager.query(
+        'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
+        [identity.businessId, `replace:${id}`],
+      );
+      const { expectedSaleVersion, reason, voidOperationId, ...sale } = input;
+      if (voidOperationId === sale.clientOperationId)
+        throw new UnprocessableEntityException(
+          'La anulación y la venta corregida necesitan códigos distintos.',
+        );
+      const original = await manager.getRepository(SaleEntity).findOne({
+        where: { businessId: identity.businessId, id },
+      });
+      if (!original) throw new NotFoundException('Venta no encontrada.');
+      const repeated =
+        original.voidOperationId === voidOperationId &&
+        (await manager.getRepository(SaleEntity).exists({
+          where: {
+            businessId: identity.businessId,
+            clientOperationId: sale.clientOperationId,
+          },
+        }));
+      await this.voidIn(manager, identity, id, {
+        clientOperationId: voidOperationId,
+        expectedSaleVersion,
+        reason,
+      });
+      const replacement = await this.createIn(
+        manager,
+        identity,
+        sale,
+        original.createdAt,
+      );
+      if (!repeated) {
+        await this.audit.record(manager, {
+          action: 'sale.replaced',
+          actorUserId: identity.userId,
+          businessId: identity.businessId,
+          details: { reason, replacementSaleId: replacement.id },
+          resourceId: original.id,
+          resourceType: 'sale',
+        });
+      }
+      return replacement;
+    });
+  }
+
+  private async createIn(
+    manager: EntityManager,
+    identity: SessionIdentity,
+    input: CreateSaleDto,
+    createdAt?: Date,
+  ) {
+    {
       await manager.query(
         'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
         [identity.businessId, input.clientOperationId],
@@ -327,6 +402,11 @@ export class SalesService {
           }),
         );
       }
+      if (createdAt) {
+        // The replacement keeps the commercial date of the sale it corrects.
+        await saleRepository.update({ id: sale.id }, { createdAt });
+        sale.createdAt = createdAt;
+      }
       await createSaleFinancialEffect(manager, identity, sale, input, total);
       await this.audit.record(manager, {
         action: 'sale.confirmed',
@@ -341,11 +421,22 @@ export class SalesService {
         resourceType: 'sale',
       });
       return sale;
-    });
+    }
   }
 
   async void(identity: SessionIdentity, id: string, input: VoidSaleDto) {
-    return this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction((manager) =>
+      this.voidIn(manager, identity, id, input),
+    );
+  }
+
+  private async voidIn(
+    manager: EntityManager,
+    identity: SessionIdentity,
+    id: string,
+    input: VoidSaleDto,
+  ) {
+    {
       await manager.query(
         'SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))',
         [identity.businessId, input.clientOperationId],
@@ -481,7 +572,7 @@ export class SalesService {
         resourceType: 'sale',
       });
       return saved;
-    });
+    }
   }
 }
 

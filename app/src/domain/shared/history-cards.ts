@@ -1,4 +1,5 @@
 import { formatKilograms } from '@/domain/reception/whole-kilograms';
+import { formatCivilDate } from '@/domain/shared/date';
 
 // Spec 011 (RQ-ST05): one card of «Ver compras» or «Ver ventas» and the
 // filter chips with their counts, from the server history (CL-ST04).
@@ -69,7 +70,7 @@ type PurchaseItem = {
 export function purchaseCard(item: PurchaseItem): HistoryCard {
   return {
     balanceCents: item.balanceCents,
-    date: item.receivedOn,
+    date: formatCivilDate(item.receivedOn),
     id: item.receptionId,
     paidCents: item.paidCents,
     party: item.providerName ?? 'Proveedor registrado',

@@ -1,6 +1,7 @@
 import { useVisualStyles, type VisualPalette } from "@/ui/visual-theme";
-import { useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { useContext, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import {
+  KeyboardAvoidingView,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -8,7 +9,9 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext, SafeAreaView, type Edge } from "react-native-safe-area-context";
+import { floatingBarClearance } from "@/ui/navigation/bottom-nav";
+import { useBottomBarShown } from "@/ui/navigation/app-chrome";
 
 import { layout, spacing } from "@/ui/tokens";
 import { KeyboardFocusContext } from "./keyboard-focus-context";
@@ -54,6 +57,14 @@ export function AppScreen({
     }),
     [scrollRef],
   );
+  // Spec 031 (CL-31-10): with the bottom bar on screen the bar keeps the
+  // bottom inset; keeping it here too left an empty band above the bar.
+  const barShown = useBottomBarShown();
+  const edges: readonly Edge[] | undefined = barShown ? ["top", "left", "right"] : undefined;
+  // Spec 031 (CL-31-16): the bar floats; the content ends above it.
+  // The context is empty without a provider (tests), unlike useSafeAreaInsets.
+  const insets = useContext(SafeAreaInsetsContext);
+  const barSpace = barShown ? floatingBarClearance + (insets?.bottom ?? 0) : 0;
   const {
     keyboardFocus,
     keyboardInset,
@@ -64,8 +75,8 @@ export function AppScreen({
 
   if (!scrollable) {
     return (
-      <SafeAreaView style={styles.safeArea} testID={testID}>
-        <View style={[styles.viewport, responsiveStyle]}>
+      <SafeAreaView edges={edges} style={styles.safeArea} testID={testID}>
+        <View style={[styles.viewport, responsiveStyle, barSpace ? { paddingBottom: barSpace } : null]}>
           <View style={[styles.content, contentStyle, contentContainerStyle]}>
             {children}
           </View>
@@ -75,7 +86,10 @@ export function AppScreen({
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} testID={testID}>
+    <SafeAreaView edges={edges} style={styles.safeArea} testID={testID}>
+      {/* Spec 027: Android apps are edge-to-edge, so the window no longer
+          shrinks for the keyboard; this padding keeps the form above it. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.keyboardArea}>
       <KeyboardFocusContext.Provider value={keyboardFocus}>
         <ScrollView
           showsVerticalScrollIndicator={showsVerticalScrollIndicator}
@@ -87,7 +101,7 @@ export function AppScreen({
           contentContainerStyle={[
             styles.scrollContent,
             responsiveStyle,
-            { paddingBottom: keyboardInset },
+            { paddingBottom: keyboardInset + barSpace },
           ]}
           keyboardShouldPersistTaps="handled"
         >
@@ -96,6 +110,7 @@ export function AppScreen({
           </View>
         </ScrollView>
       </KeyboardFocusContext.Provider>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -103,6 +118,7 @@ export function AppScreen({
 const createStyles = (color: VisualPalette) =>
   StyleSheet.create({
     safeArea: { backgroundColor: color.surface, flex: 1 },
+    keyboardArea: { flex: 1 },
     viewport: { alignItems: "center", flex: 1 },
     scrollContent: { alignItems: "center", flexGrow: 1 },
     content: {

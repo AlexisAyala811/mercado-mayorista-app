@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { FlatList, Modal, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Modal, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import { formatPreviewMoney, type FreightChargedTo, type LotDraft, type PurchaseLot, type PurchasePreview } from '@/domain/reception/purchase-preview';
 import type { ReceptionSack } from '@/domain/reception/reception';
 import type { SackEntryView } from '../components/sack-entry-row';
@@ -55,7 +56,7 @@ export function SettlementScreen(props: SettlementScreenProps) {
   return (
     <>
     <AppScreen contentContainerStyle={styles.screen} testID="settlement-screen">
-      <ScreenHeader eyebrow="RECEPCIÓN Y COMPRA" title="Liquidar compra" description="Registra el precio de cada lote. Los importes definitivos serán calculados y confirmados por el servidor." />
+      <ScreenHeader eyebrow="Recepción y compra" title="Liquidar compra" description="Registra el precio de cada lote. Los importes definitivos serán calculados y confirmados por el servidor." />
       <StepProgress activeIndex={2} steps={steps} />
       {notice ? <FeedbackState title="Pendiente de confirmación central" message={notice} /> : null}
       {errorMessage ? <FeedbackState message={errorMessage} title="No se pudo liquidar la compra" tone="error" /> : null}
@@ -68,8 +69,8 @@ export function SettlementScreen(props: SettlementScreenProps) {
       <AppCard title="Flete y deducciones" description="Deja el flete en «Sin flete» cuando no corresponda.">
         <SettlementFreight values={values} preview={preview} disabled={isSubmitting} onChange={onChange} />
         <View style={styles.columns}>
-          <View style={styles.column}><FormField keyboardType="decimal-pad" label="Adelantos (S/)" onChangeText={(v) => onChange('advances', v)} placeholder="0.00" value={values.advances} /></View>
-          <View style={styles.column}><FormField keyboardType="decimal-pad" label="Otros descuentos (S/)" onChangeText={(v) => onChange('discounts', v)} placeholder="0.00" value={values.discounts} /></View>
+          <View style={styles.column}><FormField keyboardType="decimal-pad" label="Adelantos (S/)" onChangeText={(v) => onChange('advances', v)} placeholder="0" value={values.advances} /></View>
+          <View style={styles.column}><FormField keyboardType="decimal-pad" label="Otros descuentos (S/)" onChangeText={(v) => onChange('discounts', v)} placeholder="0" value={values.discounts} /></View>
         </View>
       </AppCard>
 

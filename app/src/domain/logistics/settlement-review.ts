@@ -1,10 +1,12 @@
-import { isValidCivilDate } from '@/domain/shared/date';
+import { parseDateInput } from '@/domain/shared/date';
 
 type CostEntry = { id: string; state: string; amountCents: string };
-export function reviewCostSettlement(entries: readonly CostEntry[], selectedIds: readonly string[], settledOn: string) {
+// Spec 025: the date is typed as dd/mm/aaaa; the review returns it as aaaa-mm-dd.
+export function reviewCostSettlement(entries: readonly CostEntry[], selectedIds: readonly string[], typedDate: string) {
   const invalid = (message: string) => ({ kind: 'invalid' as const, message });
-  if (!isValidCivilDate(settledOn))
-    return invalid('Ingresa una fecha válida con formato AAAA-MM-DD.');
+  const settledOn = parseDateInput(typedDate);
+  if (!settledOn)
+    return invalid('Ingresa una fecha válida con formato dd/mm/aaaa.');
   if (!selectedIds.length) return invalid('Selecciona al menos un registro pendiente.');
   if (new Set(selectedIds).size !== selectedIds.length) return invalid('La selección contiene registros repetidos. Revisa los costos.');
   let total = 0n;

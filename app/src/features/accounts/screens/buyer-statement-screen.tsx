@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { createOperationId, formatMoney } from '@/domain/reception/reception';
 import { useSession } from '@/features/auth/session/session-provider';
@@ -9,6 +10,7 @@ import { getBuyerStatement, statementErrorMessage, type BuyerStatement } from '@
 import { downloadStatement, openStatementShare, releaseStatementUri, type StatementFormat } from '@/services/receipts/statement-sharing';
 import { AppButton, AppCard, AppScreen, EmptyState, FeedbackState, LoadingState, MetricTile, ScreenHeader } from '@/ui/components';
 import { color, radius, spacing, typography } from '@/ui/tokens';
+import { formatCivilDate } from '@/domain/shared/date';
 
 type Channel = ShareInput['channel'];
 type Props = { buyerId: string };
@@ -67,21 +69,21 @@ export function BuyerStatementScreen({ buyerId }: Props) {
 
   if (loading) return <AppScreen><LoadingState label="Preparando el estado de cuenta" /></AppScreen>;
   return <AppScreen contentContainerStyle={styles.screen} testID="buyer-statement-screen">
-    <ScreenHeader eyebrow="VENTA · COBRANZAS" title="Estado de cuenta" description={statement ? `${statement.buyer.name} · N.⁠° ${statement.statementNumber} · corte ${statement.cutoffDate}` : 'Resumen de lo que debe el comprador, calculado por el servidor.'} />
+    <ScreenHeader eyebrow="Venta · cobranzas" title="Estado de cuenta" description={statement ? `${statement.buyer.name} · N.⁠° ${statement.statementNumber} · corte ${formatCivilDate(statement.cutoffDate)}` : 'Resumen de lo que debe el comprador, calculado por el servidor.'} />
     {offline ? <FeedbackState title="Sin conexión" message="El estado de cuenta se calcula en el servidor con las cuentas confirmadas. Conéctate para verlo." tone="warning" actionLabel="Reintentar" onAction={() => void load()} /> : null}
     {error ? <FeedbackState title="No se pudo preparar el estado de cuenta" message={error} tone="error" actionLabel="Reintentar" onAction={() => void load()} /> : null}
     {statement ? <>
       <View style={styles.metrics}>
         <MetricTile label="Saldo pendiente" value={formatMoney(statement.totals.outstandingCents)} />
         <MetricTile label="Vencido" value={formatMoney(statement.totals.overdueCents)} />
-        <MetricTile label="Próximo vencimiento" value={statement.totals.nextDue ? `${statement.totals.nextDue.dueOn} · ${formatMoney(statement.totals.nextDue.amountCents)}` : 'Sin cuotas pendientes'} />
+        <MetricTile label="Próximo vencimiento" value={statement.totals.nextDue ? `${formatCivilDate(statement.totals.nextDue.dueOn)} · ${formatMoney(statement.totals.nextDue.amountCents)}` : 'Sin cuotas pendientes'} />
       </View>
       {!statement.sales.length ? <EmptyState title="Sin deuda" message={`${statement.buyer.name} no tiene ventas con saldo pendiente.`} /> : null}
-      {statement.sales.map((sale) => <AppCard key={sale.saleId} title={`Venta ${sale.saleCode} · ${sale.saleDate}`}>
+      {statement.sales.map((sale) => <AppCard key={sale.saleId} title={`Venta ${sale.saleCode} · ${formatCivilDate(sale.saleDate)}`}>
         <Text style={styles.line}>Importe {formatMoney(sale.initialCents)} · cobrado {formatMoney(sale.paidCents)}{sale.returnedCents !== '0' ? ` · devuelto ${formatMoney(sale.returnedCents)}` : ''}</Text>
         <Text accessibilityLabel={`Saldo de la venta ${sale.saleCode}: ${formatMoney(sale.outstandingCents)}`} style={styles.outstanding}>Saldo {formatMoney(sale.outstandingCents)}</Text>
         {sale.installments.map((installment) => <View key={`${sale.saleId}-${installment.dueOn}`} style={styles.installment}>
-          <Text style={styles.line}>Vence {installment.dueOn} · {formatMoney(installment.outstandingCents)}</Text>
+          <Text style={styles.line}>Vence {formatCivilDate(installment.dueOn)} · {formatMoney(installment.outstandingCents)}</Text>
           {installment.overdue ? <View accessibilityLabel="Cuota vencida" style={styles.overdue}><Text style={styles.overdueText}>Vencida</Text></View> : null}
         </View>)}
       </AppCard>)}

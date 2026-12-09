@@ -1,4 +1,5 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { AppCard, AppScreen, ScreenHeader } from '@/ui/components';
 import { color, spacing, typography } from '@/ui/tokens';
@@ -8,7 +9,7 @@ export function BootstrapScreen() {
     <AppScreen contentContainerStyle={styles.screen}>
       <ScreenHeader
         description="La aplicación se construirá por cortes especificados y validados para la gestión comercial de papa."
-        eyebrow="MERCADO"
+        eyebrow="Mercado"
         title="Base técnica preparada"
       />
       <AppCard style={styles.notice} title="Implementación controlada por especificaciones">

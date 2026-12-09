@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Modal,Platform,StyleSheet,Text,View} from 'react-native';
+import { Modal, Platform, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 import {useRouter,useNavigation} from 'expo-router';
 import {usePreventRemove} from 'expo-router/react-navigation';
 import {useBrowserTraversalGuard} from '@/navigation/use-browser-traversal-guard';
@@ -138,7 +139,7 @@ function CatalogWorkspace({referenceKind,onClose,onEditingState}:EmbeddedProps={
   });
   const content=<><AppScreen contentContainerStyle={styles.screen}>
     <View style={styles.top}>{embedded?<AppButton disabled={locked} label='Volver al formulario' onPress={()=>requestChange(leave,false)} tone="secondary"/>:null}<AppButton disabled={locked} label="Actualizar" onPress={()=>void load()} tone="secondary"/></View>
-    <ScreenHeader eyebrow={embedded?'DATOS DE LA OPERACIÓN':'CATÁLOGOS'} title={embedded?kinds.find(item=>item.id===kind)!.label:'Datos maestros'} description={embedded?'Registra o edita una opción y vuelve al formulario de la operación.':'Proveedores, compradores, variedades, calidades y procedencias del negocio.'}/>
+    <ScreenHeader eyebrow={embedded?'Datos de la operación':'Catálogos'} title={embedded?kinds.find(item=>item.id===kind)!.label:'Datos maestros'} description={embedded?'Registra o edita una opción y vuelve al formulario de la operación.':'Proveedores, compradores, variedades, calidades y procedencias del negocio.'}/>
     {!embedded?<View style={styles.tabs}>{kinds.map(option=><AppButton key={option.id} disabled={locked} label={option.label} accessibilityState={{selected:kind===option.id}} onPress={()=>choose(option.id)} tone={kind===option.id?'primary':'secondary'}/>)}</View>:null}
     {notice?<FeedbackState title="Operación confirmada" message={notice}/>:null}
     {error?<FeedbackState title="Revisa la operación" message={error} tone="error" actionLabel="Reintentar carga" onAction={()=>{if(!writing.current)void load();}}/>:null}

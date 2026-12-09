@@ -1,3 +1,4 @@
+import { formatInstantDate } from "@/domain/shared/date";
 import { validateHistoryFilters } from "@/domain/shared/history-filters";
 export type SalesHistoryFilters = {
   from: string;
@@ -21,13 +22,5 @@ export function salesHistoryQuery(filters: SalesHistoryFilters) {
   };
 }
 export function formatSaleDate(value: string): string {
-  const date = new Date(value);
-  return Number.isFinite(date.getTime())
-    ? new Intl.DateTimeFormat("es-PE", {
-        timeZone: "America/Lima",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(date)
-    : "Fecha no disponible";
+  return formatInstantDate(value) || "Fecha no disponible";
 }

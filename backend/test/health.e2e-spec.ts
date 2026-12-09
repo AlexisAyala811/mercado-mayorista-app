@@ -26,6 +26,22 @@ describe('Health (e2e)', () => {
     await request(app.getHttpServer()).get('/api/v1/health/ready').expect(200);
   });
 
+  // Spec 029: only GET / answers outside the api/v1 prefix.
+  it('serves the public landing page at the domain root and nothing else', async () => {
+    const page = await request(app.getHttpServer())
+      .get('/')
+      .expect(200)
+      .expect('Content-Type', /text\/html/);
+    expect(page.headers['content-security-policy']).toContain("default-src 'none'");
+    expect(page.text).toContain('base de datos conectada');
+    await request(app.getHttpServer())
+      .get('/fondo-mercado.webp')
+      .expect(200)
+      .expect('Content-Type', /image\/webp/);
+    await request(app.getHttpServer()).get('/health/ready').expect(404);
+    await request(app.getHttpServer()).post('/').expect(404);
+  });
+
   afterAll(async () => {
     if (app) await app.close();
   });

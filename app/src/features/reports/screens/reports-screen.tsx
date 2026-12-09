@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "@/ui/components/text";
 
 import { formatMoney } from "@/domain/reception/reception";
-import { formatLocalDateInput, isValidCivilDate } from "@/domain/shared/date";
+import { formatCivilDate, formatInstantDate, formatInstantDateTime, formatLocalDateInput, parseDateInput } from "@/domain/shared/date";
 import { useSession } from "@/features/auth/session/session-provider";
 import { loadHistoricalCommercialFilters as loadCatalogs } from "@/services/api/analytics-api";
 import { analyticsFilterLabel } from '@/domain/analytics/analytics';
@@ -31,7 +32,7 @@ import {
   SelectionField,
 } from "@/ui/components";
 import { AppHeader } from "@/ui/navigation/app-header";
-import { color, spacing, typography } from "@/ui/tokens";
+import { color, figureFontFamily, rule, spacing, typography } from "@/ui/tokens";
 import { ReportDownloads } from './report-downloads';
 import { ReportIndicators } from './report-indicators';
 import { ReportCharts } from './report-charts';
@@ -52,7 +53,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
   const token = session?.accessToken ?? '';
   const [initialPeriod] = useState(() => {
     const today = formatLocalDateInput();
-    return { from: `${today.slice(0, 8)}01`, to: today };
+    return { from: formatCivilDate(`${today.slice(0, 8)}01`), to: formatCivilDate(today) };
   });
   const [from, setFrom] = useState(initialPeriod.from);
   const [to, setTo] = useState(initialPeriod.to);
@@ -62,6 +63,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
   // Spec 011 (CL-ST18): a period chip queries at once; «Exportar» shows the downloads.
   const [queryRevision, setQueryRevision] = useState(0);
   const [exportVisible, setExportVisible] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [overview, setOverview] = useState<OperationOverview | null>(null);
   const [alerts, setAlerts] = useState<ReportAlerts | null>(null);
   const [prices, setPrices] = useState<PriceHistory | null>(null);
@@ -124,13 +126,11 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
 
   async function run() {
     if (!session) return;
-    if (
-      !isValidCivilDate(from) ||
-      !isValidCivilDate(to) ||
-      from > to
-    ) {
+    const fromDate = parseDateInput(from);
+    const toDate = parseDateInput(to);
+    if (!fromDate || !toDate || fromDate > toDate) {
       setError(
-        "Ingresa un periodo válido; la fecha inicial no puede ser posterior a la final.",
+        "Ingresa un periodo válido con fechas dd/mm/aaaa; la fecha inicial no puede ser posterior a la final.",
       );
       return;
     }
@@ -143,16 +143,16 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
     setPrices(null);
     try {
       const [summaryResult, alertResult, priceResult, overviewResult] = await Promise.all([
-        commercialSummary(session.accessToken, from, to),
-        reportAlerts(session.accessToken, to, to),
-        priceHistory(session.accessToken, from, to, {
+        commercialSummary(session.accessToken, fromDate, toDate),
+        reportAlerts(session.accessToken, toDate, toDate),
+        priceHistory(session.accessToken, fromDate, toDate, {
           buyerId: buyerId || undefined,
           providerId: providerId || undefined,
           varietyId: varietyId || undefined,
           qualityId: qualityId || undefined,
           originId: originId || undefined,
         }),
-        operationOverview(session.accessToken, reportOperation, from, to),
+        operationOverview(session.accessToken, reportOperation, fromDate, toDate),
       ]);
       if (sequence !== requestSequence.current) return;
       setData(summaryResult);
@@ -228,7 +228,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
 
   return (
     <AppScreen contentContainerStyle={styles.screen}>
-      <AppHeader eyebrow={reportOperation === 'purchase' ? 'COMPRA' : 'VENTA'} subtitle="Consolidado del período y exportación" title="Reportes" />
+      <AppHeader eyebrow={reportOperation === 'purchase' ? 'Compra' : 'Venta'} subtitle="Consolidado del período y exportación" title="Reportes" />
       {/* Spec 011 (CL-ST18): the hero of the Stitch reports: operation, title,
           period chips and export. */}
       <View style={styles.hero}>
@@ -244,11 +244,9 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
               ))}
             </View>
             <View style={styles.heroTitleLine}>
-              <View style={styles.heroBar} />
               <Text accessibilityRole="header" style={styles.heroTitle}>{reportOperation === 'purchase' ? 'Reportes de compras' : 'Reportes de ventas'}</Text>
-              <View style={styles.heroBadge}><Text style={styles.heroBadgeText}>{`RPT-${from.slice(0, 4)}-${reportOperation === 'purchase' ? 'C' : 'V'}`}</Text></View>
             </View>
-            <Text style={styles.heroSubtitle}>{reportOperation === 'purchase' ? 'CONSOLIDADO DE ACOPIO, PROVEEDORES, LIQUIDACIONES Y KILAJES' : 'CONSOLIDADO DE VENTAS, COMPRADORES, DESPACHOS Y COBRANZAS'}</Text>
+            <Text style={styles.heroSubtitle}>{reportOperation === 'purchase' ? 'Consolidado de acopio, proveedores, liquidaciones y kilajes' : 'Consolidado de ventas, compradores, despachos y cobranzas'}</Text>
           </View>
           <View style={styles.heroSide}>
             <View accessibilityRole="radiogroup" style={styles.presets}>
@@ -261,13 +259,13 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
                     if (preset === 'custom') { setPeriodPreset('custom'); return; }
                     invalidateResults();
                     const period = reportPeriod(preset);
-                    setFrom(period.from); setTo(period.to); setPeriodPreset(preset);
+                    setFrom(formatCivilDate(period.from)); setTo(formatCivilDate(period.to)); setPeriodPreset(preset);
                     setQueryRevision(value => value + 1);
                   }} />
               ))}
             </View>
-            <AppButton appearance="stitch-action" stitchTone="success" disabled={!overview}
-              label="Exportar PDF o Excel" displayLabel={reportOperation === 'sale' ? "+ EXPORTAR REPORTE (PDF/EXCEL)" : "+ EXPORTAR PDF / EXCEL"}
+            <AppButton appearance="stitch-action" tone="secondary" disabled={!overview}
+              label={exportVisible ? "Ocultar exportación" : "Exportar PDF o Excel"} displayLabel={exportVisible ? "Ocultar exportación" : "Exportar PDF o Excel"}
               onPress={() => setExportVisible(value => !value)} />
           </View>
         </View>
@@ -276,16 +274,16 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
             <SelectionField appearance="stitch" label="Período" placeholder="Seleccionar período" value={reportPeriodChoices.find(item => item.id === periodPreset)?.label} onPress={() => setDialog('period')} />
           </View>
           <View style={styles.periodField}>
-            <FormField label="Desde" appearance="stitch" onChangeText={(value) => { invalidateResults(); setFrom(value); setPeriodPreset('custom'); }} value={from} />
+            <FormField label="Desde" placeholder="dd/mm/aaaa" appearance="stitch" onChangeText={(value) => { invalidateResults(); setFrom(value); setPeriodPreset('custom'); }} value={from} />
           </View>
           <View style={styles.periodField}>
-            <FormField label="Hasta" appearance="stitch" onChangeText={(value) => { invalidateResults(); setTo(value); setPeriodPreset('custom'); }} value={to} />
+            <FormField label="Hasta" placeholder="dd/mm/aaaa" appearance="stitch" onChangeText={(value) => { invalidateResults(); setTo(value); setPeriodPreset('custom'); }} value={to} />
           </View>
           <View style={styles.periodActions}>
             <AppButton label="Restablecer período" displayLabel="Restablecer" appearance="stitch-action" tone="secondary" onPress={() => {
               invalidateResults();
               const period = reportPeriod('current-month');
-              setFrom(period.from); setTo(period.to); setPeriodPreset('current-month');
+              setFrom(formatCivilDate(period.from)); setTo(formatCivilDate(period.to)); setPeriodPreset('current-month');
             }} />
             <AppButton disabled={busy} appearance="stitch-action" stitchTone="brand"
               displayLabel={busy ? 'Consultando…' : 'Consultar'} accessibilityLabel={busy ? 'Consultando…' : 'Consultar'}
@@ -294,14 +292,25 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
         </View>
       </View>
       <View style={styles.body}>
-      {overview ? <ReportIndicators overview={overview} /> : null}
-      {overview ? <ReportCharts key={`charts:${token}:${overview.operation}:${overview.period.from}:${overview.period.to}:${overview.generatedAt}`} token={token} selection={{ operation: overview.operation, ...overview.period }} /> : null}
+      {/* Spec 028: the downloads open right under «Exportar», where they were asked for. */}
       {overview && exportVisible ? <ReportDownloads key={`${token}:${overview.operation}:${overview.period.from}:${overview.period.to}:${overview.generatedAt}`}
         token={token} counts={overview} onSessionExpired={invalidateSession} selection={{ operation: overview.operation, ...overview.period }} /> : null}
-      <AppCard
-        title="Filtros de precios"
-        description="Los indicadores generales usan el periodo; estos filtros se aplican al historial de precios."
-      >
+      {/* Spec 031 (C13): an empty period is one message, not a page of zeros
+          and empty charts. */}
+      {overview && overview.operationCount === '0' ? <EmptyState title={overview.operation === 'purchase' ? 'Sin compras en este período' : 'Sin ventas en este período'} message="Elige otro período o vuelve cuando haya operaciones confirmadas." /> : null}
+      {overview && overview.operationCount !== '0' ? <ReportIndicators overview={overview} /> : null}
+      {overview && overview.operationCount !== '0' ? <ReportCharts key={`charts:${token}:${overview.operation}:${overview.period.from}:${overview.period.to}:${overview.generatedAt}`} token={token} selection={{ operation: overview.operation, ...overview.period }} /> : null}
+      {/* Spec 031 (study, Reportes): the price filters are folded under one
+          line; the indicators above use only the period. */}
+      <View style={styles.start}><AppButton
+        accessibilityState={{ expanded: filtersOpen }}
+        appearance="stitch-action"
+        displayLabel={filtersOpen ? 'Ocultar filtros de precios' : 'Filtros de precios ›'}
+        label="Filtros de precios"
+        onPress={() => setFiltersOpen((open) => !open)}
+        tone="secondary"
+      /></View>
+      {filtersOpen ? <AppCard title="Filtros de precios" description="Solo cambian el historial de precios.">
         <View style={styles.filters}>
           <View style={styles.field}>
             <SelectionField
@@ -363,8 +372,9 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
           <View style={styles.field}><SelectionField disabled={catalogsLoading || Boolean(catalogError)} label="Calidad comercial" placeholder="Todas las calidades" value={qualityId==='unreported'?'No informada':quality?analyticsFilterLabel(quality):undefined} onPress={()=>setDialog('quality')}/></View>
           <View style={styles.field}><SelectionField disabled={catalogsLoading || Boolean(catalogError)} label="Procedencia de la papa" placeholder="Todas las procedencias" value={originId==='unreported'?'No informada':origin?analyticsFilterLabel(origin):undefined} onPress={()=>setDialog('origin')}/></View>
         </View>
-        <Text style={styles.priceMeta}>Las listas incluyen opciones históricas desactivadas y muestran su nombre actual. «No informada» filtra solo ausencia del dato. Cada precio conserva las etiquetas originales de su operación; estos filtros no cambian los indicadores generales.</Text>
+        <Text style={styles.priceMeta}>«No informada» muestra solo los precios sin ese dato.</Text>
         <AppButton
+          appearance="stitch-action"
           label="Limpiar filtros"
           onPress={() => {
             invalidateResults();
@@ -396,7 +406,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
             }}
           />
         ) : null}
-      </AppCard>
+      </AppCard> : null}
       {error ? (
         <FeedbackState
           title="No se pudo generar"
@@ -408,7 +418,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
         <>
           <Text style={styles.priceMeta}>
             Periodo: {from} a {to}. Resumen actualizado: {Number.isFinite(Date.parse(data.generatedAt))
-              ? new Date(data.generatedAt).toLocaleString('es-PE', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) + ' (Lima)'
+              ? formatInstantDateTime(data.generatedAt) + ' (Lima)'
               : 'fecha no disponible'}.
           </Text>
           <View style={styles.metrics}>
@@ -463,12 +473,10 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
               {alerts.accountAlerts.length ? alerts.accountAlerts.map((alert, index) => (
                 <View key={alert.installmentId ?? `${alert.accountId}:${alert.dueOn}:${index}`} style={styles.priceRow}>
                   <View style={styles.priceCopy}>
-                    <Text style={styles.priceTitle}>{alert.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {alert.status === 'overdue' ? 'Vencida al corte' : alert.dueOn === to ? 'Vence al corte' : 'Por vencer al corte'}</Text>
-                    <Text style={styles.priceMeta}>Cuenta: {alert.accountId}</Text>
-                    {alert.installmentId ? <Text style={styles.priceMeta}>Cuota: {alert.installmentId}</Text> : null}
-                    <Text style={styles.priceMeta}>{accountDueLabel(alert.dueOn)}</Text>
+                    <Text style={styles.priceTitle}>{alert.counterpartyName ?? (alert.kind === 'payable' ? 'Proveedor' : 'Comprador')}</Text>
+                    <Text style={styles.priceMeta}>{alert.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {alert.status === 'overdue' ? 'Vencida al corte' : alert.dueOn === parseDateInput(to) ? 'Vence al corte' : 'Por vencer al corte'} · {accountDueLabel(alert.dueOn)} · Ref. #{alert.accountId.slice(0, 8).toUpperCase()}</Text>
                   </View>
-                  <Text style={styles.priceValue}>Saldo de cuota: {formatMoney(alert.balanceCents)}</Text>
+                  <Text accessibilityLabel={`Saldo de cuota: ${formatMoney(alert.balanceCents)}`} style={[styles.priceValue, alert.status === 'overdue' && styles.overdue]}>{formatMoney(alert.balanceCents)}</Text>
                 </View>
               )) : <EmptyState title="Sin cuotas pendientes al corte" message="No hay vencimientos pendientes hasta la fecha consultada." />}
             </AppCard>
@@ -491,9 +499,8 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
                       </Text>
                       <Text style={styles.priceMeta}>
                         {item.counterpartyName} ·{" "}
-                        {new Date(item.occurredAt).toLocaleDateString("es-PE", {timeZone:'America/Lima'})}
+                        {formatInstantDate(item.occurredAt)} · {commercialDescription(item)}
                       </Text>
-                      <Text style={styles.priceMeta}>{commercialDescription(item)}</Text>
                     </View>
                     <Text style={styles.priceValue}>
                       {formatMoney(item.unitPriceCents)} /{" "}
@@ -527,7 +534,7 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
             const preset = reportPeriodChoices.find(item => item.id === choice.id)?.id;
             if (preset) {
               setPeriodPreset(preset);
-              if (preset !== 'custom') { const period = reportPeriod(preset); setFrom(period.from); setTo(period.to); }
+              if (preset !== 'custom') { const period = reportPeriod(preset); setFrom(formatCivilDate(period.from)); setTo(formatCivilDate(period.to)); }
             }
           }
           if (dialog === "variety") setVarietyId(choice.id);
@@ -564,21 +571,22 @@ function ReportsWorkspace({ autoQuery, initialOperation }: { autoQuery: boolean;
 const styles = StyleSheet.create({
   screen: { gap: 16, maxWidth: 1280, paddingBottom: 28 },
   body: { gap: 16 },
-  hero: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', gap: 16, padding: 20 },
+  // Spec 031 (RQ-31-01, C09): the period and operation sit on the background,
+  // with no card, green bar or capsules.
+  hero: { gap: 16 },
   heroTop: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, justifyContent: 'space-between' },
   heroTitles: { flexBasis: 380, flexGrow: 1, flexShrink: 1, gap: 8, maxWidth: '100%', minWidth: 0 },
   heroTitleLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  heroBar: { backgroundColor: '#047857', borderRadius: 3, height: 28, width: 6 },
   heroTitle: { color: '#0F172A', fontSize: 26, fontWeight: '700', letterSpacing: -0.4 },
-  heroBadge: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 6, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
+  heroBadge: { backgroundColor: '#EEF2FF', borderColor: '#E2E8F0', borderRadius: 6, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 2 },
   heroBadgeText: { color: '#334155', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
-  heroSubtitle: { color: '#475569', fontSize: 11, fontWeight: '600', letterSpacing: 0.8 },
-  heroSide: { alignItems: 'flex-end', flexShrink: 1, gap: 12, maxWidth: '100%' },
-  presets: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 4, maxWidth: '100%', padding: 4 },
+  heroSubtitle: { color: color.textSecondary, fontSize: 14 },
+  heroSide: { alignItems: 'flex-end', gap: 12 },
+  presets: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   periodField: { flexBasis: 180, flexGrow: 1, minWidth: 0, maxWidth: '100%' },
   periodActions: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  periodFields: { alignItems: 'flex-end', borderTopColor: '#F1F5F9', borderTopWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingTop: 14 },
-  operationTabs: { alignSelf: 'flex-start', backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 4, padding: 4 },
+  periodFields: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  operationTabs: { alignSelf: 'flex-start', flexDirection: 'row', gap: 16 },
   top: { alignItems: "flex-start" },
   filters: {
     alignItems: "flex-end",
@@ -588,17 +596,19 @@ const styles = StyleSheet.create({
   },
   field: { flexBasis: 220, flexGrow: 1 },
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
+  start: { alignSelf: 'flex-start' },
   priceRow: {
     alignItems: "center",
-    borderBottomColor: color.border,
-    borderBottomWidth: 1,
+    borderBottomColor: rule.color,
+    borderBottomWidth: rule.width,
     flexDirection: "row",
-    flexWrap: "wrap",
     gap: spacing.md,
     justifyContent: "space-between",
-    paddingVertical: spacing.md,
+    minHeight: 56,
+    paddingHorizontal: 8,
+    paddingVertical: 8,
   },
-  priceCopy: { flexBasis: 220, flexGrow: 1, gap: spacing.xs },
+  priceCopy: { flexBasis: 220, flexGrow: 1, flexShrink: 1, gap: 2, minWidth: 0 },
   priceTitle: {
     color: color.textPrimary,
     ...typography.body,
@@ -607,7 +617,12 @@ const styles = StyleSheet.create({
   priceMeta: { color: color.textSecondary, ...typography.bodySmall },
   priceValue: {
     color: color.textPrimary,
-    ...typography.body,
+    flexShrink: 0,
+    fontFamily: figureFontFamily,
+    fontSize: 17,
+    fontVariant: ['tabular-nums'],
     fontWeight: "700",
+    textAlign: 'right',
   },
+  overdue: { color: color.danger },
 });

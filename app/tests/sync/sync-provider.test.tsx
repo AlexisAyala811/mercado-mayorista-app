@@ -347,7 +347,7 @@ it.each(['sale.create','inventory.adjustment'])('keeps the retired %s contract f
   await act(async()=>{await latest.enqueue({id:'historic',type,method:'POST',path:type==='sale.create'?'/sales':'/inventory/lots/lot/adjustments',body})});
   await act(async()=>{await latest.sendQueued('historic')});
   expect(apiRequest).toHaveBeenCalledTimes(1);expect(apiRequest).toHaveBeenCalledWith(expect.stringContaining('/operations/historic?type='),{token:mockSession.accessToken});
-  expect(latest.operations[0]).toMatchObject({id:'historic',body,status:'review',attempts:0});expect(latest.operations[0].message).toMatch(/retirado|contrato anterior/);
+  expect(latest.operations[0]).toMatchObject({id:'historic',body,status:'review',attempts:0});expect(latest.operations[0].message).toMatch(/retirado|contrato anterior|versión anterior de la app/);
   await act(async()=>{root.unmount()});
 });
 it('recovers a previously applied historic sale before inspecting its retired payload',async()=>{

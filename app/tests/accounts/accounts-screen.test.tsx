@@ -240,7 +240,7 @@ it.each(["accounts", "cash"])("does not present zero balances or empty results w
   expect(listAccountPage).toHaveBeenCalledTimes(2);
   expect(getCashSummary).toHaveBeenCalledTimes(2);
   expect(root.root.findAll(node => node.props.title === "Datos financieros no disponibles")).toHaveLength(0);
-  expect(root.root.findAll(node => node.props.label === "Neto")[0].props.value).toBe("S/ 0.00");
+  expect(root.root.findAll(node => node.props.label === "Neto")[0].props.value).toBe("S/ 0");
   expect(root.root.findAll(node => node.props.label === "Ver detalle")).not.toHaveLength(0);
   expect(mockEnqueue).not.toHaveBeenCalled();
   await act(async () => { root.unmount(); });
@@ -396,9 +396,9 @@ it.each(["payment", "reversal"] as const)(
 it("reviews original reversal references, reason and provisional restored balance before sending", async () => {
   const root = await prepare("reversal");
   const dialog = root.root.findAll(node => node.props.visible === true && node.props.onConfirm)[0];
-  expect(dialog.props.message).toContain("Movimiento payment-id: S/ 20.00");
-  expect(dialog.props.message).toContain("Saldo anterior S/ 80.00");
-  expect(dialog.props.message).toContain("saldo resultante provisional S/ 100.00");
+  expect(dialog.props.message).toContain("Movimiento payment-id: S/ 20");
+  expect(dialog.props.message).toContain("Saldo anterior S/ 80");
+  expect(dialog.props.message).toContain("saldo resultante provisional S/ 100");
   expect(dialog.props.message).toContain("Registro incorrecto");
   expect(root.root.findAll(node => node.props.label === "Motivo del reverso")[0].props.editable).toBe(false);
   expect(mockEnqueue).not.toHaveBeenCalled();
@@ -503,7 +503,7 @@ it("searches counterparties and preserves filters after opening and leaving deta
   ).not.toHaveLength(0);
   expect(
     root.root.findAll((node) => node.props.label === "Neto")[0].props.value,
-  ).toBe("S/ 0.00");
+  ).toBe("S/ 0");
   expect(mockEnqueue).not.toHaveBeenCalled();
   await act(async () => {
     root.root
@@ -524,10 +524,10 @@ it("shows the exact provisional balances and locks editing during confirmation",
     (node) =>
       node.props.visible === true && typeof node.props.onConfirm === "function",
   )[0];
-  expect(dialog.props.message).toContain("Pago S/ 10.00");
-  expect(dialog.props.message).toContain("Saldo anterior S/ 80.00");
+  expect(dialog.props.message).toContain("Pago S/ 10");
+  expect(dialog.props.message).toContain("Saldo anterior S/ 80");
   expect(dialog.props.message).toContain(
-    "saldo resultante provisional S/ 70.00",
+    "saldo resultante provisional S/ 70",
   );
   expect(
     root.root.findAll((node) => node.props.label === "Pago al proveedor (S/)")[0].props
@@ -612,9 +612,9 @@ it("identifies collections and their provisional remaining balance separately fr
   const dialog = root.root.findAll(
     (node) => node.props.visible === true && node.props.onConfirm,
   )[0];
-  expect(dialog.props.message).toContain("Cobro S/ 80.00");
+  expect(dialog.props.message).toContain("Cobro S/ 80");
   expect(dialog.props.message).toContain(
-    "saldo resultante provisional S/ 0.00",
+    "saldo resultante provisional S/ 0",
   );
   expect(dialog.props.title).toBe("¿Confirmar cobro al comprador?");
   expect(dialog.props.confirmLabel).toBe("Registrar cobro");
@@ -720,9 +720,9 @@ describe("Stitch convergence of Deudas", () => {
     server.accounts = [{ ...detail.account, nextDueOn: "2000-01-01" }, { ...detail.account, id: "paid", state: "paid", balanceCents: "0" }];
     let root!: ReactTestRenderer;
     await act(async () => { root = create(withChrome(<AccountsScreen kind="payable" />)); });
-    expect(metric(root, "Total deuda acumulada")).toBe("S/ 80.00");
-    expect(metric(root, "Saldo vencido")).toBe("S/ 80.00");
-    expect(metric(root, "Total abonado este mes")).toBe("S/ 0.00");
+    expect(metric(root, "Total deuda acumulada")).toBe("S/ 80");
+    expect(metric(root, "Saldo vencido")).toBe("S/ 80");
+    expect(metric(root, "Total abonado este mes")).toBe("S/ 0");
     expect(root.root.findAll((node) => node.props.accessibilityRole === "radio" && typeof node.props.onPress === "function").map((node) => node.props.accessibilityLabel)).toEqual(["Pendientes de abono / Falta pagar: 1", "Todos: 2", "Abonados / Al día: 1", "Anulados: 0"]);
     expect(root.root.findAll((node) => (node.type as unknown) === "test-control" && node.props.label === "Abonar")).toHaveLength(1);
     await act(async () => root.unmount());
@@ -761,13 +761,13 @@ it("asks for the accounts one page at a time and appends the next on request", a
   const shown = () => root.root.findAll((node) => (node.type as unknown) === "test-control" && node.props.label === "Ver detalle").length;
   const control = (label: string) => root.root.findAll((node) => node.props.label === label)[0]!;
   expect(shown()).toBe(50);
-  expect(control("Total deuda acumulada").props.value).toBe("S/ 9,600.00");
+  expect(control("Total deuda acumulada").props.value).toBe("S/ 9,600");
   await act(async () => { control("Cargar más cuentas (70)").props.onPress(); });
   await act(async () => { control("Cargar más cuentas (20)").props.onPress(); });
   expect(shown()).toBe(120);
   expect(root.root.findAll((node) => String(node.props.label).startsWith("Cargar más cuentas"))).toHaveLength(0);
   expect(listCashPage).not.toHaveBeenCalled();
-  expect(control("Salidas").props.value).toBe("S/ 45.00");
+  expect(control("Salidas").props.value).toBe("S/ 45");
   await act(async () => { control("Ver movimientos de caja").props.onPress(); });
   await act(async () => { control("Ver más movimientos (25)").props.onPress(); });
   expect(listCashPage).toHaveBeenLastCalledWith("test-token", 20);

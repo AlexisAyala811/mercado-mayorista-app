@@ -1,4 +1,4 @@
-import { formatMoney } from '../../../platform/common/domain/format-money.js';
+import { exactDecimal, formatMoney } from '../../../platform/common/domain/format-money.js';
 import type { ReportExportData, ReportKind, OperationReportRow } from './report-export-data.js';
 import { renderReportPdf } from './report-pdf.js';
 import { renderReportWorkbook } from './report-workbook.js';
@@ -17,7 +17,7 @@ export async function renderReportExport(data: ReportExportData, businessName: s
   ];
   const summary = [
     `Operaciones: ${o.operationCount}`, `Total confirmado: ${formatMoney(o.totalAmountCents)}`,
-    `Sacos: ${o.sacks}`, `Peso: ${o.weightKg} kg`,
+    `Sacos: ${o.sacks}`, `Peso: ${exactDecimal(o.weightKg)} kg`,
     `Saldo pendiente actual: ${formatMoney(o.currentBalanceCents)}`, `Cuentas abiertas: ${o.openAccountCount}`,
   ];
   const excel = kind === 'detail' || kind === 'variety';

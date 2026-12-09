@@ -2,9 +2,11 @@
 
 Documentación de la aplicación móvil de gestión comercial para mayoristas de papa: análisis del sistema, arquitectura, diseño interno y modelo C4.
 
-**Versión 2.13 · 3 de diciembre de 2026** · Cambios en el [CHANGELOG](CHANGELOG.md).
+**Versión 2.14 · 8 de diciembre de 2026** · Cambios en el [CHANGELOG](CHANGELOG.md).
 
 [![Backend · CD](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/backend-cd.yml/badge.svg)](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/backend-cd.yml)
+[![Backend · CI](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/backend-ci.yml)
+[![App · CI](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/app-ci.yml/badge.svg)](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/app-ci.yml)
 [![Documentación · CI](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/docs-ci.yml/badge.svg)](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/workflows/docs-ci.yml)
 
 ## Descripción
@@ -16,7 +18,26 @@ Mercado reemplaza los registros manuales de un negocio mayorista de papa. Desde 
 
 La solución es un **monolito modular en capas** (NestJS + PostgreSQL) con un cliente **Expo / React Native**, comunicados por REST `/api/v1`.
 
-**Despliegue actual** (desde el 20 de noviembre de 2026): la API corre en **Render** y la base PostgreSQL 17 en **Supabase**, ambos en plan gratuito, y cada commit en `main` se despliega solo. Detalle en la [vista de despliegue](docs/03-diseño-de-software/vista-de-despliegue.md) y la [guía de despliegue](docs/03-diseño-de-software/guia-despliegue-supabase-render.md).
+## Despliegue
+
+Actualizado el 29 de noviembre de 2026. La solución está desplegada y en funcionamiento:
+
+| Componente | Dónde corre | Acceso |
+| --- | --- | --- |
+| **App MAÑAY** (Expo / React Native) | Teléfono o tablet Android de 64 bits | [Descargar `MANAY.apk`](https://github.com/AlexisAyala811/mercado-mayorista-app/releases/latest/download/MANAY.apk) desde las [Releases](https://github.com/AlexisAyala811/mercado-mayorista-app/releases) |
+| **Página del proyecto** | Render, el mismo servicio ([spec 029](specs/029-pagina-inicio/spec.md)) | [`https://manay-api.onrender.com`](https://manay-api.onrender.com): estado del servidor y descarga de la app |
+| **API** (NestJS en Docker) | [Render](https://render.com), servicio web `manay-api` definido en [`render.yaml`](render.yaml), plan gratuito | `https://manay-api.onrender.com/api/v1` · estado: [`/health/ready`](https://manay-api.onrender.com/api/v1/health/ready) |
+| **Base de datos** (PostgreSQL 17) | [Supabase](https://supabase.com), plan gratuito, conexión TLS | Solo desde la API |
+| **Imagen de la API** | GitHub Container Registry (GHCR) | `ghcr.io/alexisayala811/mercado-mayorista-app/backend` |
+| **Integración y despliegue continuos** | GitHub Actions | [Ejecuciones](https://github.com/AlexisAyala811/mercado-mayorista-app/actions) |
+
+**Comunicación entre componentes:** la app llama a la API por HTTPS (REST `/api/v1`, token de sesión opaco); la API lee y escribe en PostgreSQL dentro de una transacción por operación. La app guarda las operaciones sin conexión en una cola cifrada y las envía al recuperar la red; el servidor es la única autoridad de saldos.
+
+**Integración y despliegue:** cada pull request ejecuta la CI del backend (tipos, lint, pruebas unitarias y e2e en PostgreSQL, build e imagen), de la app (tipos, lint y pruebas) y de la documentación. Cada commit en `main` que cambia `backend/` publica la imagen en GHCR, y Render construye y despliega la nueva versión desde el mismo commit; las migraciones pendientes se aplican al arrancar. Cada etiqueta `v*` compila la APK en GitHub Actions y la publica como Release ([spec 026](specs/026-publicacion-apk/spec.md)).
+
+**Instalar la app:** descargar `MANAY.apk` en el teléfono, permitir la instalación de esta fuente cuando Android lo pida y abrir MAÑAY. Las cuentas de prueba se entregan en la presentación; no están en el repositorio. Con el plan gratuito, la API se suspende sin uso: la primera llamada puede tardar de 30 a 50 segundos.
+
+Detalle en la [vista de despliegue](docs/03-diseño-de-software/vista-de-despliegue.md), la [guía de despliegue en Supabase y Render](docs/03-diseño-de-software/guia-despliegue-supabase-render.md) y [entrega y despliegue continuos](docs/03-diseño-de-software/entrega-y-despliegue-continuos.md).
 
 ## Módulos
 
@@ -94,13 +115,14 @@ El proyecto se desarrolla con Spec-Driven Development: `specify` → `clarify` �
 
 ```text
 mercado-mayorista-app/
-├── .github/workflows/   # CI/CD: backend-ci, backend-cd, docs-ci
+├── .github/workflows/   # CI/CD: backend-ci, backend-cd, app-ci, docs-ci
 ├── .specify/memory/     # Constitución SDD
 ├── specs/               # Especificaciones SDD: spec, plan y tareas
 ├── backend/             # API NestJS (mercado-api)
 │   ├── src/
 │   ├── test/
 │   └── deploy/          # compose de producción y script de despliegue
+├── app/                 # App MAÑAY (Expo / React Native)
 ├── docs/
 │   ├── 01-analisis-de-sistema/
 │   ├── 02-arquitectura-software/
@@ -111,7 +133,9 @@ mercado-mayorista-app/
 │   └── glosario.md
 ├── img/                 # Diagramas PNG
 │   └── fuentes-svg/     # Fuentes editables
+├── test-results/        # Resultados de pruebas por sprint
 ├── tecnologia/
+├── render.yaml          # Servicio de la API en Render
 ├── CHANGELOG.md
 └── README.md
 ```
@@ -120,7 +144,7 @@ Los diagramas de modelo de datos, estados y despliegue están escritos en Mermai
 
 ## Código
 
-El backend está en [`backend/`](backend/README.md). Para ejecutarlo en local:
+El backend está en [`backend/`](backend/README.md) y la app en [`app/`](app/). Para ejecutar el backend en local:
 
 ```bash
 cd backend

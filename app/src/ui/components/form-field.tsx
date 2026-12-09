@@ -4,15 +4,10 @@ import {
   type VisualPalette,
 } from "@/ui/visual-theme";
 import { useContext, useRef, type ReactNode, type Ref } from "react";
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputProps,
-} from "react-native";
+import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
+import { appFontFamily, Text } from "@/ui/components/text";
 
-import { spacing, touchTarget, typography } from "@/ui/tokens";
+import { spacing, typography } from "@/ui/tokens";
 import { KeyboardFocusContext } from "./keyboard-focus-context";
 import type { AndroidSymbol } from "expo-symbols";
 import { SymbolView } from "./symbol";
@@ -93,6 +88,7 @@ export function FormField({
           color.textSecondary
         }
         style={[
+          { fontFamily: appFontFamily },
           styles.input,
           appearance === "login" && loginStyles.input,
           appearance === 'report' && reportStyles.input,
@@ -121,9 +117,11 @@ const leadingStyles = StyleSheet.create({
   icon: { bottom: 0, justifyContent: 'center', left: 13, position: 'absolute', top: 0 },
 });
 const stitchStyles = StyleSheet.create({
-  label: { color: '#556275', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16, textTransform: 'uppercase' },
-  control: { backgroundColor: '#EFF4FF', borderRadius: 12, borderWidth: 0, minHeight: touchTarget, paddingHorizontal: 14 },
-  value: { color: '#0B1C30', fontSize: 14, fontWeight: '500', lineHeight: 20 },
+  label: { color: '#556275', fontSize: 12, fontWeight: '600', lineHeight: 16 },
+  // Spec 031 (CL-31-01): a field is something you type in, so it keeps a thin
+  // border, on a light ground instead of a beige fill inside a white card.
+  control: { backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: 8, borderWidth: 1, minHeight: 48, paddingHorizontal: 14 },
+  value: { color: '#0F172A', fontSize: 14, fontWeight: '500', lineHeight: 20 },
 });
 const reportStyles = StyleSheet.create({
   label: {color:reportVisual.secondary,fontSize:12,lineHeight:18,fontWeight:'600'},
@@ -133,11 +131,11 @@ const reportStyles = StyleSheet.create({
 const createStyles = (color: VisualPalette) =>
   StyleSheet.create({
     container: { gap: spacing.sm },
-    label: { color: '#556275', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16, textTransform: 'uppercase' },
+    label: { color: '#556275', fontSize: 12, fontWeight: '600', lineHeight: 16 },
     input: {
-      backgroundColor: '#EFF4FF',
-      borderColor: 'transparent',
-      borderRadius: 12,
+      backgroundColor: '#FFFFFF',
+      borderColor: '#CBD5E1',
+      borderRadius: 8,
       borderWidth: 1,
       color: color.textPrimary,
       fontSize: 15,

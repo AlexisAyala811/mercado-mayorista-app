@@ -1,5 +1,6 @@
 import { SymbolView } from '@/ui/components/symbol';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/ui/components/text';
 
 import { AppButton } from '@/ui/components';
 import { spacing, touchTarget } from '@/ui/tokens';

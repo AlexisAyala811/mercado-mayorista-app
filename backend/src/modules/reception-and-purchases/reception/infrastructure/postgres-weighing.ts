@@ -43,6 +43,30 @@ export class PostgresWeighingUnitOfWork implements WeighingUnitOfWork<
   }
 }
 
+// Spec 031 (CL-31-24): the same use cases inside a transaction already open,
+// as the replacement of a purchase needs.
+export class ManagerWeighingUnitOfWork implements WeighingUnitOfWork<
+  ReceptionSackEntity,
+  ReceptionEntity
+> {
+  constructor(
+    private readonly manager: EntityManager,
+    private readonly auditService: AuditService,
+  ) {}
+
+  run<T>(
+    work: (ports: {
+      repository: WeighingRepository<ReceptionSackEntity, ReceptionEntity>;
+      audit: WeighingAudit;
+    }) => Promise<T>,
+  ) {
+    return work({
+      audit: new PostgresWeighingAudit(this.manager, this.auditService),
+      repository: new PostgresWeighingRepository(this.manager),
+    });
+  }
+}
+
 export class PostgresWeighingRepository implements WeighingRepository<
   ReceptionSackEntity,
   ReceptionEntity

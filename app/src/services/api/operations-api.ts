@@ -90,6 +90,7 @@ export type ReportAlerts = {
     accountId: string;
     installmentId?: string;
     kind: "payable" | "receivable";
+    counterpartyName?: string | null;
     dueOn: string;
     balanceCents: string;
     status: "overdue" | "due_soon";

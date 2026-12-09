@@ -45,7 +45,7 @@ function sackGrams(netWeightKg: string): bigint | null {
   const [whole, fraction = ''] = netWeightKg.split('.');
   return BigInt(whole!) * 1000n + BigInt(fraction.padEnd(3, '0'));
 }
-function compareQuality(a: string | null, b: string | null) {
+export function compareQuality(a: string | null, b: string | null) {
   if (a === b) return 0;
   if (a === null) return 1;
   if (b === null) return -1;

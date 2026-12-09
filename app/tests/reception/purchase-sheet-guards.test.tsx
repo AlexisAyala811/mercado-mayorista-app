@@ -562,7 +562,7 @@ describe("recovery of an existing reception", () => {
     });
     expect(saveDialog(root).props.visible).toBe(true);
     expect(sheet(root).props.errorMessage).toBeUndefined();
-    expect(saveDialog(root).props.message).toContain("Total líquido S/ 250.00");
+    expect(saveDialog(root).props.message).toContain("Total líquido S/ 250");
     expect(saveDialog(root).props.message).toContain("Crédito con 1 cuota");
     expect(mockEnqueue).not.toHaveBeenCalled();
     await act(async () => {

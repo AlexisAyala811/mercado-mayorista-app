@@ -28,6 +28,7 @@ export type AuditEvent = {
   id: string;
   action: string;
   actorUserId: string | null;
+  actorUsername?: string | null;
   resourceId: string | null;
   resourceType: string;
   details: Record<string, unknown>;

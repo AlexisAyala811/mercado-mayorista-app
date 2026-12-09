@@ -58,7 +58,7 @@ describe('report export', () => {
     const notes = texts(workbook.getWorksheet('Información')!).join('\n');
     expect(notes).toContain('Negocio: Negocio QA');
     expect(notes).toContain('importe: -S/ 12.50');
-    expect(notes).toContain('Total confirmado: S/ 2249.00');
+    expect(notes).toContain('Total confirmado: S/ 2249');
     expect(notes).toContain('no inventario');
   });
 
