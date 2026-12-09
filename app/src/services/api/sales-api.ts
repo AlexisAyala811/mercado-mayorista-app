@@ -1,4 +1,3 @@
-import { loadCollectionPages } from "./collection-pages";
 import type { AuthenticatedSession } from "@/domain/auth/session";
 import { loadOperationCatalogs } from "@/services/catalogs/operation-catalog-cache";
 import { loadCatalogPages } from "./catalog-pages";
@@ -123,6 +122,6 @@ export const createCommercialReturn = (
   });
 
 
-export const listAllSales = (token: string) =>
-  loadCollectionPages<Sale>("/sales", token);
+export const listConfirmedSales = (token: string, limit: number, offset: number) =>
+  apiRequest<{ items: Sale[]; total: number; limit: number; offset: number }>(`/sales?state=confirmed&limit=${limit}&offset=${offset}`, { token });
 

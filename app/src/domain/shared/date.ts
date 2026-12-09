@@ -30,3 +30,8 @@ export function formatLimaDate(value: string): string {
     ? `${date.toLocaleDateString('es-PE', { timeZone: 'America/Lima' })} (Lima)`
     : 'Fecha no disponible';
 }
+
+/** A civil date (YYYY-MM-DD) as read in Peru, without passing through a time zone. */
+export function formatCivilDate(value: string): string {
+  return isValidCivilDate(value) ? value.split('-').reverse().join('/') : value;
+}

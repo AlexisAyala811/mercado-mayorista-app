@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { SyncQueueProvider, useSyncQueue } from '@/features/sync/sync-queue-provider';
+import { heldBackMessage, SyncQueueProvider, useSyncQueue } from '@/features/sync/sync-queue-provider';
 import { ApiError, ApiUnavailableError, apiRequest } from '@/services/api/api-client';
 import { readEncryptedQueue, writeEncryptedQueue } from '@/services/storage/encrypted-queue-storage';
 
@@ -394,4 +394,41 @@ describe('automatic synchronization', () => {
     expect(latest.operations.map((item) => [item.status, item.attempts])).toEqual([['pending', 0], ['pending', 0]]);
     await act(async () => root.unmount());
   });
+});
+
+it.each([
+  // Spec 037 (CL-CO06): only a 429 is known not to have been processed.
+  [429, 0, heldBackMessage],
+  [408, 1, 'Respuesta 408'],
+])('keeps both operations pending after a %s and stops the round', async (status, attempts, message) => {
+  const ids = [`first-${status}`, `second-${status}`];
+  mockSession = { accessToken: 'test-token', user: { businessId: `business-${status}`, userId: 'user' } };
+  let root!: ReactTestRenderer;
+  await act(async () => { root = create(<Tree />); });
+  await act(async () => { for (const id of ids) await latest.enqueue({ id, body: { clientOperationId: id }, method: 'POST', path: '/sales', type: 'sale.create' }); });
+  jest.mocked(apiRequest).mockReset();
+  jest.mocked(apiRequest).mockImplementation(async (path) => {
+    if (path.startsWith('/operations/')) throw new ApiError('Missing', 404);
+    throw new ApiError(`Respuesta ${status}`, status);
+  });
+  await act(async () => { await latest.synchronize(); });
+  expect(latest.operations[0]).toMatchObject({ attempts, message, status: 'pending' });
+  if (status === 429) {
+    expect(latest.operations[1]).toMatchObject({ attempts: 0, status: 'pending' });
+    expect(jest.mocked(apiRequest).mock.calls.filter(([path]) => path === '/sales')).toHaveLength(1);
+  }
+  await act(async () => { root.unmount(); });
+});
+
+it('does not fail nor spend a send when the lookup before sending is turned away', async () => {
+  mockSession = { accessToken: 'test-token', user: { businessId: 'business-lookup', userId: 'user' } };
+  let root!: ReactTestRenderer;
+  await act(async () => { root = create(<Tree />); });
+  await act(async () => { await latest.enqueue({ id: 'lookup', body: {}, method: 'POST', path: '/sales', type: 'sale.create' }); });
+  jest.mocked(apiRequest).mockReset();
+  jest.mocked(apiRequest).mockRejectedValue(new ApiError('Demasiadas solicitudes', 429));
+  await act(async () => { await latest.synchronize(); });
+  expect(latest.operations[0]).toMatchObject({ attempts: 0, status: 'pending' });
+  expect(apiRequest).toHaveBeenCalledTimes(1);
+  await act(async () => { root.unmount(); });
 });

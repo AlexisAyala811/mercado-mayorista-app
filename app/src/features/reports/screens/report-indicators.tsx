@@ -21,7 +21,7 @@ export function ReportIndicators({ overview: o }: { overview: OperationOverview 
         <MetricTile appearance="stitch" icon="inventory_2" label="Volumen total acopiado" tone="success" value={formatKilograms(o.weightKg)} description={`${o.sacks} sacos${perSack ? ` · prom. ${perSack} kg/saco` : ''}`} />
         <MetricTile appearance="stitch" icon="price_change" label="Precio prom. ponderado" value={averagePricePerKilogram(o.totalAmountCents, o.weightKg) ?? 'Sin peso'} description="Importe entre kilos del período" />
         {o.counterpartyCount !== undefined ? <MetricTile appearance="stitch" icon="groups" label="Productores atendidos" value={o.counterpartyCount} description={`${o.varietyCount ?? '—'} variedades`} /> : null}
-        <MetricTile appearance="stitch" icon="pending_actions" label="Saldo pendiente del período" tone="danger" value={formatMoney(o.currentBalanceCents)} description={`${o.openAccountCount} cuentas abiertas`} />
+        <MetricTile appearance="stitch" icon="pending_actions" label="Saldo pendiente del período" tone="danger" value={formatMoney(o.currentBalanceCents)} description={`${o.openAccountCount} ${String(o.openAccountCount) === '1' ? 'cuenta abierta' : 'cuentas abiertas'}`} />
       </View>
     ) : (
       <>
@@ -51,7 +51,7 @@ export function ReportIndicators({ overview: o }: { overview: OperationOverview 
 const styles = StyleSheet.create({
   container: { gap: 8 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  detail: { color: '#64748B', fontSize: 12 },
+  detail: { color: '#556275', fontSize: 12 },
   effectiveness: { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, gap: 10, padding: 16 },
   effectivenessHead: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   effectivenessTitle: { color: '#08241A', fontSize: 16, fontWeight: '700' },

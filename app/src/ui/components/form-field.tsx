@@ -121,7 +121,7 @@ const leadingStyles = StyleSheet.create({
   icon: { bottom: 0, justifyContent: 'center', left: 13, position: 'absolute', top: 0 },
 });
 const stitchStyles = StyleSheet.create({
-  label: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16, textTransform: 'uppercase' },
+  label: { color: '#556275', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16, textTransform: 'uppercase' },
   control: { backgroundColor: '#EFF4FF', borderRadius: 12, borderWidth: 0, minHeight: touchTarget, paddingHorizontal: 14 },
   value: { color: '#0B1C30', fontSize: 14, fontWeight: '500', lineHeight: 20 },
 });
@@ -133,7 +133,7 @@ const reportStyles = StyleSheet.create({
 const createStyles = (color: VisualPalette) =>
   StyleSheet.create({
     container: { gap: spacing.sm },
-    label: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16, textTransform: 'uppercase' },
+    label: { color: '#556275', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16, textTransform: 'uppercase' },
     input: {
       backgroundColor: '#EFF4FF',
       borderColor: 'transparent',

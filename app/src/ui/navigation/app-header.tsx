@@ -25,6 +25,9 @@ export function AppHeader({ eyebrow, subtitle, title, trailing, variant = 'scree
   const chrome = useAppChrome();
   const { width } = useWindowDimensions();
   const narrow = width < 760;
+  // Spec 035: between a phone and a wide tablet a long title took the whole row
+  // and the user and the sync state were cut to a few pixels.
+  const medium = !narrow && width < 1100;
   // The menu bar runs from edge to edge as in Stitch: it cancels the screen's
   // side padding (the one AppScreen uses for this width).
   const edge = width >= layout.tabletMinWidth ? spacing.xl : spacing.lg;
@@ -32,7 +35,7 @@ export function AppHeader({ eyebrow, subtitle, title, trailing, variant = 'scree
   const connection = chrome?.connection ?? null;
   return (
     <View style={[styles.header, variant === 'brand' && [styles.bar, { marginHorizontal: -edge, paddingHorizontal: edge }], narrow && styles.narrow]} testID="app-header">
-      <View style={[styles.side, narrow && styles.sideNarrow]}>
+      <View style={[styles.side, narrow && styles.sideNarrow, medium && styles.sideMedium]}>
         {username ? (
           <>
             <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.avatar}>
@@ -49,7 +52,7 @@ export function AppHeader({ eyebrow, subtitle, title, trailing, variant = 'scree
         ) : null}
       </View>
 
-      <View style={[styles.center, narrow && styles.centerNarrow]}>
+      <View style={[styles.center, narrow && styles.centerNarrow, medium && styles.centerMedium]}>
         {variant === 'brand' ? (
           <View style={styles.brand}>
             <BrandMark size={40} />
@@ -69,7 +72,7 @@ export function AppHeader({ eyebrow, subtitle, title, trailing, variant = 'scree
         )}
       </View>
 
-      <View style={[styles.side, styles.sideEnd, narrow && styles.sideNarrow]}>
+      <View style={[styles.side, styles.sideEnd, narrow && styles.sideNarrow, medium && styles.sideMedium]}>
         {connection ? <SyncChip connection={connection} /> : null}
         {trailing}
       </View>
@@ -123,12 +126,14 @@ const styles = StyleSheet.create({
   user: { flexShrink: 1, gap: 2 },
   userLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   username: { color: '#0F172A', flexShrink: 1, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
-  role: { color: '#64748B', fontSize: 12, fontWeight: '500' },
+  role: { color: '#556275', fontSize: 12, fontWeight: '500' },
   pill: { alignItems: 'center', borderRadius: 999, borderWidth: 1, flexDirection: 'row', gap: 4, paddingHorizontal: 8, paddingVertical: 2 },
   dot: { borderRadius: 999, height: 6, width: 6 },
   pillText: { fontSize: 12, fontWeight: '600' },
   center: { alignItems: 'center', flexShrink: 0, gap: 2 },
   centerNarrow: { alignItems: 'flex-start', flexBasis: '100%' },
+  sideMedium: { minWidth: 210 },
+  centerMedium: { flexShrink: 1, minWidth: 0 },
   titleLine: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
   title: { color: color.brand, fontSize: 30, fontWeight: '700', letterSpacing: -0.4, lineHeight: 36 },
   module: { backgroundColor: accent.emerald.ink, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
@@ -136,7 +141,7 @@ const styles = StyleSheet.create({
   subtitle: { color: accent.emerald.ink, fontSize: 14, fontWeight: '500', textAlign: 'center' },
   brand: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   brandName: { color: color.brand, fontSize: 18, fontWeight: '900', letterSpacing: -0.3 },
-  brandTagline: { color: '#64748B', fontSize: 9, fontWeight: '600', letterSpacing: 0.8 },
+  brandTagline: { color: '#556275', fontSize: 9, fontWeight: '600', letterSpacing: 0.8 },
   chip: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)', flexDirection: 'row', flexShrink: 1, gap: 8, minHeight: touchTarget, paddingHorizontal: 14 },
   chipDot: { borderRadius: 999, height: 10, width: 10 },
   chipText: { color: '#43474E', flexShrink: 1, fontSize: 12, fontWeight: '500' },

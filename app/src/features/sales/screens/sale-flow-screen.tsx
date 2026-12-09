@@ -47,6 +47,9 @@ export function SaleFlowScreen() {
   // sale is saved; RUC / DNI and the date stay on this tablet.
   const [buyerName, setBuyerName] = useState('');
   const [buyerPhone, setBuyerPhone] = useState('');
+  // Only a phone the person wrote may change the catalog; one filled by the
+  // screen, or never filled, says nothing about the buyer (spec 034).
+  const [phoneTyped, setPhoneTyped] = useState(false);
   const [buyerDocument, setBuyerDocument] = useState('');
   const [buyers, setBuyers] = useState<Buyer[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -220,7 +223,8 @@ export function SaleFlowScreen() {
   }
   function clearSale() {
     if (busy) return;
-    setBuyerId(''); setVehicleId(''); setDestination(''); setDriver(''); setLines([]); setActiveLineId(null);
+    setBuyerId(''); setBuyerName(''); setBuyerPhone(''); setPhoneTyped(false); setBuyerDocument('');
+    setVehicleId(''); setDestination(''); setDriver(''); setLines([]); setActiveLineId(null);
     setFreightBasis('none'); setFreightRate('0'); setFreightIncluded(false); setDiscounts('0'); setPaymentMode('cash'); setInstallments([]); setError(null);
   }
 
@@ -306,8 +310,9 @@ export function SaleFlowScreen() {
     const phone = buyerPhone.trim();
     if (buyerId) {
       const current = buyers.find((item) => item.id === buyerId);
-      if (current && session?.user.role === 'wholesaler' && !isOfflineSession && phone !== (current.phone ?? '')) {
-        const updated = await updateCatalogItem<Buyer>(token, 'buyers', buyerId, { phone: phone || undefined });
+      if (current && session?.user.role === 'wholesaler' && !isOfflineSession && phoneTyped && phone !== (current.phone ?? '')) {
+        // An empty phone clears it; leaving it out would change nothing.
+        const updated = await updateCatalogItem<Buyer>(token, 'buyers', buyerId, { phone });
         setBuyers((all) => all.map((item) => (item.id === buyerId ? { ...item, ...updated } : item)));
       }
       return buyerId;
@@ -321,11 +326,12 @@ export function SaleFlowScreen() {
     setBuyerName(value);
     const match = buyers.find((item) => item.name.trim().toLowerCase() === value.trim().toLowerCase());
     setBuyerId(match?.id ?? '');
+    if (!phoneTyped || !buyerPhone.trim()) { setBuyerPhone(match?.phone ?? ''); setPhoneTyped(false); }
   }
   function pickBuyer(id: string) {
     const selected = buyers.find((item) => item.id === id);
     if (!selected) return;
-    setBuyerId(selected.id); setBuyerName(selected.name); setBuyerPhone(selected.phone ?? ''); setDestination(selected.destinationDepartment ?? '');
+    setBuyerId(selected.id); setBuyerName(selected.name); setBuyerPhone(selected.phone ?? ''); setPhoneTyped(false); setDestination(selected.destinationDepartment ?? '');
   }
 
   async function reloadConfirmedSale() {
@@ -377,7 +383,7 @@ export function SaleFlowScreen() {
         buyerName={buyerName} onBuyerNameChange={typeBuyerName} onPickBuyer={pickBuyer}
         buyerSuggestions={buyerName.trim().length >= 2 && !buyerId ? buyers.filter((item) => item.name.toLowerCase().includes(buyerName.trim().toLowerCase())).slice(0, 5).map((item) => ({ id: item.id, label: item.name, supportingText: item.destinationDepartment ?? undefined })) : []}
         buyerNotice={[buyerName.trim() && !buyerId ? (session?.user.role === 'wholesaler' ? 'Comprador nuevo: se registrará al guardar la venta.' : 'Elige un comprador de la lista: solo el Mayorista registra compradores nuevos.') : null, buyerDocument || dispatchDate !== formatLocalDateInput() ? 'RUC / DNI y fecha de despacho quedan en esta tablet; el servidor registra la venta con la fecha y hora en que se guarda.' : null].filter(Boolean).join(' ') || undefined}
-        buyerPhone={buyerPhone} onBuyerPhoneChange={setBuyerPhone} phoneEditable={!buyerId || session?.user.role === 'wholesaler'}
+        buyerPhone={buyerPhone} onBuyerPhoneChange={(value) => { setBuyerPhone(value); setPhoneTyped(true); }} phoneEditable={!buyerId || session?.user.role === 'wholesaler'}
         buyerDocument={buyerDocument} onBuyerDocumentChange={setBuyerDocument}
         dispatchDate={dispatchDate} onDispatchDateChange={setDispatchDate}
         destination={destination} onDestinationChange={setDestination} vehiclePlate={vehicle?.plate} driver={driver} onDriverChange={setDriver}
@@ -444,6 +450,6 @@ const styles = StyleSheet.create({
   screen: { gap: spacing.xl },
   saved: { gap: spacing.md, justifyContent: 'center', paddingBottom: spacing.md, paddingTop: spacing.sm }, columns: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }, column: { flexBasis: 230, flexGrow: 1 },
   toggle: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, line: { alignItems: 'center', borderTopColor: color.border, borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingTop: spacing.md },
-  lineTitle: { color: color.textPrimary, ...typography.bodySmall, fontWeight: '700' }, help: { color: color.textSecondary, ...typography.bodySmall }, actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' }, metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  lineTitle: { color: color.textPrimary, ...typography.bodySmall, fontWeight: '700' }, help: { color: color.textSecondary, ...typography.bodySmall }, actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' }, metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
 });
 

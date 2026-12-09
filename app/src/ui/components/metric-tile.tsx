@@ -60,7 +60,7 @@ const stitchStyles = StyleSheet.create({
   copy: { flexShrink: 1, gap: 2 },
   label: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
   value: { fontSize: 22, fontWeight: '800', letterSpacing: -0.3 },
-  detail: { color: '#64748B', fontSize: 12 },
+  detail: { color: '#556275', fontSize: 12 },
   icon: { alignItems: 'center', borderRadius: 10, height: 36, justifyContent: 'center', width: 36 },
   iconText: { fontSize: 18, fontWeight: '900' },
 });

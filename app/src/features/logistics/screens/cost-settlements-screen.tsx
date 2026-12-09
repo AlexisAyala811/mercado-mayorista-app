@@ -6,12 +6,9 @@ import {
   createOperationId,
   formatMoney,
   moneyInputToCents,
-  type PurchaseSettlement,
 } from "@/domain/reception/reception";
 import { formatLocalDateInput, isValidCivilDate } from "@/domain/shared/date";
-import { formatSaleDate } from '@/domain/sales/sales-history';
 import { reviewCostSettlement } from "@/domain/logistics/settlement-review";
-import type { Sale } from "@/domain/sales/sale";
 import { useSession } from "@/features/auth/session/session-provider";
 import { useSyncQueue } from "@/features/sync/sync-queue-provider";
 
@@ -25,11 +22,7 @@ import {
   type StowageEntry,
   type WorkGroup,
 } from "@/services/api/operations-api";
-import {
-  getPurchaseSettlement,
-  listAllReceptions,
-} from "@/services/api/reception-api";
-import { listAllSales } from "@/services/api/sales-api";
+import { costParty, describeCost as describe, listCostOperations, type CostOperation } from "@/services/api/cost-operations-api";
 import {
   AppButton,
   AppCard,
@@ -46,7 +39,7 @@ import {
 } from "@/ui/components";
 import { color, spacing, typography } from "@/ui/tokens";
 
-type OperationChoice = { id: string; label: string; type: "purchase" | "sale" };
+const olderChoice = "older-operations";
 
 export function CostSettlementsScreen() {
   const { session } = useSession();
@@ -62,7 +55,11 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
   const [freight, setFreight] = useState<FreightEntry[]>([]);
   const [stowage, setStowage] = useState<StowageEntry[]>([]);
   const [groups, setGroups] = useState<WorkGroup[]>([]);
-  const [operations, setOperations] = useState<OperationChoice[]>([]);
+  const [operations, setOperations] = useState<CostOperation[]>([]);
+  // Spec 036: pages of operations already read and whether older ones remain.
+  const [pages, setPages] = useState(1);
+  const [olderOperations, setOlderOperations] = useState(false);
+  const readingOlder = useRef(false);
   const [selectedFreight, setSelectedFreight] = useState<string[]>([]);
   const [selectedStowage, setSelectedStowage] = useState<string[]>([]);
   const [groupName, setGroupName] = useState("");
@@ -91,55 +88,21 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
     setConfirm(kind);
   }
   const fetchData = useCallback(async () => {
-    const [f, s, g, receptionPage, salePage] = await Promise.all([
+    const [f, s, g, first] = await Promise.all([
       listFreightEntries(token),
       listStowageEntries(token),
       listWorkGroups(token),
-      listAllReceptions(token),
-      listAllSales(token),
+      listCostOperations(token, 0),
     ]);
-    const settlements = (
-      await Promise.all(
-        receptionPage.items
-          .filter((item) => item.state === "settled")
-          .map(async (item) => ({
-            reception: item,
-            settlement: await getPurchaseSettlement(token, item.id),
-          })),
-      )
-    ).filter(
-      (
-        item,
-      ): item is {
-        reception: (typeof receptionPage.items)[number];
-        settlement: PurchaseSettlement;
-      } => Boolean(item),
-    );
-    return {
-      freight: f.items,
-      stowage: s.items,
-      groups: g.items,
-      operations: [
-        ...settlements.map(({ reception, settlement }) => ({
-          id: settlement.id,
-          label: `Compra ${reception.receivedOn} · ${formatMoney(settlement.liquidAmountCents)}`,
-          type: "purchase" as const,
-        })),
-        ...salePage.items
-          .filter((item) => item.state === "confirmed")
-          .map((item: Sale) => ({
-            id: item.id,
-            label: `Venta ${formatSaleDate(item.createdAt)} · ${formatMoney(item.totalAmountCents)}`,
-            type: "sale" as const,
-          })),
-      ],
-    };
+    return { freight: f.items, stowage: s.items, groups: g.items, operations: first.items, more: first.more };
   }, [token]);
   const apply = useCallback((data: Awaited<ReturnType<typeof fetchData>>) => {
     setFreight(data.freight);
     setStowage(data.stowage);
     setGroups(data.groups);
     setOperations(data.operations);
+    setPages(1);
+    setOlderOperations(data.more);
   }, []);
   async function load() {
     if (!active.current) return;
@@ -182,6 +145,24 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
     };
   }, [apply, fetchData]);
 
+  async function readOlderOperations() {
+    if (readingOlder.current) return;
+    readingOlder.current = true;
+    const request = querySequence.current;
+    try {
+      const next = await listCostOperations(token, pages);
+      if (!active.current || request !== querySequence.current) return;
+      setOperations((current) => [...current, ...next.items.filter((item) => !current.some((known) => known.id === item.id))]);
+      setPages(pages + 1);
+      setOlderOperations(next.more);
+    } catch (e) {
+      if (!active.current) return;
+      setDialog(null);
+      setError(e instanceof Error ? e.message : "No se pudieron cargar las operaciones.");
+    } finally {
+      readingOlder.current = false;
+    }
+  }
   function toggle(
     id: string,
     current: string[],
@@ -399,7 +380,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
                 accessibilityState={{
                   checked: selectedFreight.includes(item.id),
                 }}
-                label={`${selectedFreight.includes(item.id) ? "✓ " : ""}${item.operationType === "purchase" ? "Compra" : "Venta"} · ${formatMoney(item.amountCents)}`}
+                label={`${selectedFreight.includes(item.id) ? "✓ " : ""}${costParty(item)} · Flete ${formatMoney(item.amountCents)}`}
                 onPress={() =>
                   toggle(item.id, selectedFreight, setSelectedFreight)
                 }
@@ -503,7 +484,7 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
                 accessibilityState={{
                   checked: selectedStowage.includes(item.id),
                 }}
-                label={`${selectedStowage.includes(item.id) ? "✓ " : ""}${item.activity === "load" ? "Carga" : "Descarga"} · ${formatMoney(item.amountCents)}`}
+                label={`${selectedStowage.includes(item.id) ? "✓ " : ""}${item.activity === "load" ? "Carga" : "Descarga"} · ${describe(costParty(item), groups.find((entry) => entry.id === item.workGroupId)?.name)} · ${formatMoney(item.amountCents)}`}
                 onPress={() =>
                   toggle(item.id, selectedStowage, setSelectedStowage)
                 }
@@ -527,11 +508,12 @@ function CostSettlementsWorkspace({ token }: { token: string }) {
         choices={
           dialog === "group"
             ? groups.map((item) => ({ id: item.id, label: item.name }))
-            : operations.map((item) => ({ id: item.id, label: item.label }))
+            : [...operations.map((item) => ({ id: item.id, label: item.label })), ...(olderOperations ? [{ id: olderChoice, label: "Ver operaciones anteriores" }] : [])]
         }
         onClose={() => setDialog(null)}
         onSelect={(choice: Choice) => {
           if (dialog === "group") setGroupId(choice.id);
+          else if (choice.id === olderChoice) { void readOlderOperations(); return; }
           else setOperationId(choice.id);
           setDialog(null);
         }}

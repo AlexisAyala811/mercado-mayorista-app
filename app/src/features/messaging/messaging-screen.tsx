@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { formatCivilDate } from '@/domain/shared/date';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
@@ -163,7 +164,7 @@ function MessagingWorkspace() {
       <FormField label="Vencimientos hasta (AAAA-MM-DD)" value={through} editable={!busy} onChangeText={value => { setThrough(value); setAlerts(null); setAlertCut(null); }} />
       <AppButton label="Consultar avisos" disabled={busy || loading} tone="secondary" onPress={() => void queryAlerts()} />
       {alertCut ? <Text style={styles.text}>Corte: {alertCut}. Los avisos no registran pagos.</Text> : null}
-      {alerts?.length ? alerts.map(row => <View key={row.installmentId} style={styles.row}><Text style={styles.text}>{row.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {row.dueOn} · {formatMoney(row.balanceCents)}</Text><Text style={styles.text}>Cuenta {row.accountId} · Cuota {row.installmentId} · {row.status === 'overdue' ? 'Vencida' : 'Próxima a vencer'}</Text></View>) : alerts ? <EmptyState title="Sin avisos en este corte" message="No hay cuotas abiertas para el intervalo consultado." /> : null}
+      {alerts?.length ? alerts.map(row => <View key={row.installmentId} style={styles.row}><Text style={styles.text}>{row.counterpartyName ?? 'Contraparte no registrada'} · {row.kind === 'payable' ? 'Por pagar' : 'Por cobrar'} · {formatMoney(row.balanceCents)}</Text><Text style={styles.text}>Vence el {formatCivilDate(row.dueOn)} · {row.status === 'overdue' ? 'Vencida' : 'Próxima a vencer'} · Referencia {row.accountId.slice(0, 8)}</Text></View>) : alerts ? <EmptyState title="Sin avisos en este corte" message="No hay cuotas abiertas para el intervalo consultado." /> : null}
     </AppCard>
     <AppCard title="Últimos 50 intentos de compartición">
       <AppButton label="Actualizar destinatarios e historial" tone="secondary" disabled={busy || loading} onPress={() => void load()} />
@@ -173,4 +174,4 @@ function MessagingWorkspace() {
     <ChoiceDialog title="Selecciona cliente o proveedor" visible={choosing} choices={recipients.map(value => ({ id: `${value.kind}:${value.id}`, label: value.name, supportingText: value.kind === 'buyer' ? 'Cliente' : 'Proveedor' }))} onClose={() => setChoosing(false)} onSelect={choice => { const value = recipients.find(item => `${item.kind}:${item.id}` === choice.id); if (value) { setRecipient(value); clearPreparation(); } setChoosing(false); }} />
   </AppScreen>;
 }
-const styles = StyleSheet.create({ screen: { gap: spacing.lg }, actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, text: { color: color.textPrimary, ...typography.bodySmall }, row: { paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border, gap: spacing.xs } });
+const styles = StyleSheet.create({ screen: { gap: spacing.lg }, actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, text: { color: color.textPrimary, ...typography.bodySmall }, row: { paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border, gap: spacing.xs } });

@@ -25,7 +25,7 @@ export function OperationReferenceActions({ kinds, onManage, disabled, compact =
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   link: { alignItems: 'center', flexDirection: 'row', gap: 4, minHeight: touchTarget },
   linkText: { color: '#047857', fontSize: 13, fontWeight: '600' },

@@ -72,7 +72,7 @@ function ReceiptsWorkspace() {
     if(!page)return null;
     const heading=kind==='purchases'?'Compras':'Ventas';
     return <AppCard title={heading}>
-      <Text style={styles.help}>{page.total} operaciones · Página {Math.floor(offset/20)+1}</Text>
+      <Text style={styles.help}>{page.total} {page.total === 1 ? 'operación' : 'operaciones'} · Página {Math.floor(offset/20)+1}</Text>
       {page.items.length?page.items.map(item=>{
         const title=`${kind==='purchases'?'Compra':'Venta'} ${item.occurredOn}`;const available=item.state==='confirmed';
         return <View key={item.id} style={[styles.row,width<760&&styles.rowPhone]}><View style={[styles.copy,width<760&&styles.copyPhone]}><Text style={styles.title}>{item.occurredOn} · {formatMoney(item.amountCents)}</Text><Text style={styles.help}>{item.counterpartyName??'Sin contraparte disponible'} · Referencia {item.reference.slice(0,8)} · {available?'Vigente':'Comprobante invalidado'}</Text></View><View style={styles.actions}><AppButton disabled={Boolean(working)||!available} label={working===`preview-${item.id}`?'Abriendo…':'Vista previa'} onPress={()=>void openPreview(kind,item.id,title)} tone="secondary"/><AppButton disabled={Boolean(working)||!available} label={working===`share-${item.id}`?'Preparando…':'Compartir'} onPress={()=>void share(kind,item.id)} tone="secondary"/></View></View>;
@@ -102,5 +102,5 @@ function ReceiptsWorkspace() {
 const styles = StyleSheet.create({
   screen: { gap: spacing.xl }, center: { justifyContent: 'center' }, top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   rowPhone:{flexDirection:"column",alignItems:"stretch"},copyPhone:{flex:0,flexBasis:'auto',flexShrink:0,minWidth:0,width:"100%"},
-  row: { alignItems: 'center', borderBottomColor: color.border, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingVertical: spacing.md }, copy: { flex: 1, minWidth: 220 }, title: { color: color.textPrimary, ...typography.bodySmall, fontWeight: '700' }, help: { color: color.textSecondary, ...typography.bodySmall }, actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  row: { alignItems: 'center', borderBottomColor: color.border, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingVertical: spacing.md }, copy: { flex: 1, minWidth: 220 }, title: { color: color.textPrimary, ...typography.bodySmall, fontWeight: '700' }, help: { color: color.textSecondary, ...typography.bodySmall }, actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

@@ -1,4 +1,3 @@
-import { loadCollectionPages } from "./collection-pages";
 import type { AuthenticatedSession } from "@/domain/auth/session";
 import { loadOperationCatalogs } from "@/services/catalogs/operation-catalog-cache";
 import { loadCatalogPages } from "./catalog-pages";
@@ -201,7 +200,3 @@ export const voidPurchase = (
     method: "POST",
     token,
   });
-
-
-export const listAllReceptions = (token: string) =>
-  loadCollectionPages<Reception>("/receptions", token);

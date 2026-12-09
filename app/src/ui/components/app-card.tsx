@@ -42,5 +42,5 @@ const createStyles = (color: VisualPalette) => StyleSheet.create({
   },
   header: { gap: 2 },
   title: { color: '#0F172A', fontSize: 17, fontWeight: '700', lineHeight: 24 },
-  description: { color: '#64748B', fontSize: 13, lineHeight: 19 },
+  description: { color: '#556275', fontSize: 13, lineHeight: 19 },
 });

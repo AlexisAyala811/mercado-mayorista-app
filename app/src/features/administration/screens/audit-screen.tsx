@@ -96,6 +96,6 @@ function AuditWorkspace({ token }: { token: string }) {
 function humanize(value: string) { return value.replaceAll('.', ' · ').replaceAll('-', ' '); }
 
 const styles = StyleSheet.create({
-  screen: { gap: spacing.xl }, top: { alignItems: 'flex-start' }, filters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }, field: { flexBasis: 220, flexGrow: 1, minWidth: 0, maxWidth: '100%' }, actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: spacing.sm },
+  screen: { gap: spacing.xl }, top: { alignItems: 'flex-start' }, filters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }, field: { flexBasis: 220, flexGrow: 1, minWidth: 0, maxWidth: '100%' }, actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: spacing.sm },
   meta: { color: color.textSecondary, ...typography.bodySmall }, details: { backgroundColor: color.surface, color: color.textPrimary, ...typography.bodySmall, padding: spacing.md }, retention: { color: color.textSecondary, ...typography.bodySmall, fontStyle: 'italic' },
 });

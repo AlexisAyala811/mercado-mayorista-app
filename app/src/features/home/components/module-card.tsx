@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   iconCompact: { height: 60, marginBottom: 4, width: 60 },
   iconText: { fontSize: 16, fontWeight: '800', letterSpacing: 0.6 },
   title: { alignSelf: 'stretch', color: '#0F172A', fontSize: 16, fontWeight: '900', letterSpacing: 0.4, lineHeight: 22, marginTop: 2, textAlign: 'center' },
-  description: { alignSelf: 'stretch', color: '#64748B', fontSize: 12, fontWeight: '500', lineHeight: 16, textAlign: 'center' },
+  description: { alignSelf: 'stretch', color: '#556275', fontSize: 12, fontWeight: '500', lineHeight: 16, textAlign: 'center' },
   foot: { alignItems: 'center', borderColor: '#F1F5F9', borderTopWidth: 1, flexDirection: 'row', gap: 6, justifyContent: 'center', paddingTop: 6, width: '100%' },
   footDot: { backgroundColor: '#10B981', borderRadius: 4, height: 8, width: 8 },
   footText: { fontSize: 11, fontWeight: '600', lineHeight: 16 },

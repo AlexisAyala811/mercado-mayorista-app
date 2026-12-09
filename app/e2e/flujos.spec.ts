@@ -40,7 +40,9 @@ test('Ver compras lista las compras con su estado de pago', async ({ page }) => 
   const visible = (text: string | RegExp) => page.getByText(text).filter({ visible: true }).first();
   await expect(visible('TOTAL COMPRAS')).toBeVisible();
   await expect(visible(/^\d+–\d+ de \d+ compras$/)).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Ver detalle/i }).filter({ visible: true }).first()).toBeVisible();
+  // Spec 030: a card with a live operation offers its ticket; «Ver detalle»
+  // is left for voided ones.
+  await expect(page.getByRole('button', { name: /^Ver ticket de /i }).filter({ visible: true }).first()).toBeVisible();
 });
 
 test('Reportes de compras filtra por variedad y abre el detalle', async ({ page }) => {

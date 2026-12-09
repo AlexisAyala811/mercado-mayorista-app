@@ -6,7 +6,6 @@ import { shareReport } from '@/services/reports/report-sharing';
 jest.mock('@/services/reports/report-sharing', () => ({ shareReport: jest.fn() }));
 import { loadHistoricalCommercialFilters as loadCatalogs } from "@/services/api/analytics-api";
 import {
-  commercialMargin,
   commercialSummary,
   operationOverview,
   priceHistory,
@@ -22,7 +21,6 @@ jest.mock("@/services/api/analytics-api", () => ({ loadHistoricalCommercialFilte
 jest.mock("@/services/api/operations-api", () => ({
   commercialSummary: jest.fn(),
   operationOverview: jest.fn(),
-  commercialMargin: jest.fn(),
   reportAlerts: jest.fn(),
   priceHistory: jest.fn(),
 }));
@@ -242,7 +240,6 @@ it("shows financial balances and costs without requesting a lot margin or displa
   expect(control(root, "Por pagar").props.value).toBe("S/ 70.00");
   expect(control(root, "Caja neta").props.value).toBe("S/ -200.00");
   expect(control(root, "Estiba").props.value).toBe("S/ 2.00");
-  expect(commercialMargin).not.toHaveBeenCalled();
   expect(
     root.root.findAll((node) =>
       /stock|margen|costo vendido/i.test(

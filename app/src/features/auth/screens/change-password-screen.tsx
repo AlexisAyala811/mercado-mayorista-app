@@ -75,6 +75,6 @@ function messageFor(error: unknown) {
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.xl },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
+  actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
   help: { color: color.textSecondary, ...typography.bodySmall },
 });

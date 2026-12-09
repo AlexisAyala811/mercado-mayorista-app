@@ -149,5 +149,5 @@ const styles = StyleSheet.create({
   fieldsColumns: { flexDirection: 'row', flexWrap: 'wrap' },
   fieldSlot: { flexGrow: 1 },
   fieldColumn: { flexBasis: 360 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
+  actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
 });

@@ -47,4 +47,4 @@ export function SyncQueueScreen() {
   </AppScreen>;
 }
 function label(status: string) { return ({ pending: 'Pendiente', syncing: 'Sincronizando', confirmed: 'Confirmada', discarded: 'Descartada', rejected: 'Rechazada', review: 'Requiere revisión' } as Record<string, string>)[status] ?? status; }
-const styles = StyleSheet.create({ screen: { gap: spacing.xl }, top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm }, actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, text: { color: color.textSecondary, ...typography.bodySmall }, error: { color: color.danger, ...typography.bodySmall } });
+const styles = StyleSheet.create({ screen: { gap: spacing.xl }, top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm }, actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, text: { color: color.textSecondary, ...typography.bodySmall }, error: { color: color.danger, ...typography.bodySmall } });

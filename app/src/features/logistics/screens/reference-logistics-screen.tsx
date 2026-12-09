@@ -50,7 +50,7 @@ export function ReferenceLogisticsScreen(props: Props) {
       <View style={styles.column}>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
-            <TextInput accessibilityLabel="Buscar transportista o vehículo" autoCorrect={false} onChangeText={props.onSearchChange} placeholder="Buscar por placa, chofer o teléfono…" placeholderTextColor="#64748B" style={styles.searchInput} value={props.search} />
+            <TextInput accessibilityLabel="Buscar transportista o vehículo" autoCorrect={false} onChangeText={props.onSearchChange} placeholder="Buscar por placa, chofer o teléfono…" placeholderTextColor="#556275" style={styles.searchInput} value={props.search} />
             <SymbolView fallback={null} name={{ android: 'search', ios: 'magnifyingglass', web: 'search' }} size={22} tintColor="#475569" />
           </View>
           {props.canEdit ? <Pressable accessibilityLabel="Registrar carro" accessibilityRole="button" disabled={!canCreate} onPress={() => { setEditorOpen(true); props.onNew(); }} style={({ pressed }) => [styles.register, (!canCreate || pressed) && styles.dimmed]} testID="logistics-register">
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   register: { alignItems: 'center', backgroundColor: '#1F3A2F', borderRadius: 12, boxShadow: '0px 4px 10px rgba(15,23,42,0.2)', justifyContent: 'center', minHeight: 48, paddingHorizontal: 20 },
   registerText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   filters: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  filterLabel: { color: '#64748B', fontSize: 12, fontWeight: '700' },
+  filterLabel: { color: '#556275', fontSize: 12, fontWeight: '700' },
   chip: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 8, borderWidth: 1, flexDirection: 'row', gap: 6, minHeight: touchTarget, paddingHorizontal: 14 },
   chipOn: { backgroundColor: '#1F3A2F', borderColor: '#1F3A2F' },
   chipDot: { borderRadius: 999, height: 8, width: 8 },
@@ -139,9 +139,9 @@ const styles = StyleSheet.create({
   boxCell: { flexBasis: 180, flexGrow: 1, minWidth: 0 },
   box: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, gap: 2, paddingHorizontal: 14, paddingVertical: 8 },
   boxHead: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
-  boxLabel: { color: '#64748B', fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
+  boxLabel: { color: '#556275', fontSize: 11, fontWeight: '700', letterSpacing: 0.5 },
   boxName: { color: '#0F172A', fontSize: 14, fontWeight: '700' },
-  boxMeta: { color: '#64748B', fontFamily: 'monospace', fontSize: 11 },
+  boxMeta: { color: '#556275', fontFamily: 'monospace', fontSize: 11 },
   boxKind: { color: '#1A4E3B', fontSize: 11, fontWeight: '600' },
   plate: { backgroundColor: '#0F172A', borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2 },
   plateText: { color: '#FFFFFF', fontFamily: 'monospace', fontSize: 12, fontWeight: '700', letterSpacing: 1 },

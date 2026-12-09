@@ -24,15 +24,20 @@ export default defineConfig({
   },
   projects: [
     { name: 'sesion', testMatch: /sesion.setup.ts/ },
+    // Spec 034: creates the data the read tests need through the real API.
+    { name: 'semilla', testMatch: /semilla.setup.ts/, dependencies: ['sesion'] },
     {
       name: 'tablet-chromium',
-      dependencies: ['sesion'],
+      dependencies: ['semilla'],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, storageState: 'e2e-results/.sesion.json' },
     },
   ],
-  webServer: {
-    command: 'node e2e/serve-dist.mjs dist',
-    url: `http://127.0.0.1:${port}`,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    // Spec 034: with E2E_START_API=1 Playwright also prepares the disposable
+    // database and starts the API (see e2e/api-server.mjs).
+    ...(process.env.E2E_START_API
+      ? [{ command: 'node e2e/api-server.mjs', url: 'http://127.0.0.1:3100/api/v1/health/ready', timeout: 120_000, reuseExistingServer: !process.env.CI }]
+      : []),
+    { command: 'node e2e/serve-dist.mjs dist', url: `http://127.0.0.1:${port}`, reuseExistingServer: !process.env.CI },
+  ],
 });

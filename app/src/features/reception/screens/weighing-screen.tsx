@@ -201,5 +201,5 @@ const createStyles = (color: VisualPalette) => StyleSheet.create({
   listTitle: { color: color.textPrimary, ...typography.body, fontWeight: '700' },
   listHelp: { color: color.textSecondary, ...typography.bodySmall },
   separator: { height: spacing.sm },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end', paddingTop: spacing.lg },
+  actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end', paddingTop: spacing.lg },
 });

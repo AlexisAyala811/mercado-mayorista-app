@@ -171,7 +171,7 @@ export function CommercialHistoryList({ kind, loadPage, loadSummary, onOpen, onS
           {dateOpen ? <DateDialog onCancel={() => setDateOpen(false)} onPick={(value) => pickDate(value)} title={purchase ? 'Fecha de las compras' : 'Fecha de las ventas'} value={draft.from} visible /> : null}
         </View>
 
-      {summary === 'unavailable' ? <Text style={styles.note}>Totales no disponibles sin conexión.</Text> : null}
+      {summary === 'unavailable' ? <Text style={styles.note}>Totales no disponibles por ahora.</Text> : null}
       {summary && summary !== 'unavailable' ? (
         <View style={styles.metrics}>
           <MetricTile appearance="stitch" icon={purchase ? 'scale' : 'point_of_sale'} label={`${purchase ? 'Total compras' : 'Total ventas'}${query.from ? (query.from === todayInput() ? ' hoy' : ' del día') : ''}`} value={formatMoney(summary.totalCents)} />
@@ -246,12 +246,12 @@ function HistoryRow({ card, disabled, kind, onEdit, onOpen, onSettle, onTicket, 
       {/* Voided or not settled: no payment to show (spec 011, RQ-ST05). */}
       {debt || card.state === 'paid' ? (
         <View style={[styles.amountBox, { backgroundColor: debt ? '#FEF2F2' : purchase ? '#FFFFFF' : '#ECFDF5', borderColor: debt ? '#FECACA' : purchase ? '#E2E8F0' : '#A7F3D0' }]}>
-          <Text style={[styles.amountLabel, { color: debt ? '#B91C1C' : '#64748B' }]}>{debt ? (purchase ? 'SALDO PENDIENTE' : 'SALDO POR COBRAR') : purchase ? 'TOTAL PAGADO' : 'TOTAL COBRADO'}</Text>
+          <Text style={[styles.amountLabel, { color: debt ? '#B91C1C' : '#556275' }]}>{debt ? (purchase ? 'SALDO PENDIENTE' : 'SALDO POR COBRAR') : purchase ? 'TOTAL PAGADO' : 'TOTAL COBRADO'}</Text>
           <Text accessibilityLabel={`${debt ? 'Saldo' : 'Pagado'}: ${formatMoney(debt ? card.balanceCents : card.paidCents)}`} style={[styles.amount, { color: debt ? '#B91C1C' : '#047857' }]}>{formatMoney(debt ? card.balanceCents : card.paidCents)}</Text>
         </View>
       ) : (
         <View style={[styles.amountBox, { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0' }]}>
-          <Text style={[styles.amountLabel, { color: '#64748B' }]}>{card.state === 'voided' ? 'SIN EFECTO' : 'SIN LIQUIDAR'}</Text>
+          <Text style={[styles.amountLabel, { color: '#556275' }]}>{card.state === 'voided' ? 'SIN EFECTO' : 'SIN LIQUIDAR'}</Text>
           <Text style={[styles.amount, styles.noneText]}>—</Text>
         </View>
       )}
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   chipRow: { alignItems: 'center', flexBasis: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   note: { color: color.textSecondary, ...typography.bodySmall },
-  count: { color: '#64748B', fontSize: 13, fontWeight: '500' },
+  count: { color: '#556275', fontSize: 13, fontWeight: '500' },
   row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 16 },
   party: { alignItems: 'center', flexBasis: 240, flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 12, minWidth: 0 },
   avatar: { alignItems: 'center', borderRadius: 12, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
@@ -309,27 +309,27 @@ const styles = StyleSheet.create({
   rowPaid: { borderColor: '#A7F3D0', borderWidth: 2 },
   rowDebt: { borderColor: '#FCA5A5', borderWidth: 2 },
   badgeDot: { borderRadius: 3, height: 6, width: 6 },
-  factAfter: { color: '#64748B', fontSize: 12, fontWeight: '500' },
+  factAfter: { color: '#556275', fontSize: 12, fontWeight: '500' },
   factNote: { fontSize: 11, fontWeight: '700' },
   name: { color: '#0F172A', flexShrink: 1, fontSize: 16, fontWeight: '700', lineHeight: 22, minWidth: 0 },
   badge: { alignItems: 'center', borderRadius: 999, flexDirection: 'row', flexShrink: 0, gap: 5, paddingHorizontal: 8, paddingVertical: 2 },
   badgeText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
-  meta: { color: '#64748B', fontSize: 12, fontWeight: '500' },
+  meta: { color: '#556275', fontSize: 12, fontWeight: '500' },
   facts: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 320, flexDirection: 'row', flexGrow: 2, flexShrink: 1, flexWrap: 'wrap', gap: 12, padding: 12 },
   fact: { flexBasis: 90, flexGrow: 1, flexShrink: 1, gap: 2, minWidth: 0 },
-  factLabel: { color: '#64748B', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
+  factLabel: { color: '#556275', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
   factValue: { color: '#0F172A', fontSize: 14, fontWeight: '700' },
-  amountBox: { borderRadius: 12, borderWidth: 1, flexBasis: 140, flexGrow: 0, gap: 2, padding: 10 },
+  amountBox: { borderRadius: 12, borderWidth: 1, flexGrow: 0, flexShrink: 0, gap: 2, maxWidth: '100%', minWidth: 140, padding: 10 },
   amountLabel: { fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
   amount: { fontSize: 18, fontWeight: '800' },
-  noneText: { color: '#64748B' },
-  actions: { flexDirection: 'row', flexShrink: 0, flexWrap: 'wrap', gap: 8 },
+  noneText: { color: '#556275' },
+  actions: { flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 8, maxWidth: '100%' },
   pager: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'center' },
   toolbarRow: { alignItems: 'center' },
   searchRow: { flexBasis: 240, flexGrow: 1, flexShrink: 1 },
   dateChip: { alignItems: 'center', backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexShrink: 0, minHeight: 46, paddingHorizontal: 12 },
   dateButton: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: touchTarget },
-  dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '700' },
+  dateLabel: { color: '#556275', fontSize: 12, fontWeight: '700' },
   dateValue: { color: '#1F3A2F', fontSize: 14, fontWeight: '700' },
   dateClear: { alignItems: 'center', height: 32, justifyContent: 'center', marginLeft: 4, width: 28 },
   iconAction: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, height: touchTarget, justifyContent: 'center', width: touchTarget },

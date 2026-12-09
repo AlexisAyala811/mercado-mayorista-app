@@ -52,9 +52,9 @@ const styles = StyleSheet.create({
   row: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   field: { flexBasis: 220, flexGrow: 1, gap: 6 },
   remove: { flexBasis: 120 },
-  label: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
+  label: { color: '#556275', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
   control: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: touchTarget, paddingHorizontal: 13 },
   value: { color: '#0B1C30', fontSize: 14, fontWeight: '500' },
-  placeholder: { color: '#64748B' },
+  placeholder: { color: '#556275' },
   pressed: { opacity: 0.6 },
 });

@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Image } from "expo-image";
 import { useFonts } from "expo-font";
 import { SymbolView } from "@/ui/components/symbol";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View, type TextInput } from "react-native";
 
 import {
   operatorInitials,
@@ -49,6 +49,7 @@ export function LoginScreen({
   operators = [],
 }: LoginScreenProps) {
   const { height, width } = useWindowDimensions();
+  const passwordRef = useRef<TextInput>(null);
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [keepStation, setKeepStation] = useState(true);
@@ -56,6 +57,10 @@ export function LoginScreen({
   const [forgotOpen, setForgotOpen] = useState(false);
   const [errors, setErrors] = useState<LoginValidationErrors>({});
   const isWide = width >= 1000;
+  // Spec 035: on a phone held sideways the brand panel pushed the form out of
+  // sight; there it keeps only the mark and the title.
+  const isShort = !isWide && height < 500;
+  const sideBySide = isWide || (isShort && width >= 700);
   const [fontsLoaded, fontError] = useFonts({
     LoginInterRegular: require("@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf"),
     LoginInterSemiBold: require("@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf"),
@@ -99,7 +104,7 @@ export function LoginScreen({
       <View
         style={[
           styles.shell,
-          isWide ? styles.shellWide : styles.shellCompact,
+          sideBySide ? styles.shellWide : styles.shellCompact,
           isWide ? { minHeight: height } : null,
         ]}
       >
@@ -107,6 +112,7 @@ export function LoginScreen({
           style={[
             styles.brandPanel,
             isWide ? styles.brandPanelWide : styles.brandPanelCompact,
+            isShort && sideBySide && styles.brandPanelShort,
           ]}
         >
           <Image
@@ -139,6 +145,7 @@ export function LoginScreen({
               Gestión comercial{"\n"}
               <Text style={styles.brandTitleAccent}>de papa y tubérculos</Text>
             </Text>
+            {isShort ? null : <>
             <Text
               style={[
                 styles.brandDescription,
@@ -154,8 +161,10 @@ export function LoginScreen({
               <BrandFact icon="scale" label="PESAJE POR SACO" value="Kilos enteros y tara" />
               <BrandFact icon="inventory_2" label="VARIEDADES" value="Por lote y calidad" />
             </View>
+            </>}
           </View>
 
+          {isShort ? null : (
           <View style={[styles.roleNotice, !isWide && styles.roleNoticeCompact]}>
             <View style={styles.roleIcon}>
               <SymbolView fallback={null} name={{ android: "badge", ios: "person.text.rectangle", web: "badge" }} size={22} tintColor="#6EE7B7" />
@@ -168,12 +177,14 @@ export function LoginScreen({
               </Text>
             </View>
           </View>
+          )}
         </View>
 
         <View
           style={[
             styles.formPanel,
             isWide ? styles.formPanelWide : styles.formPanelCompact,
+            isShort && sideBySide && styles.formPanelShort,
           ]}
         >
           <View style={[styles.formCard, !isWide && styles.formCardCompact]}>
@@ -263,6 +274,9 @@ export function LoginScreen({
                 }}
                 placeholder="Tu usuario asignado"
                 returnKeyType="next"
+                // Spec 035: «Siguiente» of the keyboard goes to the password.
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                submitBehavior="submit"
                 textContentType="username"
                 value={username}
               />
@@ -278,6 +292,7 @@ export function LoginScreen({
                   </Pressable>
                 }
                 leadingIcon="key"
+                ref={passwordRef}
                 onBlur={() => {
                   setErrors((current) => ({
                     ...current,
@@ -371,8 +386,8 @@ function BrandFact({ icon, label, value }: { icon: "scale" | "inventory_2"; labe
         <SymbolView fallback={null} name={{ android: icon, ios: "square", web: icon }} size={18} tintColor="#6EE7B7" />
       </View>
       <View style={styles.factCopy}>
-        <Text numberOfLines={1} style={styles.factLabel}>{label}</Text>
-        <Text numberOfLines={1} style={styles.factValue}>{value}</Text>
+        <Text numberOfLines={2} style={styles.factLabel}>{label}</Text>
+        <Text numberOfLines={2} style={styles.factValue}>{value}</Text>
       </View>
     </View>
   );
@@ -387,7 +402,7 @@ const styles = StyleSheet.create({
   factLabel: { color: "#6EE7B7", fontFamily: "LoginInterBold", fontSize: 10, letterSpacing: 0.5, lineHeight: 14 },
   factValue: { color: "#FFFFFF", fontFamily: "LoginInterSemiBold", fontSize: 13, lineHeight: 18 },
   cardTop: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginBottom: 10 },
-  stationId: { backgroundColor: "#F1F5F9", borderRadius: 6, color: "#64748B", fontFamily: "monospace", fontSize: 11, paddingHorizontal: 8, paddingVertical: 3 },
+  stationId: { backgroundColor: "#F1F5F9", borderRadius: 6, color: "#556275", fontFamily: "monospace", fontSize: 11, paddingHorizontal: 8, paddingVertical: 3 },
   forgot: { color: accent.emerald.ink, fontFamily: "LoginInterSemiBold", fontSize: 13 },
   forgotLink: { justifyContent: "center", minHeight: touchTarget },
   forgotHelp: { color: color.textSecondary, fontFamily: "LoginInterRegular", fontSize: 13, lineHeight: 18 },
@@ -408,6 +423,7 @@ const styles = StyleSheet.create({
     paddingBottom: 56,
   },
   brandPanelCompact: { padding: 24 },
+  brandPanelShort: { width: "36%" },
   decorationTop: {
     position: "absolute",
     left: 255,
@@ -498,6 +514,7 @@ const styles = StyleSheet.create({
   formPanel: { alignItems: "center", justifyContent: "center" },
   formPanelWide: { flex: 1, paddingHorizontal: 40, paddingVertical: 16 },
   formPanelCompact: { padding: 24 },
+  formPanelShort: { flex: 1, justifyContent: "flex-start", paddingHorizontal: 16, paddingVertical: 8 },
   formCard: {
     width: 440,
     backgroundColor: color.surfaceRaised,

@@ -5,7 +5,7 @@ import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, View, type Te
 import { formatMoney } from '@/domain/reception/reception';
 import type { SalePreview } from '@/domain/sales/sale-preview';
 import { saleLineGrams, validSackWeight, type SaleLineDraft } from '@/domain/sales/sale';
-import { BigTotal, gramsToKg, Line, sheetLayout as p, sheetRowHeight, SheetInput, sheetStyles as s, SheetTable, useNarrowSheet, useSheetColumns } from '@/features/reception/screens/purchase-sheet';
+import { BigTotal, gramsToKg, Line, sheetLayout as p, sheetRowHeight, SheetInput, sheetStyles as s, SheetTable, useNarrowSheet, useSheetColumns, useTableColumns } from '@/features/reception/screens/purchase-sheet';
 import type { InstallmentDraft } from '@/features/reception/screens/settlement-screen';
 import { AppScreen, ConfirmationDialog, FeedbackState, FormField, SelectionField } from '@/ui/components';
 import { DateDialog } from '@/features/sales/components/date-dialog';
@@ -88,6 +88,7 @@ const quickWeight = '50';
 // price of each lot, freight, the summary in two columns and «Guardar venta».
 // Each lot is sent as one line with its sacks and the sum of their weights.
 export function SaleSheet(props: SaleSheetProps) {
+  const cols = useTableColumns();
   const { preview } = props;
   const screenRef = useRef<ScrollView>(null);
   const tableY = useRef(0);
@@ -259,10 +260,10 @@ export function SaleSheet(props: SaleSheetProps) {
                   const filled = validSackWeight(cell.value);
                   const invalid = cell.value.trim().length > 0 && !filled;
                   return (
-                    <View key={cell.index} style={[s.cell, slotStyles.cell, filled ? slotStyles.cellFilled : slotStyles.cellEmpty, invalid && slotStyles.cellInvalid]} testID={`sale-sack-${cell.index + 1}`}>
+                    <View key={cell.index} style={[s.cell, slotStyles.cell, narrow && slotStyles.cellNarrow, filled ? slotStyles.cellFilled : slotStyles.cellEmpty, invalid && slotStyles.cellInvalid]} testID={`sale-sack-${cell.index + 1}`}>
                       <View style={[slotStyles.number, filled && slotStyles.numberFilled]}><Text style={[slotStyles.numberText, filled && slotStyles.numberTextFilled]}>{number}</Text></View>
-                      <View style={slotStyles.right}>
-                        <SheetInput accessibilityHint={invalid ? 'Escribe kilos enteros mayores que cero' : undefined} accessibilityLabel={`Peso del saco ${cell.index + 1} (kg)`} editable={!busy} importantForAutofill="no" keyboardType="number-pad" autoComplete="off" autoCorrect={false} onChangeText={(value) => typeSlot(cell.index, value)} onSubmitEditing={() => focusCell(cell.index + 1)} placeholder="0.0" ref={(node) => { if (node) cellRefs.current.set(cell.index, node); else cellRefs.current.delete(cell.index); }} returnKeyType={cell.index + 1 < slots.length ? 'next' : 'done'} style={slotStyles.input} submitBehavior={cell.index + 1 < slots.length ? 'submit' : 'blurAndSubmit'} value={cell.value} />
+                      <View style={[slotStyles.right, narrow && slotStyles.rightNarrow]}>
+                        <SheetInput accessibilityHint={invalid ? 'Escribe kilos enteros mayores que cero' : undefined} accessibilityLabel={`Peso del saco ${cell.index + 1} (kg)`} editable={!busy} importantForAutofill="no" keyboardType="number-pad" autoComplete="off" autoCorrect={false} onChangeText={(value) => typeSlot(cell.index, value)} onSubmitEditing={() => focusCell(cell.index + 1)} placeholder="0.0" ref={(node) => { if (node) cellRefs.current.set(cell.index, node); else cellRefs.current.delete(cell.index); }} returnKeyType={cell.index + 1 < slots.length ? 'next' : 'done'} style={[slotStyles.input, narrow && slotStyles.inputNarrow]} submitBehavior={cell.index + 1 < slots.length ? 'submit' : 'blurAndSubmit'} value={cell.value} />
                         {narrow ? null : <Text style={slotStyles.unit}>kg</Text>}
                         <Pressable accessibilityLabel={`Limpiar saco ${cell.index + 1}`} accessibilityRole="button" disabled={busy} hitSlop={touchSlop(28, 32)} onPress={() => clearSlot(cell.index)} style={({ pressed }) => [slotStyles.clear, pressed && s.dimmed]}>
                           <SymbolView fallback={null} name={{ android: 'close', ios: 'xmark', web: 'close' }} size={14} tintColor="#727974" />
@@ -320,12 +321,12 @@ export function SaleSheet(props: SaleSheetProps) {
         </View>
         <SheetTable>
         <View style={s.tableHead}>
-          <Text style={[s.th, s.colLot]}>LOTE</Text>
-          <Text style={[s.th, s.colVariety]}>VARIEDAD PAPA</Text>
-          <Text style={[s.th, s.colSacks]}>N.° SACOS</Text>
-          <Text style={[s.th, s.colWeight]}>PESO TOTAL (KG)</Text>
-          <Text style={[s.th, s.colPrice]}>PRECIO / KG (S/)</Text>
-          <Text style={[s.th, s.colAmount]}>SUBTOTAL (S/)</Text>
+          <Text style={[s.th, cols.lot]}>LOTE</Text>
+          <Text style={[s.th, cols.variety]}>VARIEDAD PAPA</Text>
+          <Text style={[s.th, cols.sacks]}>N.° SACOS</Text>
+          <Text style={[s.th, cols.weight]}>PESO TOTAL (KG)</Text>
+          <Text style={[s.th, cols.price]}>PRECIO / KG (S/)</Text>
+          <Text style={[s.th, cols.amount]}>SUBTOTAL (S/)</Text>
         </View>
         {props.lines.length ? props.lines.map((line, index) => {
           const count = line.weights?.length ?? 0;
@@ -333,14 +334,14 @@ export function SaleSheet(props: SaleSheetProps) {
           const current = index === activeIndex;
           return (
             <View key={line.id} style={[s.tableRow, current && p.rowActive]} testID={`sale-lot-${letter(index)}`}>
-              <View style={s.colLot}><Pressable accessibilityLabel={`Ir al lote ${letter(index)}`} accessibilityRole="button" disabled={busy || current} onPress={() => selectLine(line.id)} style={[s.lotTag, !current && p.lotTagIdle]}><Text style={[s.lotTagText, !current && p.lotTagTextIdle]}>Lote {letter(index)}</Text></Pressable></View>
-              <View style={s.colVariety}><View style={sheetLayout2.nameBox}><Text numberOfLines={1} style={sheetLayout2.nameText}>{props.lineName(line)}</Text></View></View>
-              <View style={s.colSacks}><View style={s.sacksPill}><Text style={s.sacksPillText}>{count} {sackWord(count)}</Text></View></View>
-              <View style={s.colWeight}><View style={s.weightPill}><Text style={s.weightPillText}>{formatKilograms(gramsToKg(saleLineGrams(line)))}</Text></View></View>
-              <View style={[s.colPrice, s.priceCell]}>
+              <View style={cols.lot}><Pressable accessibilityLabel={`Ir al lote ${letter(index)}`} accessibilityRole="button" disabled={busy || current} onPress={() => selectLine(line.id)} style={s.lotTouch}><View style={[s.lotTag, !current && p.lotTagIdle]}><Text style={[s.lotTagText, !current && p.lotTagTextIdle]}>Lote {letter(index)}</Text></View></Pressable></View>
+              <View style={cols.variety}><View style={sheetLayout2.nameBox}><Text numberOfLines={1} style={sheetLayout2.nameText}>{props.lineName(line)}</Text></View></View>
+              <View style={cols.sacks}><View style={s.sacksPill}><Text style={s.sacksPillText}>{count} {sackWord(count)}</Text></View></View>
+              <View style={cols.weight}><View style={s.weightPill}><Text style={s.weightPillText}>{formatKilograms(gramsToKg(saleLineGrams(line)))}</Text></View></View>
+              <View style={[cols.price, s.priceCell]}>
                 <SheetInput accessibilityLabel={`Precio ${line.priceBasis === 'kilogram' ? 'por kilogramo' : 'por saco'}, lote ${letter(index)} (S/)`} editable={!busy} keyboardType="decimal-pad" onChangeText={(value) => props.onChangeLine(line.id, 'unitPrice', value)} placeholder="0.00" style={[s.tableInput, s.priceInput]} value={line.unitPrice} />
               </View>
-              <Text accessibilityLabel={`Importe del lote ${letter(index)}: ${amount === null ? (count ? 'Pendiente' : 'S/ 0.00') : formatMoney(amount.toString())}`} style={[s.amount, s.colAmount]}>{amount === null ? (count ? 'Pendiente' : 'S/ 0.00') : formatMoney(amount.toString())}</Text>
+              <Text accessibilityLabel={`Importe del lote ${letter(index)}: ${amount === null ? (count ? 'Pendiente' : 'S/ 0.00') : formatMoney(amount.toString())}`} style={[s.amount, cols.amount]}>{amount === null ? (count ? 'Pendiente' : 'S/ 0.00') : formatMoney(amount.toString())}</Text>
             </View>
           );
         }) : <Text style={s.empty}>Los lotes de la venta aparecen aquí.</Text>}
@@ -476,13 +477,17 @@ const slotStyles = StyleSheet.create({
   cellFilled: { backgroundColor: '#EFF4FF', borderColor: '#D3E4FE', borderStyle: 'solid', borderWidth: 1 },
   cellEmpty: { backgroundColor: '#F8F9FF', borderColor: '#C2C8C3', borderStyle: 'dashed', borderWidth: 1 },
   cellInvalid: { borderColor: '#BA1A1A', borderStyle: 'solid' },
+  // Spec 035: on a phone the weight box takes what the cell has left.
+  cellNarrow: { gap: 2, paddingHorizontal: 4 },
+  rightNarrow: { flex: 1, gap: 0 },
+  inputNarrow: { flexGrow: 1, paddingHorizontal: 3 },
   number: { alignItems: 'center', backgroundColor: '#E5EEFF', borderRadius: 6, height: 26, justifyContent: 'center', width: 28 },
   numberFilled: { backgroundColor: '#08241A' },
-  numberText: { color: '#727974', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
+  numberText: { color: '#59605B', fontFamily: 'monospace', fontSize: 11, fontWeight: '700' },
   numberTextFilled: { color: '#FFFFFF' },
   right: { alignItems: 'center', flexDirection: 'row', flexShrink: 1, gap: 4, minWidth: 0 },
   input: { backgroundColor: '#FFFFFF', borderColor: '#C2C8C3', borderRadius: 6, borderWidth: 1, fontSize: 14, fontWeight: '800', minHeight: touchTarget, paddingHorizontal: 6, paddingVertical: 2, textAlign: 'right', flexBasis: 72, flexShrink: 1, minWidth: 0 },
-  unit: { color: '#727974', fontSize: 11, fontWeight: '500' },
+  unit: { color: '#59605B', fontSize: 11, fontWeight: '500' },
   clear: { alignItems: 'center', borderRadius: 6, height: 32, justifyContent: 'center', width: 28 },
 });
 
@@ -492,10 +497,10 @@ const buyerStyles = StyleSheet.create({
   suggestions: { backgroundColor: '#FFFFFF', borderColor: '#D3E4FE', borderRadius: 10, borderWidth: 1, marginTop: 6, overflow: 'hidden' },
   suggestion: { alignItems: 'center', borderBottomColor: '#EFF4FF', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: touchTarget, paddingHorizontal: 12 },
   suggestionText: { color: '#0B1C30', flexShrink: 1, fontSize: 14, fontWeight: '600' },
-  suggestionHint: { color: '#727974', fontSize: 12, marginLeft: 'auto' },
+  suggestionHint: { color: '#59605B', fontSize: 12, marginLeft: 'auto' },
   notice: { color: '#424844', flexBasis: '100%', fontSize: 12 },
   dateField: { gap: 6 },
-  dateLabel: { color: '#64748B', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
+  dateLabel: { color: '#556275', fontSize: 12, fontWeight: '600', letterSpacing: 0.8, lineHeight: 16 },
   dateControl: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 12, flexDirection: 'row', gap: 10, minHeight: touchTarget, paddingHorizontal: 13 },
   dateValue: { color: '#0B1C30', fontSize: 14, fontWeight: '500' },
 });

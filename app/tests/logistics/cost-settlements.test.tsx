@@ -7,11 +7,8 @@ import {
   listWorkGroups,
   createWorkGroup,
 } from "@/services/api/operations-api";
-import {
-  getPurchaseSettlement,
-  listAllReceptions,
-} from "@/services/api/reception-api";
-import { listAllSales } from "@/services/api/sales-api";
+import { listPurchaseHistory } from "@/services/api/history-api";
+import { listConfirmedSales } from "@/services/api/sales-api";
 import { barButton, withChrome } from '../shared/with-chrome';
 
 const mockEnqueue = jest.fn();
@@ -37,11 +34,8 @@ jest.mock("@/services/api/operations-api", () => ({
   createWorkGroup: jest.fn(),
   deactivateWorkGroup: jest.fn(),
 }));
-jest.mock("@/services/api/reception-api", () => ({
-  listAllReceptions: jest.fn(),
-  getPurchaseSettlement: jest.fn(),
-}));
-jest.mock("@/services/api/sales-api", () => ({ listAllSales: jest.fn() }));
+jest.mock("@/services/api/history-api", () => ({ listPurchaseHistory: jest.fn() }));
+jest.mock("@/services/api/sales-api", () => ({ listConfirmedSales: jest.fn() }));
 jest.mock("@/domain/reception/reception", () => ({
   ...jest.requireActual("@/domain/reception/reception"),
   createOperationId: () => "cost-operation",
@@ -83,6 +77,9 @@ beforeEach(() => {
         {
           id: "freight-id",
           operationType: "sale",
+          operationId: "sale-id",
+          operationDate: "2026-10-03",
+          counterpartyName: "Comercial Lima",
           carrierId: null,
           basis: "kilogram",
           derivedSacks: 1,
@@ -105,6 +102,8 @@ beforeEach(() => {
           operationType: "sale",
           operationId: "sale-id",
           activity: "unload",
+          operationDate: "2026-10-03",
+          counterpartyName: "Comercial Lima",
           amountCents: "1000",
           occurredOn: "2026-10-04",
           state: "pending",
@@ -123,10 +122,10 @@ beforeEach(() => {
       offset: 0,
     });
   jest
-    .mocked(listAllReceptions)
-    .mockResolvedValue({ items: [], total: 0, limit: 100, offset: 0 });
+    .mocked(listPurchaseHistory)
+    .mockResolvedValue({ items: [], total: 0, limit: 50, offset: 0 });
   jest
-    .mocked(listAllSales)
+    .mocked(listConfirmedSales)
     .mockResolvedValue({
       items: [
         {
@@ -154,7 +153,7 @@ it.each([null, {accessToken:'assistant-token',user:{role:'assistant'}}])('does n
   mockSession=session;
   let root!:ReactTestRenderer;
   await act(async()=>{root=create(<CostSettlementsScreen/>)});
-  expect(listFreightEntries).not.toHaveBeenCalled(); expect(listAllSales).not.toHaveBeenCalled();
+  expect(listFreightEntries).not.toHaveBeenCalled(); expect(listConfirmedSales).not.toHaveBeenCalled();
   expect(root.toJSON()).toBeNull();
   await act(async()=>root.unmount());
 });
@@ -179,7 +178,7 @@ it('clears the old-session draft and ignores its late manual-query response',asy
   await act(async()=>{finish({items:[{id:'foreign-group',name:'Old session group'}],total:1,limit:100,offset:0});await pending});
   expect(JSON.stringify(root.toJSON())).not.toContain('Old session group');
   expect(root.root.findAll(node=>node.props.label==='Importe (S/)')[0].props.value).toBe('');
-  expect(listAllSales).toHaveBeenLastCalledWith('new-token');
+  expect(listConfirmedSales).toHaveBeenLastCalledWith('new-token',50,0);
   await act(async()=>root.unmount());
 });
 
@@ -192,6 +191,20 @@ it('retains a saved operation without sending or navigating after the workspace 
   await act(async()=>{finish();await Promise.resolve()});
   expect(mockEnqueue).toHaveBeenCalledTimes(1);
   expect(mockSendQueued).not.toHaveBeenCalled(); expect(mockPush).not.toHaveBeenCalled();
+});
+
+// Spec 034: operations of the same day and amount must be told apart.
+it('names the counterparty in the operation choices and in the pending costs', async () => {
+  const sales = await jest.mocked(listConfirmedSales)('test-token', 50, 0);
+  jest.mocked(listConfirmedSales).mockResolvedValue({ ...sales, items: sales.items.map((item) => ({ ...item, buyerName: 'Comercial Lima' })) });
+  const root = await prepare('entry');
+  await act(async () => root.root.findAll(node => node.props.label === 'Compra o venta')[0].props.onPress());
+  const choices = root.root.findAll(node => node.props.title === 'Seleccionar operación')[0].props.choices;
+  expect(choices[0].label).toContain('Comercial Lima');
+  const pending = root.root.findAll(node => node.props.accessibilityRole === 'checkbox').map(node => String(node.props.label));
+  expect(pending.some(label => label.includes('Comercial Lima') && label.includes('· Flete '))).toBe(true);
+  expect(pending.some(label => label.includes('Descarga · Venta') && label.includes('Comercial Lima'))).toBe(true);
+  await act(async () => root.unmount());
 });
 
 it('uses the Lima date for sale choices regardless of device timezone',async()=>{
@@ -273,43 +286,40 @@ it('rejects an impossible settlement date before confirmation', async () => {
   await act(async () => { root.unmount(); });
 });
 
-it("shows a failed purchase-settlement read instead of silently omitting the operation", async () => {
-  jest.mocked(listAllReceptions).mockResolvedValueOnce({
-    items: [
-      {
-        id: "purchase-reception",
-        providerId: "provider",
-        providerPhone: null,
-        vehicleId: null,
-        driverName: "QA",
-        receivedOn: "2026-10-10",
-        state: "settled",
-        version: 1,
-        expectedVarieties: [],
-      },
-    ],
-    total: 1,
-    offset: 0,
-    limit: 1,
-  });
-  jest
-    .mocked(getPurchaseSettlement)
-    .mockRejectedValueOnce(new Error("No se pudo consultar la liquidación"));
+it("shows a failed read of the operations instead of silently omitting them", async () => {
+  jest.mocked(listPurchaseHistory).mockRejectedValueOnce(new Error("No se pudieron consultar las compras"));
   let root!: ReactTestRenderer;
   await act(async () => {
     root = create(<CostSettlementsScreen />);
   });
-  expect(
-    root.root.findAll(
-      (node) => node.props.message === "No se pudo consultar la liquidación",
-    ),
-  ).not.toHaveLength(0);
+  expect(root.root.findAll((node) => node.props.message === "No se pudieron consultar las compras")).not.toHaveLength(0);
   expect(mockEnqueue).not.toHaveBeenCalled();
   expect(mockSendQueued).not.toHaveBeenCalled();
   await act(async () => {
     root.unmount();
   });
 });
+
+// Spec 036: one page of each at a time, with the older ones still reachable.
+it("reads the operations by pages and keeps the older ones within reach", async () => {
+  const purchase = (n: number) => ({ receptionId: `reception-${n}`, receivedOn: "2026-10-01", receptionState: "settled", providerId: "p", providerName: `Proveedor ${n}`, settlementId: `settlement-${n}`, varieties: [], sacks: 1, netWeightKg: "50.000", totalCents: "5000", paidCents: "5000", balanceCents: "0", paymentState: "paid" as const });
+  jest.mocked(listPurchaseHistory)
+    .mockResolvedValueOnce({ items: [purchase(1)], total: 60, limit: 50, offset: 0 })
+    .mockResolvedValueOnce({ items: [purchase(2)], total: 60, limit: 50, offset: 50 });
+  const root = await prepare("entry");
+  const dialog = () => root.root.findAll((node) => node.props.title === "Seleccionar operación")[0]!;
+  const labels = () => dialog().props.choices.map((choice: { label: string }) => choice.label);
+  await act(async () => root.root.findAll((node) => node.props.label === "Compra o venta")[0]!.props.onPress());
+  expect(labels()).toContain("Compra 2026-10-01 · Proveedor 1 · S/ 50.00");
+  expect(labels().at(-1)).toBe("Ver operaciones anteriores");
+  await act(async () => { dialog().props.onSelect({ id: "older-operations" }); await Promise.resolve(); });
+  expect(listPurchaseHistory).toHaveBeenLastCalledWith("test-token", { limit: 50, offset: 50 });
+  expect(labels()).toContain("Compra 2026-10-01 · Proveedor 2 · S/ 50.00");
+  expect(labels()).not.toContain("Ver operaciones anteriores");
+  expect(dialog().props.visible).toBe(true);
+  await act(async () => root.unmount());
+});
+
 async function prepare(kind: Kind) {
   let root!: ReactTestRenderer;
   await act(async () => {
@@ -352,8 +362,8 @@ async function prepare(kind: Kind) {
         .findAll(
           (node) =>
             typeof node.props.label === "string" &&
-            node.props.label.startsWith(
-              kind === "freight" ? "Venta ·" : "Descarga ·",
+            node.props.label.includes(
+              kind === "freight" ? "· Flete " : "Descarga ·",
             ),
         )[0]
         .props.onPress();

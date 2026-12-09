@@ -451,7 +451,9 @@ export function PurchaseHistoryScreen() {
           </View>
         ) : null}
         <View style={styles.actions}>
-          {settlement?.state === "confirmed" ? (
+          {/* Spec 034: once the reason is being written the button that opens it
+              goes away; pressing it again would erase what was typed. */}
+          {action === "void-purchase" || action === "void-reception" ? null : settlement?.state === "confirmed" ? (
             <AppButton
               disabled={busy || needsRefresh}
               label="Anular compra"
@@ -531,7 +533,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   meta: { color: color.textSecondary, ...typography.bodySmall },
-  actions: {
+  actions: { flexShrink: 1, maxWidth: '100%',
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing.sm,

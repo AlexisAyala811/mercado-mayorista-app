@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   columns: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md },
   field: { flexBasis: 220, flexGrow: 1 },
-  actions: {
+  actions: { flexShrink: 1, maxWidth: '100%',
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing.sm,

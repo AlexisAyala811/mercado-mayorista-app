@@ -48,7 +48,8 @@ export function CountChips<T extends string>({ chips, disabled = false, onSelect
 }
 
 const styles = StyleSheet.create({
-  chips: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 14, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 4 },
+  // Spec 035: without these the group keeps its full width and leaves a phone.
+  chips: { flexShrink: 1, maxWidth: '100%', backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 14, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 4 },
   chip: { alignItems: 'center', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: touchTarget, paddingHorizontal: 14 },
   pressed: { opacity: 0.85 },
   dot: { borderRadius: 4, height: 8, width: 8 },

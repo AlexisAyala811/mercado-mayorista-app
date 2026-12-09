@@ -11,7 +11,7 @@ export async function loadCollectionPages<T extends { id: string }>(
   let total: number | undefined;
   while (true) {
     const page = await apiRequest<Page<T>>(
-      `${path}?limit=100&offset=${offset}`,
+      `${path}${path.includes("?") ? "&" : "?"}limit=100&offset=${offset}`,
       { token },
     );
     if (

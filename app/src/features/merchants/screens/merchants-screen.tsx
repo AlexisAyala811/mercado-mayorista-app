@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   screen: { gap: spacing.xl },
   center: { justifyContent: 'center' },
   top: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
+  actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'flex-end' },
   row: { alignItems: 'center', borderBottomColor: color.border, borderBottomWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, justifyContent: 'space-between', paddingVertical: spacing.md },
   copy: { flexBasis: 240, flexGrow: 1, gap: spacing.xs },
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },

@@ -85,7 +85,7 @@ function DockButton({ accessibilityLabel, disabled, icon, label, onPress, primar
       onPress={onPress}
       style={({ pressed }) => [styles.button, primary ? styles.primary : styles.secondary, !label && styles.iconOnly, pressed && styles.pressed, disabled && styles.disabled]}>
       {trailingIcon ? null : symbol}
-      {label ? <Text numberOfLines={1} style={[styles.label, primary && styles.primaryLabel]}>{label}</Text> : null}
+      {label ? <Text numberOfLines={2} style={[styles.label, primary && styles.primaryLabel]}>{label}</Text> : null}
       {trailingIcon ? symbol : null}
     </Pressable>
   );
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   },
   side: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 8 },
   sideEnd: { justifyContent: 'flex-end' },
-  sideText: { color: '#94A3B8', fontFamily: 'monospace', fontSize: 11, letterSpacing: 0.8 },
+  sideText: { color: '#556275', fontFamily: 'monospace', fontSize: 11, letterSpacing: 0.8 },
   dot: { backgroundColor: '#10B981', borderRadius: 999, height: 8, width: 8 },
   dotOff: { backgroundColor: '#F59E0B' },
   barNarrow: { paddingHorizontal: 12 },
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   iconOnly: { minWidth: 60 },
   secondary: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.06)' },
   primary: { backgroundColor: color.brand, boxShadow: '0px 4px 6px rgba(15,23,42,0.18)', paddingHorizontal: 20 },
-  label: { color: '#334155', fontSize: 14, fontWeight: '500' },
+  label: { color: '#334155', flexShrink: 1, fontSize: 14, fontWeight: '500', textAlign: 'center' },
   primaryLabel: { color: color.textOnBrand, fontWeight: '600' },
   pressed: { transform: [{ scale: 0.95 }] },
   disabled: { opacity: 0.45 },

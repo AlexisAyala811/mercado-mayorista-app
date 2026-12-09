@@ -112,5 +112,5 @@ const styles = StyleSheet.create({
   recordText: { color: reportVisual.secondary, fontSize: 13, lineHeight: 19 },
   badge: { alignSelf: 'flex-start', backgroundColor: reportVisual.control, borderRadius: 6, paddingHorizontal: 9, paddingVertical: 5 },
   badgeText: { color: reportVisual.title, fontSize: 11, lineHeight: 16, fontWeight: '600' },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 },
+  actions: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 },
 });

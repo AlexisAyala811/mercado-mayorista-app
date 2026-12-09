@@ -3,11 +3,10 @@ import { SymbolView } from '@/ui/components/symbol';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import type { AccountKindCopy } from '@/domain/accounts/account-kind';
-import type { AccountTotals } from '@/domain/accounts/account-totals';
 import { accountCounterpartyName } from '@/domain/accounts/account-filters';
 import { accountDueLabel, accountMovementLabel } from '@/domain/accounts/account-dates';
 import { formatMoney } from '@/domain/reception/reception';
-import type { Account } from '@/services/api/operations-api';
+import type { Account, AccountOverview } from '@/services/api/operations-api';
 import { AppButton, AppScreen, EmptyState, FormField, MetricTile } from '@/ui/components';
 import { CountChips } from '@/ui/components/count-chips';
 import { AppHeader } from '@/ui/navigation/app-header';
@@ -19,10 +18,12 @@ type Props = {
   search: string; onSearch: (value: string) => void;
   onOpen: (account: Account) => void;
   // Spec 011 (RQ-ST06): totals on top, state chips and the payment from the card.
-  totals: AccountTotals | null;
+  totals: AccountOverview['totals'] | null;
   stateFilter: 'all' | 'open' | 'paid' | 'voided'; onStateFilter: (state: 'all' | 'open' | 'paid' | 'voided') => void;
   counts: Record<'all' | 'open' | 'paid' | 'voided', number>;
   onSettle: (account: Account) => void;
+  // Spec 036: the rest of the accounts that match, one page more each time.
+  more?: { remaining: number; busy: boolean; onMore: () => void };
   onClearFilters: () => void;
   onRefresh: () => void; onNewSource: () => void;
   // Stitch switch between «Deudas» and «Cobranzas» (two routes, CL-FM18).
@@ -123,6 +124,7 @@ export function AccountsOverview(props: Props) {
         })}
       </View>
     </> : null}
+    {props.ready && props.more ? <AppButton disabled={props.more.busy} label={props.more.busy ? 'Cargando más cuentas' : `Cargar más cuentas (${props.more.remaining})`} onPress={props.more.onMore} tone="secondary" /> : null}
     {props.children}
   </AppScreen>;
 }
@@ -138,33 +140,33 @@ function Fact({ detail, detailTone = 'success', label, value }: { detail?: strin
 const styles = StyleSheet.create({
   screen: { gap: spacing.md, maxWidth: 1280 },
   toolbar: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  search: { flexBasis: 320, flexGrow: 1 },
+  search: { flexBasis: 320, flexGrow: 1, flexShrink: 1, maxWidth: '100%', minWidth: 0 },
   filters: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
-  kinds: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', padding: 4 },
+  kinds: { backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', maxWidth: '100%', padding: 4 },
   kind: { borderRadius: 8, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 12 },
   kindSelected: { backgroundColor: color.surfaceRaised, boxShadow: '0px 1px 2px rgba(15,23,42,0.08)' },
   kindText: { color: '#475569', fontSize: 12, fontWeight: '600' },
   kindTextSelected: { color: '#0F172A' },
   totals: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  actions: { flexDirection: 'row', flexShrink: 0, flexWrap: 'wrap', gap: 8 },
-  count: { color: '#64748B', fontSize: 13, fontWeight: '500' },
+  actions: { flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 8, maxWidth: '100%' },
+  count: { color: '#556275', fontSize: 13, fontWeight: '500' },
   list: { gap: 12 },
   row: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexDirection: 'row', flexWrap: 'wrap', gap: 16, padding: 16 },
   party: { alignItems: 'center', flexBasis: 240, flexDirection: 'row', flexGrow: 1, flexShrink: 1, gap: 12, minWidth: 0 },
   avatar: { alignItems: 'center', backgroundColor: '#F1F5F9', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, height: 48, justifyContent: 'center', width: 48 },
   partyCopy: { flexShrink: 1, gap: 4, minWidth: 0 },
   name: { color: '#0F172A', fontSize: 16, fontWeight: '700', lineHeight: 22 },
-  reference: { color: '#64748B', fontSize: 12, fontWeight: '500' },
+  reference: { color: '#556275', fontSize: 12, fontWeight: '500' },
   badge: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#F1F5F9', borderColor: '#CBD5E1', borderRadius: 6, borderWidth: 1, flexDirection: 'row', gap: 6, paddingHorizontal: 8, paddingVertical: 2 },
   badgeDot: { borderRadius: 3, height: 6, width: 6 },
   badgeText: { color: '#334155', fontSize: 11, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
   facts: { backgroundColor: '#F8FAFC', borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 300, flexDirection: 'row', flexGrow: 2, flexShrink: 1, flexWrap: 'wrap', gap: 12, padding: 12 },
   fact: { flexBasis: 90, flexGrow: 1, flexShrink: 1, gap: 2, minWidth: 0 },
-  factLabel: { color: '#64748B', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
+  factLabel: { color: '#556275', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
   factValue: { color: '#0F172A', fontSize: 13, fontWeight: '700' },
   factDetail: { color: '#047857', fontSize: 11, fontWeight: '600' },
   factDetailDanger: { color: '#B91C1C' },
-  balance: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexBasis: 150, gap: 2, padding: 10 },
-  balanceLabel: { color: '#64748B', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
+  balance: { alignItems: 'flex-end', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 12, borderWidth: 1, flexShrink: 0, gap: 2, maxWidth: '100%', minWidth: 150, padding: 10 },
+  balanceLabel: { color: '#556275', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
   amount: { color: '#0F172A', fontFamily: 'monospace', fontSize: 18, fontWeight: '800' },
 });

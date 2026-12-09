@@ -412,5 +412,5 @@ const styles = StyleSheet.create({
   column: { flexBasis: 360, flexGrow: 1 },
   columnsPhone: { flexDirection: "column" },
   columnPhone: { width: "100%" },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "flex-end" },
+  actions: { flexShrink: 1, maxWidth: '100%', flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "flex-end" },
 });

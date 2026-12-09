@@ -1,7 +1,7 @@
 import { SymbolView } from '@/ui/components/symbol';
 import type { AndroidSymbol } from 'expo-symbols';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { topParties, varietyShares, varietyTableRow } from '@/domain/shared/report-board';
 import { dailyBars } from '@/domain/shared/report-figures';
@@ -114,6 +114,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
 
       <View style={styles.columns}>
         <Panel icon="table_view" subtitle="Sacos, kilos, precio promedio y total por variedad" title="Consolidado por variedad de papa" wide>
+          <NarrowTable>
           <View style={styles.tableHead}>
             <Text style={[styles.th, styles.cName]}>VARIEDAD</Text>
             <Text style={[styles.th, styles.cNum]}>SACOS</Text>
@@ -146,6 +147,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
               <View style={styles.cAction} />
             </View>
           ) : null}
+          </NarrowTable>
         </Panel>
         {purchase ? <Panel icon="groups" subtitle="Proveedores del período por kilos" title="Principales proveedores">
           {parties.length ? parties.map((party) => (
@@ -199,6 +201,14 @@ function FiguresWindow({ lines, onClose, subtitle, title, total }: { lines: [str
   );
 }
 
+// Spec 035: below 360 px the six columns of the table slide inside their card
+// (a data table may scroll both ways, WCAG 1.4.10); the page never does.
+function NarrowTable({ children }: { children: ReactNode }) {
+  const { width } = useWindowDimensions();
+  if (width >= 360) return <>{children}</>;
+  return <ScrollView accessibilityHint="Desliza de lado para ver todas las columnas" contentContainerStyle={styles.narrowTable} horizontal nestedScrollEnabled><View style={styles.narrowTableInner}>{children}</View></ScrollView>;
+}
+
 function Panel({ children, icon, subtitle, title, wide = false }: { children: ReactNode; icon: AndroidSymbol; subtitle: string; title: string; wide?: boolean }) {
   return (
     <View style={[styles.panel, wide && styles.panelWide]}>
@@ -219,7 +229,9 @@ const styles = StyleSheet.create({
   filter: { alignItems: 'center', backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', padding: 14 },
   filterTitle: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   filterLabel: { color: '#08241A', fontSize: 12, fontWeight: '700', letterSpacing: 0.6 },
-  filterChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  narrowTable: { flexGrow: 1, minWidth: 360 },
+  narrowTableInner: { flex: 1, gap: 14 },
+  filterChips: { flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 8, maxWidth: '100%' },
   chip: { alignItems: 'center', backgroundColor: '#EFF4FF', borderRadius: 10, flexDirection: 'row', gap: 8, minHeight: touchTarget, paddingHorizontal: 14 },
   chipOn: { backgroundColor: '#08241A' },
   chipText: { color: '#0B1C30', fontSize: 13, fontWeight: '600' },
@@ -256,14 +268,14 @@ const styles = StyleSheet.create({
   windowOk: { alignItems: 'center', alignSelf: 'flex-end', backgroundColor: '#08241A', borderRadius: 12, justifyContent: 'center', minHeight: touchTarget, paddingHorizontal: 24 },
   windowOkText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   columns: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
-  panel: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexBasis: 300, minWidth: 0, flexGrow: 1, gap: 14, padding: 20 },
+  panel: { backgroundColor: color.surfaceRaised, borderColor: '#E2E8F0', borderRadius: 16, borderWidth: 1, boxShadow: '0px 1px 2px rgba(15,23,42,0.05)', flexBasis: 300, minWidth: 0, maxWidth: '100%', flexGrow: 1, flexShrink: 1, gap: 14, padding: 20 },
   panelWide: { flexBasis: 340, flexGrow: 1.4 },
   panelHead: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   panelIcon: { alignItems: 'center', backgroundColor: '#F1F5F9', borderRadius: 10, height: 36, justifyContent: 'center', width: 36 },
   panelTitles: { flexShrink: 1 },
   panelTitle: { color: '#0F172A', fontSize: 16, fontWeight: '700' },
-  panelSubtitle: { color: '#64748B', fontSize: 12 },
-  empty: { color: '#64748B', fontSize: 14, paddingVertical: 12 },
+  panelSubtitle: { color: '#556275', fontSize: 12 },
+  empty: { color: '#556275', fontSize: 14, paddingVertical: 12 },
   chart: { alignItems: 'flex-end', borderBottomColor: '#E2E8F0', borderBottomWidth: 1, flexDirection: 'row', gap: 10, height: 180, paddingBottom: 4 },
   dayColumn: { alignItems: 'center', flex: 1, gap: 4, height: '100%', maxWidth: 56 },
   dayValue: { color: '#475569', fontSize: 10, fontWeight: '600' },
@@ -273,13 +285,13 @@ const styles = StyleSheet.create({
   distribution: { gap: 10 },
   stack: { borderRadius: 999, flexDirection: 'row', height: 18, overflow: 'hidden' },
   totalBox: { alignItems: 'center', alignSelf: 'flex-start', flexDirection: 'row', gap: 8 },
-  totalLabel: { color: '#64748B', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
+  totalLabel: { color: '#556275', fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
   totalValue: { color: '#0F172A', fontSize: 18, fontWeight: '800' },
-  legend: { alignItems: 'center', flexDirection: 'row', gap: 8 },
+  legend: { alignItems: 'center', flexDirection: 'row', gap: 8, minHeight: 48 },
   dot: { borderRadius: 999, height: 10, width: 10 },
   legendName: { color: '#0F172A', flex: 1, fontSize: 14, fontWeight: '600' },
   legendValue: { color: '#0F172A', fontSize: 13, fontWeight: '700' },
-  legendShare: { color: '#64748B', fontSize: 12, width: 56 },
+  legendShare: { color: '#556275', fontSize: 12, width: 56 },
   tableHead: { backgroundColor: '#F8FAFC', borderRadius: 8, flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   th: { color: '#475569', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
   tableRow: { alignItems: 'center', borderBottomColor: '#F1F5F9', borderBottomWidth: 1, flexDirection: 'row', gap: 8, minHeight: 52, paddingHorizontal: 12 },
@@ -296,7 +308,7 @@ const styles = StyleSheet.create({
   positionTextLight: { color: '#334155' },
   partyCopy: { flex: 1, minWidth: 0 },
   partyName: { color: '#0F172A', fontSize: 15, fontWeight: '700' },
-  partyDetail: { color: '#64748B', fontSize: 12 },
+  partyDetail: { color: '#556275', fontSize: 12 },
   partyEnd: { alignItems: 'flex-end', gap: 4 },
   partyWeight: { color: '#0F172A', fontSize: 16, fontWeight: '800' },
   state: { backgroundColor: accent.emerald.pill, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },

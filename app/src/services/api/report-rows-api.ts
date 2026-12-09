@@ -22,13 +22,13 @@ export function listReportRows(token: string, selection: ReportSelection, report
   return apiRequest<ReportRowsPage>(`/reports/rows?${query}`, { token });
 }
 
-// Every row of the variety or the daily report, page after page (the server
-// serves 20 per page).
+// Every row of a report, page after page, 100 at a time (spec 036): the charts
+// add them up, and 20 at a time spent the request limit on a busy month.
 export async function listAllReportRows<Report extends 'variety' | 'daily' | 'detail'>(token: string, selection: ReportSelection, report: Report) {
   type Row = Report extends 'daily' ? DailyReportRow : Report extends 'detail' ? OperationReportRow : VarietyReportRow;
   const items: Row[] = [];
-  for (let offset = 0; ; offset += 20) {
-    const query = new URLSearchParams({ ...selection, report, limit: '20', offset: String(offset) });
+  for (let offset = 0; ; offset += 100) {
+    const query = new URLSearchParams({ ...selection, report, limit: '100', offset: String(offset) });
     const page = await apiRequest<PageMetadata & { items: Row[] }>(`/reports/rows?${query}`, { token });
     items.push(...page.items);
     if (!page.items.length || items.length >= Number(page.total)) return items;

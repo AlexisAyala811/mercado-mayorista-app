@@ -3,7 +3,7 @@ import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 
 import { calculatePurchasePreview, emptyLotDraft, groupPurchaseLots } from '@/domain/reception/purchase-preview';
 import type { ReceptionSack } from '@/domain/reception/reception';
-import { narrowSheetColumns, PurchaseSheet, sheetColumns, sheetRowHeight, type PurchaseSheetProps, type SheetSack } from '@/features/reception/screens/purchase-sheet';
+import { mediumSheetColumns, narrowSheetColumns, PurchaseSheet, sheetColumns, sheetRowHeight, type PurchaseSheetProps, type SheetSack } from '@/features/reception/screens/purchase-sheet';
 import type { SettlementDraft } from '@/features/reception/screens/settlement-screen';
 
 const mockBottomNav = jest.fn();
@@ -86,6 +86,8 @@ describe('grid of sacks', () => {
   it.each([
     ['tablet', 1280, sheetColumns],
     ['phone', 412, narrowSheetColumns],
+    // Spec 035: upright tablet and phone on its side.
+    ['upright tablet', 800, mediumSheetColumns],
   ])('keeps 250 sacks fluid on a %s: its columns per row, fixed rows and only the visible ones drawn', async (_device, width, columns) => {
     mockWidth = width;
     const root = await render({ sacks: cells(250) });
