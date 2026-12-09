@@ -33,6 +33,10 @@ services:
         value: 480
       - key: TRUST_PROXY
         value: 1
+      # Render atiende detrás de Cloudflare, que escribe aquí la dirección del
+      # cliente; sin esto todos comparten los límites por dirección (spec 038).
+      - key: CLIENT_ADDRESS_HEADER
+        value: cf-connecting-ip
       - key: OPENAPI_ENABLED
         value: false
       - key: CORS_ORIGINS

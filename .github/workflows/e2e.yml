@@ -1,0 +1,92 @@
+# Pruebas de extremo a extremo (specs 015 y 034): la app exportada a web, la API
+# real y PostgreSQL 17 en una base desechable. Corre cuando cambia la app, el
+# backend o este archivo.
+name: Extremo a extremo · CI
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'app/**'
+      - 'backend/**'
+      - '.github/workflows/e2e.yml'
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'backend/**'
+      - '.github/workflows/e2e.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  e2e:
+    name: Playwright con API y PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mercado_test
+          POSTGRES_PASSWORD: ci-ephemeral-password
+          POSTGRES_DB: mercado_test_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U mercado_test -d mercado_test_e2e"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_HOST: 127.0.0.1
+      DATABASE_PORT: '5432'
+      DATABASE_USER: mercado_test
+      DATABASE_PASSWORD: ci-ephemeral-password
+      DATABASE_NAME: mercado_test_e2e
+      DATABASE_SSL: 'false'
+      E2E_START_API: '1'
+      E2E_USERNAME: mayorista.e2e
+      E2E_ADMIN_USERNAME: admin.e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            backend/package-lock.json
+      # Passwords made for this run only; nothing to keep in the repository.
+      - name: Contraseñas de la corrida
+        run: |
+          for name in E2E_PASSWORD E2E_ADMIN_PASSWORD; do
+            value="E2e-$(openssl rand -hex 16)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Compilar el backend
+        working-directory: backend
+        run: npm ci && npm run build
+      - name: Instalar la app y el navegador
+        working-directory: app
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Exportar la app
+        working-directory: app
+        run: npm run export:web
+        env:
+          EXPO_PUBLIC_API_URL: http://127.0.0.1:3100/api/v1
+          EXPO_PUBLIC_ALLOW_INSECURE_API: 'true'
+      - name: Pruebas de extremo a extremo
+        working-directory: app
+        run: npm run test:e2e
+      # No incluye la sesión guardada: solo el informe.
+      - name: Informe de Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-e2e
+          path: app/e2e-report/
+          if-no-files-found: warn
+          retention-days: 14
