@@ -42,6 +42,7 @@ Este índice conecta la línea base documental, el diseño de Figma y el trabajo
 | [036](036-escalabilidad/spec.md) | Escalabilidad del frontend y del backend | RQ-36-01–RQ-36-07 | Implementada y medida en local el 3 de diciembre de 2026; faltan integrar `main`, la CI y un entorno de ensayo ([auditoría](../docs/sdd/auditoria-escalabilidad-manay.md)) | Tres defectos críticos corregidos |
 | [037](037-concurrencia/spec.md) | Concurrencia e idempotencia | RQ-37-01–RQ-37-08 | Implementada y probada en local el 3 de diciembre de 2026; faltan integrar `main`, la CI y un entorno de ensayo ([auditoría](../docs/sdd/auditoria-concurrencia-manay.md)) | Ocho defectos corregidos |
 | [038](038-dominio-dns-cdn/spec.md) | Dominio, DNS y CDN | RQ-38-01–RQ-38-05 | Código probado en local el 3 de diciembre de 2026; faltan comprar el dominio, configurar DNS y CDN y desplegar ([informe](../docs/sdd/informe-dominio-dns-cdn.md)) | Criterio parcial |
+| [040](040-render-pago/spec.md) | Render de pago con dos instancias | AC01, AC06 | Implementada y verificada el 9 de diciembre de 2026; queda T4007 | 0.5c-512mb, 2 instancias, migraciones en preDeployCommand |
 
 ## Artefactos transversales
 

@@ -92,8 +92,17 @@ Debe terminar con `Platform business and administrator created.` Si ya existe un
 
 ## 5. Comprobación
 
-1. Abre `https://manay-api-xxxx.onrender.com/api/v1/health/ready` en el navegador: debe responder `200`. La primera vez tras un rato de inactividad tarda cerca de un minuto (el plan gratuito duerme el servicio).
+1. Abre `https://manay-api-xxxx.onrender.com/api/v1/health/ready` en el navegador: debe responder `200`. Con el plan gratuito, la primera vez tras un rato de inactividad tarda cerca de un minuto; con el plan de pago responde al instante.
 2. Genera la APK con `EXPO_PUBLIC_API_URL=https://manay-api-xxxx.onrender.com/api/v1` e inicia sesión desde la tablet con datos móviles.
+
+## Plan de pago de Render (desde el 8 de diciembre de 2026)
+
+Desde el [spec 040](../../specs/040-render-pago/spec.md), la API corre en el plan de cómputo `0.5c-512mb` (0,5 CPU y 512 MB, 7 USD al mes por instancia) con **dos instancias**, y la cuenta de Render sigue en **Hobby**. Render reparte el tráfico entre ambas y el plan de pago no se duerme.
+
+- **Pasar de 1 a 2 instancias o volver a 1:** cambia `numInstances` en `render.yaml` (o en **Compute → Manual Scaling** del panel). Fuera de temporada basta una.
+- **Migraciones:** corren en `preDeployCommand`, una vez por despliegue y antes de la nueva versión; `RUN_MIGRATIONS_ON_START` queda en `false`.
+- **Autoescalado:** exige la cuenta Pro de Render; con Hobby el número de instancias es fijo.
+- **Medio de pago:** el plan de pago exige una tarjeta registrada en **Billing**; sin ella Render responde «Plan requires payment information on file».
 
 ## Plan gratuito: qué esperar
 
