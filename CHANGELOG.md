@@ -18,6 +18,7 @@
 - La CI de GitHub quedó en verde en la rama, incluidas las pruebas de extremo a extremo; se cerraron las tareas que dependían de ella.
 - Render desplegará solo si pasan las comprobaciones del commit (spec 018, sin comprobar hasta fusionar).
 - [Carga con k6 sobre el código integrado](docs/sdd/evidencia-carga-2026-12-08/README.md), en local.
+- [Informe final](docs/informe-final.md) con el estado de cada criterio y lo que no está demostrado.
 
 ## 2.13 · 3 de diciembre de 2026
 
