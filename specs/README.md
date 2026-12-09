@@ -34,6 +34,7 @@ Este índice conecta la línea base documental, el diseño de Figma y el trabajo
 | [029](029-pagina-inicio/spec.md) | Página de inicio en el dominio del proyecto | Transversal: despliegue | Implementada y publicada el 30 de noviembre de 2026 | `GET /` con estado del servidor y descarga de la app; la API sigue en `/api/v1` |
 | [030](030-auditoria-visual/spec.md) | Auditoría visual y de experiencia de la app | App: interfaz | Auditoría hecha el 30 de noviembre de 2026; fases 1 y 2 fusionadas el 1 de diciembre de 2026; fases 3 y 4 pendientes | 17 hallazgos P0–P3 para que la app no se vea genérica |
 | [031](031-interfaz-sin-cuadros/spec.md) | Interfaz sin cuadros | App: interfaz | Spec aprobada el 1 y plan aprobado el 3 de diciembre de 2026; base común en curso | Líneas, franjas y columnas en lugar de recuadros en todas las pantallas |
+| [040](040-render-pago/spec.md) | Render de pago con dos instancias | AC01, AC06 | Plan cambiado en el panel el 8 de diciembre de 2026; render.yaml en revisión | 0.5c-512mb, 2 instancias, migraciones en preDeployCommand |
 
 ## Artefactos transversales
 
