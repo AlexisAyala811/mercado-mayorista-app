@@ -37,6 +37,7 @@ export class LogisticsController {
   constructor(private readonly logistics: LogisticsService) {}
 
   @Get('carriers')
+  @Roles(UserRole.Wholesaler, UserRole.Assistant)
   carriers(
     @CurrentIdentity() identity: SessionIdentity,
     @Query() page: PageQueryDto,
@@ -74,6 +75,7 @@ export class LogisticsController {
   }
 
   @Get('vehicles')
+  @Roles(UserRole.Wholesaler, UserRole.Assistant)
   vehicles(
     @CurrentIdentity() identity: SessionIdentity,
     @Query() page: PageQueryDto,

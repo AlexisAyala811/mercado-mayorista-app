@@ -1,5 +1,7 @@
 import PDFDocument from 'pdfkit';
 
+import { formatMoney } from '../../platform/common/domain/format-money.js';
+
 export interface ReceiptLine {
   description: string;
   detail: string;
@@ -111,9 +113,5 @@ function labelValue(
   document.font('Helvetica').text(value);
 }
 
-export function formatMoney(cents: string) {
-  const value = BigInt(cents);
-  const sign = value < 0n ? '-' : '';
-  const absolute = value < 0n ? -value : value;
-  return `${sign}S/ ${absolute / 100n}.${(absolute % 100n).toString().padStart(2, '0')}`;
-}
+// Kept as a re-export so the existing imports of the renderer keep working.
+export { formatMoney };

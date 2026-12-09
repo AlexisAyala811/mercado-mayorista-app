@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   ConflictException,
+  ForbiddenException,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
@@ -8,7 +9,6 @@ import { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 
 import { CashMovementEntity } from '../src/modules/accounts/entities/cash-movement.entity.js';
-import { AccountPaymentEntity } from '../src/modules/accounts/entities/account-payment.entity.js';
 import { AccountsService } from '../src/modules/accounts/accounts.service.js';
 import { AccountInstallmentEntity } from '../src/modules/accounts/entities/account-installment.entity.js';
 import { AccountEntity } from '../src/modules/accounts/entities/account.entity.js';
@@ -24,8 +24,6 @@ import type { SessionIdentity } from '../src/modules/identity/application/ports/
 import { BusinessEntity } from '../src/modules/identity/entities/business.entity.js';
 import { UserEntity, UserRole } from '../src/modules/identity/entities/user.entity.js';
 import { PasswordHasher } from '../src/modules/identity/security/password-hasher.js';
-import { InventoryLotEntity } from '../src/retired/inventory/entities/inventory-lot.entity.js';
-import { InventoryMovementEntity } from '../src/retired/inventory/entities/inventory-movement.entity.js';
 import {
   CalculationBasis,
   PaymentMode,
@@ -138,8 +136,6 @@ export function registerCommercialDatabaseScenarios(
       saleLines,
       dataSource.getRepository(SaleReturnEntity),
       dataSource.getRepository(SaleReturnLineEntity),
-      dataSource.getRepository(InventoryLotEntity),
-      dataSource.getRepository(InventoryMovementEntity),
       buyers,
       receiptDocuments,
     );
@@ -152,9 +148,6 @@ export function registerCommercialDatabaseScenarios(
     const accountsService = new AccountsService(
       dataSource,
       audit,
-      dataSource.getRepository(AccountEntity),
-      dataSource.getRepository(AccountInstallmentEntity),
-      dataSource.getRepository(AccountPaymentEntity),
     );
     const freightEntries = dataSource.getRepository(FreightEntryEntity);
     const freightSettlements = dataSource.getRepository(
@@ -506,6 +499,218 @@ export function registerCommercialDatabaseScenarios(
       }),
     ).rejects.toThrow(ConflictException);
     await assertNoInventory(f);
+  });
+  // H12 / RN15: the limits of a commercial return, one rule per assertion.
+  it('refuses a commercial return confirmed by anyone but the wholesaler', async () => {
+    const f = await fixture();
+    const sale = await f.salesService.create(f.identity, saleInput(f));
+    const line = await f.dataSource
+      .getRepository(SaleLineEntity)
+      .findOneByOrFail({ saleId: sale.id });
+
+    await expect(
+      f.saleReturnsService.create(
+        { ...f.identity, role: UserRole.Assistant },
+        sale.id,
+        {
+          clientOperationId: randomUUID(),
+          expectedSaleVersion: 0,
+          reason: 'QA',
+          freightAdjustmentCents: 0,
+          lines: [
+            {
+              saleLineId: line.id,
+              sacks: 1,
+              weightKg: '50',
+              authorizedGrossCents: 7500,
+            },
+          ],
+        },
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    expect(
+      await f.dataSource
+        .getRepository(SaleReturnEntity)
+        .countBy({ saleId: sale.id }),
+    ).toBe(0);
+  });
+  it('refuses a freight adjustment above the freight originally charged', async () => {
+    const f = await fixture();
+    const withoutFreight = await f.salesService.create(
+      f.identity,
+      saleInput(f),
+    );
+    const plainLine = await f.dataSource
+      .getRepository(SaleLineEntity)
+      .findOneByOrFail({ saleId: withoutFreight.id });
+    const returnOf = (
+      saleId: string,
+      lineId: string,
+      version: number,
+      freightAdjustmentCents: number,
+    ) =>
+      f.saleReturnsService.create(f.identity, saleId, {
+        clientOperationId: randomUUID(),
+        expectedSaleVersion: version,
+        reason: 'QA',
+        freightAdjustmentCents,
+        lines: [
+          {
+            saleLineId: lineId,
+            sacks: 1,
+            weightKg: '50',
+            authorizedGrossCents: 7500,
+          },
+        ],
+      });
+
+    // The sale charged no freight in its total, so no adjustment is allowed.
+    await expect(
+      returnOf(withoutFreight.id, plainLine.id, 0, 1),
+    ).rejects.toThrow(UnprocessableEntityException);
+
+    // 30 sacks at 100 cents charged inside the total: 3000 cents at most.
+    const charged = saleInput(f);
+    charged.freightBasis = CalculationBasis.Sack;
+    charged.freightRateCents = 100;
+    charged.freightIncludedInTotal = true;
+    const withFreight = await f.salesService.create(f.identity, charged);
+    const chargedLine = await f.dataSource
+      .getRepository(SaleLineEntity)
+      .findOneByOrFail({ saleId: withFreight.id });
+    await expect(
+      returnOf(withFreight.id, chargedLine.id, 0, 3001),
+    ).rejects.toThrow(UnprocessableEntityException);
+    await expect(
+      returnOf(withFreight.id, chargedLine.id, 0, 3000),
+    ).resolves.toBeDefined();
+  });
+  it('refuses an authorized amount above what is pending on the line', async () => {
+    const f = await fixture();
+    const sale = await f.salesService.create(f.identity, saleInput(f));
+    const line = await f.dataSource
+      .getRepository(SaleLineEntity)
+      .findOneByOrFail({ saleId: sale.id });
+    const returnOf = (
+      version: number,
+      sacks: number,
+      weightKg: string,
+      authorizedGrossCents: number,
+    ) =>
+      f.saleReturnsService.create(f.identity, sale.id, {
+        clientOperationId: randomUUID(),
+        expectedSaleVersion: version,
+        reason: 'QA',
+        freightAdjustmentCents: 0,
+        lines: [
+          { saleLineId: line.id, sacks, weightKg, authorizedGrossCents },
+        ],
+      });
+
+    // The line sold 30 sacks and 1500 kg for 225000 cents.
+    await expect(returnOf(0, 5, '250', 225001)).rejects.toThrow(
+      UnprocessableEntityException,
+    );
+    await returnOf(0, 5, '250', 37500);
+    // Only 187500 cents remain: one cent more is refused, the rest is allowed.
+    await expect(returnOf(1, 5, '250', 187501)).rejects.toThrow(
+      UnprocessableEntityException,
+    );
+    await expect(returnOf(1, 5, '250', 187500)).resolves.toBeDefined();
+    expect(
+      await f.dataSource
+        .getRepository(SaleReturnEntity)
+        .countBy({ saleId: sale.id }),
+    ).toBe(2);
+  });
+  // H12 / RN26: an operation with money leaves nothing behind when its audit
+  // event cannot be recorded.
+  const failingAudit = {
+    record: async () => {
+      throw new Error('audit unavailable');
+    },
+  } as unknown as AuditService;
+  it('keeps no sale, account, cash or freight when the audit event of a credit sale fails', async () => {
+    const f = await fixture();
+    const sales = new SalesService(
+      f.dataSource,
+      failingAudit,
+      f.sales,
+      f.dataSource.getRepository(SaleLineEntity),
+    );
+    const input = saleInput(f);
+    input.paymentMode = PaymentMode.Credit;
+    input.installments = [{ dueOn: '2026-11-01', amountCents: 224900 }];
+    input.freightBasis = CalculationBasis.Sack;
+    input.freightRateCents = 100;
+
+    await expect(sales.create(f.identity, input)).rejects.toThrow(
+      'audit unavailable',
+    );
+
+    const where = { businessId: f.identity.businessId };
+    expect(await f.sales.countBy(where)).toBe(0);
+    expect(await f.dataSource.getRepository(AccountEntity).countBy(where)).toBe(
+      0,
+    );
+    expect(
+      await f.dataSource.getRepository(CashMovementEntity).countBy(where),
+    ).toBe(0);
+    expect(await f.freightEntries.countBy(where)).toBe(0);
+    expect(await f.auditRepository.countBy(where)).toBe(0);
+  });
+  it('keeps no settlement, cash or freight and leaves the reception weighed when the audit event of a purchase fails', async () => {
+    const f = await fixture();
+    const purchases = new PurchaseService(f.dataSource, failingAudit);
+    const reception = await f.receptionService.create(f.identity, {
+      clientOperationId: randomUUID(),
+      providerId: f.provider.id,
+      expectedVarietyIds: [f.variety.id],
+      receivedOn: '2026-10-07',
+      driverName: 'QA',
+    });
+    await f.weighingService.add(f.identity, reception.id, {
+      clientOperationId: randomUUID(),
+      expectedReceptionVersion: 0,
+      varietyId: f.variety.id,
+      grossWeightKg: '50.500',
+      tareKg: '0.500',
+    });
+    await f.weighingService.close(f.identity, reception.id, {
+      clientOperationId: randomUUID(),
+      expectedReceptionVersion: 1,
+    });
+    const before = await f.receptions.findOneByOrFail({ id: reception.id });
+    expect(before.state).toBe(ReceptionState.Weighed);
+
+    await expect(
+      purchases.settle(f.identity, reception.id, {
+        clientOperationId: randomUUID(),
+        expectedReceptionVersion: before.version,
+        priceBasis: CalculationBasis.Kilogram,
+        unitPriceCents: 100,
+        freightBasis: CalculationBasis.Sack,
+        freightRateCents: 50,
+        advancesCents: 0,
+        discountsCents: 0,
+        paymentMode: PaymentMode.Cash,
+        installments: [],
+      }),
+    ).rejects.toThrow('audit unavailable');
+
+    const where = { businessId: f.identity.businessId };
+    expect(
+      await f.dataSource.getRepository(PurchaseSettlementEntity).countBy(where),
+    ).toBe(0);
+    expect(
+      await f.dataSource.getRepository(CashMovementEntity).countBy(where),
+    ).toBe(0);
+    expect(await f.freightEntries.countBy(where)).toBe(0);
+    const after = await f.receptions.findOneByOrFail({ id: reception.id });
+    expect(after).toMatchObject({
+      state: ReceptionState.Weighed,
+      version: before.version,
+    });
   });
   it('records purchase 100 and sale 30 without deriving any remaining merchandise balance', async () => {
     const f = await fixture();

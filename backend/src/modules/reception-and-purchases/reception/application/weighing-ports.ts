@@ -69,6 +69,10 @@ export interface WeighingRepository<S extends StoredSack, R> {
     businessId: string,
     voidOperationId: string,
   ): Promise<S | null>;
+  isCloseOperationUsed(
+    businessId: string,
+    closeOperationId: string,
+  ): Promise<boolean>;
   // Locks the reception for the rest of the unit of work.
   lockReception(
     businessId: string,

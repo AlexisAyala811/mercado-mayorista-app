@@ -22,6 +22,8 @@ import { RolesGuard } from '../identity/http/roles.guard.js';
 import { SessionAuthGuard } from '../identity/http/session-auth.guard.js';
 import { AccountsService } from './accounts.service.js';
 import {
+  AccountListQueryDto,
+  AccountOverviewQueryDto,
   AccountSourceQueryDto,
   RegisterPaymentDto,
   ReversePaymentDto,
@@ -41,9 +43,22 @@ export class AccountsController {
   @Get()
   list(
     @CurrentIdentity() identity: SessionIdentity,
-    @Query() page: PageQueryDto,
+    @Query() query: AccountListQueryDto,
   ) {
-    return this.accounts.list(identity.businessId, page);
+    return this.accounts.list(identity.businessId, query);
+  }
+
+  @Get('overview')
+  overview(
+    @CurrentIdentity() identity: SessionIdentity,
+    @Query() query: AccountOverviewQueryDto,
+  ) {
+    return this.accounts.overview(identity.businessId, query.kind);
+  }
+
+  @Get('cash/summary')
+  cashSummary(@CurrentIdentity() identity: SessionIdentity) {
+    return this.accounts.cashSummary(identity.businessId);
   }
 
   @Get('by-source')

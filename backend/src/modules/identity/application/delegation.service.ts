@@ -35,7 +35,7 @@ export class DelegationService {
   async list(businessId: string, page: PageQueryDto) {
     const [items, total] = await this.delegations.findAndCount({
       where: { businessId },
-      order: { startsAt: 'DESC' },
+      order: { startsAt: 'DESC', id: 'DESC' },
       skip: page.offset,
       take: page.limit,
     });
@@ -115,7 +115,9 @@ export class DelegationService {
   async revoke(identity: SessionIdentity, id: string) {
     return this.dataSource.transaction(async (manager) => {
       const repository = manager.getRepository(DelegationEntity);
+      // A second revocation waits here and then finds nothing left to revoke.
       const delegation = await repository.findOne({
+        lock: { mode: 'pessimistic_write' },
         where: { businessId: identity.businessId, id, revokedAt: IsNull() },
       });
       if (!delegation) throw new NotFoundException('Reemplazo no encontrado.');

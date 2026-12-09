@@ -28,7 +28,7 @@ import { ReceiptsService } from './receipts.service.js';
 @ApiBearerAuth('session')
 @ApiProduces('application/pdf')
 @UseGuards(SessionAuthGuard, RolesGuard)
-@Roles(UserRole.Wholesaler, UserRole.Assistant)
+@Roles(UserRole.Wholesaler)
 export class ReceiptsController {
   constructor(
     private readonly receipts: ReceiptsService,

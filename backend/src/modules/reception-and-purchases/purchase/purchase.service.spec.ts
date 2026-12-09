@@ -34,7 +34,10 @@ describe('PurchaseService', () => {
       version: 4,
       voidOperationId: null,
     };
-    const repository = { findOne: jest.fn().mockResolvedValue(settlement) };
+    const repository = {
+      exists: jest.fn().mockResolvedValue(false),
+      findOne: jest.fn().mockResolvedValue(settlement),
+    };
     const manager = {
       getRepository: jest.fn().mockReturnValue(repository),
       query: jest.fn().mockResolvedValue(undefined),
@@ -77,6 +80,7 @@ describe('PurchaseService', () => {
       { id: 'i-2', balanceCents: '0', state: InstallmentState.Paid },
     ];
     const repository = (overrides: Record<string, unknown> = {}) => ({
+      exists: jest.fn().mockResolvedValue(false),
       findOne: jest.fn().mockResolvedValue(null),
       find: jest.fn().mockResolvedValue([]),
       save: jest.fn(async (value) => value),

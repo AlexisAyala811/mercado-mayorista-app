@@ -43,6 +43,7 @@ export class PurchaseController {
 
   // Spec 011 (RQ-ST05): «Ver compras» list and its counts and totals.
   @Get('history')
+  @Roles(UserRole.Wholesaler)
   history(
     @CurrentIdentity() identity: SessionIdentity,
     @Query() query: PurchaseHistoryQueryDto,
@@ -51,6 +52,7 @@ export class PurchaseController {
   }
 
   @Get('history/summary')
+  @Roles(UserRole.Wholesaler)
   historySummary(
     @CurrentIdentity() identity: SessionIdentity,
     @Query() query: PurchaseHistoryFilterDto,
@@ -60,6 +62,7 @@ export class PurchaseController {
 
   // Spec 011 (CL-MD05): paid, debt or voided for one page of «Ver compras».
   @Get('payment-status')
+  @Roles(UserRole.Wholesaler)
   paymentStatus(
     @CurrentIdentity() identity: SessionIdentity,
     @Query() query: PaymentStatusQueryDto,

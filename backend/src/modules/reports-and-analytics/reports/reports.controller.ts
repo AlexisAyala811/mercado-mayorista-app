@@ -7,7 +7,7 @@ import {
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 
 import type { SessionIdentity } from '../../identity/application/ports/session-identity-reader.js';
@@ -65,6 +65,7 @@ export class ReportsController {
   }
 
   @Get('commercial-margin')
+  @ApiOperation({ deprecated: true })
   margin() {
     throw new GoneException(
       'El margen por lote ya no forma parte de los reportes vigentes.',

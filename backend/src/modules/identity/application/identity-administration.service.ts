@@ -40,7 +40,7 @@ export class IdentityAdministrationService {
         username: true,
       },
       where: { businessId, role: UserRole.Assistant },
-      order: { username: 'ASC' },
+      order: { username: 'ASC', id: 'ASC' },
       skip: page.offset,
       take: page.limit,
     });

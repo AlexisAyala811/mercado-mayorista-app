@@ -25,6 +25,7 @@ function repository(initial: Row[] = []) {
   for (const method of ['innerJoinAndSelect', 'where', 'andWhere', 'setLock'] as const) builder[method].mockReturnValue(builder);
   return { rows, save, create: (value: Row | Row[]) => value, createQueryBuilder: () => builder,
     find: jest.fn(async () => rows.filter(row => !row.voidedAt)),
+    exists: jest.fn(async (options: { where: Row }) => rows.some(row => Object.entries(options.where).every(([key, value]) => row[key] === value))),
     findOne: jest.fn(async (options: { where: Row }) => rows.find(row => Object.entries(options.where).every(([key, value]) => key === 'voidedAt' ? !row.voidedAt : row[key] === value)) ?? null),
   };
 }

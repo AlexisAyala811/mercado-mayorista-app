@@ -28,7 +28,7 @@ import {
   formatFixedDecimal,
   parseFixedDecimal,
 } from '../../../platform/common/domain/fixed-decimal.js';
-import { requireSameOperation } from '../../../platform/common/domain/operation-replay.js';
+import { requireSameOperation, sameSchedule } from '../../../platform/common/domain/operation-replay.js';
 import type { SessionIdentity } from '../../identity/application/ports/session-identity-reader.js';
 import {
   FreightEntryEntity,
@@ -188,8 +188,15 @@ export class PurchaseService {
           existing.priceBasis === null
             ? await settlementLots(manager, existing.id)
             : [];
+        const account = await manager.getRepository(AccountEntity).findOne({
+          where: { businessId: identity.businessId, sourceId: existing.id, sourceType: 'purchase-settlement' },
+        });
+        const schedule = account
+          ? await manager.getRepository(AccountInstallmentEntity).find({ where: { accountId: account.id } })
+          : [];
         requireSameOperation(
           existing.receptionId === receptionId &&
+            sameSchedule(schedule, input.installments) &&
             samePrices(existing, storedLots, input) &&
             existing.freightChargedTo === freightChargedTo &&
             existing.paymentMode === input.paymentMode &&
@@ -439,8 +446,16 @@ export class PurchaseService {
         where: { businessId: identity.businessId, id },
       });
       if (!settlement) throw new NotFoundException('Compra no encontrada.');
-      if (settlement.voidOperationId === input.clientOperationId)
+      if (settlement.voidOperationId === input.clientOperationId) {
+        requireSameOperation(settlement.voidReason === input.reason);
         return settlement;
+      }
+      // Under the operation lock: the identifier has not voided anything else.
+      const used = { businessId: identity.businessId, voidOperationId: input.clientOperationId };
+      requireSameOperation(
+        !(await settlements.exists({ where: used })) &&
+          !(await manager.getRepository(ReceptionEntity).exists({ where: used })),
+      );
       if (settlement.version !== input.expectedPurchaseVersion) {
         throw new ConflictException({
           code: 'purchase-version-conflict',

@@ -17,6 +17,7 @@ export enum CashDirection {
   ['businessId', 'category', 'clientOperationId'],
   { unique: true },
 )
+@Index('uq_cash_movements_business_category_source', ['businessId', 'category', 'sourceId'], { unique: true })
 @Index('ix_cash_movements_business_time', ['businessId', 'createdAt'])
 export class CashMovementEntity {
   @PrimaryGeneratedColumn('uuid')

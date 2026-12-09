@@ -75,6 +75,12 @@ class InMemoryWeighing implements WeighingUnitOfWork<Sack, Reception> {
             sack.businessId === businessId &&
             sack.voidOperationId === voidOperationId,
         ) ?? null,
+      isCloseOperationUsed: async (businessId, closeOperationId) =>
+        draft.receptions.some(
+          (reception) =>
+            reception.businessId === businessId &&
+            reception.closeOperationId === closeOperationId,
+        ),
       lockReception: async (businessId, receptionId) =>
         draft.receptions.find(
           (item) => item.id === receptionId && item.businessId === businessId,

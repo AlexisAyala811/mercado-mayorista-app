@@ -1,3 +1,4 @@
+import { CostEntryQueryDto } from '../../../platform/common/http/cost-entry-query.dto.js';
 import {
   Body,
   Controller,
@@ -63,9 +64,9 @@ export class StowageController {
   @Get('entries')
   entries(
     @CurrentIdentity() identity: SessionIdentity,
-    @Query() page: PageQueryDto,
+    @Query() query: CostEntryQueryDto,
   ) {
-    return this.stowage.listEntries(identity.businessId, page);
+    return this.stowage.listEntries(identity.businessId, query);
   }
 
   @Post('entries')

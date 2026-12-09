@@ -194,6 +194,17 @@ describe('Buyer account statement (PostgreSQL)', () => {
     expect(body.imageAvailable).toBe(true);
   });
 
+  // Spec 034: the messaging alerts name who owes and give a civil date.
+  it('lists the due installments with the counterparty and a civil due date', async () => {
+    const path = `/api/v1/messaging/alerts?asOf=${limaDate(0)}&through=${upcomingOn}`;
+    const alerts = (await as(owner)(path).expect(200)).body.accountAlerts;
+    expect(alerts).toMatchObject([
+      { counterpartyName: 'Comercial Lima E2E', dueOn: overdueOn, balanceCents: '10000', status: 'overdue' },
+      { counterpartyName: 'Comercial Lima E2E', dueOn: upcomingOn, balanceCents: '30000', status: 'due_soon' },
+    ]);
+    expect((await as(outsider)(path).expect(200)).body.accountAlerts).toEqual([]);
+  });
+
   it('keeps one PDF and one PNG per version and reuses them on the same day', async () => {
     const pdf = await as(owner)(
       `/api/v1/receipts/buyer-statements/${buyerId}.pdf`,

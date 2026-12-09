@@ -1,4 +1,4 @@
-import { formatMoney } from '../../documents/pdf-receipt.renderer.js';
+import { formatMoney } from '../../../platform/common/domain/format-money.js';
 import type { ReportExportData, ReportKind, OperationReportRow } from './report-export-data.js';
 import { renderReportPdf } from './report-pdf.js';
 import { renderReportWorkbook } from './report-workbook.js';

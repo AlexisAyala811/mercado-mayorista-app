@@ -46,6 +46,7 @@ export class ReceptionController {
   ) {}
 
   @Get()
+  @Roles(UserRole.Wholesaler)
   list(
     @CurrentIdentity() identity: SessionIdentity,
     @Query() page: ReceptionsHistoryQueryDto,

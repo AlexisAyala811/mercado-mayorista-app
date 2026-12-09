@@ -6,15 +6,14 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-export enum CalculationBasis {
-  Kilogram = 'kilogram',
-  Sack = 'sack',
-}
+import { CalculationBasis } from '../../../../platform/common/domain/calculation-basis.js';
+import { PaymentMode } from '../../../../platform/common/domain/payment-mode.js';
 
-export enum PaymentMode {
-  Cash = 'cash',
-  Credit = 'credit',
-}
+// Kept as a re-export so the existing imports of the entity keep working.
+export { CalculationBasis };
+
+// Kept as a re-export so the existing imports of the entity keep working.
+export { PaymentMode };
 
 // Who bears the freight of a purchase (spec 010): the provider has it deducted
 // from the liquid amount; the wholesaler only owes it to the carrier.

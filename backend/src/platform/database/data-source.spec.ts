@@ -45,6 +45,7 @@ describe('database data source', () => {
       'PurchaseSettlementLots1793750400029',
       'PurchaseSettlementsTimeIndex1794873600030',
       'MerchantAdministration1795651200031',
+      'ConcurrencyControls1796688000033',
     ]);
     expect(new Set(migrations).size).toBe(migrations.length);
   });

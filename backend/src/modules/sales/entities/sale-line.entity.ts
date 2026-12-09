@@ -1,6 +1,6 @@
 import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
-import { CalculationBasis } from '../../reception-and-purchases/purchase/entities/purchase-settlement.entity.js';
+import { CalculationBasis } from '../../../platform/common/domain/calculation-basis.js';
 
 @Entity({ name: 'sale_lines' })
 @Index('uq_sale_lines_sale_lot', ['saleId', 'lotId'], { unique: true })

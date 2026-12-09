@@ -50,7 +50,8 @@ try {
       if (type === 'uuid') {
         // Operation identifiers must stay unique; references to copied rows follow their copy.
         const always = name.endsWith('operation_id');
-        const moved = `md5(${column}::text || ':' || k)::uuid`;
+        // A version 4 identifier, as the API requires of the ones in a route.
+        const moved = `overlay(overlay(md5(${column}::text || ':' || k) placing '4' from 13) placing '8' from 17)::uuid`;
         return always ? `case when ${column} is null then null else ${moved} end`
           : `case when ${column} in (select id from seed_ids) then ${moved} else ${column} end`;
       }

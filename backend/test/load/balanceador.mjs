@@ -20,7 +20,8 @@ const server = createServer((incoming, outgoing) => {
   const port = targets[next];
   next = (next + 1) % targets.length;
   counts.set(port, counts.get(port) + 1);
-  const headers = { ...incoming.headers, 'x-forwarded-for': incoming.socket.remoteAddress ?? '' };
+  // A load script may name the address of each simulated tablet (spec 036).
+  const headers = { ...incoming.headers, 'x-forwarded-for': incoming.headers['x-forwarded-for'] ?? incoming.socket.remoteAddress ?? '' };
   const upstream = forward({ headers, host: '127.0.0.1', method: incoming.method, path: incoming.url, port }, (response) => {
     outgoing.writeHead(response.statusCode ?? 502, response.headers);
     response.pipe(outgoing);

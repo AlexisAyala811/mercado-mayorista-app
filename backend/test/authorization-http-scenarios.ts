@@ -161,6 +161,42 @@ export function registerAuthorizationHttpScenarios(
         .expect(200);
     });
 
+    it('keeps history and documents out of the assistant role', async () => {
+      const id = randomUUID();
+      const denied = [
+        '/api/v1/purchases/history',
+        '/api/v1/purchases/history/summary',
+        `/api/v1/purchases/payment-status?receptionIds=${id}`,
+        '/api/v1/sales',
+        '/api/v1/sales/summary',
+        '/api/v1/receptions',
+        `/api/v1/receipts/purchases/${id}.pdf`,
+        `/api/v1/receipts/sales/${id}.pdf`,
+        `/api/v1/receipts/sale-returns/${id}.pdf`,
+      ];
+      for (const path of denied) {
+        await request(app.getHttpServer())
+          .get(path)
+          .set('Authorization', `Bearer ${assistantToken}`)
+          .expect(403);
+      }
+      // The wholesaler still reads the same history.
+      await request(app.getHttpServer())
+        .get('/api/v1/purchases/history')
+        .set('Authorization', `Bearer ${wholesalerToken}`)
+        .expect(200);
+      await request(app.getHttpServer())
+        .get('/api/v1/sales')
+        .set('Authorization', `Bearer ${wholesalerToken}`)
+        .expect(200);
+      // And the assistant keeps the registration flow: a receipt is not
+      // needed to open a reception.
+      await request(app.getHttpServer())
+        .get(`/api/v1/receptions/${id}`)
+        .set('Authorization', `Bearer ${assistantToken}`)
+        .expect(404);
+    });
+
     it('enforces append-only audit events inside PostgreSQL', async () => {
       const repository = getDataSource().getRepository(AuditEventEntity);
       const event = await repository.findOneByOrFail({ businessId });

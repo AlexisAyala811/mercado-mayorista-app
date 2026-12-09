@@ -44,6 +44,7 @@ export class SalesController {
   ) {}
 
   @Get()
+  @Roles(UserRole.Wholesaler)
   list(
     @CurrentIdentity() identity: SessionIdentity,
     @Query() page: SalesHistoryQueryDto,
@@ -53,6 +54,7 @@ export class SalesController {
 
   // Spec 011 (RQ-ST05): counts and totals of «Ver ventas» for the filters.
   @Get('summary')
+  @Roles(UserRole.Wholesaler)
   summary(
     @CurrentIdentity() identity: SessionIdentity,
     @Query() filters: SalesHistoryFilterDto,

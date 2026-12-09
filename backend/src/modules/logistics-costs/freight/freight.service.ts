@@ -1,3 +1,5 @@
+import { describeOperations } from '../../../platform/common/database/operation-labels.js';
+import { CostEntryQueryDto } from '../../../platform/common/http/cost-entry-query.dto.js';
 import {
   ConflictException,
   Injectable,
@@ -35,20 +37,20 @@ export class FreightService {
     private readonly settlements: Repository<FreightSettlementEntity>,
   ) {}
 
-  async listEntries(businessId: string, page: PageQueryDto) {
+  async listEntries(businessId: string, query: CostEntryQueryDto) {
     const [items, total] = await this.entries.findAndCount({
-      where: { businessId },
-      order: { createdAt: 'DESC' },
-      skip: page.offset,
-      take: page.limit,
+      where: { businessId, ...(query.state ? { state: query.state as never } : {}) },
+      order: { createdAt: 'DESC', id: 'DESC' },
+      skip: query.offset,
+      take: query.limit,
     });
-    return toPage(items, total, page);
+    return toPage(await describeOperations(this.dataSource, businessId, items), total, query);
   }
 
   async listSettlements(businessId: string, page: PageQueryDto) {
     const [items, total] = await this.settlements.findAndCount({
       where: { businessId },
-      order: { createdAt: 'DESC' },
+      order: { createdAt: 'DESC', id: 'DESC' },
       skip: page.offset,
       take: page.limit,
     });

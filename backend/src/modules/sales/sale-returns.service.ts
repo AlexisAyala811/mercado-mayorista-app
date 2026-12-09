@@ -28,12 +28,12 @@ import {
   formatFixedDecimal,
   parseFixedDecimal,
 } from '../../platform/common/domain/fixed-decimal.js';
-import { requireSameOperation } from '../../platform/common/domain/operation-replay.js';
+import { requireSameOperation, sameMembers } from '../../platform/common/domain/operation-replay.js';
 import type { SessionIdentity } from '../identity/application/ports/session-identity-reader.js';
 import { UserRole } from '../identity/entities/user.entity.js';
 import { ReceiptDocumentEntity } from '../documents/receipt-document.entity.js';
 import { ReceiptsService } from '../documents/receipts.service.js';
-import { PaymentMode } from '../reception-and-purchases/purchase/entities/purchase-settlement.entity.js';
+import { PaymentMode } from '../../platform/common/domain/payment-mode.js';
 import { SaleLineEntity } from './entities/sale-line.entity.js';
 import { SaleReturnLineEntity } from './entities/sale-return-line.entity.js';
 import { SaleReturnEntity } from './entities/sale-return.entity.js';
@@ -83,13 +83,13 @@ export class SaleReturnsService {
         },
       });
       if (existing) {
-        requireSameOperation(existing.saleId === saleId);
-        return {
-          lines: await manager
-            .getRepository(SaleReturnLineEntity)
-            .find({ where: { saleReturnId: existing.id } }),
-          saleReturn: existing,
-        };
+        const lines = await manager
+          .getRepository(SaleReturnLineEntity)
+          .find({ where: { saleReturnId: existing.id } });
+        requireSameOperation(
+          existing.saleId === saleId && sameReturn(existing, lines, input),
+        );
+        return { lines, saleReturn: existing };
       }
 
       const sales = manager.getRepository(SaleEntity);
@@ -266,6 +266,27 @@ export class SaleReturnsService {
     await this.receipts.saleReturn(identity, result.saleReturn.id);
     return result;
   }
+}
+
+function sameReturn(
+  existing: SaleReturnEntity,
+  lines: SaleReturnLineEntity[],
+  input: CreateCommercialReturnDto,
+) {
+  const key = (saleLineId: string, sacks: number, weight: bigint, gross: string) =>
+    [saleLineId, sacks, weight, gross].join('|');
+  return (
+    existing.reason === input.reason &&
+    existing.freightAdjustmentCents === String(input.freightAdjustmentCents) &&
+    sameMembers(
+      lines.map((line) =>
+        key(line.saleLineId, line.returnedSacks, parseWeight(line.returnedWeightKg), line.authorizedGrossCents),
+      ),
+      input.lines.map((line) =>
+        key(line.saleLineId, line.sacks, parseWeight(line.weightKg), String(line.authorizedGrossCents)),
+      ),
+    )
+  );
 }
 
 async function previousLineReturns(manager: EntityManager, saleId: string) {
