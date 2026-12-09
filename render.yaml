@@ -5,16 +5,20 @@ services:
   - type: web
     name: manay-api
     runtime: docker
-    plan: free
+    # Spec 040: plan de pago desde el 8 de diciembre de 2026 (0,5 CPU y 512 MB, no se
+    # duerme) y dos instancias con balanceo de Render.
+    plan: 0.5c-512mb
+    numInstances: 2
     # Render no tiene región en Sudamérica; la base de Supabase está en la
     # misma región (us-east-1) para que cada consulta tarde ~1 ms.
     region: virginia
     branch: main
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
-    # El plan gratuito no tiene preDeployCommand: el arranque de la imagen
-    # (backend/docker-entrypoint.sh) aplica las migraciones pendientes antes de
-    # la API cuando RUN_MIGRATIONS_ON_START=true.
+    # Las migraciones corren una sola vez por despliegue, en una instancia
+    # aparte y antes de cambiar de versión; si fallan, el despliegue se cancela
+    # y sigue la versión anterior. Así las dos instancias no migran a la vez.
+    preDeployCommand: node node_modules/typeorm/cli.js migration:run -d dist/platform/database/data-source.js
     healthCheckPath: /api/v1/health/ready
     autoDeployTrigger: commit
     buildFilter:
@@ -27,8 +31,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Las migraciones van en preDeployCommand (spec 040).
       - key: RUN_MIGRATIONS_ON_START
-        value: true
+        value: false
       - key: SESSION_TTL_MINUTES
         value: 480
       - key: TRUST_PROXY
@@ -45,7 +50,8 @@ services:
         value: true
       - key: DATABASE_SSL_REJECT_UNAUTHORIZED
         value: true
-      # El pooler de sesión de Supabase gratuito admite pocas conexiones.
+      # El pooler de sesión de Supabase gratuito admite pocas conexiones: con
+      # dos instancias son hasta 10 (spec 040).
       - key: DATABASE_POOL_SIZE
         value: 5
       - key: DATABASE_CONNECT_TIMEOUT_MS
