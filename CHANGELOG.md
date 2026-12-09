@@ -8,7 +8,10 @@
 - Renumerados para no chocar: la auditoría de arquitectura pasa de la spec 031 a la 039, y la migración de concurrencia a `202612080033`.
 - En la interfaz prevalece el diseño de `main`; sobre él se volvieron a aplicar los objetivos táctiles de 48 px y los grises legibles.
 - Importes sin «.00» en documentos y reportes (CL-31-11), ahora en el núcleo común.
-- Verificado en local: 427 pruebas unitarias y 154 e2e del backend (1 omitida) y 862 de la app. **Pendiente:** revisar a ojo las pantallas integradas en celular y tablet, y la tablet física.
+- Verificado en local: 427 pruebas unitarias y 154 e2e del backend (1 omitida) y 862 de la app.
+- Pruebas de extremo a extremo: tras la integración fallaban 23. Se recuperaron correcciones de la spec 035 perdidas al integrar (contraste, desbordes en celular, columnas del resumen y objetivos táctiles) y las pruebas siguen los nombres de la spec 031; el abono a un productor se prueba desde Deudas (CL-31-15).
+- En celular, la pizarra de precios nombra cada cifra y «Otros cargos» ocupa su propia línea. El botón «+ Registrar carro» y las filas de estiba por liquidar tienen nombres accesibles acordes con lo que muestran.
+- Resultado local: 85 pruebas de Playwright aprobadas y 1 omitida (medición de escala), con las capturas activadas; se revisaron a ojo algunas pantallas. **Pendiente:** revisar el resto de pantallas y la tablet física.
 
 ## 2.13 · 3 de diciembre de 2026
 
