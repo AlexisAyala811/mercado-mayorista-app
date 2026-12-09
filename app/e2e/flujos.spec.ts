@@ -9,8 +9,8 @@ test.describe('sin sesión', () => {
 
   test('rechaza una contraseña equivocada y no entra', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('textbox', { name: 'Usuario de terminal' }).fill(process.env.E2E_USERNAME ?? '');
-    await page.getByRole('textbox', { name: 'Contraseña de acceso' }).fill('contraseña-equivocada-e2e');
+    await page.getByRole('textbox', { name: 'Usuario', exact: true }).fill(process.env.E2E_USERNAME ?? '');
+    await page.getByRole('textbox', { name: 'Contraseña', exact: true }).fill('contraseña-equivocada-e2e');
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page.getByText('Usuario o contraseña no válidos.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();

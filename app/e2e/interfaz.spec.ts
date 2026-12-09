@@ -124,7 +124,7 @@ test('celular horizontal: el acceso muestra el usuario sin desplazarse', async (
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: sizes['celular horizontal'] });
   const page = await context.newPage();
   await page.goto('/');
-  const user = page.getByRole('textbox', { name: 'Usuario de terminal' });
+  const user = page.getByRole('textbox', { name: 'Usuario', exact: true });
   await expect(user).toBeVisible();
   const box = (await user.boundingBox())!;
   expect(box.y + box.height).toBeLessThanOrEqual(360);

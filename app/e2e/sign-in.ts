@@ -7,8 +7,8 @@ import { test, type Page } from '@playwright/test';
  */
 export async function signIn(page: Page, username: string, password: string) {
   await page.goto('/');
-  await page.getByRole('textbox', { name: 'Usuario de terminal' }).fill(username);
-  await page.getByRole('textbox', { name: 'Contraseña de acceso' }).fill(password);
+  await page.getByRole('textbox', { name: 'Usuario', exact: true }).fill(username);
+  await page.getByRole('textbox', { name: 'Contraseña', exact: true }).fill(password);
   const submit = page.getByRole('button', { name: 'Iniciar sesión' });
   await submit.click();
   const limited = page.getByText('Se alcanzó el límite de intentos.');

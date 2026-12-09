@@ -41,7 +41,7 @@ test.describe('objetivos táctiles de 48 px', () => {
     const context = await browser.newContext({ storageState: undefined, viewport: { height: 800, width: 1280 } });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.getByRole('textbox', { name: 'Usuario de terminal' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Usuario', exact: true })).toBeVisible();
     await check(page, 'acceso');
     await context.close();
   });
