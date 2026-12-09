@@ -23,8 +23,9 @@ export class ReportExportQueryDto extends OperationOverviewQueryDto {
 
 export class ReportRowsQueryDto extends OperationOverviewQueryDto {
   // Spec 011 (CL-ST10): 'daily' feeds the bars of Reportes; it is not exported.
-  @IsIn(['detail', 'variety', 'daily'])
-  report!: 'detail' | 'variety' | 'daily';
+  // Spec 036: 'party' is the ranking of providers or buyers, summed in the server.
+  @IsIn(['detail', 'variety', 'daily', 'party'])
+  report!: 'detail' | 'variety' | 'daily' | 'party';
 
   @Type(() => Number)
   @IsInt()

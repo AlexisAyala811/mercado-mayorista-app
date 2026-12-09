@@ -2,7 +2,7 @@ import { UnprocessableEntityException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 export interface ReportPageRequest { limit: number; offset: number }
-export async function readReportRows<T>(source: Pick<DataSource, 'query'>, sql: string, parameters: string[], order: 'date, id' | 'name, id', page?: ReportPageRequest) {
+export async function readReportRows<T>(source: Pick<DataSource, 'query'>, sql: string, parameters: string[], order: 'date, id' | 'name, id' | 'weight::numeric DESC, name, id', page?: ReportPageRequest) {
   if (!page) {
     const items = await source.query<T[]>(sql, parameters);
     return { items, total: String(items.length) };

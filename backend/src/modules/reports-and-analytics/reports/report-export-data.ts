@@ -3,6 +3,8 @@ import { operationOverview, type OperationOverviewQuery } from './operation-over
 import { readReportRows, type ReportPageRequest } from './report-page.js';
 
 export type ReportKind = 'summary' | 'detail' | 'counterparty' | 'variety';
+// The rows of Reportes: 'daily' and 'party' are only read by the app, never exported.
+export type ReportRowsKind = ReportKind | 'daily' | 'party';
 export interface OperationReportRow {
   id: string; date: string; counterpartyId: string; counterparty: string;
   gross: string; freight: string; discounts: string; advances: string;
@@ -11,11 +13,15 @@ export interface OperationReportRow {
 export interface DailyReportRow {
   id: string; date: string; operations: string; sacks: string; weight: string; amount: string;
 }
+// One provider or buyer with the sum of its operations of the period (spec 036).
+export interface PartyReportRow {
+  id: string; name: string; operations: string; sacks: string; weight: string; balance: string;
+}
 export interface VarietyReportRow {
   id: string; name: string; operations: string; sacks: string; weight: string; subtotal: string | null;
 }
 
-export async function loadReportExport(source: DataSource, businessId: string, period: OperationOverviewQuery, kind: ReportKind | 'daily', page?: ReportPageRequest) {
+export async function loadReportExport(source: DataSource, businessId: string, period: OperationOverviewQuery, kind: ReportRowsKind, page?: ReportPageRequest) {
   return source.transaction('REPEATABLE READ', async (manager) => {
     await manager.query('SET TRANSACTION READ ONLY');
     const overview = await operationOverview(manager, businessId, period);
@@ -31,6 +37,7 @@ export async function loadReportExport(source: DataSource, businessId: string, p
     let rows: OperationReportRow[] = [];
     let varieties: VarietyReportRow[] = [];
     let days: DailyReportRow[] = [];
+    let parties: PartyReportRow[] = [];
     let total = '0';
     const quantities = purchase
       ? `SELECT o.id, COUNT(s.id)::text AS sacks, COALESCE(SUM(s.net_weight_kg),0)::text AS weight
@@ -48,12 +55,26 @@ export async function loadReportExport(source: DataSource, businessId: string, p
         FROM days GROUP BY day`, parameters, 'date, id', page);
       days = result.items; total = result.total;
     }
-    if (kind === 'detail' || kind === 'counterparty') {
-      const result = await readReportRows<OperationReportRow>(manager, `
-        WITH selected AS (${selected}${periodSql}), quantities AS (${quantities}), balances AS (
+    // What is still owed on each operation of the period.
+    const balancesSql = `
           SELECT a.source_id, SUM(a.balance_cents)::text AS amount FROM accounts a JOIN selected o ON o.id=a.source_id
           WHERE a.business_id=$1 AND a.state='open' AND a.kind='${purchase ? 'payable' : 'receivable'}'
-            AND a.source_type='${purchase ? 'purchase-settlement' : 'sale'}' GROUP BY a.source_id
+            AND a.source_type='${purchase ? 'purchase-settlement' : 'sale'}' GROUP BY a.source_id`;
+    if (kind === 'party') {
+      // One row per provider or buyer, summed here so the app does not download every operation.
+      const result = await readReportRows<PartyReportRow>(manager, `
+        WITH selected AS (${selected}${periodSql}), quantities AS (${quantities}), balances AS (${balancesSql})
+        SELECT o.counterparty_id AS id, c.name, COUNT(*)::text AS operations,
+          SUM(q.sacks::numeric)::text AS sacks, SUM(q.weight::numeric)::text AS weight,
+          SUM(COALESCE(b.amount::numeric, 0))::text AS balance
+        FROM selected o JOIN ${purchase ? 'providers' : 'buyers'} c ON c.id=o.counterparty_id AND c.business_id=$1
+        JOIN quantities q ON q.id=o.id LEFT JOIN balances b ON b.source_id=o.id
+        GROUP BY o.counterparty_id, c.name`, parameters, 'weight::numeric DESC, name, id', page);
+      parties = result.items; total = result.total;
+    }
+    if (kind === 'detail' || kind === 'counterparty') {
+      const result = await readReportRows<OperationReportRow>(manager, `
+        WITH selected AS (${selected}${periodSql}), quantities AS (${quantities}), balances AS (${balancesSql}
         ) SELECT o.id, to_char(o.created_at AT TIME ZONE 'America/Lima','YYYY-MM-DD HH24:MI:SS') AS date,
           o.counterparty_id AS "counterpartyId", c.name AS counterparty,
           o.gross_amount_cents::text AS gross, o.freight_amount_cents::text AS freight,
@@ -86,7 +107,7 @@ export async function loadReportExport(source: DataSource, businessId: string, p
         GROUP BY v.id,v.name ORDER BY v.name,v.id`, parameters, 'name, id', page);
       varieties = result.items; total = result.total;
     }
-    return { overview, rows, varieties, days, total };
+    return { overview, rows, varieties, days, parties, total };
   });
 }
 

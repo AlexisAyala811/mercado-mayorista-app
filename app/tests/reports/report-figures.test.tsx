@@ -3,11 +3,15 @@ import { Text } from 'react-native';
 
 import { averagePricePerKilogram, dailyBars, varietyBars } from '@/domain/shared/report-figures';
 import { ReportCharts } from '@/features/reports/screens/report-charts';
-import { listAllReportRows } from '@/services/api/report-rows-api';
+import { listAllReportRows, listTopParties } from '@/services/api/report-rows-api';
 import { BarChart } from '@/ui/components/bar-chart';
 
-jest.mock('@/services/api/report-rows-api', () => ({ listAllReportRows: jest.fn() }));
-beforeEach(() => { (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true; });
+jest.mock('@/services/api/report-rows-api', () => ({ listAllReportRows: jest.fn(), listTopParties: jest.fn() }));
+beforeEach(() => {
+  (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  // Spec 036: the ranking comes summed from the server.
+  jest.mocked(listTopParties).mockResolvedValue([{ id: 'p1', name: 'Aurelio', operations: '1', sacks: '8', weight: '400.000', balance: '0' }]);
+});
 const texts = (root: ReactTestRenderer) => root.root.findAll((node) => node.type === Text).map((node) => [node.props.children].flat().join(''));
 
 // Spec 011 (RQ-ST07, CL-ST05, CL-ST10).
@@ -42,8 +46,9 @@ it('reads the daily and the variety reports of the consulted period and shows bo
   let root!: ReactTestRenderer;
   await act(async () => { root = create(<ReportCharts token="t" selection={{ from: '2026-11-01', operation: 'purchase', to: '2026-11-09' }} />); });
   expect(listAllReportRows).toHaveBeenCalledWith('t', { from: '2026-11-01', operation: 'purchase', to: '2026-11-09' }, 'daily');
-  // CL-ST18: the board of the Stitch reports.
-  expect(listAllReportRows).toHaveBeenCalledWith('t', { from: '2026-11-01', operation: 'purchase', to: '2026-11-09' }, 'detail');
+  // CL-ST18: the board of the Stitch reports. Spec 036: the ranking is summed by the server and purchases read no detail.
+  expect(listTopParties).toHaveBeenCalledWith('t', { from: '2026-11-01', operation: 'purchase', to: '2026-11-09' });
+  expect(listAllReportRows).not.toHaveBeenCalledWith(expect.anything(), expect.anything(), 'detail');
   expect(texts(root)).toEqual(expect.arrayContaining(['Evolución de compras', '420', '03/11', 'Distribución por variedad', '400 kg', '(100.0%)', 'Consolidado por variedad de papa', 'S/ 1.05', 'S/ 420', 'Principales proveedores', 'Aurelio', 'Liquidado']));
   await act(async () => root.unmount());
 });

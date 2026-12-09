@@ -17,4 +17,5 @@ Una tarea marcada tiene evidencia enlazada, obtenida en local el 2 y 3 de diciem
 - [x] **T3611** Integrar `main` y obtener la integración continua en verde. **Hecho el 8 dic 2026** en la rama `feat/auditoria-rubrica`: [backend en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48197571694), [app en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48210352453) y [extremo a extremo en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48210352477).
 - [ ] **T3612** Medir en un entorno de ensayo en Render y Supabase.
 - [ ] **T3613** Revisar Deudas, Cobranzas y Flete y estiba en la tablet física.
-- [ ] **T3614** Resumir en el servidor los datos de gráficos de reportes y «ventas por cliente».
+- [ ] **T3614** Resumir en el servidor los datos de gráficos de reportes y «ventas por cliente». *Avance (9 dic 2026):* el ranking de contrapartes ya se suma en el servidor (T3615); falta «Ventas por cliente».
+- [x] **T3615** `GET /reports/rows?report=party` y su uso en los gráficos de reportes (RQ-36-08). *Verificación (9 dic 2026):* e2e `stitch-history` (2 pruebas), 427 unitarias del backend y 863 de la app; CI pendiente de enlazar.

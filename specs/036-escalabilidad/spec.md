@@ -28,6 +28,7 @@ Que la app y la API sigan funcionando cuando un negocio acumula miles de operaci
 | RQ-36-04 | La caja muestra sus totales sin descargar todos los movimientos; estos se piden por páginas |
 | RQ-36-05 | Flete y estiba pide solo los costos pendientes, ya nombrados, y las operaciones por páginas; se puede seguir eligiendo una operación antigua |
 | RQ-36-06 | Los gráficos de reportes piden las filas de 100 en 100 |
+| RQ-36-08 | El ranking de proveedores o compradores de Reportes se suma en el servidor (`GET /reports/rows?report=party`, ordenado por kilos): la app pide solo los primeros y ya no descarga todas las operaciones del período para calcularlo. «Ventas por cliente» sigue necesitando cada venta (T3614) |
 | RQ-36-07 | Varios negocios trabajando a la vez no ven ni alteran datos ajenos, y las escrituras concurrentes sobre el mismo registro no duplican efectos |
 
 ## Criterios de aceptación
@@ -56,3 +57,18 @@ Que la app y la API sigan funcionando cuando un negocio acumula miles de operaci
 - Redis u otro almacén compartido: no se demostró la necesidad a esta escala (ver la auditoría).
 - Balanceador y despliegue de producción.
 - Cambiar la descarga completa de catálogos que la captura sin conexión necesita.
+
+## Ranking de contrapartes en el servidor — 9 de diciembre de 2026
+
+La auditoría dejó abierto que los gráficos de reportes descargan todas las filas del período (T3614). Se resuelve la parte más cara: el ranking de proveedores o compradores se calculaba sumando cada operación en la app.
+
+- `GET /reports/rows` acepta `report=party`: una fila por proveedor o comprador, con operaciones, sacos, kilos y saldo pendiente, ordenada por kilos descendentes y luego por nombre. Se pagina como las demás (`limit` hasta 100).
+- Compatible: el valor es nuevo; las APK anteriores no lo usan y siguen funcionando. Sin migraciones.
+- La app pide los 4 primeros y calcula el mismo texto de siempre. Las compras ya no descargan el detalle.
+- **Sigue abierto:** «Ventas por cliente» lista cada venta con filtros y búsqueda, así que en ventas la app todavía pide el detalle completo, de 100 en 100.
+
+**Escenario: ranking sin descargar el detalle**
+- **Dadas** compras de varios proveedores en el período
+- **Cuando** se pide `report=party`
+- **Entonces** cada proveedor aparece una vez, con la suma de sus operaciones, y los de otro negocio no aparecen.
+

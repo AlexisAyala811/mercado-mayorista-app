@@ -4,17 +4,18 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '@/ui/components/text';
 
-import { topParties, varietyShares, varietyTableRow } from '@/domain/shared/report-board';
+import { partyRanking, varietyShares, varietyTableRow } from '@/domain/shared/report-board';
 import { dailyBars } from '@/domain/shared/report-figures';
 import { dayBadge, highestPriceVariety, purchaseVarietyView } from '@/domain/shared/purchase-report';
-import { listAllReportRows, type DailyReportRow, type OperationReportRow, type VarietyReportRow } from '@/services/api/report-rows-api';
+import { listAllReportRows, listTopParties, type DailyReportRow, type OperationReportRow, type PartyReportRow, type VarietyReportRow } from '@/services/api/report-rows-api';
 import type { ReportSelection } from '@/services/reports/report-sharing';
 import { FeedbackState } from '@/ui/components/feedback-state';
 import { LoadingState } from '@/ui/components/loading-state';
 import { SalesByClient } from './sales-by-client';
 import { color, figureFontFamily, rule, seriesColors, touchTarget } from '@/ui/tokens';
 
-type Rows = { daily: DailyReportRow[]; varieties: VarietyReportRow[]; detail: OperationReportRow[] };
+// The detail of every sale is read only for «Ventas por cliente»; purchases need no detail (spec 036).
+type Rows = { daily: DailyReportRow[]; varieties: VarietyReportRow[]; parties: PartyReportRow[]; detail: OperationReportRow[] };
 
 // Spec 030 (H01): one distinct colour per variety; the daily bars use the brand.
 const shades = seriesColors;
@@ -35,8 +36,13 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
   useEffect(() => {
     let active = true;
     const period = { from, operation, to };
-    Promise.all([listAllReportRows(token, period, 'daily'), listAllReportRows(token, period, 'variety'), listAllReportRows(token, period, 'detail')]).then(
-      ([daily, varieties, detail]) => { if (active) setRows({ daily, detail, varieties }); },
+    Promise.all([
+      listAllReportRows(token, period, 'daily'),
+      listAllReportRows(token, period, 'variety'),
+      listTopParties(token, period),
+      operation === 'sale' ? listAllReportRows(token, period, 'detail') : Promise.resolve([] as OperationReportRow[]),
+    ]).then(
+      ([daily, varieties, parties, detail]) => { if (active) setRows({ daily, detail, parties, varieties }); },
       (cause: unknown) => { if (active) setError(cause instanceof Error ? cause.message : 'No se pudieron cargar los gráficos.'); },
     );
     return () => {
@@ -49,7 +55,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
   const days = dailyBars(rows.daily);
   const max = Math.max(0, ...days.map((day) => day.value));
   const shares = varietyShares(rows.varieties);
-  const parties = topParties(rows.detail);
+  const parties = partyRanking(rows.parties);
   const view = purchaseVarietyView(rows.varieties, variety);
   const best = highestPriceVariety(rows.varieties);
   const chosen = variety === 'all' ? null : rows.varieties.find((item) => item.id === variety) ?? null;

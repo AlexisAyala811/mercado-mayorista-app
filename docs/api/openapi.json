@@ -4192,7 +4192,8 @@
               "enum": [
                 "detail",
                 "variety",
-                "daily"
+                "daily",
+                "party"
               ]
             }
           },
