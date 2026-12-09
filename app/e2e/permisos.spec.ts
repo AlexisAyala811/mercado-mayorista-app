@@ -39,8 +39,8 @@ test('Encargado: se crea y autoriza en pantalla, solo registra y pierde el acces
   const password = `Clave-${unique()}-${unique()}`;
   await page.goto('/administration');
   await page.waitForLoadState('networkidle');
-  await page.getByRole('textbox', { name: 'Usuario' }).fill(username);
-  await page.getByRole('textbox', { name: 'Contraseña inicial' }).fill(password);
+  await page.getByRole('textbox', { name: 'Usuario', exact: true }).fill(username);
+  await page.getByRole('textbox', { name: 'Contraseña', exact: true }).fill(password);
   await page.getByRole('button', { name: 'Crear Encargado' }).click();
   await expect.poll(async () => (await wholesaler.get('/identity/assistants?limit=100')).items.some((item: any) => item.username === username)).toBe(true);
 

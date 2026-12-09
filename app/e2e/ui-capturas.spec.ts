@@ -75,9 +75,9 @@ test.describe('capturas de interfaz', () => {
       await page.getByRole('button', { name: 'Añadir lote o variedad' }).click();
       await page.waitForTimeout(400);
       await shoot(page, `dialogo-lote--${device}`, size);
-      await page.goto('/purchase-history');
+      await page.goto('/debts');
       await page.waitForLoadState('networkidle');
-      await page.getByRole('button', { name: /^Abonar a / }).first().click();
+      await page.getByRole('button', { name: /^Abonar: / }).first().click();
       await page.waitForTimeout(600);
       await shoot(page, `dialogo-abono--${device}`, size);
     });

@@ -144,9 +144,9 @@ const figure = { fontFamily: figureFontFamily, fontVariant: ['tabular-nums' as c
 const styles = StyleSheet.create({
   screen: { gap: spacing.md, maxWidth: 1280 },
   toolbar: { alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  search: { flexBasis: 320, flexGrow: 1 },
+  search: { flexBasis: 320, flexGrow: 1, flexShrink: 1, maxWidth: '100%', minWidth: 0 },
   filters: { alignItems: 'flex-end', flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between' },
-  kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  kinds: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   kind: { borderBottomColor: 'transparent', borderBottomWidth: 3, justifyContent: 'center', minHeight: 48, paddingHorizontal: 4 },
   kindSelected: { borderBottomColor: color.vividLine },
   kindText: { color: color.textSecondary, fontSize: 14, fontWeight: '600' },

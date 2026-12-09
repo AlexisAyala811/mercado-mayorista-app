@@ -43,13 +43,13 @@ for (const [route, tabs] of [
     expect(failures).toEqual([]);
   });
 
-test('«¿Olvidó su clave?» explica a quién acudir', async ({ browser }) => {
+test('«¿Olvidaste tu contraseña?» explica a quién acudir', async ({ browser }) => {
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   await page.goto('/');
   const help = page.getByText(/pide al Mayorista que la restablezca/);
   await expect(help).toHaveCount(0);
-  await page.getByRole('button', { name: '¿Olvidó su clave?' }).click();
+  await page.getByRole('button', { name: '¿Olvidaste tu contraseña?' }).click();
   await expect(help).toBeVisible();
   await context.close();
 });

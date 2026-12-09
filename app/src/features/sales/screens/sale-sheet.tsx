@@ -6,7 +6,7 @@ import { Text } from '@/ui/components/text';
 import { formatMoney } from '@/domain/reception/reception';
 import type { SalePreview } from '@/domain/sales/sale-preview';
 import { saleLineGrams, validSackWeight, type SaleLineDraft } from '@/domain/sales/sale';
-import { BigTotal, cellWeightWidth, gramsToKg, Line, ModeStrip, sheetLayout as p, sheetRowHeight, SheetInput, sheetStyles as s, SheetTable, useNarrowSheet, useSheetColumns } from '@/features/reception/screens/purchase-sheet';
+import { BigTotal, cellWeightWidth, gramsToKg, Line, ModeStrip, sheetLayout as p, sheetRowHeight, SheetInput, sheetStyles as s, SheetTable, useNarrowSheet, useSheetColumns, useTableColumns } from '@/features/reception/screens/purchase-sheet';
 import type { InstallmentDraft } from '@/features/reception/screens/settlement-screen';
 import { AppScreen, ConfirmationDialog, FeedbackState, FormField, SelectionField } from '@/ui/components';
 import { DateDialog } from '@/features/sales/components/date-dialog';
@@ -117,6 +117,7 @@ export function SaleSheet(props: SaleSheetProps) {
   const cells = useMemo<Cell[]>(() => slots.map((value, index) => ({ index, value })), [slots]);
   const columns = useSheetColumns();
   const narrow = useNarrowSheet();
+  const cols = useTableColumns();
   const rows = useMemo(() => {
     const chunks: Cell[][] = [];
     for (let index = 0; index < cells.length; index += columns) chunks.push(cells.slice(index, index + columns));
@@ -335,12 +336,12 @@ export function SaleSheet(props: SaleSheetProps) {
         </View>
         <SheetTable>
         <View style={s.tableHead}>
-          <Text style={[s.th, s.colLot]}>Lote</Text>
-          <Text style={[s.th, s.colVariety]}>Variedad papa</Text>
-          <Text style={[s.th, s.colSacks]}>N.° sacos</Text>
-          <Text style={[s.th, s.colWeight]}>Peso total (KG)</Text>
-          <Text style={[s.th, s.colPrice]}>Precio / kg (S/)</Text>
-          <Text style={[s.th, s.colAmount]}>Subtotal (S/)</Text>
+          <Text style={[s.th, cols.lot]}>Lote</Text>
+          <Text style={[s.th, cols.variety]}>Variedad papa</Text>
+          <Text style={[s.th, cols.sacks]}>N.° sacos</Text>
+          <Text style={[s.th, cols.weight]}>Peso total (KG)</Text>
+          <Text style={[s.th, cols.price]}>Precio / kg (S/)</Text>
+          <Text style={[s.th, cols.amount]}>Subtotal (S/)</Text>
         </View>
         {props.lines.length ? props.lines.map((line, index) => {
           const count = line.weights?.length ?? 0;
@@ -348,14 +349,14 @@ export function SaleSheet(props: SaleSheetProps) {
           const current = index === activeIndex;
           return (
             <View key={line.id} style={[s.tableRow, current && p.rowActive]} testID={`sale-lot-${letter(index)}`}>
-              <View style={s.colLot}><Pressable accessibilityLabel={`Ir al lote ${letter(index)}`} accessibilityRole="button" disabled={busy || current} onPress={() => selectLine(line.id)} style={[s.lotTag, !current && p.lotTagIdle]}><Text style={[s.lotTagText, !current && p.lotTagTextIdle]}>Lote {letter(index)}</Text></Pressable></View>
-              <View style={s.colVariety}><View style={sheetLayout2.nameBox}><Text numberOfLines={1} style={sheetLayout2.nameText}>{props.lineName(line)}</Text></View></View>
-              <View style={s.colSacks}><View style={s.sacksPill}><Text style={s.sacksPillText}>{count} {sackWord(count)}</Text></View></View>
-              <View style={s.colWeight}><View style={s.weightPill}><Text style={s.weightPillText}>{formatKilograms(gramsToKg(saleLineGrams(line)))}</Text></View></View>
-              <View style={[s.colPrice, s.priceCell]}>
+              <View style={cols.lot}><Pressable accessibilityLabel={`Ir al lote ${letter(index)}`} accessibilityRole="button" disabled={busy || current} onPress={() => selectLine(line.id)} style={s.lotTouch}><View style={[s.lotTag, !current && p.lotTagIdle]}><Text style={[s.lotTagText, !current && p.lotTagTextIdle]}>Lote {letter(index)}</Text></View></Pressable></View>
+              <View style={cols.variety}><View style={sheetLayout2.nameBox}><Text numberOfLines={1} style={sheetLayout2.nameText}>{props.lineName(line)}</Text></View></View>
+              <View style={cols.sacks}><View style={s.sacksPill}><Text style={s.sacksPillText}>{count} {sackWord(count)}</Text></View></View>
+              <View style={cols.weight}><View style={s.weightPill}><Text style={s.weightPillText}>{formatKilograms(gramsToKg(saleLineGrams(line)))}</Text></View></View>
+              <View style={[cols.price, s.priceCell]}>
                 <SheetInput accessibilityLabel={`Precio ${line.priceBasis === 'kilogram' ? 'por kilogramo' : 'por saco'}, lote ${letter(index)} (S/)`} editable={!busy} keyboardType="decimal-pad" onChangeText={(value) => props.onChangeLine(line.id, 'unitPrice', value)} placeholder="0" style={[s.tableInput, s.priceInput]} value={line.unitPrice} />
               </View>
-              <Text accessibilityLabel={`Importe del lote ${letter(index)}: ${amount === null ? (count ? 'Pendiente' : 'S/ 0') : formatMoney(amount.toString())}`} style={[s.amount, s.colAmount]}>{amount === null ? (count ? 'Pendiente' : 'S/ 0') : formatMoney(amount.toString())}</Text>
+              <Text accessibilityLabel={`Importe del lote ${letter(index)}: ${amount === null ? (count ? 'Pendiente' : 'S/ 0') : formatMoney(amount.toString())}`} style={[s.amount, cols.amount]}>{amount === null ? (count ? 'Pendiente' : 'S/ 0') : formatMoney(amount.toString())}</Text>
             </View>
           );
         }) : <Text style={s.empty}>Los lotes de la venta aparecen aquí.</Text>}
@@ -495,8 +496,8 @@ const slotStyles = StyleSheet.create({
   cellInvalid: { borderColor: color.danger, borderWidth: 2 },
   number: { alignItems: 'center', backgroundColor: '#CBD5E1', borderRadius: 6, height: 28, justifyContent: 'center', minWidth: 30, paddingHorizontal: 4 },
   numberFilled: { backgroundColor: color.sale },
-  numberText: { color: '#FFFFFF', fontFamily: figureFontFamily, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
-  numberTextFilled: {},
+  numberText: { color: '#334155', fontFamily: figureFontFamily, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
+  numberTextFilled: { color: '#FFFFFF' },
   right: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 6, justifyContent: 'flex-end', minWidth: 0 },
   input: { backgroundColor: '#FFFFFF', borderColor: '#E2E8F0', borderRadius: 8, borderWidth: 1, flexShrink: 1, width: cellWeightWidth, fontFamily: figureFontFamily, fontSize: 16, fontVariant: ['tabular-nums'], fontWeight: '800', height: touchTarget, minHeight: touchTarget, minWidth: touchTarget, paddingHorizontal: 8, paddingVertical: 0, textAlign: 'right' },
   unit: { color: color.textSecondary, fontSize: 12, fontWeight: '600' },

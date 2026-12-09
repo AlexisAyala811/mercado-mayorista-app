@@ -27,7 +27,7 @@ test('el menú muestra Compra con sus módulos y datos del servidor', async ({ p
   await expect(page.getByRole('tab', { name: 'Compra' })).toBeVisible();
   for (const module of ['Anote', 'Ver compras', 'Carros', 'Deudas', 'Analítica', 'Reportes'])
     await expect(page.getByRole('button', { name: module, exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Deudas', exact: true })).toContainText('Por pagar S/');
+  await expect(page.getByRole('button', { name: 'Deudas', exact: true })).toContainText(/Por pagar:?\s*S\//);
   await page.getByRole('tab', { name: 'Venta' }).click();
   await expect(page.getByRole('button', { name: 'Ver ventas', exact: true })).toBeVisible();
 });

@@ -53,6 +53,20 @@ export function useSheetColumns() {
 // On a phone the rows that mix tabs, titles and buttons stack in a column:
 // Android squeezes a shrinking row to one letter per line instead of wrapping
 // it (spec 019, phone test of 20 nov 2026).
+/** Column widths of the summary table: narrower on a medium window (spec 035). */
+export function useTableColumns() {
+  const { width } = useWindowDimensions();
+  const medium = width >= narrowSheetWidth && width < wideSheetWidth;
+  return {
+    lot: [sheetStyles.colLot, medium && mediumColumns.lot],
+    variety: sheetStyles.colVariety,
+    sacks: [sheetStyles.colSacks, medium && mediumColumns.sacks],
+    weight: [sheetStyles.colWeight, medium && mediumColumns.weight],
+    price: [sheetStyles.colPrice, medium && mediumColumns.price],
+    amount: [sheetStyles.colAmount, medium && mediumColumns.amount],
+  };
+}
+
 export function useNarrowSheet() {
   return useWindowDimensions().width < narrowSheetWidth;
 }
@@ -177,6 +191,7 @@ const sackWord = (count: number) => (count === 1 ? 'saco' : 'sacos');
 // the consolidated table with the price of each lot, freight, the settlement
 // summary and «Guardar compra».
 export function PurchaseSheet(props: PurchaseSheetProps) {
+  const cols = useTableColumns();
   const { preview, values } = props;
   const screenRef = useRef<ScrollView>(null);
   const tableY = useRef(0);
@@ -529,12 +544,12 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
         </View>
         <SheetTable>
         <View style={s.tableHead}>
-          <Text style={[s.th, s.colLot]}>Lote</Text>
-          <Text style={[s.th, s.colVariety]}>Variedad papa</Text>
-          <Text style={[s.th, s.colSacks]}>N.° sacos</Text>
-          <Text style={[s.th, s.colWeight]}>Peso total (KG)</Text>
-          <Text style={[s.th, s.colPrice]}>Precio / kg (S/)</Text>
-          <Text style={[s.th, s.colAmount]}>Subtotal (S/)</Text>
+          <Text style={[s.th, cols.lot]}>Lote</Text>
+          <Text style={[s.th, cols.variety]}>Variedad papa</Text>
+          <Text style={[s.th, cols.sacks]}>N.° sacos</Text>
+          <Text style={[s.th, cols.weight]}>Peso total (KG)</Text>
+          <Text style={[s.th, cols.price]}>Precio / kg (S/)</Text>
+          <Text style={[s.th, cols.amount]}>Subtotal (S/)</Text>
         </View>
         {props.lots.length ? props.lots.map((lot) => {
           const draftLot = values.lots[lot.key] ?? emptyLotDraft;
@@ -544,28 +559,28 @@ export function PurchaseSheet(props: PurchaseSheetProps) {
           const current = Boolean(active) && tab === active;
           return (
             <View key={lot.key} style={[s.tableRow, current && sheetLayout.rowActive]} testID={`lot-${lot.letter}`}>
-              <View style={s.colLot}><Pressable accessibilityLabel={`Ir al lote ${lot.letter}`} accessibilityRole="button" onPress={() => props.onSelectVariety(tab?.id ?? lot.varietyId)} style={[s.lotTag, !current && sheetLayout.lotTagIdle]}><Text style={[s.lotTagText, !current && sheetLayout.lotTagTextIdle]}>Lote {lot.letter}</Text></Pressable></View>
-              <View style={s.colVariety}>
+              <View style={cols.lot}><Pressable accessibilityLabel={`Ir al lote ${lot.letter}`} accessibilityRole="button" onPress={() => props.onSelectVariety(tab?.id ?? lot.varietyId)} style={s.lotTouch}><View style={[s.lotTag, !current && sheetLayout.lotTagIdle]}><Text style={[s.lotTagText, !current && sheetLayout.lotTagTextIdle]}>Lote {lot.letter}</Text></View></Pressable></View>
+              <View style={cols.variety}>
                 <SheetInput accessibilityLabel={`Nombre del lote ${lot.letter} (opcional)`} editable={!locked} maxLength={60} onChangeText={(value) => props.onChangeLot(lot.key, 'name', value)} placeholder={described} style={s.tableInput} value={draftLot.name} />
               </View>
-              <View style={s.colSacks}><View style={s.sacksPill}><Text style={s.sacksPillText}>{lot.sacks} {sackWord(lot.sacks)}</Text></View></View>
-              <View style={s.colWeight}><View style={s.weightPill}><Text style={s.weightPillText}>{formatKilograms(lot.netWeightKg)}</Text></View></View>
-              <View style={[s.colPrice, s.priceCell]}>
+              <View style={cols.sacks}><View style={s.sacksPill}><Text style={s.sacksPillText}>{lot.sacks} {sackWord(lot.sacks)}</Text></View></View>
+              <View style={cols.weight}><View style={s.weightPill}><Text style={s.weightPillText}>{formatKilograms(lot.netWeightKg)}</Text></View></View>
+              <View style={[cols.price, s.priceCell]}>
                 <SheetInput accessibilityLabel={draftLot.priceBasis === 'kilogram' ? `Precio por kilogramo, lote ${lot.letter} (S/)` : `Precio por saco, lote ${lot.letter} (S/)`} editable={!locked} keyboardType="decimal-pad" onChangeText={(value) => props.onChangeLot(lot.key, 'unitPrice', value)} placeholder="0" style={[s.tableInput, s.priceInput]} value={draftLot.unitPrice} />
               </View>
-              <Text accessibilityLabel={`Importe del lote ${lot.letter}: ${amount ? formatPreviewMoney(amount) : 'Pendiente'}`} style={[s.amount, s.colAmount]}>{amount ? formatPreviewMoney(amount) : 'Pendiente'}</Text>
+              <Text accessibilityLabel={`Importe del lote ${lot.letter}: ${amount ? formatPreviewMoney(amount) : 'Pendiente'}`} style={[s.amount, cols.amount]}>{amount ? formatPreviewMoney(amount) : 'Pendiente'}</Text>
             </View>
           );
         }) : null}
         {/* Varieties still without sacks, as the «0 sacos» row of the mockup. */}
         {props.varieties.filter((variety) => !props.lots.some((lot) => lotTab(lot) === variety)).map((variety) => (
           <View key={`empty-${variety.id}`} style={s.tableRow} testID={`lot-empty-${variety.id}`}>
-            <View style={s.colLot}><View style={[s.lotTag, sheetLayout.lotTagIdle]}><Text style={[s.lotTagText, sheetLayout.lotTagTextIdle]}>Sin sacos</Text></View></View>
-            <View style={s.colVariety}><Text numberOfLines={1} style={sheetLayout.emptyVariety}>{variety.quality ? `${variety.name} · ${variety.quality}` : variety.name}</Text></View>
-            <View style={s.colSacks}><View style={s.sacksPill}><Text style={s.sacksPillText}>0 sacos</Text></View></View>
-            <View style={s.colWeight}><View style={s.weightPill}><Text style={s.weightPillText}>0 kg</Text></View></View>
-            <View style={[s.colPrice, s.priceCell]}><Text style={sheetLayout.emptyPrice}>Precio al pesar</Text></View>
-            <Text accessibilityLabel={`${variety.name}: sin sacos, S/ 0`} style={[s.amount, s.colAmount]}>S/ 0</Text>
+            <View style={cols.lot}><View style={[s.lotTag, sheetLayout.lotTagIdle]}><Text style={[s.lotTagText, sheetLayout.lotTagTextIdle]}>Sin sacos</Text></View></View>
+            <View style={cols.variety}><Text numberOfLines={1} style={sheetLayout.emptyVariety}>{variety.quality ? `${variety.name} · ${variety.quality}` : variety.name}</Text></View>
+            <View style={cols.sacks}><View style={s.sacksPill}><Text style={s.sacksPillText}>0 sacos</Text></View></View>
+            <View style={cols.weight}><View style={s.weightPill}><Text style={s.weightPillText}>0 kg</Text></View></View>
+            <View style={[cols.price, s.priceCell]}><Text style={sheetLayout.emptyPrice}>Precio al pesar</Text></View>
+            <Text accessibilityLabel={`${variety.name}: sin sacos, S/ 0`} style={[s.amount, cols.amount]}>S/ 0</Text>
           </View>
         ))}
         </SheetTable>
@@ -722,6 +737,14 @@ export const cellWeightWidth = 76;
 const sheetFigure = { fontFamily: figureFontFamily, fontVariant: ['tabular-nums' as const] };
 
 // Styles of the purchase sheet that the sale sheet does not share.
+const mediumColumns = StyleSheet.create({
+  lot: { width: 76 },
+  sacks: { width: 86 },
+  weight: { width: 96 },
+  price: { width: 150 },
+  amount: { width: 112 },
+});
+
 export const sheetLayout = StyleSheet.create({
   // Spec 035: on a phone the cell keeps less air so three digits fit.
   cellNarrow: { gap: 2, paddingHorizontal: 4 },
@@ -765,7 +788,7 @@ export const sheetLayout = StyleSheet.create({
   providerNotice: { color: color.textSecondary, flexBasis: '100%', fontSize: 13 },
   cellBlank: { backgroundColor: color.tint, borderColor: color.tintStrong },
   cellNumberBlank: { backgroundColor: '#CBD5E1' },
-  cellNumberBlankText: { color: '#FFFFFF' },
+  cellNumberBlankText: { color: '#334155' },
   cellBlankText: { ...sheetFigure, color: '#556275', fontSize: 16, fontWeight: '600' },
   quickLoad: { alignItems: 'center', backgroundColor: color.mint, borderColor: color.mintLine, borderRadius: 12, borderWidth: 1, flexDirection: 'row', gap: 8, minHeight: 56, paddingHorizontal: 16 },
   quickLoadText: { color: color.mintInk, fontSize: 15, fontWeight: '700' },
@@ -835,7 +858,7 @@ export const sheetLayout = StyleSheet.create({
   // Phone (spec 019): label on its own line, value or input below it.
   lineStacked: { alignItems: 'stretch', flexDirection: 'column', gap: 4 },
   lineWrap: { flexWrap: 'wrap', justifyContent: 'flex-start' },
-  lineLabelFull: { flex: 0, width: '100%' },
+  lineLabelFull: { flexBasis: '100%', flexGrow: 0 },
   lineInputFill: { flex: 1, width: 'auto' },
   advance: { alignItems: 'center', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', gap: 8, justifyContent: 'space-between', minHeight: 48 },
   // The net amount: a strong rule above, the biggest figure of the sheet.
@@ -871,7 +894,7 @@ export function SheetInput({ onFocus, ref: outerRef, style, ...props }: TextInpu
         else if (outerRef) outerRef.current = node;
       }}
       selectTextOnFocus
-      style={[{ fontFamily: appFontFamily }, sheetStyles.input, props.editable === false && sheetStyles.inputDisabled, style]}
+      style={[{ fontFamily: appFontFamily }, sheetStyles.input, props.editable === false && sheetStyles.inputDisabled, style, sheetStyles.touchMinimum]}
       {...props}
     />
   );
@@ -998,6 +1021,9 @@ export const sheetStyles = StyleSheet.create({
   tableHead: { borderBottomColor: rule.strong, borderBottomWidth: rule.width, flexDirection: 'row', gap: spacing.sm, paddingVertical: 8 },
   th: { color: color.textSecondary, fontSize: 13, fontWeight: '700' },
   tableRow: { alignItems: 'center', borderBottomColor: line, borderBottomWidth: rule.width, flexDirection: 'row', gap: spacing.sm, minHeight: 60, paddingVertical: 6 },
+  touchMinimum: { minHeight: touchTarget },
+  // The chip stays small; what is touched is at least 48 × 48.
+  lotTouch: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 48, minWidth: 57 },
   colLot: { paddingLeft: 4, width: 84 },
   colVariety: { flex: 1.6, minWidth: 0 },
   colSacks: { alignItems: 'flex-end', textAlign: 'right', width: 110 },

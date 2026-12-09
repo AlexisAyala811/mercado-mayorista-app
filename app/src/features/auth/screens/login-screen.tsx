@@ -222,7 +222,7 @@ export function LoginScreen({
                 error={errors.password}
                 label="Contraseña"
                 labelAction={
-                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: forgotOpen }} hitSlop={8} onPress={() => setForgotOpen((current) => !current)}>
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: forgotOpen }} onPress={() => setForgotOpen((current) => !current)} style={styles.forgotLink}>
                     <Text style={styles.forgot}>¿Olvidaste tu contraseña?</Text>
                   </Pressable>
                 }
@@ -359,6 +359,7 @@ const styles = StyleSheet.create({
   fields: { gap: 10, marginTop: spacing.md },
   loginErrorText: { color: color.danger, ...typography.bodySmall, fontWeight: "600" },
   forgot: { color: color.mintInk, fontFamily: appFontFamily, fontSize: 13, fontWeight: "700" },
+  forgotLink: { justifyContent: "center", minHeight: touchTarget },
   forgotHelp: { color: color.textSecondary, fontFamily: appFontFamily, fontSize: 13, lineHeight: 18 },
   eye: { alignItems: "center", height: touchTarget, justifyContent: "center", width: touchTarget },
   keep: { alignItems: "center", flexDirection: "row", gap: 10, minHeight: 48 },

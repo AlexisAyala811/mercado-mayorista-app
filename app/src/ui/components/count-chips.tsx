@@ -43,7 +43,7 @@ export function CountChips<T extends string>({ chips, disabled = false, onSelect
 }
 
 const styles = StyleSheet.create({
-  tabs: { borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  tabs: { flexShrink: 1, maxWidth: '100%', borderBottomColor: rule.color, borderBottomWidth: rule.width, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   tab: { borderBottomColor: 'transparent', borderBottomWidth: 3, justifyContent: 'center', marginBottom: -1, minHeight: 48, paddingHorizontal: 12 },
   tabChecked: { borderBottomColor: color.vividLine },
   pressed: { opacity: 0.7 },

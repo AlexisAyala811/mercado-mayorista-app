@@ -208,10 +208,10 @@ it('keeps both drafts through pagination and search, and discards them only afte
   expect(action('Ver registro de transportista Transportista 0')).toBeDefined();
   expect(field('Nombre').props.value).toBe('Nombre pendiente');expect(field('Placa').props.value).toBe('ABC-PEND');
   await act(async()=>action('Buscar transportista o vehículo').props.onChangeText(''));
-  await act(async()=>action('Nuevo transportista o vehículo').props.onPress());
+  await act(async()=>action('Registrar carro').props.onPress());
   expect(dialog().props.visible).toBe(true);
   await act(async()=>dialog().props.onCancel());expect(field('Nombre').props.value).toBe('Nombre pendiente');expect(field('Placa').props.value).toBe('ABC-PEND');
-  await act(async()=>action('Nuevo transportista o vehículo').props.onPress());await act(async()=>dialog().props.onConfirm());
+  await act(async()=>action('Registrar carro').props.onPress());await act(async()=>dialog().props.onConfirm());
   expect(field('Nombre').props.value).toBe('');expect(field('Placa').props.value).toBe('');expect(field('Nombre').props.autoFocus).toBe(true);
   await act(async()=>field('Nombre').props.onChangeText('Nuevo borrador'));
   await act(async()=>barButton(root,'Menú principal').props.onPress());

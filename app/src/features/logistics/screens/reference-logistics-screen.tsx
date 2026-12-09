@@ -51,7 +51,7 @@ export function ReferenceLogisticsScreen(props: Props) {
           <TextInput accessibilityLabel="Buscar transportista o vehículo" autoCorrect={false} onChangeText={props.onSearchChange} placeholder="Buscar por placa, chofer o teléfono…" placeholderTextColor="#556275" style={styles.searchInput} value={props.search} />
           <SymbolView fallback={null} name={{ android: 'search', ios: 'magnifyingglass', web: 'search' }} size={22} tintColor="#475569" />
         </View>
-        {props.canEdit ? <Pressable accessibilityLabel="Nuevo transportista o vehículo" accessibilityRole="button" disabled={!canCreate} onPress={() => { setEditorOpen(true); props.onNew(); }} style={({ pressed }) => [styles.register, (!canCreate || pressed) && styles.dimmed]} testID="logistics-new">
+        {props.canEdit ? <Pressable accessibilityLabel="Registrar carro" accessibilityRole="button" disabled={!canCreate} onPress={() => { setEditorOpen(true); props.onNew(); }} style={({ pressed }) => [styles.register, (!canCreate || pressed) && styles.dimmed]} testID="logistics-new">
           <Text style={styles.registerText}>+ Registrar carro</Text>
         </Pressable> : null}
       </View>

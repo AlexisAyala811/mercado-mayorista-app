@@ -44,7 +44,7 @@ import { formatKilograms } from "@/domain/reception/whole-kilograms";
 // Spec 031 (RQ-31-01, RQ-31-03): a pending cost is a table row with a check
 // box, its detail and the amount in its own column, not a full-width button.
 function PendingRow(props: { label: string; detail: string; amount: string; checked: boolean; disabled: boolean; band: boolean; onPress: () => void }) {
-  return <Pressable accessibilityLabel={props.label} accessibilityRole="checkbox" accessibilityState={{ checked: props.checked, disabled: props.disabled }} disabled={props.disabled} onPress={props.onPress} style={({ pressed }) => [styles.pendingRow, props.band && styles.rowBand, pressed && styles.pressed, props.disabled && styles.dimmed]}>
+  return <Pressable accessibilityLabel={`${props.label} · ${props.detail}`} accessibilityRole="checkbox" accessibilityState={{ checked: props.checked, disabled: props.disabled }} disabled={props.disabled} onPress={props.onPress} style={({ pressed }) => [styles.pendingRow, props.band && styles.rowBand, pressed && styles.pressed, props.disabled && styles.dimmed]}>
     <View style={[styles.box, props.checked && styles.boxOn]}>{props.checked ? <Text style={styles.boxMark}>✓</Text> : null}</View>
     <View style={styles.pendingCopy}><Text style={styles.pendingTitle}>{props.label.split(' · ').slice(0, -1).join(' · ')}</Text><Text style={styles.meta}>{props.detail}</Text></View>
     <Text style={styles.amount}>{props.amount}</Text>

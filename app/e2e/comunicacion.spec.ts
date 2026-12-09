@@ -9,11 +9,11 @@ test('Mensajería: los avisos salen de las cuentas guardadas', async ({ page }) 
   const seed = readSeed();
   await page.goto('/messaging');
   await page.waitForLoadState('networkidle');
-  await page.getByRole('textbox', { name: 'Vencimientos hasta (AAAA-MM-DD)' }).fill(limaDate(30));
+  await page.getByRole('textbox', { name: 'Vencimientos hasta (dd/mm/aaaa)' }).fill(limaDate(30).split('-').reverse().join('/'));
   await page.getByRole('button', { name: 'Consultar avisos' }).click();
   await expect(page.getByText(seed.buyer.name).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(seed.provider.name).filter({ visible: true }).first()).toBeVisible();
-  await expect(page.getByText(/Vence el \d{2}\/\d{2}\/\d{4}/).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/Vence: \d{2}\/\d{2}\/\d{4}/).filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/T05:00:00/)).toHaveCount(0);
   expect(failures).toEqual([]);
 });

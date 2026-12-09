@@ -80,13 +80,16 @@ test('venta a crédito: comprador nuevo, total y cuenta por cobrar quedan en la 
   expect(await accountOf(sale.id)).toMatchObject({ balanceCents: '20000', state: 'open' });
 });
 
-test('abono a una compra desde Ver compras: baja el saldo y sale de caja', async ({ page }) => {
+// CL-31-15: Ver compras has no «Abonar»; payments to producers are made in Deudas.
+test('abono a una compra desde Deudas: baja el saldo y queda un solo pago', async ({ page }) => {
   const seed = readSeed();
-  await open(page, '/purchase-history');
   const before = (await api.get('/purchases/history?limit=100')).items.find((item: any) => item.providerName === seed.provider.name);
-  await page.getByRole('button', { name: new RegExp(`^Abonar a ${seed.provider.name}`) }).click();
-  await page.getByRole('textbox', { name: 'Monto a cancelar o abonar (S/)' }).fill('25');
-  await page.getByRole('button', { name: 'Registrar pago' }).click();
+  const owed = await accountOf(before.settlementId);
+  await open(page, '/debts');
+  await page.getByRole('button', { name: `Abonar: ${seed.provider.name}, referencia ${owed.id}` }).click();
+  await page.getByRole('textbox', { name: 'Pago al proveedor (S/)' }).fill('25');
+  await page.getByRole('button', { name: 'Confirmar importe' }).click();
+  await confirmDialog(page, 'Registrar pago');
   await expect.poll(async () => (await accountOf(before.settlementId)).balanceCents).toBe(String(Number(before.balanceCents) - 2500));
   const account = await accountOf(before.settlementId);
   expect((await api.get(`/accounts/${account.id}`)).payments).toEqual([expect.objectContaining({ amountCents: '2500', isReversal: false })]);
@@ -143,7 +146,7 @@ test('anular una compra desde Ver compras exige motivo y la deja anulada', async
   await open(page, '/purchase-history');
   await page.getByRole('button', { name: `Anular compra de ${provider.name}` }).click();
   await page.getByRole('textbox', { name: 'Motivo' }).fill('Carga devuelta al productor');
-  await page.getByRole('button', { name: 'Revisar anulación' }).click();
+  await page.getByRole('button', { name: 'Anular compra', exact: true }).click();
   await confirmDialog(page, 'Anular');
   await expect.poll(async () => (await api.get(`/purchases/history?limit=100`)).items.find((item: any) => item.settlementId === purchase.id)?.receptionState).toBe('voided');
   const movements = (await cashMovements()).filter((item) => item.sourceId === purchase.id);
@@ -194,7 +197,7 @@ test('los comprobantes se previsualizan desde el historial de documentos', async
   await open(page, '/receipts');
   const pdf = page.waitForResponse((response) => /\/receipts\/(purchases|sales)\/.+\.pdf$/.test(response.url()));
   // The receipts of voided operations are listed but cannot be opened.
-  await page.getByRole('button', { name: 'Vista previa', disabled: false }).first().click();
+  await page.getByRole('button', { name: /^Ver comprobante:/, disabled: false }).first().click();
   const response = await pdf;
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('application/pdf');
