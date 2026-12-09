@@ -14,7 +14,7 @@ Una tarea marcada tiene evidencia enlazada, obtenida en local el 2 y 3 de diciem
 - [x] **T3608** Carga k6 con 10, 50, 100 y 200 usuarios, antes y después, y con dos instancias. [Guiones](../../backend/test/load/multinegocio/) · [resultados](../../docs/sdd/evidencia-escalabilidad-2026-12-03/carga-despues.json)
 - [x] **T3609** Qué comparten dos instancias. [Guion](../../backend/test/load/multinegocio/dos-instancias.mjs) · [resultado](../../docs/sdd/evidencia-escalabilidad-2026-12-03/dos-instancias.json)
 - [x] **T3610** Tiempo de las consultas con 25 000 operaciones; decisión sobre índices. [Resultados](../../docs/sdd/evidencia-escalabilidad-2026-12-03/consultas-despues.json)
-- [ ] **T3611** Integrar `main` y obtener la integración continua en verde.
+- [x] **T3611** Integrar `main` y obtener la integración continua en verde. **Hecho el 8 dic 2026** en la rama `feat/auditoria-rubrica`: [backend en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48197571694), [app en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48210352453) y [extremo a extremo en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48210352477).
 - [ ] **T3612** Medir en un entorno de ensayo en Render y Supabase.
 - [ ] **T3613** Revisar Deudas, Cobranzas y Flete y estiba en la tablet física.
 - [ ] **T3614** Resumir en el servidor los datos de gráficos de reportes y «ventas por cliente».

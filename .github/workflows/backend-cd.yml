@@ -12,6 +12,8 @@ on:
     paths:
       - 'backend/**'
       - '.github/workflows/backend-*.yml'
+      # Render espera las comprobaciones: sin ninguna no despliega (spec 018).
+      - 'render.yaml'
   workflow_dispatch:
 
 permissions:

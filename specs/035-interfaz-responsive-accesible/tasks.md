@@ -14,4 +14,4 @@ Cada tarea se marca `[x]` solo con evidencia enlazable.
 - [x] **T3508** Teclado y giro en emulador de celular y tablet. *Evidencia:* capturas [celular](../../img/verificacion-interfaz-2026-12-02/08-emulador-celular.png) y [tablet](../../img/verificacion-interfaz-2026-12-02/09-emulador-tablet.png), 2 de diciembre de 2026.
 - [x] **T3509** Verificar todo. *Evidencia:* 799 pruebas de la app, 71 de extremo a extremo y 94 capturas medidas, [informe](../../docs/sdd/informe-interfaz-2026-12-02.md).
 - [ ] **T3510** Revisión en la tablet física con luz del mercado y TalkBack.
-- [ ] **T3511** CI de GitHub en verde con las pruebas de interfaz (T3409 de la spec 034).
+- [x] **T3511** CI de GitHub en verde con las pruebas de interfaz (T3409 de la spec 034). **Hecho el 8 dic 2026** en la rama `feat/auditoria-rubrica`: [extremo a extremo en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48210352477).

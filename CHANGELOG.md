@@ -13,6 +13,12 @@
 - En celular, la pizarra de precios nombra cada cifra y «Otros cargos» ocupa su propia línea. El botón «+ Registrar carro» y las filas de estiba por liquidar tienen nombres accesibles acordes con lo que muestran.
 - Resultado local: 85 pruebas de Playwright aprobadas y 1 omitida (medición de escala), con las capturas activadas; se revisaron a ojo algunas pantallas. **Pendiente:** revisar el resto de pantallas y la tablet física.
 
+### CI, despliegue y carga
+
+- La CI de GitHub quedó en verde en la rama, incluidas las pruebas de extremo a extremo; se cerraron las tareas que dependían de ella.
+- Render desplegará solo si pasan las comprobaciones del commit (spec 018, sin comprobar hasta fusionar).
+- [Carga con k6 sobre el código integrado](docs/sdd/evidencia-carga-2026-12-08/README.md), en local.
+
 ## 2.13 · 3 de diciembre de 2026
 
 ### Dominio, DNS y CDN (criterio 10, parcial)

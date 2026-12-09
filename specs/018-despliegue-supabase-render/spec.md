@@ -59,3 +59,9 @@ Hasta esta fecha, Render y Supabase solo aparecían en la vista y la guía de de
 - [Decisiones arquitectónicas](../../docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md): nueva fila y **ADR-06 · Despliegue en Render y Supabase**, con sus consecuencias.
 - [C4 nivel 2](../../docs/04-modelo-c4/Nivel2-DiagramadeContenedores.md): la API como contenedor en Render y PostgreSQL 17 gestionado en Supabase, en la tabla y en el diagrama (SVG editado y PNG renderizado de nuevo con Chrome sin interfaz).
 - [Entrega y despliegue continuos](../../docs/03-diseño-de-software/entrega-y-despliegue-continuos.md): sección «Despliegue actual en Render»; el despliegue por SSH queda como opción para un servidor propio.
+
+## Desplegar solo con la CI aprobada — 8 de diciembre de 2026
+
+Con `autoDeployTrigger: commit`, Render desplegaba cada commit de `main` aunque la integración continua fallara. Pasa a `checksPass`: despliega solo cuando todas las comprobaciones del commit terminan bien. Según la [documentación de Render](https://render.com/docs/deploys), un commit sin ninguna comprobación no se despliega; por eso `backend-cd.yml` también se ejecuta cuando cambia `render.yaml`.
+
+Criterio de aceptación: tras fusionar, un commit de `main` se despliega después de «Backend · CD» en verde, y uno con la CI fallida no se despliega.

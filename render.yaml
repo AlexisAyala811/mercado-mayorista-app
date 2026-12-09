@@ -16,7 +16,8 @@ services:
     # (backend/docker-entrypoint.sh) aplica las migraciones pendientes antes de
     # la API cuando RUN_MIGRATIONS_ON_START=true.
     healthCheckPath: /api/v1/health/ready
-    autoDeployTrigger: commit
+    # Solo despliega si pasan las comprobaciones del commit (spec 018).
+    autoDeployTrigger: checksPass
     buildFilter:
       paths:
         - backend/**

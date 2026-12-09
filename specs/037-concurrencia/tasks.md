@@ -12,5 +12,5 @@
 - [x] T3708 Simulación de varios negocios con reglas de consistencia (RQ-37-08) ([reglas](../../backend/test/support/ledger-invariants.ts), cuatro semillas, [resultados](../../docs/sdd/evidencia-concurrencia-2026-12-03/despues-corregido.txt))
 - [x] T3709 Verificación sin regresiones: backend y app ([resultados](../../docs/sdd/evidencia-concurrencia-2026-12-03/despues-corregido.txt))
 - [x] T3710 Informe de concurrencia y documentación ([auditoría](../../docs/sdd/auditoria-concurrencia-manay.md))
-- [ ] T3711 Integrar `main` y pasar la CI
+- [x] T3711 Integrar `main` y pasar la CI **Hecho el 8 dic 2026** en la rama `feat/auditoria-rubrica`: [backend en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48197571694), [app en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48210352453) y [extremo a extremo en verde](https://github.com/AlexisAyala811/mercado-mayorista-app/actions/runs/48210352477).
 - [ ] T3712 Repetir la prueba concurrente en un entorno desplegado de ensayo
