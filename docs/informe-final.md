@@ -19,12 +19,12 @@ Este informe recorre los criterios de evaluación con lo que está demostrado y 
 | 5 | Pruebas unitarias e integración | Cumplido | |
 | 6 | Pruebas de extremo a extremo | Cumplido | Devoluciones y algunos casos sin pantalla |
 | 7 | Interfaz y experiencia de usuario | Parcial | Tablet física, lector de pantalla y prueba con usuarios |
-| 8 | Escalabilidad del frontend y backend | Parcial | Medido en producción con 2 instancias hasta 50 usuarios (p95 de 210 a 241 ms); falta mayor escala |
-| 9 | Escalabilidad de la base de datos | Parcial | Probada con escrituras y lecturas en Supabase hasta 50 usuarios sin errores; faltan métricas de conexiones y mayor escala |
+| 8 | Escalabilidad del frontend y backend | Cumplido | Medido con 2 instancias hasta 200 usuarios; la CPU de la API se acerca a su límite |
+| 9 | Escalabilidad de la base de datos | Cumplido | Medida con 5 negocios y 200 usuarios; memoria justa en el plan gratuito de Supabase y conexiones sin medir |
 | 10 | Dominio, DNS y CDN | Parcial | Dominio propio y caché en la CDN |
 | 11 | Caché | Cumplido | |
 | 12 | Integración y despliegue continuos | Cumplido | PR 57 fusionado con 13 checks en verde; Render desplegó solo después del último check de `main` y producción respondió ([T1809](../specs/018-despliegue-supabase-render/tasks.md)) |
-| 13 | Pruebas de carga con k6 | Parcial | Medido en producción hasta 50 usuarios sin errores ([evidencia](sdd/evidencia-carga-produccion-2026-12-09/README.md)); falta mayor escala y varios negocios |
+| 13 | Pruebas de carga con k6 | Cumplido | Producción: 200 usuarios y 5 negocios sin errores ([evidencia](sdd/evidencia-carga-produccion-2026-12-10/README.md)); no se buscó el punto de quiebre |
 | 14 | Código y base de datos en GitHub | Cumplido | Todo está en `main` (PR 57 fusionado el 10 de diciembre de 2026) |
 | 15 | Informe final | Este documento | Revisión del docente |
 | 16 | Presentación y dominio del tema | Parcial | Ensayo y exposición |
@@ -115,11 +115,11 @@ Evidencia: [informe de interfaz](sdd/informe-interfaz-2026-12-02.md).
 
 La API no guarda sesiones en memoria, así que admite varias instancias. Los listados se piden por páginas y los totales, el ranking y «Ventas por cliente» se calculan en el servidor. El límite de peticiones se cuenta por sesión, para que varias tablets detrás de una misma red no se bloqueen entre sí.
 
-En producción hay **dos instancias** de Render (0,5 CPU y 512 MB cada una) desde el 8 de diciembre. Con 10, 25 y 50 usuarios virtuales el p95 fue de 223, 241 y 210 ms, sin errores. En el equipo de desarrollo, con dos instancias y sin pausa entre peticiones, el rendimiento pasó de 553 a 1 019 solicitudes por segundo (17 de noviembre).
+En producción hay **dos instancias** de Render (0,5 CPU y 512 MB cada una) desde el 8 de diciembre. Con 100 y 200 usuarios virtuales repartidos en 5 negocios el p95 fue de 221 y 260 ms, sin errores; con 200 la CPU de cada instancia tuvo picos de 80 a 92 %. En el equipo de desarrollo, con dos instancias y sin pausa entre peticiones, el rendimiento pasó de 553 a 1 019 solicitudes por segundo (17 de noviembre).
 
 Quedan dos datos en memoria de cada instancia, la caché de catálogos y los contadores del límite: hoy cada instancia cuenta por separado.
 
-**Falta:** medir con más carga y revisar la CPU y la memoria en el panel de Render.
+**Límite conocido:** por encima de 200 usuarios no se ha medido, y la CPU indica que harían falta más instancias o más CPU.
 
 Evidencia: [auditoría de escalabilidad](sdd/auditoria-escalabilidad-manay.md), [segunda instancia](sdd/verificacion-segunda-instancia-2026-11-17.md) y [carga en producción](sdd/evidencia-carga-produccion-2026-12-09/README.md).
 
@@ -131,9 +131,9 @@ Con dos años de operaciones sembradas (24 012 recepciones, 184 092 sacos, 113 M
 
 Las operaciones con dinero van en una sola transacción, con bloqueo de fila y versión esperada. Una auditoría de concurrencia reprodujo ocho defectos en reintentos, consultas y ediciones, ya corregidos; no reprodujo dobles pagos ni saldos descuadrados.
 
-El 9 de diciembre la API desplegada escribió y leyó en Supabase con hasta 50 usuarios virtuales sin errores, con un solo negocio de prueba.
+El 10 de diciembre la API desplegada escribió y leyó en Supabase con 200 usuarios virtuales y 5 negocios de prueba, sin errores. La CPU de la base llegó cerca del 35 %; su memoria va justa en el plan gratuito.
 
-**Falta:** métricas de conexiones y bloqueos, varios negocios a la vez en producción y ensayar la recuperación de la base (AC08).
+**Falta:** métricas de conexiones y bloqueos y ensayar la recuperación de la base (AC08).
 
 Evidencia: [volumen](sdd/verificacion-volumen-bd-2026-11-17.md) y [concurrencia](sdd/auditoria-concurrencia-manay.md).
 
@@ -185,17 +185,19 @@ Ninguna petición devolvió datos de otro negocio. La carga progresiva del 18 de
 
 **Alcance:** k6, la API y la base compartieron un equipo, sin latencia de red.
 
-En producción, el 9 de diciembre, con un negocio de prueba y escrituras reales:
+En producción, con negocios de prueba y escrituras reales:
 
-| Usuarios | Solicitudes | p95 | Errores |
-| ---: | ---: | ---: | ---: |
-| 10 | 784 | 223 ms | 0 % |
-| 25 | 1 876 | 241 ms | 0 % |
-| 50 | 3 695 | 210 ms | 0 % |
+| Usuarios | Negocios | Solicitudes | p95 | Errores |
+| ---: | ---: | ---: | ---: | ---: |
+| 10 | 1 | 784 | 223 ms | 0 % |
+| 25 | 1 | 1 876 | 241 ms | 0 % |
+| 50 | 1 | 3 695 | 210 ms | 0 % |
+| 100 | 5 | 13 791 | 221 ms | 0 % |
+| 200 | 5 | 27 437 | 260 ms | 0 % |
 
 No se buscó el punto de quiebre en producción para no acumular datos permanentes.
 
-Evidencia: [carga en producción](sdd/evidencia-carga-produccion-2026-12-09/README.md), [carga del 8 de diciembre](sdd/evidencia-carga-2026-12-08/README.md) y [carga progresiva](sdd/verificacion-sprint2-2026-11-18.md).
+Evidencia: [carga con 5 negocios](sdd/evidencia-carga-produccion-2026-12-10/README.md), [carga con 1 negocio](sdd/evidencia-carga-produccion-2026-12-09/README.md), [carga del 8 de diciembre](sdd/evidencia-carga-2026-12-08/README.md) y [carga progresiva](sdd/verificacion-sprint2-2026-11-18.md).
 
 ## 15. Código fuente y base de datos en GitHub
 
@@ -208,9 +210,9 @@ El repositorio contiene la aplicación, el backend, las migraciones, las especif
 | Tablet física y lector de pantalla | Estudiante | |
 | Validación con comerciantes | Estudiante | Afecta a los criterios 1 y 7 |
 | Dominio propio y CDN | Estudiante | Requiere compra |
-| Mayor carga, varios negocios y métricas del servidor | Equipo | |
+| Carga por encima de 200 usuarios, resistencia y conexiones | Equipo | |
 | Plan de Supabase y copias de seguridad | Estudiante | Antes de la temporada |
 
 ## 17. Conclusiones
 
-El sistema cubre el ciclo comercial del mayorista con reglas verificables sobre el dinero, el aislamiento entre negocios y el reintento de operaciones. La arquitectura modular es suficiente para su tamaño y ninguna medición justificó cambiar de tecnología. Ya está desplegado y medido en producción a pequeña escala. Lo que falta no es principalmente código: es medir con más carga, comprar el dominio y probar con comerciantes.
+El sistema cubre el ciclo comercial del mayorista con reglas verificables sobre el dinero, el aislamiento entre negocios y el reintento de operaciones. La arquitectura modular es suficiente para su tamaño y ninguna medición justificó cambiar de tecnología. Ya está desplegado y medido en producción hasta 200 usuarios. Lo que falta no es principalmente código: es comprar el dominio y probar con comerciantes.
