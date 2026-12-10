@@ -1,8 +1,8 @@
 # MAÑAY: informe final
 
-**Curso:** Arquitectura de Software · **Estudiante:** Alexis Ayala · **Docente:** ________________________ · **Fecha:** 8 de diciembre de 2026
+**Curso:** Arquitectura de Software · **Estudiante:** Alexis Ayala · **Docente:** ________________________ · **Fecha:** 10 de diciembre de 2026
 
-**Repositorio:** <https://github.com/AlexisAyala811/mercado-mayorista-app>, rama `feat/auditoria-rubrica`
+**Repositorio:** <https://github.com/AlexisAyala811/mercado-mayorista-app>, rama `main`
 
 ## 1. Resumen
 
@@ -15,7 +15,7 @@ Este informe recorre los criterios de evaluación con lo que está demostrado y 
 | 1 | Problema y requerimientos | Cumplido | Validar el problema con comerciantes |
 | 2 | Análisis y diseño | Cumplido | Revisión con usuarios |
 | 3 | Arquitectura de alto y bajo nivel | Cumplido | |
-| 4 | Spec-Driven Development | Parcial | Tareas abiertas que exigen tablet, producción o decisiones |
+| 4 | Spec-Driven Development | Parcial | Tareas abiertas que exigen tablet, más mediciones o decisiones |
 | 5 | Pruebas unitarias e integración | Cumplido | |
 | 6 | Pruebas de extremo a extremo | Cumplido | Devoluciones y algunos casos sin pantalla |
 | 7 | Interfaz y experiencia de usuario | Parcial | Tablet física, lector de pantalla y prueba con usuarios |
@@ -25,7 +25,7 @@ Este informe recorre los criterios de evaluación con lo que está demostrado y 
 | 11 | Caché | Cumplido | |
 | 12 | Integración y despliegue continuos | Cumplido | PR 57 fusionado con 13 checks en verde; Render desplegó solo después del último check de `main` y producción respondió ([T1809](../specs/018-despliegue-supabase-render/tasks.md)) |
 | 13 | Pruebas de carga con k6 | Parcial | Medido en producción hasta 50 usuarios sin errores ([evidencia](sdd/evidencia-carga-produccion-2026-12-09/README.md)); falta mayor escala y varios negocios |
-| 14 | Código y base de datos en GitHub | Cumplido | Todo está en `main` (PR 55 fusionado el 9 de diciembre de 2026) |
+| 14 | Código y base de datos en GitHub | Cumplido | Todo está en `main` (PR 57 fusionado el 10 de diciembre de 2026) |
 | 15 | Informe final | Este documento | Revisión del docente |
 | 16 | Presentación y dominio del tema | Parcial | Ensayo y exposición |
 
@@ -69,17 +69,17 @@ Evidencia: [informe de arquitectura](sdd/informe-arquitectura-2026-12-01.md), [c
 
 ## 5. Spec-Driven Development
 
-Cada cambio sigue `specify → clarify → plan → tasks → implement → converge`. Hay 38 especificaciones numeradas, con 511 tareas cerradas con evidencia y 142 abiertas. Una tarea solo se marca cuando existe evidencia; por eso quedan abiertas las que necesitan la tablet física, el entorno desplegado o una decisión.
+Cada cambio sigue `specify → clarify → plan → tasks → implement → converge`. Hay 39 especificaciones numeradas, con 522 tareas cerradas con evidencia y 140 abiertas. Una tarea solo se marca cuando existe evidencia; por eso quedan abiertas las que necesitan la tablet física, el entorno desplegado o una decisión.
 
 Evidencia: [especificaciones](../specs/).
 
 ## 6. Pruebas unitarias e integración
 
-| Conjunto | Resultado el 8 de diciembre |
+| Conjunto | Resultado el 10 de diciembre |
 | --- | --- |
 | Backend, unitarias | 427 pruebas en 85 suites, todas aprobadas |
 | Backend, integración sobre PostgreSQL | 154 aprobadas y 1 omitida |
-| Aplicación | 862 pruebas en 125 suites, todas aprobadas |
+| Aplicación | 863 pruebas en 125 suites, todas aprobadas |
 
 | Cobertura de líneas | Valor | Medida |
 | --- | ---: | --- |
@@ -113,11 +113,15 @@ Evidencia: [informe de interfaz](sdd/informe-interfaz-2026-12-02.md).
 
 ## 9. Escalabilidad del frontend y del backend
 
-La API no guarda sesiones en memoria, así que admite varias instancias. Los listados se piden por páginas y los totales se calculan en el servidor. El límite de peticiones se cuenta por sesión, para que varias tablets detrás de una misma red no se bloqueen entre sí.
+La API no guarda sesiones en memoria, así que admite varias instancias. Los listados se piden por páginas y los totales, el ranking y «Ventas por cliente» se calculan en el servidor. El límite de peticiones se cuenta por sesión, para que varias tablets detrás de una misma red no se bloqueen entre sí.
 
-En el equipo de desarrollo, con dos instancias y sin pausa entre peticiones, el rendimiento pasó de 553 a 1 019 solicitudes por segundo (17 de noviembre). Quedan dos datos en memoria de cada instancia, la caché de catálogos y los contadores del límite, que habría que compartir antes de escalar en producción.
+En producción hay **dos instancias** de Render (0,5 CPU y 512 MB cada una) desde el 8 de diciembre. Con 10, 25 y 50 usuarios virtuales el p95 fue de 223, 241 y 210 ms, sin errores. En el equipo de desarrollo, con dos instancias y sin pausa entre peticiones, el rendimiento pasó de 553 a 1 019 solicitudes por segundo (17 de noviembre).
 
-Evidencia: [auditoría de escalabilidad](sdd/auditoria-escalabilidad-manay.md) y [segunda instancia](sdd/verificacion-segunda-instancia-2026-11-17.md).
+Quedan dos datos en memoria de cada instancia, la caché de catálogos y los contadores del límite: hoy cada instancia cuenta por separado.
+
+**Falta:** medir con más carga y revisar la CPU y la memoria en el panel de Render.
+
+Evidencia: [auditoría de escalabilidad](sdd/auditoria-escalabilidad-manay.md), [segunda instancia](sdd/verificacion-segunda-instancia-2026-11-17.md) y [carga en producción](sdd/evidencia-carga-produccion-2026-12-09/README.md).
 
 ## 10. Base de datos y su escalabilidad
 
@@ -127,15 +131,19 @@ Con dos años de operaciones sembradas (24 012 recepciones, 184 092 sacos, 113 M
 
 Las operaciones con dinero van en una sola transacción, con bloqueo de fila y versión esperada. Una auditoría de concurrencia reprodujo ocho defectos en reintentos, consultas y ediciones, ya corregidos; no reprodujo dobles pagos ni saldos descuadrados.
 
-**Falta:** medir en Supabase, comprobar el límite de conexiones del plan y ensayar la recuperación de la base (AC08).
+El 9 de diciembre la API desplegada escribió y leyó en Supabase con hasta 50 usuarios virtuales sin errores, con un solo negocio de prueba.
+
+**Falta:** métricas de conexiones y bloqueos, varios negocios a la vez en producción y ensayar la recuperación de la base (AC08).
 
 Evidencia: [volumen](sdd/verificacion-volumen-bd-2026-11-17.md) y [concurrencia](sdd/auditoria-concurrencia-manay.md).
 
 ## 11. Dominio, DNS y CDN
 
-Hoy la API se publica en `manay-api.onrender.com`, detrás de Cloudflare, con TLS 1.3 y compresión Brotli. No hay dominio propio y la CDN no guarda archivos en caché. La primera petición tras un periodo sin uso tardó 42,8 segundos en el plan gratuito. Una comprobación de solo lectura del 8 de diciembre dio cuatro fallos en producción, porque los cambios todavía no están desplegados o dependen del dominio.
+La API se publica en `manay-api.onrender.com`, detrás de Cloudflare, con TLS 1.3, HSTS, redirección de HTTP a HTTPS y compresión Brotli. Con el plan de pago ya no se duerme: tres llamadas del 10 de diciembre respondieron entre 0,22 y 0,25 s.
 
-**Falta:** comprar el dominio, apuntar los registros DNS, contratar el plan de pago y activar la caché en el borde.
+La comprobación de solo lectura del 10 de diciembre dio dos fallos. La CDN no sirve la foto de la página de inicio desde su caché, y el límite de peticiones no baja de forma continua para un mismo cliente, probablemente porque cada instancia cuenta por separado.
+
+**Falta:** comprar el dominio, apuntar los registros DNS y activar la caché en el borde.
 
 Evidencia: [informe de dominio, DNS y CDN](sdd/informe-dominio-dns-cdn.md).
 
@@ -157,7 +165,7 @@ Evidencia: [verificación de la caché](sdd/verificacion-cache-catalogos-2026-11
 
 GitHub Actions comprueba tipos, lint, pruebas, compilación, base de datos e imagen del backend; tipos, lint, pruebas y exportación de la aplicación; el recorrido de extremo a extremo y los enlaces de la documentación. En `main` publica la imagen del backend, y las etiquetas `v*` publican la APK.
 
-Render desplegaba cada commit de `main` aunque la CI fallara. En esta rama se cambió para que despliegue solo con las comprobaciones en verde. **No se ha comprobado**, porque requiere fusionar.
+Render desplegaba cada commit de `main` aunque la CI fallara. Ahora despliega solo con las comprobaciones en verde. Se comprobó el 10 de diciembre con el [PR 57](https://github.com/AlexisAyala811/mercado-mayorista-app/pull/57): el último check de `main` terminó a las 04:33:58 UTC y Render empezó a desplegar a las 04:34:02. En el PR 55, que cambiaba la propia configuración, hubo además un despliegue adelantado cuya causa no se confirmó.
 
 Evidencia: [entrega y despliegue](03-diseño-de-software/entrega-y-despliegue-continuos.md) y [flujos](../.github/workflows/).
 
@@ -175,28 +183,34 @@ Sobre el código integrado, con 10 negocios y la base sembrada, el 8 de diciembr
 
 Ninguna petición devolvió datos de otro negocio. La carga progresiva del 18 de noviembre, con dos instancias y hasta 2 000 usuarios, cumplió el objetivo de p95 menor de 3 s hasta 500 usuarios y dejó de cumplirlo desde 1 000.
 
-**Alcance:** k6, la API y la base compartieron un equipo, sin latencia de red. No es la capacidad de producción.
+**Alcance:** k6, la API y la base compartieron un equipo, sin latencia de red.
 
-Evidencia: [carga del 8 de diciembre](sdd/evidencia-carga-2026-12-08/README.md) y [carga progresiva](sdd/verificacion-sprint2-2026-11-18.md).
+En producción, el 9 de diciembre, con un negocio de prueba y escrituras reales:
+
+| Usuarios | Solicitudes | p95 | Errores |
+| ---: | ---: | ---: | ---: |
+| 10 | 784 | 223 ms | 0 % |
+| 25 | 1 876 | 241 ms | 0 % |
+| 50 | 3 695 | 210 ms | 0 % |
+
+No se buscó el punto de quiebre en producción para no acumular datos permanentes.
+
+Evidencia: [carga en producción](sdd/evidencia-carga-produccion-2026-12-09/README.md), [carga del 8 de diciembre](sdd/evidencia-carga-2026-12-08/README.md) y [carga progresiva](sdd/verificacion-sprint2-2026-11-18.md).
 
 ## 15. Código fuente y base de datos en GitHub
 
-El repositorio contiene la aplicación, el backend, las migraciones, las especificaciones y la documentación; los secretos están fuera. La API tiene 131 operaciones descritas en OpenAPI. El trabajo de las auditorías está subido en la rama `feat/auditoria-rubrica`, **sin fusionar en `main`**.
+El repositorio contiene la aplicación, el backend, las migraciones, las especificaciones y la documentación; los secretos están fuera. La API tiene 131 operaciones descritas en OpenAPI. El trabajo de las auditorías está fusionado en `main` (PR 55 y 57).
 
 ## 16. Pendientes y riesgos
 
 | Pendiente | Quién | Observación |
 | --- | --- | --- |
-| Abrir y fusionar el pull request | Estudiante | Antes de fusionar, comprobar que no haya movimientos de caja duplicados |
-| Dominio propio y plan de pago | Estudiante | Requiere compra |
-| Entorno de ensayo y carga desplegada | Equipo | Depende del plan |
 | Tablet física y lector de pantalla | Estudiante | |
 | Validación con comerciantes | Estudiante | Afecta a los criterios 1 y 7 |
-
-La migración de concurrencia añade una restricción única a los movimientos de caja. Si en producción existieran duplicados, el despliegue fallaría. Antes de fusionar se ejecuta en Supabase:
-
-`SELECT business_id, category, source_id, COUNT(*) FROM cash_movements GROUP BY 1,2,3 HAVING COUNT(*) > 1;`
+| Dominio propio y CDN | Estudiante | Requiere compra |
+| Mayor carga, varios negocios y métricas del servidor | Equipo | |
+| Plan de Supabase y copias de seguridad | Estudiante | Antes de la temporada |
 
 ## 17. Conclusiones
 
-El sistema cubre el ciclo comercial del mayorista con reglas verificables sobre el dinero, el aislamiento entre negocios y el reintento de operaciones. La arquitectura modular es suficiente para su tamaño y ninguna medición justificó cambiar de tecnología. Lo que falta no es principalmente código: es desplegar, medir fuera del equipo de desarrollo y probar con comerciantes.
+El sistema cubre el ciclo comercial del mayorista con reglas verificables sobre el dinero, el aislamiento entre negocios y el reintento de operaciones. La arquitectura modular es suficiente para su tamaño y ninguna medición justificó cambiar de tecnología. Ya está desplegado y medido en producción a pequeña escala. Lo que falta no es principalmente código: es medir con más carga, comprar el dominio y probar con comerciantes.
