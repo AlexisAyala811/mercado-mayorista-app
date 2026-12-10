@@ -2,49 +2,59 @@ import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 
 import { SalesByClient } from '@/features/reports/screens/sales-by-client';
-import type { SaleRow } from '@/domain/shared/sales-report';
+import { listClientSales } from '@/services/api/report-rows-api';
 
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
 jest.mock('@/ui/components', () => ({ FormField: (props: object) => jest.requireActual('react').createElement('test-field', props) }));
+jest.mock('@/services/api/report-rows-api', () => ({ listClientSales: jest.fn() }));
 
-const row = (id: string, counterparty: string, date: string, amount: string, advances: string, balance: string, sacks = '10', weight = '500.000'): SaleRow => ({ advances, amount, balance, counterparty, counterpartyId: id, date, id, sacks, weight });
-const rows = [
-  row('a', 'Comercial Los Andes', '2026-11-10', '396500', '396500', '0', '60', '3050.000'),
-  row('b', 'Santa Anita Puesto 42', '2026-11-12', '385000', '100000', '285000', '45', '2280.000'),
-  row('c', 'Restaurantes del Centro', '2026-11-11', '339000', '0', '339000', '42', '2100.000'),
-];
+const sale = (id: string, counterparty: string, amount: string, balance: string) => ({ id, counterparty, counterpartyId: id, date: '2026-11-12 10:00:00', amount, balance, sacks: '42', weight: '2100.000', gross: amount, freight: '0', discounts: '0', advances: '0' });
+const page = (items: ReturnType<typeof sale>[], total = items.length) => ({ items, total: String(total), summary: { all: '25', credit: '10', sacks: '147', amount: '1120500' } });
+const selection = { operation: 'sale' as const, from: '2026-11-01', to: '2026-11-30' };
 
-beforeEach(() => { (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true; });
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.mocked(listClientSales).mockReset();
+  (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+});
+afterEach(() => jest.useRealTimers());
 
-const ids = (root: ReactTestRenderer) => root.root.findAll((node) => typeof node.type === 'string' && /^sale-row-/.test(String(node.props.testID ?? ''))).map((node) => String(node.props.testID).slice(9));
-const radio = (root: ReactTestRenderer, label: string) => root.root.findAll((node) => node.props.accessibilityRole === 'radio' && String(node.props.accessibilityLabel).startsWith(label) && typeof node.props.onPress === 'function')[0]!;
+const settle = async () => { await act(async () => { await jest.advanceTimersByTimeAsync(400); }); };
+const texts = (root: ReactTestRenderer) => root.root.findAll((node) => typeof node.type === 'string' && typeof node.props.children === 'string').map((node) => node.props.children as string);
+const press = async (root: ReactTestRenderer, match: (node: { props: Record<string, unknown> }) => boolean) => { await act(async () => { (root.root.findAll((node) => typeof node.props.onPress === 'function' && match(node))[0]!.props.onPress as () => void)(); }); await settle(); };
 
-// Spec 011, CL-ST33: «Ventas por cliente mayorista».
-it('lists the sales newest first, filters by state, searches by client and opens the figures of a sale', async () => {
+// Spec 011, CL-ST33 and spec 036, RQ-36-09.
+it('asks the server for each filter, search and next page, and shows its counts and totals', async () => {
+  jest.mocked(listClientSales).mockResolvedValue(page([sale('a', 'Restaurantes del Centro', '339000', '339000')], 25));
   let root!: ReactTestRenderer;
-  await act(async () => { root = create(<SalesByClient rows={rows} />); });
-  expect(ids(root)).toEqual(['b', 'c', 'a']);
-  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Todos: 3')).not.toHaveLength(0);
+  await act(async () => { root = create(<SalesByClient selection={selection} token="t" />); });
+  await settle();
+  expect(listClientSales).toHaveBeenLastCalledWith('t', selection, { state: 'all', search: '', offset: 0 });
+  expect(texts(root)).toEqual(expect.arrayContaining(['Restaurantes del Centro', 'Período consultado · 25 operaciones', '147', 'S/ 11,205', 'Ver más ventas (1 de 25)']));
+  expect(root.root.findAll((node) => node.props.accessibilityLabel === 'Cobrados: 15')).not.toHaveLength(0);
 
-  await act(async () => { radio(root, 'Crédito').props.onPress(); });
-  expect(ids(root)).toEqual(['b', 'c']);
-  await act(async () => { radio(root, 'Cobrados').props.onPress(); });
-  expect(ids(root)).toEqual(['a']);
+  await press(root, (node) => node.props.accessibilityRole === 'button' && node.props.accessibilityLabel === undefined);
+  expect(listClientSales).toHaveBeenLastCalledWith('t', selection, { state: 'all', search: '', offset: 1 });
 
-  await act(async () => { radio(root, 'Todos').props.onPress(); });
+  await press(root, (node) => node.props.accessibilityRole === 'radio' && String(node.props.accessibilityLabel).startsWith('Crédito'));
+  expect(listClientSales).toHaveBeenLastCalledWith('t', selection, { state: 'credit', search: '', offset: 0 });
+
   await act(async () => { root.root.findAll((node) => node.props.label === 'Buscar cliente')[0]!.props.onChangeText('rest'); });
-  expect(ids(root)).toEqual(['c']);
+  await settle();
+  expect(listClientSales).toHaveBeenLastCalledWith('t', selection, { state: 'credit', search: 'rest', offset: 0 });
 
-  await act(async () => { root.root.findAll((node) => String(node.props.accessibilityLabel).startsWith('Ver venta de Restaurantes') && typeof node.props.onPress === 'function')[0]!.props.onPress(); });
-  const text = root.root.findAll((node) => typeof node.type === 'string' && typeof node.props.children === 'string').map((node) => node.props.children as string);
-  expect(text).toEqual(expect.arrayContaining(['Restaurantes del Centro', 'S/ 3,390', 'Crédito']));
+  await press(root, (node) => String(node.props.accessibilityLabel).startsWith('Ver venta de Restaurantes'));
+  expect(texts(root)).toEqual(expect.arrayContaining(['S/ 3,390', 'Crédito']));
   await act(async () => root.unmount());
 });
 
-it('says so when there are no sales or none matches', async () => {
+it('says so when there are no sales and offers to retry after an error', async () => {
+  jest.mocked(listClientSales).mockRejectedValueOnce(new Error('red')).mockResolvedValue({ items: [], total: '0', summary: { all: '0', credit: '0', sacks: '0', amount: '0' } });
   let root!: ReactTestRenderer;
-  await act(async () => { root = create(<SalesByClient rows={[]} />); });
-  const text = () => root.root.findAll((node) => typeof node.type === 'string' && typeof node.props.children === 'string').map((node) => node.props.children as string);
-  expect(text()).toContain('Sin ventas en el período.');
+  await act(async () => { root = create(<SalesByClient selection={selection} token="t" />); });
+  await settle();
+  expect(texts(root)).toContain('No se pudieron cargar las ventas.');
+  await press(root, (node) => node.props.accessibilityRole === 'button');
+  expect(texts(root)).toContain('Sin ventas en el período.');
   await act(async () => root.unmount());
 });

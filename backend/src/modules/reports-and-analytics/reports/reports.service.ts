@@ -22,7 +22,8 @@ export class ReportsService {
     const data = await loadReportExport(this.dataSource, businessId, query, query.report, query);
     return { report: query.report, operation: query.operation, period: data.overview.period,
       generatedAt: data.overview.generatedAt, limit: query.limit, offset: query.offset,
-      total: data.total, items: query.report === 'detail' ? data.rows : query.report === 'daily' ? data.days : query.report === 'party' ? data.parties : data.varieties };
+      total: data.total, items: query.report === 'detail' ? data.rows : query.report === 'daily' ? data.days : query.report === 'party' ? data.parties : query.report === 'client-list' ? data.rows : data.varieties,
+      ...(data.summary ? { summary: data.summary } : {}) };
   }
 
   async exportReport(businessId: string, businessName: string, query: OperationOverviewQuery & { report: ReportKind }) {

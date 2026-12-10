@@ -4193,7 +4193,30 @@
                 "detail",
                 "variety",
                 "daily",
-                "party"
+                "party",
+                "client-list"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "collected",
+                "credit"
               ]
             }
           },

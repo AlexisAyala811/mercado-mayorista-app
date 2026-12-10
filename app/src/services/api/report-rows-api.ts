@@ -18,6 +18,17 @@ export interface DailyReportRow {
 export interface PartyReportRow {
   id: string; name: string; operations: string; sacks: string; weight: string; balance: string;
 }
+// Spec 036: one page of «Ventas por cliente», filtered and summed by the server.
+export type ClientSalesFilter = 'all' | 'collected' | 'credit';
+export interface ClientSalesPage {
+  items: OperationReportRow[]; total: string;
+  summary: { all: string; credit: string; sacks: string; amount: string };
+}
+export async function listClientSales(token: string, selection: ReportSelection, options: { state: ClientSalesFilter; search: string; offset: number }) {
+  const query = new URLSearchParams({ ...selection, report: 'client-list', state: options.state, limit: '20', offset: String(options.offset) });
+  if (options.search.trim()) query.set('search', options.search.trim());
+  return apiRequest<ClientSalesPage>(`/reports/rows?${query}`, { token });
+}
 export type ReportRowsPage = PageMetadata & (
   { report: 'detail'; items: OperationReportRow[] } | { report: 'variety'; items: VarietyReportRow[] }
 );

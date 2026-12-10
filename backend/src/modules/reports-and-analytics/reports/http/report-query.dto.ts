@@ -1,4 +1,16 @@
-import { IsDateString, IsIn, IsOptional, IsUUID, Matches, ValidateIf, IsInt, Min, Max } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsOptional,
+  IsUUID,
+  Matches,
+  ValidateIf,
+  IsInt,
+  Min,
+  Max,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class ReportPeriodDto {
@@ -24,8 +36,18 @@ export class ReportExportQueryDto extends OperationOverviewQueryDto {
 export class ReportRowsQueryDto extends OperationOverviewQueryDto {
   // Spec 011 (CL-ST10): 'daily' feeds the bars of Reportes; it is not exported.
   // Spec 036: 'party' is the ranking of providers or buyers, summed in the server.
-  @IsIn(['detail', 'variety', 'daily', 'party'])
-  report!: 'detail' | 'variety' | 'daily' | 'party';
+  @IsIn(['detail', 'variety', 'daily', 'party', 'client-list'])
+  report!: 'detail' | 'variety' | 'daily' | 'party' | 'client-list';
+
+  // Spec 036: filters of 'client-list'; the other reports ignore them.
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+
+  @IsOptional()
+  @IsIn(['all', 'collected', 'credit'])
+  state?: 'all' | 'collected' | 'credit';
 
   @Type(() => Number)
   @IsInt()

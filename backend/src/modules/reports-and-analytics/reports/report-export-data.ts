@@ -4,7 +4,11 @@ import { readReportRows, type ReportPageRequest } from './report-page.js';
 
 export type ReportKind = 'summary' | 'detail' | 'counterparty' | 'variety';
 // The rows of Reportes: 'daily' and 'party' are only read by the app, never exported.
-export type ReportRowsKind = ReportKind | 'daily' | 'party';
+export type ReportRowsKind = ReportKind | 'daily' | 'party' | 'client-list';
+export type ClientListState = 'all' | 'collected' | 'credit';
+export interface ClientListRequest extends ReportPageRequest { search?: string; state?: ClientListState }
+// What «Ventas por cliente» shows besides the page: counts per state and the sums of what matches (spec 036).
+export interface ClientListSummary { all: string; credit: string; sacks: string; amount: string }
 export interface OperationReportRow {
   id: string; date: string; counterpartyId: string; counterparty: string;
   gross: string; freight: string; discounts: string; advances: string;
@@ -21,7 +25,7 @@ export interface VarietyReportRow {
   id: string; name: string; operations: string; sacks: string; weight: string; subtotal: string | null;
 }
 
-export async function loadReportExport(source: DataSource, businessId: string, period: OperationOverviewQuery, kind: ReportRowsKind, page?: ReportPageRequest) {
+export async function loadReportExport(source: DataSource, businessId: string, period: OperationOverviewQuery, kind: ReportRowsKind, page?: ClientListRequest) {
   return source.transaction('REPEATABLE READ', async (manager) => {
     await manager.query('SET TRANSACTION READ ONLY');
     const overview = await operationOverview(manager, businessId, period);
@@ -38,6 +42,7 @@ export async function loadReportExport(source: DataSource, businessId: string, p
     let varieties: VarietyReportRow[] = [];
     let days: DailyReportRow[] = [];
     let parties: PartyReportRow[] = [];
+    let summary: ClientListSummary | null = null;
     let total = '0';
     const quantities = purchase
       ? `SELECT o.id, COUNT(s.id)::text AS sacks, COALESCE(SUM(s.net_weight_kg),0)::text AS weight
@@ -71,6 +76,35 @@ export async function loadReportExport(source: DataSource, businessId: string, p
         JOIN quantities q ON q.id=o.id LEFT JOIN balances b ON b.source_id=o.id
         GROUP BY o.counterparty_id, c.name`, parameters, 'weight::numeric DESC, name, id', page);
       parties = result.items; total = result.total;
+    }
+    if (kind === 'client-list' && page) {
+      // Filtered, ordered, paged and summed here, so the app never needs every operation.
+      const result = await manager.query<{ items: OperationReportRow[]; total: string; summary: ClientListSummary }[]>(`
+        WITH selected AS (${selected}${periodSql}), quantities AS (${quantities}), balances AS (${balancesSql}
+        ), every AS (
+          SELECT o.id, to_char(o.created_at AT TIME ZONE 'America/Lima','YYYY-MM-DD HH24:MI:SS') AS date,
+            o.counterparty_id AS "counterpartyId", c.name AS counterparty,
+            o.${purchase ? 'liquid_amount_cents' : 'total_amount_cents'}::text AS amount,
+            COALESCE(b.amount,'0') AS balance, q.sacks, q.weight
+          FROM selected o JOIN ${purchase ? 'providers' : 'buyers'} c ON c.id=o.counterparty_id AND c.business_id=$1
+          JOIN quantities q ON q.id=o.id LEFT JOIN balances b ON b.source_id=o.id
+        ), matched AS (
+          SELECT * FROM every
+          WHERE ($4 = 'all' OR ($4 = 'credit') = (balance::numeric > 0))
+            AND ($5 = '' OR strpos(lower(counterparty), lower($5)) > 0)
+        )
+        SELECT (SELECT COUNT(*)::text FROM matched) AS total,
+          COALESCE((SELECT jsonb_agg(paged ORDER BY date DESC, counterparty, id)
+            FROM (SELECT * FROM matched ORDER BY date DESC, counterparty, id LIMIT $6 OFFSET $7) paged), '[]'::jsonb) AS items,
+          jsonb_build_object(
+            'all', (SELECT COUNT(*)::text FROM every),
+            'credit', (SELECT COUNT(*) FILTER (WHERE balance::numeric > 0)::text FROM every),
+            'sacks', (SELECT COALESCE(SUM(sacks::numeric),0)::text FROM matched),
+            'amount', (SELECT COALESCE(SUM(amount::numeric),0)::text FROM matched)
+          ) AS summary
+      `, [...parameters, page.state ?? 'all', (page.search ?? '').trim(), page.limit, page.offset]);
+      if (!result[0]) throw new Error('No se pudo consultar la lista por cliente.');
+      rows = result[0].items; total = result[0].total; summary = result[0].summary;
     }
     if (kind === 'detail' || kind === 'counterparty') {
       const result = await readReportRows<OperationReportRow>(manager, `
@@ -107,7 +141,7 @@ export async function loadReportExport(source: DataSource, businessId: string, p
         GROUP BY v.id,v.name ORDER BY v.name,v.id`, parameters, 'name, id', page);
       varieties = result.items; total = result.total;
     }
-    return { overview, rows, varieties, days, parties, total };
+    return { overview, rows, varieties, days, parties, summary, total };
   });
 }
 

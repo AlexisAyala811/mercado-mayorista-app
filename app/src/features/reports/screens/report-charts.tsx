@@ -7,15 +7,14 @@ import { Text } from '@/ui/components/text';
 import { partyRanking, varietyShares, varietyTableRow } from '@/domain/shared/report-board';
 import { dailyBars } from '@/domain/shared/report-figures';
 import { dayBadge, highestPriceVariety, purchaseVarietyView } from '@/domain/shared/purchase-report';
-import { listAllReportRows, listTopParties, type DailyReportRow, type OperationReportRow, type PartyReportRow, type VarietyReportRow } from '@/services/api/report-rows-api';
+import { listAllReportRows, listTopParties, type DailyReportRow, type PartyReportRow, type VarietyReportRow } from '@/services/api/report-rows-api';
 import type { ReportSelection } from '@/services/reports/report-sharing';
 import { FeedbackState } from '@/ui/components/feedback-state';
 import { LoadingState } from '@/ui/components/loading-state';
 import { SalesByClient } from './sales-by-client';
 import { color, figureFontFamily, rule, seriesColors, touchTarget } from '@/ui/tokens';
 
-// The detail of every sale is read only for «Ventas por cliente»; purchases need no detail (spec 036).
-type Rows = { daily: DailyReportRow[]; varieties: VarietyReportRow[]; parties: PartyReportRow[]; detail: OperationReportRow[] };
+type Rows = { daily: DailyReportRow[]; varieties: VarietyReportRow[]; parties: PartyReportRow[] };
 
 // Spec 030 (H01): one distinct colour per variety; the daily bars use the brand.
 const shades = seriesColors;
@@ -40,9 +39,8 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
       listAllReportRows(token, period, 'daily'),
       listAllReportRows(token, period, 'variety'),
       listTopParties(token, period),
-      operation === 'sale' ? listAllReportRows(token, period, 'detail') : Promise.resolve([] as OperationReportRow[]),
     ]).then(
-      ([daily, varieties, parties, detail]) => { if (active) setRows({ daily, detail, parties, varieties }); },
+      ([daily, varieties, parties]) => { if (active) setRows({ daily, parties, varieties }); },
       (cause: unknown) => { if (active) setError(cause instanceof Error ? cause.message : 'No se pudieron cargar los gráficos.'); },
     );
     return () => {
@@ -173,7 +171,7 @@ export function ReportCharts({ selection, token }: { selection: ReportSelection;
         </Panel> : null}
       </View>
       {/* CL-ST33: the sales report ends with the table of sales by client. */}
-      {purchase ? null : <SalesByClient rows={rows.detail} />}
+      {purchase ? null : <SalesByClient selection={selection} token={token} />}
       {detailRow ? (
         <FiguresWindow onClose={() => setOpenVariety(null)} subtitle={`${detailRow.operations} ${detailRow.operations === '1' ? 'operación' : 'operaciones'} en el período`} title={varietyTableRow(detailRow).name}
           lines={[['Total de sacos', varietyTableRow(detailRow).sacks], ['Peso neto', varietyTableRow(detailRow).weight], ['Precio promedio por kilo', varietyTableRow(detailRow).average]]}

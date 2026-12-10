@@ -1,4 +1,4 @@
-import { collectionFigures, kilosPerSack, saleClientRows, saleRowCounts, type SaleRow } from '@/domain/shared/sales-report';
+import { collectionFigures, kilosPerSack, saleClientItem, type SaleRow } from '@/domain/shared/sales-report';
 
 // Spec 011, CL-ST33.
 const row = (id: string, counterparty: string, date: string, amount: string, advances: string, balance: string, sacks = '10', weight = '500.000'): SaleRow => ({ advances, amount, balance, counterparty, counterpartyId: counterparty, date, id, sacks, weight });
@@ -16,22 +16,9 @@ it('averages the kilograms of a sack to one decimal', () => {
   expect(kilosPerSack('10.000', '0')).toBeNull();
 });
 
-it('filters the sales by state and client, newest first, and totals what is shown', () => {
-  const rows = [
-    row('1', 'Comercial Los Andes', '2026-11-10', '396500', '396500', '0', '60', '3050.000'),
-    row('2', 'Santa Anita Puesto 42', '2026-11-12', '385000', '100000', '285000', '45', '2280.000'),
-    row('3', 'Restaurantes del Centro', '2026-11-11', '339000', '0', '339000', '42', '2100.000'),
-  ];
-  expect(saleRowCounts(rows)).toEqual({ all: 3, collected: 1, credit: 2 });
-  const all = saleClientRows(rows, 'all', '');
-  expect(all.items.map((item) => item.id)).toEqual(['2', '3', '1']);
-  expect(all.totalSacks).toBe('147');
-  expect(all.totalAmount).toBe('S/ 11,205');
-  expect(saleClientRows(rows, 'credit', '').items.map((item) => item.stateLabel)).toEqual(['Crédito', 'Crédito']);
-  expect(saleClientRows(rows, 'collected', '').items[0]).toMatchObject({ client: 'Comercial Los Andes', collected: 'S/ 3,965', balance: 'S/ 0', sacks: '60 sacos' });
-  expect(saleClientRows(rows, 'all', ' santa ').items.map((item) => item.id)).toEqual(['2']);
-  expect(saleClientRows(rows, 'collected', 'santa').items).toEqual([]);
+// Spec 036: the server filters and orders; this writes the figures of each sale.
+it('writes the figures of a sale', () => {
+  expect(saleClientItem(row('1', 'Comercial Los Andes', '2026-11-10', '396500', '396500', '0', '60', '3050.000'))).toMatchObject({ client: 'Comercial Los Andes', collected: 'S/ 3,965', balance: 'S/ 0', sacks: '60 sacos', state: 'collected', stateLabel: 'Cobrado' });
   // Collected is the total minus the open balance, even when no advance was given.
-  expect(saleClientRows(rows, 'all', 'santa').items[0]).toMatchObject({ collected: 'S/ 1,000', balance: 'S/ 2,850', date: '12/11/2026' });
-  expect(saleClientRows([row('d', 'Cliente', '2026-11-12 08:53:19', '90000', '0', '65000')], 'all', '').items[0]).toMatchObject({ collected: 'S/ 250', date: '12/11/2026' });
+  expect(saleClientItem(row('2', 'Santa Anita Puesto 42', '2026-11-12 08:53:19', '385000', '0', '285000', '1'))).toMatchObject({ collected: 'S/ 1,000', balance: 'S/ 2,850', date: '12/11/2026', sacks: '1 saco', stateLabel: 'Crédito' });
 });
