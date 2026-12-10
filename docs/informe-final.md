@@ -23,9 +23,9 @@ Este informe recorre los criterios de evaluación con lo que está demostrado y 
 | 9 | Escalabilidad de la base de datos | Parcial | Probada con escrituras y lecturas en Supabase hasta 50 usuarios sin errores; faltan métricas de conexiones y mayor escala |
 | 10 | Dominio, DNS y CDN | Parcial | Dominio propio y caché en la CDN |
 | 11 | Caché | Cumplido | |
-| 12 | Integración y despliegue continuos | Parcial | Fusionar y ver un despliegue que espere la CI |
+| 12 | Integración y despliegue continuos | Parcial | PR 55 fusionado con 11 checks en verde y despliegue en producción (Backend · CD #34); un primer despliegue arrancó antes de que terminara la CI y falta aclarar por qué |
 | 13 | Pruebas de carga con k6 | Parcial | Medido en producción hasta 50 usuarios sin errores ([evidencia](sdd/evidencia-carga-produccion-2026-12-09/README.md)); falta mayor escala y varios negocios |
-| 14 | Código y base de datos en GitHub | Parcial | La rama no está fusionada en `main` |
+| 14 | Código y base de datos en GitHub | Cumplido | Todo está en `main` (PR 55 fusionado el 9 de diciembre de 2026) |
 | 15 | Informe final | Este documento | Revisión del docente |
 | 16 | Presentación y dominio del tema | Parcial | Ensayo y exposición |
 
