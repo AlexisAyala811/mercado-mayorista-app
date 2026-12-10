@@ -29,6 +29,7 @@ Que la app y la API sigan funcionando cuando un negocio acumula miles de operaci
 | RQ-36-05 | Flete y estiba pide solo los costos pendientes, ya nombrados, y las operaciones por páginas; se puede seguir eligiendo una operación antigua |
 | RQ-36-06 | Los gráficos de reportes piden las filas de 100 en 100 |
 | RQ-36-08 | El ranking de proveedores o compradores de Reportes se suma en el servidor (`GET /reports/rows?report=party`, ordenado por kilos): la app pide solo los primeros y ya no descarga todas las operaciones del período para calcularlo. «Ventas por cliente» sigue necesitando cada venta (T3614) |
+| RQ-36-09 | «Ventas por cliente» pide al servidor una página de ventas ya filtrada (estado y nombre del cliente), ordenada de la más reciente a la más antigua, con los conteos de cada filtro y los totales de lo filtrado (`report=client-list`). La app no descarga todas las ventas del período |
 | RQ-36-07 | Varios negocios trabajando a la vez no ven ni alteran datos ajenos, y las escrituras concurrentes sobre el mismo registro no duplican efectos |
 
 ## Criterios de aceptación
@@ -71,4 +72,18 @@ La auditoría dejó abierto que los gráficos de reportes descargan todas las fi
 - **Dadas** compras de varios proveedores en el período
 - **Cuando** se pide `report=party`
 - **Entonces** cada proveedor aparece una vez, con la suma de sus operaciones, y los de otro negocio no aparecen.
+
+## «Ventas por cliente» por páginas — 10 de diciembre de 2026
+
+Era lo que faltaba de T3614: la pantalla descargaba todas las ventas del período para filtrarlas y sumarlas en la app.
+
+- `GET /reports/rows` acepta `report=client-list`, con `search` (hasta 120 caracteres, sin distinguir mayúsculas) y `state` (`all`, `collected`, `credit`).
+- Devuelve la página pedida, el total filtrado, los conteos del período por estado y la suma de sacos e importe de lo filtrado, calculados en PostgreSQL.
+- La app muestra 20 ventas y ofrece «Ver más». Se mantienen los textos, los filtros y la ficha de cada venta.
+- Compatible: `report=detail` sigue igual para las APK anteriores y la tabla de detalle. Sin migraciones.
+
+**Escenario: buscar entre muchas ventas**
+- **Dadas** más de 20 ventas en el período
+- **Cuando** se busca un cliente o se filtra por «Crédito»
+- **Entonces** los totales cuentan todas las coincidencias, aunque solo se vean las primeras 20.
 

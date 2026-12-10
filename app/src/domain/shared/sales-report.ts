@@ -38,39 +38,24 @@ export function kilosPerSack(weightKg: string, sacks: string) {
   return `${tenthsOfKg / 10n}.${tenthsOfKg % 10n}`;
 }
 
-export type SaleRow = { id: string; date: string; counterpartyId: string; counterparty: string; amount: string; advances: string; balance: string; sacks: string; weight: string };
+export type SaleRow = { id: string; date: string; counterpartyId: string; counterparty: string; amount: string; advances?: string; balance: string; sacks: string; weight: string };
 export type SaleRowFilter = 'all' | 'collected' | 'credit';
 
 export const saleRowState = (row: Pick<SaleRow, 'balance'>): 'collected' | 'credit' => (BigInt(row.balance || '0') > 0n ? 'credit' : 'collected');
 
-// Rows of «Ventas por cliente»: filtered by state and by name, newest first.
-export function saleClientRows(rows: readonly SaleRow[], filter: SaleRowFilter, search: string) {
-  const query = search.trim().toLocaleLowerCase('es');
-  const list = rows
-    .filter((row) => (filter === 'all' || saleRowState(row) === filter) && (!query || row.counterparty.toLocaleLowerCase('es').includes(query)))
-    .sort((a, b) => b.date.localeCompare(a.date) || a.counterparty.localeCompare(b.counterparty, 'es'));
-  const sacks = list.reduce((sum, row) => sum + BigInt(row.sacks || '0'), 0n);
-  const amount = list.reduce((sum, row) => sum + BigInt(row.amount || '0'), 0n);
+// One line of «Ventas por cliente»; the server already filtered and ordered them (spec 036).
+export function saleClientItem(row: SaleRow) {
   return {
-    items: list.map((row) => ({
-      id: row.id,
-      client: row.counterparty,
-      date: formatCivilDate(row.date.slice(0, 10)),
-      sacks: `${row.sacks} ${row.sacks === '1' ? 'saco' : 'sacos'}`,
-      weight: formatKilograms(row.weight),
-      total: formatMoney(row.amount),
-      // What was collected so far, not only the advance given when the sale was made.
-      collected: formatMoney((BigInt(row.amount || '0') - BigInt(row.balance || '0')).toString()),
-      balance: formatMoney(row.balance),
-      state: saleRowState(row),
-      stateLabel: saleRowState(row) === 'collected' ? 'Cobrado' : 'Crédito',
-    })),
-    totalSacks: sacks.toString(),
-    totalAmount: formatMoney(amount.toString()),
+    id: row.id,
+    client: row.counterparty,
+    date: formatCivilDate(row.date.slice(0, 10)),
+    sacks: `${row.sacks} ${row.sacks === '1' ? 'saco' : 'sacos'}`,
+    weight: formatKilograms(row.weight),
+    total: formatMoney(row.amount),
+    // What was collected so far, not only the advance given when the sale was made.
+    collected: formatMoney((BigInt(row.amount || '0') - BigInt(row.balance || '0')).toString()),
+    balance: formatMoney(row.balance),
+    state: saleRowState(row),
+    stateLabel: saleRowState(row) === 'collected' ? 'Cobrado' : 'Crédito',
   };
-}
-
-export function saleRowCounts(rows: readonly SaleRow[]) {
-  const collected = rows.filter((row) => saleRowState(row) === 'collected').length;
-  return { all: rows.length, collected, credit: rows.length - collected };
 }

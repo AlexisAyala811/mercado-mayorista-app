@@ -1,43 +1,69 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '@/ui/components/text';
 
-import { saleClientRows, saleRowCounts, type SaleRow, type SaleRowFilter } from '@/domain/shared/sales-report';
+import { formatMoney } from '@/domain/reception/reception';
+import { saleClientItem, type SaleRowFilter } from '@/domain/shared/sales-report';
+import { listClientSales, type ClientSalesPage } from '@/services/api/report-rows-api';
+import type { ReportSelection } from '@/services/reports/report-sharing';
 import { FormField } from '@/ui/components';
 import { CountChips } from '@/ui/components/count-chips';
 import { SymbolView } from '@/ui/components/symbol';
 import { color, figureFontFamily, rule } from '@/ui/tokens';
 
-type Item = ReturnType<typeof saleClientRows>['items'][number];
+type Item = ReturnType<typeof saleClientItem>;
 
 // «Ventas por cliente mayorista» of the Stitch sales report (spec 011,
 // CL-ST33): one line per sale of the period with its total, advance, balance
 // and state, searchable by client and filtered by Todos / Cobrados / Crédito;
-// «Ver» opens the figures of the sale.
-export function SalesByClient({ rows }: { rows: readonly SaleRow[] }) {
+// «Ver» opens the figures of the sale. The server filters, orders, sums and
+// sends them 20 at a time (spec 036).
+export function SalesByClient({ selection, token }: { selection: ReportSelection; token: string }) {
   const [filter, setFilter] = useState<SaleRowFilter>('all');
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<Item | null>(null);
-  const counts = saleRowCounts(rows);
-  const shown = saleClientRows(rows, filter, search);
+  const [data, setData] = useState<ClientSalesPage | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const { from, operation, to } = selection;
+  useEffect(() => {
+    let active = true;
+    // Waits for the typing to stop before asking.
+    const timer = setTimeout(() => {
+      listClientSales(token, { from, operation, to }, { state: filter, search, offset }).then(
+        (page) => {
+          if (!active) return;
+          setError(false);
+          setData((current) => (offset && current ? { ...page, items: [...current.items, ...page.items] } : page));
+        },
+        () => { if (active) setError(true); },
+      );
+    }, search ? 300 : 0);
+    return () => { active = false; clearTimeout(timer); };
+  }, [attempt, filter, from, offset, operation, search, to, token]);
+  const all = Number(data?.summary.all ?? 0);
+  const credit = Number(data?.summary.credit ?? 0);
+  const total = Number(data?.total ?? 0);
+  const items = (data?.items ?? []).map(saleClientItem);
   return (
     <View style={styles.panel} testID="sales-by-client">
       <View style={styles.head}>
         <View style={styles.titles}>
           <Text accessibilityRole="header" style={styles.title}>Ventas por cliente mayorista</Text>
-          <Text style={styles.subtitle}>{`Período consultado · ${shown.items.length} ${shown.items.length === 1 ? 'operación' : 'operaciones'}`}</Text>
+          <Text style={styles.subtitle}>{`Período consultado · ${total} ${total === 1 ? 'operación' : 'operaciones'}`}</Text>
         </View>
         <View style={styles.controls}>
           <View style={styles.search}>
-            <FormField accessibilityLabel="Buscar cliente" appearance="search" autoComplete="off" autoCorrect={false} hideLabel importantForAutofill="no" label="Buscar cliente" leadingIcon="search" onChangeText={setSearch} placeholder="Buscar cliente…" value={search} />
+            <FormField accessibilityLabel="Buscar cliente" appearance="search" autoComplete="off" autoCorrect={false} hideLabel importantForAutofill="no" label="Buscar cliente" leadingIcon="search" onChangeText={(text: string) => { setSearch(text); setOffset(0); }} placeholder="Buscar cliente…" value={search} />
           </View>
           <CountChips
             chips={[
-              { count: counts.all, id: 'all', label: 'Todos', tone: 'neutral' },
-              { count: counts.collected, id: 'collected', label: 'Cobrados', tone: 'success' },
-              { count: counts.credit, id: 'credit', label: 'Crédito', tone: 'danger' },
+              { count: all, id: 'all', label: 'Todos', tone: 'neutral' },
+              { count: all - credit, id: 'collected', label: 'Cobrados', tone: 'success' },
+              { count: credit, id: 'credit', label: 'Crédito', tone: 'danger' },
             ]}
-            onSelect={setFilter}
+            onSelect={(next: SaleRowFilter) => { setFilter(next); setOffset(0); }}
             selected={filter}
           />
         </View>
@@ -52,7 +78,7 @@ export function SalesByClient({ rows }: { rows: readonly SaleRow[] }) {
         <Text style={[styles.th, styles.cState]}>Estado</Text>
         <Text style={[styles.th, styles.cAction]}>Acción</Text>
       </View>
-      {shown.items.length ? shown.items.map((item) => (
+      {items.length ? items.map((item) => (
         <View key={item.id} style={styles.row} testID={`sale-row-${item.id}`}>
           <View style={styles.cClient}><Text numberOfLines={2} style={styles.client}>{item.client}</Text><Text style={styles.date}>{item.date}</Text></View>
           <View style={styles.cNum}><Text style={styles.strong}>{item.sacks}</Text><Text style={styles.date}>{item.weight}</Text></View>
@@ -64,11 +90,20 @@ export function SalesByClient({ rows }: { rows: readonly SaleRow[] }) {
             <Pressable accessibilityLabel={`Ver venta de ${item.client}, ${item.date}`} accessibilityRole="button" onPress={() => setOpen(item)} style={({ pressed }) => [styles.see, pressed && styles.pressed]}><Text style={styles.seeText}>Ver</Text></Pressable>
           </View>
         </View>
-      )) : <Text style={styles.empty}>{rows.length ? 'Ninguna venta coincide con la búsqueda y el filtro.' : 'Sin ventas en el período.'}</Text>}
+      )) : <Text style={styles.empty}>{!data ? (error ? '' : 'Cargando ventas…') : all ? 'Ninguna venta coincide con la búsqueda y el filtro.' : 'Sin ventas en el período.'}</Text>}
+      {error ? (
+        <View style={styles.footer}>
+          <Text style={styles.empty}>No se pudieron cargar las ventas.</Text>
+          <Pressable accessibilityRole="button" onPress={() => { setError(false); setAttempt((value) => value + 1); }} style={styles.see}><Text style={styles.seeText}>Reintentar</Text></Pressable>
+        </View>
+      ) : null}
+      {items.length < total ? (
+        <Pressable accessibilityRole="button" onPress={() => setOffset(items.length)} style={styles.see}><Text style={styles.seeText}>{`Ver más ventas (${items.length} de ${total})`}</Text></Pressable>
+      ) : null}
 
       <View style={styles.footer}>
-        <Text style={styles.footerLabel}>Total sacos: <Text style={styles.footerValue}>{shown.totalSacks}</Text></Text>
-        <Text style={styles.footerLabel}>Neto facturado: <Text style={styles.footerValue}>{shown.totalAmount}</Text></Text>
+        <Text style={styles.footerLabel}>Total sacos: <Text style={styles.footerValue}>{data?.summary.sacks ?? '0'}</Text></Text>
+        <Text style={styles.footerLabel}>Neto facturado: <Text style={styles.footerValue}>{formatMoney(data?.summary.amount ?? '0')}</Text></Text>
       </View>
 
       {open ? (

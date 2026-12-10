@@ -497,5 +497,21 @@ describe('Stitch convergence history (PostgreSQL)', () => {
     const sales = (await get(actor3, `/reports/rows?operation=sale&${period}&report=party`).expect(200)).body as { total: string; items: Record<string, string>[] };
     expect(sales.total).toBe('1');
     expect(sales.items[0]).toMatchObject({ balance: '100000', operations: '2', sacks: '10', weight: '500.000' });
+
+    // Spec 036 (RQ-36-09): «Ventas por cliente» filtered, paged and summed in the server.
+    type ClientList = { total: string; items: Record<string, string>[]; summary: Record<string, string> };
+    const clients = async (extra: string) => (await get(actor3, `/reports/rows?operation=sale&${period}&report=client-list${extra}`).expect(200)).body as ClientList;
+    const firstSale = await clients('&limit=1');
+    expect(firstSale.total).toBe('2');
+    expect(firstSale.items).toHaveLength(1);
+    expect(firstSale.summary).toEqual({ all: '2', credit: '2', sacks: '10', amount: '100000' });
+    const name = encodeURIComponent(firstSale.items[0]!.counterparty!.toUpperCase());
+    expect((await clients(`&search=${name}&state=credit`)).total).toBe('2');
+    const none = await clients('&state=collected');
+    expect(none.total).toBe('0');
+    expect(none.items).toEqual([]);
+    expect(none.summary).toEqual({ all: '2', credit: '2', sacks: '0', amount: '0' });
+    expect((await clients('&search=%25')).total).toBe('0');
+    await get(actor3, `/reports/rows?operation=sale&${period}&report=client-list&state=otro`).expect(400);
   }, 180_000);
 });
