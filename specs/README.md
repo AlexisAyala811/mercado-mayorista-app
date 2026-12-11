@@ -43,7 +43,7 @@ Este índice conecta la línea base documental, el diseño de Figma y el trabajo
 | [037](037-concurrencia/spec.md) | Concurrencia e idempotencia | RQ-37-01–RQ-37-08 | Implementada y probada en local el 3 de diciembre de 2026; faltan integrar `main`, la CI y un entorno de ensayo ([auditoría](../docs/sdd/auditoria-concurrencia-manay.md)) | Ocho defectos corregidos |
 | [038](038-dominio-dns-cdn/spec.md) | Dominio, DNS y CDN | RQ-38-01–RQ-38-05 | Código probado en local el 3 de diciembre de 2026; faltan comprar el dominio, configurar DNS y CDN y desplegar ([informe](../docs/sdd/informe-dominio-dns-cdn.md)) | Criterio parcial |
 | [040](040-render-pago/spec.md) | Render de pago con dos instancias | AC01, AC06 | Implementada y verificada el 9 de diciembre de 2026; queda T4007 | 0.5c-512mb, 2 instancias, migraciones en preDeployCommand |
-| [041](041-limite-compartido/spec.md) | Límite de ingreso común a las instancias | RQ-41-01–RQ-41-03 | Implementada y verificada en producción el 11 de diciembre de 2026 | Corrige el límite duplicado con dos instancias |
+| [041](041-limite-compartido/spec.md) | Límite de ingreso común a las instancias | RQ-41-01–RQ-41-03 | Implementada y verificada en producción el 10 de diciembre de 2026 | Corrige el límite duplicado con dos instancias |
 
 ## Artefactos transversales
 
