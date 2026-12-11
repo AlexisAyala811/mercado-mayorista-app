@@ -22,6 +22,7 @@ import { ChangePasswordDto, LoginDto } from './login.dto.js';
 import { AllowWhilePasswordChange } from './password-change.decorator.js';
 import { SessionAuthGuard } from './session-auth.guard.js';
 
+import { credentialKey } from '../../../platform/common/http/shared-throttler-storage.js';
 @Controller('auth')
 @ApiTags('identity')
 export class IdentityController {
@@ -32,7 +33,9 @@ export class IdentityController {
   ) {}
 
   @Post('sessions')
-  @Throttle({ default: { limit: 5, ttl: minutes(1) } })
+  @Throttle({
+    default: { limit: 5, ttl: minutes(1), generateKey: credentialKey },
+  })
   @HttpCode(HttpStatus.CREATED)
   async login(@Body() input: LoginDto) {
     const result = await this.createSession.execute(
@@ -69,7 +72,9 @@ export class IdentityController {
   @ApiBearerAuth('session')
   @UseGuards(SessionAuthGuard)
   @AllowWhilePasswordChange()
-  @Throttle({ default: { limit: 5, ttl: minutes(1) } })
+  @Throttle({
+    default: { limit: 5, ttl: minutes(1), generateKey: credentialKey },
+  })
   @HttpCode(HttpStatus.NO_CONTENT)
   async changePassword(
     @CurrentIdentity() identity: SessionIdentity,

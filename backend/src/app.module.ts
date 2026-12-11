@@ -3,8 +3,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
 
 import { rateLimitTrackers } from './platform/common/http/rate-limit.js';
+import { SharedThrottlerStorage } from './platform/common/http/shared-throttler-storage.js';
 import { environmentSchema } from './platform/config/environment.schema.js';
 import { AuditModule } from './shared/audit/audit.module.js';
 import { CatalogModule } from './shared/catalog/catalog.module.js';
@@ -57,10 +59,10 @@ import { MessagingModule } from './modules/messaging/messaging.module.js';
       }),
     }),
     ThrottlerModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
+      inject: [ConfigService, DataSource],
+      useFactory: (config: ConfigService, dataSource: DataSource) => {
         const trackers = rateLimitTrackers(config.get<string>('CLIENT_ADDRESS_HEADER'));
-        return [
+        const throttlers = [
           {
             name: 'default',
             limit: config.getOrThrow<number>('THROTTLE_LIMIT'),
@@ -74,6 +76,9 @@ import { MessagingModule } from './modules/messaging/messaging.module.js';
             getTracker: trackers.addressTracker,
           },
         ];
+        return config.get<boolean>('THROTTLE_SHARED_CREDENTIALS', true)
+          ? { throttlers, storage: new SharedThrottlerStorage(dataSource) }
+          : { throttlers };
       },
     }),
     HealthModule,

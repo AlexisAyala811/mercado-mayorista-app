@@ -27,6 +27,7 @@ describe('Behind a CDN (PostgreSQL)', () => {
   beforeAll(async () => {
     process.env.TRUST_PROXY = '1';
     process.env.CLIENT_ADDRESS_HEADER = 'cf-connecting-ip';
+    process.env.THROTTLE_SHARED_CREDENTIALS = 'true';
     dataSource = (await import('../src/platform/database/data-source.js'))
       .default;
     await dataSource.initialize();
@@ -41,6 +42,7 @@ describe('Behind a CDN (PostgreSQL)', () => {
   });
 
   afterAll(async () => {
+    process.env.THROTTLE_SHARED_CREDENTIALS = 'false';
     if (app) await app.close();
     if (dataSource?.isInitialized) await dataSource.destroy();
   });
@@ -66,6 +68,40 @@ describe('Behind a CDN (PostgreSQL)', () => {
     for (let n = 0; n < 7; n += 1)
       statuses.push((await through('203.0.113.10', n)).status);
     expect(statuses).toEqual([401, 401, 401, 401, 401, 429, 429]);
+  });
+
+  // Spec 041: two instances over one database share the sign-in count.
+  it('counts the sign-ins of every instance together', async () => {
+    const { AppModule } = await import('../src/app.module.js');
+    const fixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    const second = fixture.createNestApplication<NestExpressApplication>();
+    configureHttpApplication(second);
+    await second.init();
+    try {
+      const statuses: number[] = [];
+      for (let n = 0; n < 7; n += 1)
+        statuses.push(
+          (
+            await request((n % 2 ? second : app).getHttpServer())
+              .post('/api/v1/auth/sessions')
+              .set('X-Forwarded-For', '203.0.113.55, 172.70.1.1, 10.20.0.1')
+              .set('CF-Connecting-IP', '203.0.113.55')
+              .send({
+                username: 'nadie-en-dos',
+                password: 'Contrasena-incorrecta-1',
+              })
+          ).status,
+        );
+      expect(statuses).toEqual([401, 401, 401, 401, 401, 429, 429]);
+      const stored = await dataSource.query<{ key: string }[]>(
+        'SELECT "key" FROM "rate_limit_windows"',
+      );
+      expect(stored.map((row) => row.key).join()).not.toContain('203.0.113.55');
+    } finally {
+      await second.close();
+    }
   });
 
   it('does not make another client pay for it behind the same proxies', async () => {

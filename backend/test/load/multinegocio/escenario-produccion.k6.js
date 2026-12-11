@@ -13,7 +13,7 @@ import exec from 'k6/execution';
 const base = (__ENV.BASE_URL || 'http://127.0.0.1:3100/api/v1').replace(/\/+$/, '');
 const users = Number(__ENV.VUS || 10);
 const tenants = JSON.parse(open(__ENV.TENANTS));
-// Production (spec 041): one test business and sessions opened beforehand, slowly, because sign-in allows 5 per minute and address.
+// Production (spec 036): one test business and sessions opened beforehand, slowly, because sign-in allows 5 per minute and address.
 const preopened = __ENV.TOKENS ? JSON.parse(open(__ENV.TOKENS)) : null;
 const leaks = new Counter('fugas_entre_negocios');
 const limited = new Counter('rechazos_por_limite');

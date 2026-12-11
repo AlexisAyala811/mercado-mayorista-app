@@ -1,4 +1,3 @@
-
 import dataSource from './data-source.js';
 
 describe('database data source', () => {
@@ -47,6 +46,7 @@ describe('database data source', () => {
       'MerchantAdministration1795651200031',
       'OptionalReceptionDriver1796601600032',
       'ConcurrencyControls1796688000033',
+      'SharedRateLimit1796860800034',
     ]);
     expect(new Set(migrations).size).toBe(migrations.length);
   });

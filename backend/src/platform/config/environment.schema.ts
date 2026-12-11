@@ -46,6 +46,8 @@ export const environmentSchema = Joi.object({
     .max(3600)
     .default(60),
   THROTTLE_LIMIT: Joi.number().integer().min(1).max(100000).default(100),
+  // Spec 041: sign-in attempts are counted in PostgreSQL for every instance.
+  THROTTLE_SHARED_CREDENTIALS: Joi.boolean().default(true),
   // Spec 036: ceiling per address and route, for the tablets that share one.
   THROTTLE_ADDRESS_LIMIT: Joi.number().integer().min(1).max(1000000).default(1500),
   // Spec 038: header in which the CDN in front writes the client address. Empty

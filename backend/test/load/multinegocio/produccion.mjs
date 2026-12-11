@@ -1,4 +1,4 @@
-// Spec 041: load test against the deployed API with one or several test businesses.
+// Spec 036: load test against the deployed API with one or several test businesses.
 // The business and its Wholesaler are created beforehand with
 // `npm run bootstrap:wholesaler`; this script only uses the public API:
 //   1. opens the sessions slowly (sign-in allows 5 per minute and address),
