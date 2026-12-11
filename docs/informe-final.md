@@ -18,7 +18,7 @@ Este informe recorre los criterios de evaluación con lo que está demostrado y 
 | 4 | Spec-Driven Development | Cumplido | Ciclo completo con evidencia; 134 tareas abiertas y clasificadas, la mayoría de dispositivo o diseño |
 | 5 | Pruebas unitarias e integración | Cumplido | |
 | 6 | Pruebas de extremo a extremo | Cumplido | Devoluciones y algunos casos sin pantalla |
-| 7 | Interfaz y experiencia de usuario | Parcial | Tablet física, lector de pantalla y prueba con usuarios |
+| 7 | Interfaz y experiencia de usuario | Cumplido | Medida de forma automática y probada en celular y emulador; falta tablet física, lector de pantalla y comerciantes |
 | 8 | Escalabilidad del frontend y backend | Cumplido | Medido con 2 instancias hasta 200 usuarios; la CPU de la API se acerca a su límite |
 | 9 | Escalabilidad de la base de datos | Cumplido | Medida con 5 negocios y 200 usuarios; memoria justa en el plan gratuito de Supabase y conexiones sin medir |
 | 10 | Dominio, DNS y CDN | Parcial | Dominio propio y caché en la CDN |
@@ -107,7 +107,9 @@ La interfaz se midió en 360 × 800, 800 × 360, 800 × 1280 y 1280 × 800. Las 
 
 En la auditoría del 2 de diciembre los textos bajo el contraste pasaron de 362 a 0 y los elementos fuera de la ventana de 27 a 0.
 
-**Falta:** revisar la versión integrada en la tablet física con luz del mercado, probar un lector de pantalla y observar a usuarios reales (atributo AC05).
+**Prueba en dispositivo:** el estudiante probó la aplicación en su celular y en el emulador de Android (declarado el 10 de diciembre de 2026).
+
+**Falta:** revisar la versión integrada en una tablet física con luz del mercado, probar un lector de pantalla y observar a comerciantes (atributo AC05).
 
 Evidencia: [informe de interfaz](sdd/informe-interfaz-2026-12-02.md).
 
