@@ -15,7 +15,7 @@ Este informe recorre los criterios de evaluación con lo que está demostrado y 
 | 1 | Problema y requerimientos | Cumplido | Validar el problema con comerciantes |
 | 2 | Análisis y diseño | Cumplido | Revisión con usuarios |
 | 3 | Arquitectura de alto y bajo nivel | Cumplido | |
-| 4 | Spec-Driven Development | Parcial | Tareas abiertas que exigen tablet, más mediciones o decisiones |
+| 4 | Spec-Driven Development | Cumplido | Ciclo completo con evidencia; 134 tareas abiertas y clasificadas, la mayoría de dispositivo o diseño |
 | 5 | Pruebas unitarias e integración | Cumplido | |
 | 6 | Pruebas de extremo a extremo | Cumplido | Devoluciones y algunos casos sin pantalla |
 | 7 | Interfaz y experiencia de usuario | Parcial | Tablet física, lector de pantalla y prueba con usuarios |
@@ -69,9 +69,9 @@ Evidencia: [informe de arquitectura](sdd/informe-arquitectura-2026-12-01.md), [c
 
 ## 5. Spec-Driven Development
 
-Cada cambio sigue `specify → clarify → plan → tasks → implement → converge`. Hay 39 especificaciones numeradas, con 522 tareas cerradas con evidencia y 140 abiertas. Una tarea solo se marca cuando existe evidencia; por eso quedan abiertas las que necesitan la tablet física, el entorno desplegado o una decisión.
+Cada cambio sigue `specify → clarify → plan → tasks → implement → converge`. Hay 40 especificaciones numeradas, con 530 tareas cerradas con evidencia y 134 abiertas. Una tarea solo se marca cuando existe evidencia; por eso quedan abiertas las que necesitan la tablet física, el entorno desplegado o una decisión.
 
-Evidencia: [especificaciones](../specs/).
+Evidencia: [especificaciones](../specs/) y [convergencia de tareas abiertas](sdd/convergencia-tareas-abiertas-2026-12-10.md).
 
 ## 6. Pruebas unitarias e integración
 
