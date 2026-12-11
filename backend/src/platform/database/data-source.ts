@@ -7,6 +7,7 @@ import { PurchaseSettlementsTimeIndex1794873600030 } from './migrations/20261117
 import { MerchantAdministration1795651200031 } from './migrations/202611260031-merchant-administration.js';
 import { OptionalReceptionDriver1796601600032 } from './migrations/202612070032-optional-reception-driver.js';
 import { ConcurrencyControls1796688000033 } from './migrations/202612080033-concurrency-controls.js';
+import { SharedRateLimit1796860800034 } from './migrations/202612100034-shared-rate-limit.js';
 import { ShareAttemptEntity } from '../../modules/messaging/share-attempt.entity.js';
 
 import { DataSource } from 'typeorm';
@@ -162,6 +163,7 @@ export default new DataSource({
     MerchantAdministration1795651200031,
     OptionalReceptionDriver1796601600032,
     ConcurrencyControls1796688000033,
+    SharedRateLimit1796860800034,
   ],
 });
 
